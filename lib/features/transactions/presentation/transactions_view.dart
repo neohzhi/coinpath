@@ -1,0 +1,326 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import 'package:coinpath/app/state/app_controller.dart';
+import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/widgets/currency_text.dart';
+import 'package:coinpath/core/services/file_share_service.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/utils/insets.dart';
+import 'package:coinpath/core/widgets/empty_state.dart';
+import 'package:coinpath/data/transaction_csv.dart';
+import 'package:coinpath/features/transactions/domain/transaction_filter.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/features/transactions/presentation/add_edit_transaction_view.dart';
+import 'package:coinpath/features/transactions/presentation/transaction_filter_sheet.dart';
+import 'package:coinpath/features/transactions/presentation/widgets/transaction_tile.dart';
+import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/core/utils/navigation.dart';
+
+class TransactionsView extends ConsumerStatefulWidget {
+  const TransactionsView({
+    super.key,
+    this.initialTag,
+    this.initialPerson,
+    this.initialPlace,
+    this.initialAccountId,
+  });
+
+  /// Optional pre-applied filters (used when opening a label/person/place).
+  final String? initialTag;
+  final String? initialPerson;
+  final String? initialPlace;
+  final String? initialAccountId;
+
+  @override
+  ConsumerState<TransactionsView> createState() => _TransactionsViewState();
+}
+
+class _TransactionsViewState extends ConsumerState<TransactionsView> {
+  final TextEditingController _searchController = TextEditingController();
+  late TransactionFilter _filter;
+
+  @override
+  void initState() {
+    super.initState();
+    _filter = TransactionFilter(
+      tags: {if (widget.initialTag != null) widget.initialTag!},
+      people: {if (widget.initialPerson != null) widget.initialPerson!},
+      places: {if (widget.initialPlace != null) widget.initialPlace!},
+      accountIds: {
+        if (widget.initialAccountId != null) widget.initialAccountId!,
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  /// The search box lives in its own controller; it is merged into the filter
+  /// whenever the list is computed.
+  TransactionFilter get _effective =>
+      _filter.copyWith(query: _searchController.text);
+
+  Future<void> _openFilters() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final result = await showTransactionFilterSheet(
+      context,
+      initial: _effective,
+    );
+    if (result != null && mounted) setState(() => _filter = result);
+  }
+
+  void _addTransaction() {
+    context.pushPage(const AddEditTransactionView());
+  }
+
+  void _exportFilteredCsv(AppController state, List<TransactionItem> filtered) {
+    if (filtered.isEmpty) {
+      showNotice(
+        ScaffoldMessenger.of(context),
+        'No transactions to export',
+        kind: NoticeKind.info,
+      );
+      return;
+    }
+    final csvData = TransactionCsv.exportTransactionsToCsv(
+      transactions: filtered,
+      accounts: state.accounts,
+      categories: state.categories,
+    );
+    FileShareService.exportTextFile(
+      context,
+      title: 'Export transactions',
+      fileName: 'Coinpath_Transactions.csv',
+      content: csvData,
+      mimeType: 'text/csv',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watchApp();
+    final theme = Theme.of(context);
+
+    final categoryNames = {for (final c in state.categories) c.id: c.name};
+    final accountNames = {for (final a in state.accounts) a.id: a.name};
+    final f = _effective;
+    final filtered = f.apply(
+      state.transactions,
+      categoryNames: categoryNames,
+      accountNames: accountNames,
+    );
+    final chips = f.describe(
+      categoryNames: categoryNames,
+      accountNames: accountNames,
+      formatAmount: (v) => state.formatAmount(v, hideInPrivacy: false),
+      formatDay: (d) => DateFormat.yMMMd().format(d),
+    );
+    final activeCount = f.activeCount;
+
+    // Totals for the filtered set
+    double filteredIncome = 0;
+    double filteredExpense = 0;
+    for (final tx in filtered) {
+      if (tx.type == TransactionType.income) filteredIncome += tx.amount;
+      if (tx.type == TransactionType.expense) filteredExpense += tx.amount;
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Activity'),
+        actions: [
+          IconButton(
+            tooltip: 'Add transaction',
+            icon: const Icon(Icons.add),
+            onPressed: _addTransaction,
+          ),
+          IconButton(
+            tooltip: 'Export filtered transactions to a spreadsheet',
+            icon: const Icon(Icons.file_download_outlined),
+            onPressed: () => _exportFilteredCsv(state, filtered),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Search Bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: Semantics(
+              label: 'Search transactions',
+              textField: true,
+              child: TextField(
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
+                // Tapping ANY other widget (not just empty space) drops focus.
+                onTapOutside: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
+                onSubmitted: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Search title, tag, person, place, category...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {});
+                          },
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          ),
+
+          // Active filters: always visible, each one removable.
+          if (chips.isNotEmpty)
+            SizedBox(
+              height: 48,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: [
+                  for (final chip in chips)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Center(
+                        child: InputChip(
+                          label: Text(chip.label),
+                          deleteButtonTooltipMessage:
+                              'Remove filter: ${chip.label}',
+                          onDeleted: () =>
+                              setState(() => _filter = chip.removed),
+                          onPressed: _openFilters,
+                        ),
+                      ),
+                    ),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => setState(() => _filter = _filter.reset),
+                      child: const Text('Clear all'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          // Results summary
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest.withAlpha(120),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  filtered.length == 1
+                      ? '1 Result'
+                      : '${filtered.length} Results',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+                Row(
+                  children: [
+                    Text(
+                      'In: ',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.textTheme.bodySmall?.color,
+                      ),
+                    ),
+                    CurrencyText(
+                      amount: filteredIncome,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: context.incomeColor,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Out: ',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.textTheme.bodySmall?.color,
+                      ),
+                    ),
+                    CurrencyText(
+                      amount: filteredExpense,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: context.expenseColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // Transaction List
+          Expanded(
+            child: filtered.isEmpty
+                ? (activeCount > 0 || f.query.trim().isNotEmpty
+                      ? EmptyState(
+                          icon: Icons.filter_alt_off_outlined,
+                          title: 'No matching transactions',
+                          subtitle:
+                              'Nothing fits the current search and filters.',
+                          buttonText: 'Clear search and filters',
+                          onButtonPressed: () => setState(() {
+                            _searchController.clear();
+                            _filter = _filter.reset;
+                          }),
+                        )
+                      : const EmptyState(
+                          icon: Icons.receipt_long_outlined,
+                          title: 'No transactions yet',
+                          subtitle: 'Add your first transaction with the + button above.',
+                        ))
+                : ListView.separated(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: context.scrollPadding(
+                      top: 8,
+                      bottom: 8,
+                      fab: true,
+                    ),
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) =>
+                        TransactionTile(transaction: filtered[index]),
+                  ),
+          ),
+        ],
+      ),
+      // Icon-only: the tooltip is also the screen-reader label, and the badge shows how many are applied.
+      floatingActionButton: FloatingActionButton(
+        heroTag: null,
+        tooltip: activeCount > 0
+            ? 'Filters, $activeCount applied. Open filters'
+            : 'Open filters',
+        onPressed: _openFilters,
+        child: Badge(
+          isLabelVisible: activeCount > 0,
+          label: Text('$activeCount'),
+          child: const Icon(Icons.filter_alt_outlined),
+        ),
+      ),
+    );
+  }
+}

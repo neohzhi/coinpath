@@ -1,0 +1,552 @@
+import 'package:coinpath/features/accounts/domain/account.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/core/utils/money.dart';
+
+/// Outcome of a CSV import. Nothing is written by the parser itself; the
+/// caller decides what to do with [transactions].
+class CsvImportResult {
+  const CsvImportResult({
+    required this.transactions,
+    required this.skipped,
+    required this.defaultedAccount,
+    required this.defaultedCategory,
+    this.duplicates = 0,
+    this.signInferred = 0,
+    this.signInferenceUnavailable = false,
+  });
+
+  final List<TransactionItem> transactions;
+
+  /// Human-readable reasons, e.g. "Row 7: amount is missing or not a number".
+  final List<String> skipped;
+
+  /// Rows whose account name was not recognised and fell back to the first account.
+  final int defaultedAccount;
+
+  /// Rows whose category name was not recognised and fell back to a default.
+  final int defaultedCategory;
+
+  /// Rows left out because the app already has an identical transaction
+  /// (importing the same file twice must not double everything).
+  final int duplicates;
+
+  /// Rows without a recognisable Type whose income/expense was taken from the
+  /// sign of the amount (only done when the file mixes + and - amounts).
+  final int signInferred;
+
+  /// Rows had no usable Type and all amounts share one sign, so they were
+  /// imported as expenses; the caller should tell the user.
+  final bool signInferenceUnavailable;
+
+  bool get hasIssues =>
+      skipped.isNotEmpty ||
+      defaultedAccount > 0 ||
+      defaultedCategory > 0 ||
+      duplicates > 0 ||
+      signInferred > 0;
+}
+
+class TransactionCsv {
+  TransactionCsv._();
+
+  /// Guards against files that would freeze the app or distort every balance.
+  static const int maxRows = 20000;
+  static const double maxAmount = 1e12;
+
+  // ---------------------------------------------------------------- export
+
+  static const String _header =
+      'ID,Date,Time,Type,Title,Amount,Account,ToAccount,Category,Notes,Tags,Person,Place';
+
+  /// RFC 4180 CSV with a UTF-8 BOM so Excel opens non-Latin text correctly.
+  /// Text cells that start with `= + - @` are prefixed with `'` so spreadsheet
+  /// apps cannot execute them as formulas (CSV injection).
+  static String exportTransactionsToCsv({
+    required List<TransactionItem> transactions,
+    required List<Account> accounts,
+    required List<Category> categories,
+  }) {
+    final accountNames = {for (final a in accounts) a.id: a.name};
+    final categoryNames = {for (final c in categories) c.id: c.name};
+
+    final out = StringBuffer('\uFEFF')
+      ..write(_header)
+      ..write('\r\n');
+
+    for (final tx in transactions) {
+      final d = tx.date;
+      final row = [
+        _plain(tx.id),
+        '${d.year.toString().padLeft(4, '0')}-${_two(d.month)}-${_two(d.day)}',
+        '${_two(d.hour)}:${_two(d.minute)}',
+        tx.type.name,
+        _text(tx.title),
+        tx.amount.toStringAsFixed(2),
+        _text(accountNames[tx.accountId] ?? tx.accountId),
+        _text(
+          tx.toAccountId == null
+              ? ''
+              : (accountNames[tx.toAccountId] ?? tx.toAccountId!),
+        ),
+        _text(categoryNames[tx.categoryId] ?? tx.categoryId),
+        _text(tx.notes),
+        _text(tx.tags.join(';')),
+        _text(tx.person ?? ''),
+        _text(tx.place ?? ''),
+      ];
+      out
+        ..write(row.join(','))
+        ..write('\r\n');
+    }
+    return out.toString();
+  }
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
+
+  static String _plain(String v) => _quote(v);
+
+  static String _text(String v) {
+    var s = v;
+    if (s.isNotEmpty && '=+-@\t\r'.contains(s[0])) s = "'$s";
+    return _quote(s);
+  }
+
+  static String _quote(String s) {
+    if (s.contains(',') ||
+        s.contains('"') ||
+        s.contains('\n') ||
+        s.contains('\r')) {
+      return '"${s.replaceAll('"', '""')}"';
+    }
+    return s;
+  }
+
+  static String _unguard(String s) {
+    if (s.length > 1 && s[0] == "'" && '=+-@'.contains(s[1])) {
+      return s.substring(1);
+    }
+    return s;
+  }
+
+  // ---------------------------------------------------------------- import
+
+  /// Parses CSV text into transactions.
+  ///
+  /// Column names are matched case-insensitively and ignoring spaces/underscores
+  /// (`To Account`, `to_account`, `ToAccount`). Delimiter (`,` `;` or tab) is
+  /// auto-detected. Rows that cannot be understood are skipped and reported
+  /// in [CsvImportResult.skipped] rather than imported as zero-value junk.
+  static CsvImportResult importTransactionsFromCsv({
+    required String csvString,
+    required List<Account> accounts,
+    required List<Category> categories,
+    List<TransactionItem> existing = const [],
+  }) {
+    CsvImportResult refuse(String why) => CsvImportResult(
+      transactions: const [],
+      skipped: [why],
+      defaultedAccount: 0,
+      defaultedCategory: 0,
+    );
+
+    final rows = parseCsv(csvString);
+    if (rows.length < 2) {
+      return const CsvImportResult(
+        transactions: [],
+        skipped: [],
+        defaultedAccount: 0,
+        defaultedCategory: 0,
+      );
+    }
+    if (rows.length - 1 > maxRows) {
+      return refuse(
+        'This file has ${rows.length - 1} rows; the limit is $maxRows per import. Split it and import the parts.',
+      );
+    }
+
+    final header = rows.first.map(_norm).toList();
+    int col(List<String> names) {
+      for (final n in names) {
+        final i = header.indexOf(_norm(n));
+        if (i != -1) return i;
+      }
+      return -1;
+    }
+
+    final idIdx = col(['id']);
+    final titleIdx = col(['title', 'name', 'payee', 'description']);
+    final amountIdx = col(['amount', 'value', 'price']);
+    final typeIdx = col(['type', 'transaction type']);
+    final dateIdx = col(['date', 'timestamp', 'datetime']);
+    final timeIdx = col(['time']);
+    final accountIdx = col(['account', 'account name']);
+    final toAccountIdx = col(['to account', 'toaccount', 'destination']);
+    final categoryIdx = col(['category', 'category name']);
+    final notesIdx = col(['notes', 'memo', 'comment']);
+    final tagsIdx = col(['tags', 'tag', 'labels']);
+    final personIdx = col(['person', 'people']);
+    final placeIdx = col(['place', 'location']);
+
+    String cell(List<String> r, int idx) =>
+        idx >= 0 && idx < r.length ? r[idx].trim() : '';
+
+    if (amountIdx == -1) {
+      return refuse(
+        'No Amount column found. The first row must contain column names such as Date, Title, Amount.',
+      );
+    }
+
+    final accountByKey = <String, String>{};
+    for (final a in accounts) {
+      accountByKey[a.name.trim().toLowerCase()] = a.id;
+      accountByKey[a.id.toLowerCase()] = a.id;
+    }
+    final categoryByKey = <String, String>{};
+    for (final c in categories) {
+      categoryByKey[c.name.trim().toLowerCase()] = c.id;
+      categoryByKey[c.id.toLowerCase()] = c.id;
+    }
+    String? defaultCategory(bool income) {
+      for (final c in categories) {
+        if (c.isIncome == income) return c.id;
+      }
+      return categories.isNotEmpty ? categories.first.id : null;
+    }
+
+    final defaultAccountId = accounts.isNotEmpty ? accounts.first.id : null;
+    if (defaultAccountId == null) {
+      return refuse(
+        'There are no accounts to import into. Create an account first.',
+      );
+    }
+
+    // ---- pass 1: understand every row (signed amount kept for type inference)
+    final skipped = <String>[];
+    final parsed = <_Row>[];
+    var hasPositive = false;
+    var hasNegative = false;
+    for (var i = 1; i < rows.length; i++) {
+      final r = rows[i];
+      final n =
+          i + 1; // 1-based line number incl. header, for user-facing messages
+
+      final amount = Money.parse(cell(r, amountIdx));
+      if (amount == null || amount == 0) {
+        skipped.add('Row $n: amount is missing or not a number');
+        continue;
+      }
+      if (amount.abs() > maxAmount) {
+        skipped.add('Row $n: amount is unrealistically large');
+        continue;
+      }
+
+      final dateText = cell(r, dateIdx);
+      var date = _parseDate(dateText);
+      if (dateText.isNotEmpty && date == null) {
+        skipped.add('Row $n: unrecognised date "$dateText"');
+        continue;
+      }
+      date ??= DateTime.now();
+      final time = _parseTime(cell(r, timeIdx));
+      if (time != null &&
+          date.hour == 0 &&
+          date.minute == 0 &&
+          !dateText.contains(':')) {
+        date = DateTime(date.year, date.month, date.day, time.$1, time.$2);
+      }
+
+      final typeText = cell(r, typeIdx).toLowerCase();
+      TransactionType? type;
+      if (typeText.contains('income')) {
+        type = TransactionType.income;
+      } else if (typeText.contains('transfer')) {
+        type = TransactionType.transfer;
+      } else if (typeText.contains('expense')) {
+        type = TransactionType.expense;
+      }
+      if (type == null) {
+        if (amount < 0) hasNegative = true;
+        if (amount > 0) hasPositive = true;
+      }
+      parsed.add(_Row(n, r, amount, date, type));
+    }
+
+    // Bank exports often have no Type column and use "-12.50" / "+2000.00".
+    // Use the sign only when the file really mixes both; otherwise keep the
+    // old behaviour (expense) and tell the caller.
+    final useSign = hasPositive && hasNegative;
+    var signInferred = 0;
+    var needsDefaultType = false;
+
+    // ---- existing transactions, counted, so re-importing a file adds nothing twice
+    final existingIds = {for (final t in existing) t.id};
+    final existingCounts = <String, int>{};
+    for (final t in existing) {
+      final k = _fingerprint(
+        t.type,
+        t.amount,
+        t.accountId,
+        t.toAccountId,
+        t.date,
+        t.title,
+      );
+      existingCounts[k] = (existingCounts[k] ?? 0) + 1;
+    }
+
+    // ---- pass 2: build transactions
+    final imported = <TransactionItem>[];
+    var defaultedAccount = 0;
+    var defaultedCategory = 0;
+    var duplicates = 0;
+
+    for (final row in parsed) {
+      final r = row.cells;
+      final n = row.line;
+
+      var type = row.type;
+      if (type == null) {
+        if (useSign) {
+          type = row.amount < 0
+              ? TransactionType.expense
+              : TransactionType.income;
+          signInferred++;
+        } else {
+          type = TransactionType.expense;
+          needsDefaultType = true;
+        }
+      }
+
+      var accountId = accountByKey[cell(r, accountIdx).toLowerCase()];
+      if (accountId == null) {
+        accountId = defaultAccountId;
+        defaultedAccount++;
+      }
+
+      String? toAccountId;
+      if (type == TransactionType.transfer) {
+        toAccountId = accountByKey[cell(r, toAccountIdx).toLowerCase()];
+        if (toAccountId == null || toAccountId == accountId) {
+          // A transfer without a distinct destination would debit one account
+          // and credit nothing, silently corrupting balances.
+          skipped.add(
+            'Row $n: transfer needs a different, existing destination account',
+          );
+          continue;
+        }
+      }
+
+      var categoryId = categoryByKey[cell(r, categoryIdx).toLowerCase()];
+      if (categoryId == null) {
+        categoryId =
+            defaultCategory(type == TransactionType.income) ?? 'general';
+        if (type != TransactionType.transfer) defaultedCategory++;
+      }
+
+      final tagText = cell(r, tagsIdx);
+      final title = _unguard(cell(r, titleIdx));
+      final person = _unguard(cell(r, personIdx));
+      final place = _unguard(cell(r, placeIdx));
+      final amount = Money.round2(row.amount.abs());
+
+      // Already in the app? (same id, or an identical transaction we still have an unmatched copy of)
+      final fileId = cell(r, idIdx);
+      if (fileId.isNotEmpty && existingIds.contains(fileId)) {
+        duplicates++;
+        continue;
+      }
+      final key = _fingerprint(
+        type,
+        amount,
+        accountId,
+        toAccountId,
+        row.date,
+        title.isEmpty ? 'Imported item' : title,
+      );
+      final left = existingCounts[key] ?? 0;
+      if (left > 0) {
+        existingCounts[key] = left - 1;
+        duplicates++;
+        continue;
+      }
+
+      imported.add(
+        TransactionItem(
+          id: '', // the provider assigns a fresh UUID
+          title: title.isEmpty ? 'Imported item' : title,
+          amount: amount,
+          type: type,
+          accountId: accountId,
+          toAccountId: toAccountId,
+          categoryId: categoryId,
+          date: row.date,
+          notes: _unguard(cell(r, notesIdx)),
+          tags: tagText.isEmpty
+              ? const []
+              : tagText
+                    .split(RegExp(r'[;,]'))
+                    .map((t) => _unguard(t.trim()))
+                    .where((t) => t.isNotEmpty)
+                    .toList(),
+          person: person.isEmpty ? null : person,
+          place: place.isEmpty ? null : place,
+        ),
+      );
+    }
+
+    return CsvImportResult(
+      transactions: imported,
+      skipped: skipped,
+      defaultedAccount: defaultedAccount,
+      defaultedCategory: defaultedCategory,
+      duplicates: duplicates,
+      signInferred: signInferred,
+      signInferenceUnavailable: needsDefaultType,
+    );
+  }
+
+  /// Identity of a transaction for duplicate detection (minute precision, like the CSV).
+  static String _fingerprint(
+    TransactionType type,
+    double amount,
+    String accountId,
+    String? toAccountId,
+    DateTime date,
+    String title,
+  ) {
+    final d = date;
+    final stamp =
+        '${d.year}-${_two(d.month)}-${_two(d.day)} ${_two(d.hour)}:${_two(d.minute)}';
+    return '${type.name}|${Money.toMinor(amount)}|$accountId|${toAccountId ?? ''}|$stamp|${title.trim().toLowerCase()}';
+  }
+
+  static String _norm(String s) => s
+      .replaceAll('\uFEFF', '')
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r'[\s_\-]'), '');
+
+  static DateTime? _parseDate(String raw) {
+    final s = raw.trim();
+    if (s.isEmpty) return null;
+
+    final iso = DateTime.tryParse(s);
+    if (iso != null) return iso.isUtc ? iso.toLocal() : iso;
+
+    // 31/12/2026, 12-31-2026, 31.12.2026 [HH:mm]
+    final m = RegExp(
+      r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:[ T](\d{1,2}):(\d{2}))?$',
+    ).firstMatch(s);
+    if (m == null) return null;
+    final a = int.parse(m.group(1)!);
+    final b = int.parse(m.group(2)!);
+    final year = int.parse(m.group(3)!);
+    // Day-first unless the second number can only be a day (e.g. 12/31/2026).
+    var day = a;
+    var month = b;
+    if (b > 12 && a <= 12) {
+      day = b;
+      month = a;
+    }
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    final hour = int.tryParse(m.group(4) ?? '') ?? 0;
+    final minute = int.tryParse(m.group(5) ?? '') ?? 0;
+    final result = DateTime(year, month, day, hour, minute);
+    return result.month == month ? result : null; // rejects 31 Feb etc.
+  }
+
+  static (int, int)? _parseTime(String raw) {
+    final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(raw.trim());
+    if (m == null) return null;
+    final h = int.parse(m.group(1)!);
+    final min = int.parse(m.group(2)!);
+    if (h > 23 || min > 59) return null;
+    return (h, min);
+  }
+
+  // ------------------------------------------------------------- CSV core
+
+  /// RFC 4180 parser: quoted fields, escaped quotes (`""`), embedded newlines,
+  /// CRLF/LF/CR line endings, UTF-8 BOM, and `,` / `;` / tab delimiters.
+  static List<List<String>> parseCsv(String text) {
+    final t = text.startsWith('\uFEFF') ? text.substring(1) : text;
+    final delimiter = _detectDelimiter(t);
+
+    final rows = <List<String>>[];
+    var row = <String>[];
+    final cell = StringBuffer();
+    var inQuotes = false;
+
+    for (var i = 0; i < t.length; i++) {
+      final c = t[i];
+      if (inQuotes) {
+        if (c == '"') {
+          if (i + 1 < t.length && t[i + 1] == '"') {
+            cell.write('"');
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cell.write(c);
+        }
+      } else if (c == '"' && cell.isEmpty) {
+        inQuotes = true;
+      } else if (c == delimiter) {
+        row.add(cell.toString());
+        cell.clear();
+      } else if (c == '\r' || c == '\n') {
+        if (c == '\r' && i + 1 < t.length && t[i + 1] == '\n') i++;
+        row.add(cell.toString());
+        cell.clear();
+        rows.add(row);
+        row = <String>[];
+      } else {
+        cell.write(c);
+      }
+    }
+    if (cell.isNotEmpty || row.isNotEmpty) {
+      row.add(cell.toString());
+      rows.add(row);
+    }
+    return rows
+        .where((r) => !(r.length == 1 && r.first.trim().isEmpty))
+        .toList();
+  }
+
+  static String _detectDelimiter(String t) {
+    var inQuotes = false;
+    final counts = {',': 0, ';': 0, '\t': 0};
+    for (var i = 0; i < t.length; i++) {
+      final c = t[i];
+      if (c == '"') {
+        inQuotes = !inQuotes;
+      } else if (!inQuotes) {
+        if (c == '\n' || c == '\r') break;
+        if (counts.containsKey(c)) counts[c] = counts[c]! + 1;
+      }
+    }
+    var best = ',';
+    var bestCount = counts[','] ?? 0;
+    for (final e in counts.entries) {
+      if (e.value > bestCount) {
+        best = e.key;
+        bestCount = e.value;
+      }
+    }
+    return best;
+  }
+}
+
+/// One understood CSV row, before account/category resolution.
+class _Row {
+  const _Row(this.line, this.cells, this.amount, this.date, this.type);
+
+  final int line;
+  final List<String> cells;
+  final double amount;
+  final DateTime date;
+
+  /// `null` = the file did not say (or said something unrecognised).
+  final TransactionType? type;
+}

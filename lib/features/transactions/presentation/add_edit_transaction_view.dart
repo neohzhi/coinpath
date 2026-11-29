@@ -1,0 +1,819 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:coinpath/app/state/app_controller.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/features/templates/domain/transaction_template.dart';
+import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/utils/money.dart';
+import 'package:coinpath/features/transactions/presentation/widgets/calc_amount_input.dart';
+import 'package:coinpath/features/transactions/presentation/widgets/amount_expression_controller.dart';
+import 'package:coinpath/core/widgets/confirm_dialog.dart';
+import 'package:coinpath/features/templates/presentation/template_selector.dart';
+import 'package:coinpath/features/templates/presentation/template_editor_sheet.dart';
+import 'package:coinpath/features/templates/presentation/templates_view.dart';
+import 'package:coinpath/core/utils/app_icons.dart';
+import 'package:coinpath/core/utils/insets.dart';
+import 'package:coinpath/core/widgets/field_label.dart';
+import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/core/widgets/app_dropdown.dart';
+import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/core/utils/navigation.dart';
+
+class AddEditTransactionView extends ConsumerStatefulWidget {
+  final TransactionItem? transactionToEdit;
+  final TransactionType? initialType;
+
+  const AddEditTransactionView({
+    super.key,
+    this.transactionToEdit,
+    this.initialType,
+  });
+
+  @override
+  ConsumerState<AddEditTransactionView> createState() =>
+      _AddEditTransactionViewState();
+}
+
+class _AddEditTransactionViewState
+    extends ConsumerState<AddEditTransactionView> {
+  late TransactionType _selectedType;
+  late TextEditingController _titleController;
+  late AmountExpressionController _amountController;
+  late TextEditingController _notesController;
+  late TextEditingController _personController;
+  late TextEditingController _placeController;
+  late TextEditingController _tagInputController;
+
+  String? _selectedAccountId;
+  String? _selectedToAccountId;
+  String? _selectedCategoryId;
+  late DateTime _selectedDate;
+  List<String> _tags = [];
+  bool _hasAttachment = false;
+  bool _rapidMultiEntry = false;
+  double _resolvedAmount = 0.0;
+  bool _saving = false; // guards against double-tap creating duplicates
+
+  @override
+  void initState() {
+    super.initState();
+    final edit = widget.transactionToEdit;
+    _selectedType = edit?.type ?? widget.initialType ?? TransactionType.expense;
+    _titleController = TextEditingController(text: edit?.title ?? '');
+    // Wallet-style: starts at 0.00 and digits enter from the right.
+    _amountController = AmountExpressionController(
+      amount: edit?.amount,
+      decimals: ref.readApp().currencyDecimals,
+    );
+    _resolvedAmount = edit?.amount ?? 0.0;
+    _notesController = TextEditingController(text: edit?.notes ?? '');
+    _personController = TextEditingController(text: edit?.person ?? '');
+    _placeController = TextEditingController(text: edit?.place ?? '');
+    _tagInputController = TextEditingController();
+
+    _selectedAccountId = edit?.accountId;
+    _selectedToAccountId = edit?.toAccountId;
+    _selectedCategoryId = edit?.categoryId;
+    _selectedDate = edit?.date ?? DateTime.now();
+    _tags = edit != null ? List.from(edit.tags) : [];
+    _hasAttachment = edit?.hasAttachment ?? false;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = ref.readApp();
+    if (_selectedAccountId == null && state.accounts.isNotEmpty) {
+      _selectedAccountId = state.accounts.first.id;
+    }
+    if (_selectedToAccountId == null && state.accounts.length > 1) {
+      _selectedToAccountId = state.accounts[1].id;
+    }
+    if (_selectedCategoryId == null && state.categories.isNotEmpty) {
+      final matching = state.categories.where(
+        (c) => c.isIncome == (_selectedType == TransactionType.income),
+      );
+      _selectedCategoryId = matching.isNotEmpty
+          ? matching.first.id
+          : state.categories.first.id;
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _amountController.dispose();
+    _notesController.dispose();
+    _personController.dispose();
+    _placeController.dispose();
+    _tagInputController.dispose();
+    super.dispose();
+  }
+
+  void _applyTemplate(TransactionTemplate tmpl) {
+    setState(() {
+      _titleController.text = tmpl.title;
+      _amountController.setAmount(tmpl.amount);
+      _resolvedAmount = tmpl.amount;
+      _selectedType = tmpl.type;
+      _selectedAccountId = tmpl.accountId;
+      _selectedCategoryId = tmpl.categoryId;
+      _notesController.text = tmpl.notes;
+    });
+  }
+
+  void _addTag(String tag) {
+    final clean = tag.trim();
+    if (clean.isNotEmpty && !_tags.contains(clean)) {
+      setState(() {
+        _tags.add(clean);
+        _tagInputController.clear();
+      });
+    }
+  }
+
+  void _warn(String message) {
+    showNotice(ScaffoldMessenger.of(context), message, kind: NoticeKind.error);
+  }
+
+  Future<void> _saveTransaction() async {
+    if (_saving) return;
+
+    final title = _titleController.text.trim();
+    if (title.isEmpty) return _warn('Please enter a title / payee');
+    final total = _amountController.total;
+    if (total == null) {
+      return _warn(
+        'The calculation is not valid (check for a division by zero)',
+      );
+    }
+    if (total <= 0) return _warn('Please enter an amount greater than 0');
+    if (_selectedAccountId == null) return _warn('Please select an account');
+    if (_selectedType == TransactionType.transfer) {
+      if (_selectedToAccountId == null) {
+        return _warn('Please select a destination account');
+      }
+      if (_selectedAccountId == _selectedToAccountId) {
+        return _warn('Transfer origin and destination must be different');
+      }
+    }
+
+    final state = ref.readApp();
+    final edit = widget.transactionToEdit;
+    final isEditing = edit != null;
+
+    final item = TransactionItem(
+      id: isEditing ? edit.id : '',
+      title: title,
+      amount: Money.round2(total),
+      type: _selectedType,
+      accountId: _selectedAccountId!,
+      toAccountId: _selectedType == TransactionType.transfer
+          ? _selectedToAccountId
+          : null,
+      categoryId:
+          _selectedCategoryId ??
+          (state.categories.isNotEmpty ? state.categories.first.id : 'general'),
+      date: _selectedDate,
+      notes: _notesController.text.trim(),
+      tags: List<String>.of(_tags), // copy: the form keeps editing its own list
+      person: _personController.text.trim().isNotEmpty
+          ? _personController.text.trim()
+          : null,
+      place: _placeController.text.trim().isNotEmpty
+          ? _placeController.text.trim()
+          : null,
+      hasAttachment: _hasAttachment,
+      // Editing used to silently reset this flag to false.
+      isRecurring: edit?.isRecurring ?? false,
+    );
+
+    setState(() => _saving = true);
+    try {
+      if (isEditing) {
+        await state.updateTransaction(item);
+        if (mounted) Navigator.pop(context);
+      } else {
+        await state.addTransaction(item);
+        if (!mounted) return;
+        if (_rapidMultiEntry) {
+          // Clear specifics but preserve account, category, and date.
+          setState(() {
+            _titleController.clear();
+            _amountController.reset();
+            _resolvedAmount = 0.0;
+            _notesController.clear();
+          });
+          _warn('Transaction saved! Enter next item.');
+        } else {
+          Navigator.pop(context);
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  /// Accounts as dropdown choices, each with its icon and current balance.
+  List<AppDropdownItem<String>> _accountChoices(AppController state) => [
+    for (final acc in state.accounts)
+      AppDropdownItem(
+        value: acc.id,
+        label: acc.name,
+        icon: AppIcons.resolve(acc.iconCode),
+        color: Color(acc.colorValue),
+        detail: state.formatAmount(acc.balance),
+      ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watchApp();
+    final theme = Theme.of(context);
+    final isEditing = widget.transactionToEdit != null;
+    final frequentPayees = state.frequentPayeeSuggestions;
+
+    final eligibleCategories = state.categories.where((c) {
+      if (_selectedType == TransactionType.income) return c.isIncome;
+      if (_selectedType == TransactionType.expense) return !c.isIncome;
+      return true;
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(isEditing ? 'Edit Transaction' : 'New Transaction'),
+        actions: [
+          if (!isEditing && state.templates.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.flash_on),
+              tooltip: 'Templates',
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(24),
+                    ),
+                  ),
+                  builder: (_) => TemplateSelectorSheet(
+                    templates: state.templates,
+                    onSelected: _applyTemplate,
+                  ),
+                );
+              },
+            ),
+          if (isEditing)
+            IconButton(
+              tooltip: 'Delete transaction',
+              icon: Icon(Icons.delete_outline, color: context.expenseColor),
+              onPressed: () async {
+                final confirm = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('Delete Transaction?'),
+                    content: const Text(
+                      'This action cannot be undone and will restore account balances.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: ctx.expenseColor,
+                        ),
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: const Text('Delete'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirm == true) {
+                  final deleted = widget.transactionToEdit!;
+                  final messenger = ScaffoldMessenger.of(context);
+                  await state.deleteTransaction(deleted.id);
+                  showUndoSnackBar(
+                    messenger,
+                    'Transaction deleted',
+                    () => state.addTransaction(deleted),
+                  );
+                  if (mounted) Navigator.pop(context);
+                }
+              },
+            ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: context.scrollPadding(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Segmented Type Selector
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  _buildTypeTab(
+                    'Expense',
+                    TransactionType.expense,
+                    context.expenseColor,
+                  ),
+                  _buildTypeTab(
+                    'Income',
+                    TransactionType.income,
+                    context.incomeColor,
+                  ),
+                  _buildTypeTab(
+                    'Transfer',
+                    TransactionType.transfer,
+                    context.transferColor,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Calculator Amount Input
+            CalcAmountInput(
+              controller: _amountController,
+              currencySymbol: state.currencySymbol,
+              onAmountChanged: (val) {
+                setState(() => _resolvedAmount = val);
+              },
+            ),
+            const SizedBox(height: 20),
+
+            // Payee / Title Field
+            const FieldLabel('Title / Payee'),
+            const SizedBox(height: 8),
+            Semantics(
+              label: 'Title or payee',
+              textField: true,
+              child: TextField(
+                controller: _titleController,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  hintText: 'e.g. Starbucks, Salary, Supermarket',
+                  prefixIcon: Icon(Icons.edit_note),
+                ),
+              ),
+            ),
+
+            // Frequent suggestions chips
+            if (frequentPayees.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: frequentPayees.map((name) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ActionChip(
+                        label: Text(name),
+                        avatar: const Icon(Icons.history, size: 14),
+                        onPressed: () {
+                          _titleController.text = name;
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
+
+            // Category Selector (for Expense and Income)
+            if (_selectedType != TransactionType.transfer) ...[
+              const FieldLabel('Category'),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: eligibleCategories.map((cat) {
+                  final isSelected = _selectedCategoryId == cat.id;
+                  final catColor = Color(cat.colorValue);
+                  return ChoiceChip(
+                    showCheckmark: false,
+                    label: Text(cat.name),
+                    avatar: Icon(
+                      AppIcons.resolve(cat.iconCode),
+                      size: 16,
+                      color: isSelected
+                          ? AppColors.onColor(catColor)
+                          : catColor,
+                    ),
+                    selected: isSelected,
+                    selectedColor: catColor,
+                    onSelected: (selected) {
+                      if (selected) {
+                        setState(() => _selectedCategoryId = cat.id);
+                      }
+                    },
+                    labelStyle: TextStyle(
+                      color: isSelected
+                          ? AppColors.onColor(catColor)
+                          : theme.textTheme.bodyMedium?.color,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 20),
+            ],
+
+            // Accounts Selector
+            FieldLabel(
+              _selectedType == TransactionType.transfer
+                  ? 'Source Account'
+                  : 'Account',
+            ),
+            const SizedBox(height: 8),
+            AppDropdown<String>(
+              key: ValueKey('from-$_selectedAccountId'),
+              value: state.accounts.any((a) => a.id == _selectedAccountId)
+                  ? _selectedAccountId
+                  : null,
+              items: _accountChoices(state),
+              onChanged: (val) => setState(() => _selectedAccountId = val),
+            ),
+            const SizedBox(height: 16),
+
+            // Destination Account for Transfer
+            if (_selectedType == TransactionType.transfer) ...[
+              const FieldLabel('Destination Account'),
+              const SizedBox(height: 8),
+              AppDropdown<String>(
+                key: ValueKey('to-$_selectedToAccountId'),
+                value: state.accounts.any((a) => a.id == _selectedToAccountId)
+                    ? _selectedToAccountId
+                    : null,
+                items: _accountChoices(state),
+                onChanged: (val) => setState(() => _selectedToAccountId = val),
+              ),
+              const SizedBox(height: 16),
+            ],
+
+            // Date & Time Picker Row
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: _selectedDate,
+                        firstDate: _selectedDate.year < 1990
+                            ? DateTime(_selectedDate.year)
+                            : DateTime(1990),
+                        lastDate: _selectedDate.year > 2100
+                            ? DateTime(_selectedDate.year, 12, 31)
+                            : DateTime(2100),
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          _selectedDate = DateTime(
+                            picked.year,
+                            picked.month,
+                            picked.day,
+                            _selectedDate.hour,
+                            _selectedDate.minute,
+                          );
+                        });
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_today, size: 18),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              DateFormat('MMM dd, yyyy').format(_selectedDate),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () async {
+                      final picked = await showTimePicker(
+                        context: context,
+                        initialTime: TimeOfDay.fromDateTime(_selectedDate),
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          _selectedDate = DateTime(
+                            _selectedDate.year,
+                            _selectedDate.month,
+                            _selectedDate.day,
+                            picked.hour,
+                            picked.minute,
+                          );
+                        });
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.access_time, size: 18),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              DateFormat('hh:mm a').format(_selectedDate),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            // Optional Metadata Accordion (Notes, Tags, Person, Place, Attachment)
+            Theme(
+              data: theme.copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                initiallyExpanded:
+                    _personController.text.isNotEmpty ||
+                    _placeController.text.isNotEmpty ||
+                    _tags.isNotEmpty,
+                title: const Text(
+                  'Additional Details (Person, Place, Tags, Notes)',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                tilePadding: EdgeInsets.zero,
+                children: [
+                  Semantics(
+                    label: 'Notes',
+                    textField: true,
+                    child: TextField(
+                      controller: _notesController,
+                      maxLines: 2,
+                      decoration: const InputDecoration(
+                        hintText: 'Add description or notes...',
+                        prefixIcon: Icon(Icons.notes),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          label: 'Person',
+                          textField: true,
+                          child: TextField(
+                            controller: _personController,
+                            decoration: const InputDecoration(
+                              hintText: 'Person (e.g. Alex)',
+                              prefixIcon: Icon(Icons.person_outline),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Semantics(
+                          label: 'Place',
+                          textField: true,
+                          child: TextField(
+                            controller: _placeController,
+                            decoration: const InputDecoration(
+                              hintText: 'Place (e.g. Airport)',
+                              prefixIcon: Icon(Icons.place_outlined),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // Tags Input
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          label: 'New tag',
+                          textField: true,
+                          child: TextField(
+                            controller: _tagInputController,
+                            decoration: const InputDecoration(
+                              hintText: 'Add Tag (e.g. Work, Vacation)',
+                              prefixIcon: Icon(Icons.label_outline),
+                            ),
+                            onSubmitted: _addTag,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton.filledTonal(
+                        tooltip: 'Add tag',
+                        icon: const Icon(Icons.add),
+                        onPressed: () => _addTag(_tagInputController.text),
+                      ),
+                    ],
+                  ),
+                  if (_tags.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      children: _tags.map((tag) {
+                        return Chip(
+                          label: Text('#$tag'),
+                          onDeleted: () => setState(() => _tags.remove(tag)),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  // Attachment Toggle
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Has Attachment / Receipt'),
+                    secondary: const Icon(Icons.attach_file),
+                    value: _hasAttachment,
+                    onChanged: (val) => setState(() => _hasAttachment = val),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Rapid Multi-Entry Checkbox (Only for new transactions)
+            if (!isEditing) ...[
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text(
+                  'Rapid Multi-Entry Mode',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text(
+                  'Keep date, account and category for fast batch logging',
+                ),
+                value: _rapidMultiEntry,
+                onChanged: (val) =>
+                    setState(() => _rapidMultiEntry = val ?? false),
+              ),
+              const SizedBox(height: 16),
+            ],
+
+            // Save as Template Button (transfers can't be templated: no destination account)
+            if (!isEditing && _selectedType != TransactionType.transfer) ...[
+              OutlinedButton.icon(
+                icon: const Icon(Icons.bookmark_border, size: 18),
+                label: const Text('Save as Template'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                onPressed: () async {
+                  // One validated path for creating templates (the editor), instead of a
+                  // name-only dialog that silently invented account/category ids.
+                  final saved = await showTemplateEditor(
+                    context,
+                    prefill: TransactionTemplate(
+                      id: '',
+                      name: _titleController.text.trim(),
+                      title: _titleController.text.trim(),
+                      amount: _resolvedAmount,
+                      type: _selectedType,
+                      accountId: _selectedAccountId ?? '',
+                      categoryId: _selectedCategoryId ?? '',
+                      notes: _notesController.text.trim(),
+                    ),
+                  );
+                  if (saved == true && mounted) {
+                    showNotice(
+                      ScaffoldMessenger.of(context),
+                      'Template saved',
+                      kind: NoticeKind.success,
+                      actionLabel: 'Manage',
+                      onAction: () => context.pushPage(const TemplatesView()),
+                    );
+                  }
+                },
+              ),
+              const SizedBox(height: 16),
+            ],
+
+            // Primary Save Button
+            PrimaryButton(
+              height: 56,
+              onPressed: _saving ? null : _saveTransaction,
+              child: _saving
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    )
+                  : Text(
+                      isEditing
+                          ? 'Save Changes'
+                          : (_rapidMultiEntry
+                                ? 'Log & Add Another'
+                                : 'Save Transaction'),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
+            const SizedBox(height: 32),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTypeTab(String label, TransactionType type, Color color) {
+    final isSelected = _selectedType == type;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: '$label transaction type',
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            setState(() {
+              _selectedType = type;
+              final state = ref.readApp();
+              final eligible = state.categories
+                  .where(
+                    (c) =>
+                        c.isIncome == (_selectedType == TransactionType.income),
+                  )
+                  .toList();
+              if (eligible.isNotEmpty) {
+                _selectedCategoryId = eligible.first.id;
+              }
+            });
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              color: isSelected ? color : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isSelected
+                    ? AppColors.onColor(color)
+                    : Theme.of(context).textTheme.bodyMedium?.color,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

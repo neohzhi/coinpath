@@ -1,0 +1,363 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:coinpath/app/state/app_bootstrap.dart';
+import 'package:coinpath/app/state/app_controller.dart';
+import 'package:coinpath/app/state/app_data.dart';
+import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/core/utils/money.dart';
+import 'package:coinpath/data/in_memory_ledger_repository.dart';
+import 'package:coinpath/data/ledger_repository.dart';
+import 'package:coinpath/data/seed_data.dart';
+import 'package:coinpath/features/accounts/domain/account.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+
+TransactionItem tx(
+  String id,
+  double amount, {
+  String account = 'acc_cash',
+  String category = 'cat_food',
+  TransactionType type = TransactionType.expense,
+}) => TransactionItem(
+  id: id,
+  title: id,
+  amount: amount,
+  type: type,
+  accountId: account,
+  categoryId: category,
+  date: DateTime(2026, 11, 1),
+);
+
+/// Repository whose transaction inserts always fail (simulates a disk error).
+class _FailingRepo extends InMemoryLedgerRepository {
+  @override
+  Future<void> insertTransactions(List<TransactionItem> items) =>
+      throw StateError('disk full');
+}
+
+class Harness {
+  Harness(this.container, this.repo);
+  final ProviderContainer container;
+  final LedgerRepository repo;
+  AppController get ctl => container.read(appControllerProvider.notifier);
+  AppData get data => container.read(appControllerProvider);
+}
+
+Future<Harness> boot([LedgerRepository? repository]) async {
+  final repo = repository ?? InMemoryLedgerRepository();
+  final data = await AppBootstrap.load(repo, firstRunSeed: true);
+  var n = 0;
+  final container = ProviderContainer(
+    overrides: [
+      ledgerRepositoryProvider.overrideWithValue(repo),
+      initialAppDataProvider.overrideWithValue(data),
+      idGeneratorProvider.overrideWithValue(() => 'id${++n}'),
+    ],
+  );
+  return Harness(container, repo);
+}
+
+Future<double> diskBalance(LedgerRepository r, String id) async =>
+    (await r.loadData()).accounts.firstWhere((a) => a.id == id).balance;
+
+void main() {
+  group('AppBootstrap', () {
+    test(
+      'fresh install: one empty account, default categories, no demo data',
+      () async {
+        final h = await boot();
+        expect(h.data.accounts.length, 1);
+        expect(h.data.accounts.single.balance, 0.0);
+        expect(
+          h.data.categories.any((c) => c.id == SeedData.otherExpenseId),
+          isTrue,
+        );
+        expect(h.data.transactions, isEmpty);
+      },
+    );
+
+    test('settings are loaded into AppData', () async {
+      final repo = InMemoryLedgerRepository();
+      await repo.setSetting(SettingKeys.currency, 'MYR');
+      await repo.setSetting(SettingKeys.currencySymbol, 'RM');
+      await repo.setSetting(SettingKeys.themeMode, 'dark');
+      await repo.setSetting(SettingKeys.privacyMode, 'true');
+      final d = await AppBootstrap.load(repo, firstRunSeed: true);
+      expect(d.currency, 'MYR');
+      expect(d.currencySymbol, 'RM');
+      expect(d.themeMode, AppThemeMode.dark);
+      expect(d.isPrivacyMode, isTrue);
+    });
+  });
+
+  group('AppData immutability', () {
+    test('collections are read-only', () async {
+      final h = await boot();
+      expect(
+        () => h.data.accounts.add(h.data.accounts.first),
+        throwsA(isA<UnsupportedError>()),
+      );
+    });
+
+    test('only the collections that changed get a new instance (what makes select() cheap)', () async {
+      final h = await boot();
+      final before = h.data;
+      await h.ctl.addTransaction(tx('a', 5));
+      final after = h.data;
+      expect(identical(before.categories, after.categories), isTrue);
+      expect(identical(before.budgets, after.budgets), isTrue);
+      expect(identical(before.transactions, after.transactions), isFalse);
+      expect(identical(before.accounts, after.accounts), isFalse);
+    });
+  });
+
+  group('transactions', () {
+    test('memory and disk agree after add, update and delete', () async {
+      final h = await boot();
+      await h.ctl.addTransaction(tx('a', 50));
+      expect(h.data.accounts.single.balance, -50.0);
+      expect(await diskBalance(h.repo, 'acc_cash'), -50.0);
+
+      await h.ctl.updateTransaction(tx('a', 20));
+      expect(h.data.accounts.single.balance, -20.0);
+      expect(await diskBalance(h.repo, 'acc_cash'), -20.0);
+
+      await h.ctl.deleteTransaction('a');
+      expect(h.data.accounts.single.balance, 0.0);
+      expect(await diskBalance(h.repo, 'acc_cash'), 0.0);
+    });
+
+    test('empty ids get generated ids; bulk add writes every row', () async {
+      final h = await boot();
+      await h.ctl.addTransactions([tx('', 1), tx('', 2), tx('', 3)]);
+      expect((await h.repo.loadData()).transactions.map((t) => t.id).toSet(), {
+        'id1',
+        'id2',
+        'id3',
+      });
+      expect(h.data.accounts.single.balance, -6.0);
+    });
+
+    test('transfers move money and conserve the total', () async {
+      final h = await boot();
+      await h.ctl.addAccount(
+        const Account(
+          id: 'b',
+          name: 'B',
+          type: AccountType.bank,
+          balance: 100,
+          colorValue: 1,
+          iconCode: 2,
+        ),
+      );
+      await h.ctl.addTransaction(
+        TransactionItem(
+          id: 't',
+          title: 't',
+          amount: 30,
+          type: TransactionType.transfer,
+          accountId: 'acc_cash',
+          toAccountId: 'b',
+          categoryId: 'cat_food',
+          date: DateTime(2026, 11, 1),
+        ),
+      );
+      expect(h.ctl.getAccountById('acc_cash')!.balance, -30.0);
+      expect(h.ctl.getAccountById('b')!.balance, 130.0);
+      expect(h.ctl.totalBalance, 100.0);
+    });
+
+    test(
+      'a failed write re-syncs memory from disk (no phantom data)',
+      () async {
+        final h = await boot(_FailingRepo());
+        await h.ctl.addTransaction(tx('a', 50));
+        expect(h.data.transactions, isEmpty);
+        expect(h.data.accounts.single.balance, 0.0);
+        expect(h.ctl.lastPersistError, isNotNull);
+      },
+    );
+  });
+
+  group('referential rules', () {
+    test('deleting an account that has transactions is refused', () async {
+      final h = await boot();
+      await h.ctl.addAccount(
+        const Account(
+          id: 'b',
+          name: 'B',
+          type: AccountType.bank,
+          balance: 0,
+          colorValue: 1,
+          iconCode: 2,
+        ),
+      );
+      await h.ctl.addTransaction(tx('a', 5, account: 'b'));
+      expect(await h.ctl.deleteAccount('b'), isNotNull);
+      expect(h.data.accounts.length, 2);
+    });
+
+    test('the last account cannot be deleted', () async {
+      final h = await boot();
+      expect(await h.ctl.deleteAccount('acc_cash'), isNotNull);
+    });
+
+    test('deleting a category moves its transactions to "Other", in memory and on disk', () async {
+      final h = await boot();
+      await h.ctl.addTransaction(tx('a', 5, category: 'cat_food'));
+      expect(await h.ctl.deleteCategory('cat_food'), isNull);
+      expect(h.data.transactions.single.categoryId, SeedData.otherExpenseId);
+      expect(
+        (await h.repo.loadData()).transactions.single.categoryId,
+        SeedData.otherExpenseId,
+      );
+    });
+
+    test('the catch-all category cannot be deleted', () async {
+      final h = await boot();
+      expect(await h.ctl.deleteCategory(SeedData.otherExpenseId), isNotNull);
+    });
+  });
+
+  group('backup, restore, reset', () {
+    test('restore replaces data, bad files change nothing, and undo brings the old data back', () async {
+      final h = await boot();
+      await h.ctl.addTransaction(tx('keep', 10));
+      final backup = h.ctl.exportBackup();
+      await h.ctl.addTransaction(tx('later', 5));
+
+      expect(await h.ctl.restoreBackup('not json'), isNotNull);
+      expect(h.data.transactions.length, 2);
+
+      expect(await h.ctl.restoreBackup(backup), isNull);
+      expect(h.data.transactions.map((t) => t.id), ['keep']);
+      expect(h.ctl.canUndoRestore, isTrue);
+
+      expect(await h.ctl.undoLastRestore(), isTrue);
+      expect(h.data.transactions.length, 2);
+    });
+
+    test(
+      'reset clears data, keeps the app usable, and can be undone',
+      () async {
+        final h = await boot();
+        await h.ctl.addTransaction(tx('a', 5));
+        await h.ctl.resetAll();
+        expect(h.data.transactions, isEmpty);
+        expect(h.data.accounts.length, 1);
+        expect(await h.ctl.undoLastRestore(), isTrue);
+        expect(h.data.transactions.length, 1);
+      },
+    );
+  });
+
+  group('settings & formatting', () {
+    test('settings persist through the repository', () async {
+      final h = await boot();
+      h.ctl.setCurrency('MYR', 'RM');
+      h.ctl.togglePrivacyMode();
+      h.ctl.setThemeMode(AppThemeMode.dark);
+      await Future<void>.delayed(Duration.zero);
+      final saved = await h.repo.loadSettings();
+      expect(saved[SettingKeys.currency], 'MYR');
+      expect(saved[SettingKeys.privacyMode], 'true');
+      expect(saved[SettingKeys.themeMode], 'dark');
+      expect(h.data.themeMode, AppThemeMode.dark);
+    });
+
+    test(
+      'formatAmount: grouping, sign, symbol, privacy, zero-decimal currencies',
+      () async {
+        final h = await boot();
+        expect(h.ctl.formatAmount(1234567.891), '\$1,234,567.89');
+        expect(h.ctl.formatAmount(-5), '-\$5.00');
+        expect(h.ctl.formatAmount(0.004), '\$0.00');
+        expect(h.ctl.formatAmount(1234.5, showSymbol: false), '1,234.50');
+        h.ctl.setCurrency('JPY', '¥');
+        expect(h.ctl.formatAmount(1234567), '¥1,234,567');
+        h.ctl.togglePrivacyMode();
+        expect(h.ctl.formatAmount(5), '••••••');
+        expect(h.ctl.formatAmount(5, hideInPrivacy: false), '¥5');
+      },
+    );
+
+    test(
+      'currencyDecimals follows the currency (money fields use it)',
+      () async {
+        final h = await boot();
+        expect(h.ctl.currencyDecimals, 2);
+        h.ctl.setCurrency('JPY', '¥');
+        expect(h.ctl.currencyDecimals, 0);
+        h.ctl.setCurrency('MYR', 'RM');
+        expect(h.ctl.currencyDecimals, 2);
+      },
+    );
+
+    test('Money.formatGrouped edge cases', () {
+      expect(Money.formatGrouped(0), '0.00');
+      expect(Money.formatGrouped(999.999), '1,000.00');
+      expect(Money.formatGrouped(100), '100.00');
+      expect(Money.formatGrouped(1000), '1,000.00');
+      expect(Money.formatGrouped(12345, decimals: 0), '12,345');
+    });
+  });
+
+  group('derived values', () {
+    test('monthly totals, month sums and net worth', () async {
+      final h = await boot();
+      final now = DateTime.now();
+      await h.ctl.addTransactions([
+        TransactionItem(
+          id: 'i',
+          title: 'pay',
+          amount: 100,
+          type: TransactionType.income,
+          accountId: 'acc_cash',
+          categoryId: 'cat_salary',
+          date: now,
+        ),
+        TransactionItem(
+          id: 'e',
+          title: 'food',
+          amount: 30,
+          type: TransactionType.expense,
+          accountId: 'acc_cash',
+          categoryId: 'cat_food',
+          date: now,
+        ),
+      ]);
+      expect(h.ctl.totalIncomeThisMonth, 100.0);
+      expect(h.ctl.totalExpenseThisMonth, 30.0);
+      expect(h.ctl.netWorth, 70.0);
+      final last = h.ctl.monthlyTotals().last;
+      expect(last.income, 100.0);
+      expect(last.expense, 30.0);
+    });
+
+    test('frequent payees are case-insensitive and ranked', () async {
+      final h = await boot();
+      await h.ctl.addTransactions([tx('', 1)..toString()]);
+      await h.ctl.addTransactions([
+        TransactionItem(
+          id: '',
+          title: 'Coffee',
+          amount: 1,
+          type: TransactionType.expense,
+          accountId: 'acc_cash',
+          categoryId: 'cat_food',
+          date: DateTime(2026, 1, 1),
+        ),
+        TransactionItem(
+          id: '',
+          title: 'coffee',
+          amount: 1,
+          type: TransactionType.expense,
+          accountId: 'acc_cash',
+          categoryId: 'cat_food',
+          date: DateTime(2026, 1, 2),
+        ),
+      ]);
+      expect(h.ctl.frequentPayeeSuggestions.first.toLowerCase(), 'coffee');
+    });
+  });
+}

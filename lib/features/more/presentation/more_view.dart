@@ -1,0 +1,204 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/features/accounts/presentation/accounts_view.dart';
+import 'package:coinpath/features/categories/presentation/categories_view.dart';
+import 'package:coinpath/features/goals/presentation/goals_view.dart';
+import 'package:coinpath/features/subscriptions/presentation/subscriptions_view.dart';
+import 'package:coinpath/features/loans/presentation/loans_view.dart';
+import 'package:coinpath/features/bill_split/presentation/bill_splitter_view.dart';
+import 'package:coinpath/features/assets/presentation/assets_view.dart';
+import 'package:coinpath/features/tags/presentation/tags_view.dart';
+import 'package:coinpath/features/settings/presentation/settings_view.dart';
+import 'package:coinpath/core/utils/insets.dart';
+import 'package:coinpath/features/templates/presentation/templates_view.dart';
+import 'package:coinpath/app/state/app_controller.dart';
+import 'package:coinpath/core/widgets/app_card.dart';
+import 'package:coinpath/core/utils/navigation.dart';
+
+class MoreView extends ConsumerWidget {
+  const MoreView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watchApp();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('More Features')),
+      body: ListView(
+        padding: context.scrollPadding(),
+        children: [
+          _buildHubCard(
+            context,
+            items: [
+              _HubItem(
+                icon: Icons.account_balance,
+                color: Theme.of(context).colorScheme.primary,
+                title: 'Accounts',
+                subtitle: '${state.accounts.length} bank, cash & cards',
+                onTap: () => context.pushPage(const AccountsView()),
+              ),
+              _HubItem(
+                icon: Icons.category,
+                color: AppColors.secondary,
+                title: 'Categories',
+                subtitle: '${state.categories.length} custom categories',
+                onTap: () => context.pushPage(const CategoriesView()),
+              ),
+              _HubItem(
+                icon: Icons.flag,
+                color: Colors.amber[800]!,
+                title: 'Savings Goals',
+                subtitle: '${state.goals.length} target milestones',
+                onTap: () => context.pushPage(const GoalsView()),
+              ),
+              _HubItem(
+                icon: Icons.repeat,
+                color: Colors.indigo,
+                title: 'Subscriptions & Bills',
+                subtitle: '${state.subscriptions.length} recurring services',
+                onTap: () => context.pushPage(const SubscriptionsView()),
+              ),
+              _HubItem(
+                icon: Icons.flash_on,
+                color: Colors.orange[900]!,
+                title: 'Templates',
+                subtitle: _templateSubtitle(state),
+                onTap: () => context.pushPage(const TemplatesView()),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+
+          _buildHubCard(
+            context,
+            items: [
+              _HubItem(
+                icon: Icons.handshake,
+                color: Colors.teal[700]!,
+                title: 'Loans & Debts',
+                subtitle:
+                    '${state.loans.where((l) => !l.isSettled).length} active balances',
+                onTap: () => context.pushPage(const LoansView()),
+              ),
+              _HubItem(
+                icon: Icons.pie_chart,
+                color: Colors.deepOrange,
+                title: 'Bill Splitter',
+                subtitle: '${state.billSplits.length} group expenses',
+                onTap: () => context.pushPage(const BillSplitterView()),
+              ),
+              _HubItem(
+                icon: Icons.trending_up,
+                color: Colors.green[700]!,
+                title: 'Assets & Net Worth',
+                subtitle: '${state.assets.length} portfolio assets',
+                onTap: () => context.pushPage(const AssetsView()),
+              ),
+              _HubItem(
+                icon: Icons.label,
+                color: Colors.blueGrey,
+                title: 'Labels, People & Places',
+                subtitle:
+                    '${state.allTags.length} tags • ${state.allPeople.length} people',
+                onTap: () => context.pushPage(const TagsView()),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+
+          _buildHubCard(
+            context,
+            items: [
+              _HubItem(
+                icon: Icons.settings,
+                color: Colors.grey[700]!,
+                title: 'Settings',
+                onTap: () => context.pushPage(const SettingsView()),
+              ),
+            ],
+          ),
+          const SizedBox(height: 32),
+        ],
+      ),
+    );
+  }
+
+  String _templateSubtitle(AppController state) {
+    final total = state.templates.length;
+    if (total == 0) return 'Log repeat items in one tap';
+    final broken = state.templates
+        .where((t) => state.issuesFor(t).isNotEmpty)
+        .length;
+    return broken == 0
+        ? '$total quick-add shortcuts'
+        : '$total shortcuts • $broken need attention';
+  }
+
+  Widget _buildHubCard(BuildContext context, {required List<_HubItem> items}) {
+    final theme = Theme.of(context);
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: List.generate(items.length, (index) {
+          final item = items[index];
+          return Column(
+            children: [
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: item.color.withAlpha(30),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(item.icon, color: item.color, size: 22),
+                ),
+                title: Text(
+                  item.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                subtitle: item.subtitle == null
+                    ? null
+                    : Text(
+                        item.subtitle!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.textTheme.bodySmall?.color,
+                        ),
+                      ),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                onTap: item.onTap,
+              ),
+              if (index < items.length - 1)
+                const Divider(height: 1, indent: 64),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _HubItem {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  const _HubItem({
+    required this.icon,
+    required this.color,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+  });
+}

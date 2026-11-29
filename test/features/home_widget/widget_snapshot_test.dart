@@ -1,0 +1,203 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:coinpath/app/state/app_data.dart';
+import 'package:coinpath/features/accounts/domain/account.dart';
+import 'package:coinpath/features/budgets/domain/budget.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
+import 'package:coinpath/features/home_widget/domain/widget_snapshot.dart';
+import 'package:coinpath/features/subscriptions/domain/subscription.dart';
+import 'package:coinpath/features/templates/domain/transaction_template.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+
+Account _acct(String id, double balance, {bool excluded = false}) => Account(
+  id: id,
+  name: id,
+  type: AccountType.bank,
+  balance: balance,
+  colorValue: 0,
+  iconCode: 0,
+  isExcludedFromTotal: excluded,
+);
+
+Category _cat(String id) =>
+    Category(id: id, name: id, iconCode: 0, colorValue: 0);
+
+TransactionItem _tx(
+  String id,
+  double amount,
+  TransactionType type,
+  DateTime d,
+) => TransactionItem(
+  id: id,
+  title: id,
+  amount: amount,
+  type: type,
+  accountId: 'a1',
+  categoryId: 'c1',
+  date: d,
+);
+
+Budget _budget(
+  String id,
+  String name,
+  double limit, {
+  List<String> cats = const [],
+}) => Budget(
+  id: id,
+  name: name,
+  limitAmount: limit,
+  categoryIds: cats,
+  createdAt: DateTime(2026, 1, 1),
+  rolloverEnabled: false,
+);
+
+Subscription _sub(
+  String id,
+  String name,
+  double amount,
+  int day, {
+  bool active = true,
+}) => Subscription(
+  id: id,
+  name: name,
+  amount: amount,
+  cycle: BillingCycle.monthly,
+  billingDay: day,
+  categoryId: 'c1',
+  accountId: 'a1',
+  isActive: active,
+);
+
+void main() {
+  final now = DateTime(2026, 11, 18, 10);
+
+  AppData sample({bool privacy = false}) => AppData(
+    accounts: [_acct('a1', 1234.5), _acct('a2', -300, excluded: true)],
+    categories: [_cat('c1')],
+    currency: 'MYR',
+    currencySymbol: 'RM',
+    isPrivacyMode: privacy,
+    transactions: [
+      _tx('i', 2000, TransactionType.income, DateTime(2026, 11, 2)),
+      _tx('e1', 90, TransactionType.expense, DateTime(2026, 11, 3)),
+      _tx('e2', 10, TransactionType.expense, DateTime(2026, 10, 30)),
+    ],
+    budgets: [
+      _budget('b1', 'Food', 100),
+      _budget('b2', 'Fun', 1000),
+      _budget('b3', 'Tiny', 50, cats: ['zzz']),
+      _budget('b4', 'Extra', 50, cats: ['zzz']),
+    ],
+    subscriptions: [
+      _sub('s1', 'Netflix', 55, 20),
+      _sub('s2', 'Gym', 99, 19),
+      _sub('s3', 'Far', 9, 30),
+      _sub('s4', 'Off', 9, 18, active: false),
+    ],
+    templates: [
+      const TransactionTemplate(
+        id: 't0',
+        name: 'Broken',
+        title: 'x',
+        amount: 5,
+        type: TransactionType.expense,
+        accountId: 'gone',
+        categoryId: 'c1',
+      ),
+      const TransactionTemplate(
+        id: 't1',
+        name: 'Coffee',
+        title: 'Coffee',
+        amount: 5,
+        type: TransactionType.expense,
+        accountId: 'a1',
+        categoryId: 'c1',
+      ),
+    ],
+  );
+
+  Map<String, Object?> build(AppData d) =>
+      WidgetSnapshotBuilder.buildMap(d, now: now);
+
+  test(
+    'balance ignores accounts excluded from the total, formatted like the app',
+    () {
+      expect((build(sample())['balance'] as Map)['text'], 'RM1,234.50');
+    },
+  );
+
+  test('month totals count only the current month', () {
+    final month = build(sample())['month'] as Map;
+    expect(month['income'], 'RM2,000.00');
+    expect(month['expense'], 'RM90.00');
+    expect(month['key'], '2026-11');
+    expect(month['net'], '+RM1,910.00');
+    expect(month['netNegative'], isFalse);
+    expect(month['label'], 'Nov');
+  });
+
+  test('budgets: worst first, at most three, count kept', () {
+    final m = build(sample());
+    final b = (m['budgets'] as List).cast<Map>();
+    expect(b, hasLength(3));
+    expect(m['budgetCount'], 4);
+    expect(b.first['name'], 'Food');
+    expect(b.first['state'], 'near');
+    expect(b.first['pct'], 90);
+    expect(b.first['left'], 'RM10.00 left');
+    expect(
+      b.first['endEpochDay'],
+      WidgetSnapshotBuilder.epochDay(DateTime(2026, 12, 1)),
+    );
+  });
+
+  test('next bill: soonest active one inside the look-ahead window', () {
+    final bill = build(sample())['nextBill'] as Map;
+    expect(bill['name'], 'Gym');
+    expect(
+      bill['dueEpochDay'],
+      WidgetSnapshotBuilder.epochDay(DateTime(2026, 11, 19)),
+    );
+  });
+
+  test('template: first one that can really be logged', () {
+    expect((build(sample())['template'] as Map)['id'], 't1');
+  });
+
+  test('privacy mode never writes real amounts or the balance sign', () {
+    final map = build(sample(privacy: true));
+    final json = jsonEncode(map);
+    expect(json, isNot(contains('1,234')));
+    expect(json, isNot(contains('2,000')));
+    expect(json, isNot(contains('99.00')));
+    expect(json, contains(WidgetSnapshotBuilder.hiddenAmount));
+    expect((map['balance'] as Map)['negative'], isFalse);
+  });
+
+  test('zero-decimal currency and negative balance', () {
+    final map = build(
+      AppData(
+        accounts: [_acct('a', -1500.4)],
+        currency: 'JPY',
+        currencySymbol: '¥',
+      ),
+    );
+    expect((map['balance'] as Map)['text'], '-¥1,500');
+    expect((map['balance'] as Map)['negative'], isTrue);
+  });
+
+  test('carries the app theme setting so the widget can follow it', () {
+    expect(build(sample())['theme'], 'system');
+    expect(build(AppData(themeMode: AppThemeMode.dark))['theme'], 'dark');
+  });
+
+  test('empty data produces an empty but valid snapshot', () {
+    final map = build(AppData());
+    expect(map['v'], WidgetSnapshotBuilder.schemaVersion);
+    expect(map['budgets'] as List, isEmpty);
+    expect(map['nextBill'], isNull);
+    expect(map['template'], isNull);
+  });
+}

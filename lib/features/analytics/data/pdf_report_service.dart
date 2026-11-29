@@ -1,0 +1,359 @@
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show compute;
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:intl/intl.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/features/accounts/domain/account.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
+
+/// Plain data handed to the background isolate (closures cannot be sent).
+class _PdfRequest {
+  const _PdfRequest({
+    required this.transactions,
+    required this.accounts,
+    required this.categories,
+    required this.currencySymbol,
+    required this.currencyCode,
+    required this.startDate,
+    required this.endDate,
+  });
+
+  final List<TransactionItem> transactions;
+  final List<Account> accounts;
+  final List<Category> categories;
+  final String currencySymbol;
+  final String? currencyCode;
+  final DateTime? startDate;
+  final DateTime? endDate;
+}
+
+class PdfReportService {
+  /// Rows per table chunk. A MultiPage can only break *between* widgets, so one
+  /// giant table per report fails on long ledgers.
+  static const int _rowsPerChunk = 25;
+
+  static Future<Uint8List> generateFinancialReport({
+    required List<TransactionItem> transactions,
+    required List<Account> accounts,
+    required List<Category> categories,
+    required String currencySymbol,
+    String? currencyCode,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) {
+    // Building a multi-hundred-page PDF on the UI isolate froze the app.
+    return compute(
+      _buildReport,
+      _PdfRequest(
+        transactions: transactions,
+        accounts: accounts,
+        categories: categories,
+        currencySymbol: currencySymbol,
+        currencyCode: currencyCode,
+        startDate: startDate,
+        endDate: endDate,
+      ),
+    );
+  }
+
+  /// The built-in PDF font (Helvetica) only covers Latin-1; symbols such as
+  /// ₹ ₫ ₱ ₩ would render as empty boxes, so fall back to the ISO code.
+  static String _pdfSafeSymbol(String symbol, String? code) {
+    final latin1 = symbol.codeUnits.every((c) => c < 256);
+    if (latin1) return symbol;
+    return code != null ? '$code ' : '';
+  }
+
+  static Future<Uint8List> _buildReport(_PdfRequest r) async {
+    final transactions = r.transactions;
+    final accounts = r.accounts;
+    final categories = r.categories;
+    final startDate = r.startDate;
+    final endDate = r.endDate;
+    final currencySymbol = _pdfSafeSymbol(r.currencySymbol, r.currencyCode);
+    final pdf = pw.Document();
+
+    final Map<String, String> accountMap = {
+      for (var a in accounts) a.id: a.name,
+    };
+    final Map<String, String> categoryMap = {
+      for (var c in categories) c.id: c.name,
+    };
+
+    final filtered = (startDate == null || endDate == null)
+        ? transactions
+        : transactions.where((tx) {
+            final from = DateTime(
+              startDate.year,
+              startDate.month,
+              startDate.day,
+            );
+            final toExclusive = DateTime(
+              endDate.year,
+              endDate.month,
+              endDate.day + 1,
+            );
+            return !tx.date.isBefore(from) && tx.date.isBefore(toExclusive);
+          }).toList();
+
+    double totalIncome = 0;
+    double totalExpense = 0;
+    for (var tx in filtered) {
+      if (tx.type == TransactionType.income) totalIncome += tx.amount;
+      if (tx.type == TransactionType.expense) totalExpense += tx.amount;
+    }
+    final netCashFlow = totalIncome - totalExpense;
+
+    final dateFormat = DateFormat('MMM dd, yyyy');
+    final currencyFormat = NumberFormat('#,##0.00');
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        maxPages: 2000, // default is 20 -> TooManyPagesException for ~500+ transactions
+        margin: const pw.EdgeInsets.all(32),
+        header: (pw.Context context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        'Coinpath Financial Report',
+                        style: pw.TextStyle(
+                          fontSize: 22,
+                          fontWeight: pw.FontWeight.bold,
+                          color: PdfColor.fromHex('#00897B'),
+                        ),
+                      ),
+                      pw.SizedBox(height: 4),
+                      pw.Text(
+                        (startDate != null && endDate != null)
+                            ? '${dateFormat.format(startDate)} - ${dateFormat.format(endDate)}'
+                            : 'All-Time Financial Statement',
+                        style: const pw.TextStyle(
+                          fontSize: 12,
+                          color: PdfColors.grey700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  pw.Text(
+                    'Generated: ${dateFormat.format(DateTime.now())}',
+                    style: const pw.TextStyle(
+                      fontSize: 10,
+                      color: PdfColors.grey600,
+                    ),
+                  ),
+                ],
+              ),
+              pw.Divider(thickness: 1, color: PdfColors.grey300),
+              pw.SizedBox(height: 12),
+            ],
+          );
+        },
+        build: (pw.Context context) {
+          return [
+            // Summary Cards
+            pw.Row(
+              children: [
+                pw.Expanded(
+                  child: _buildSummaryBox(
+                    title: 'Total Income',
+                    value:
+                        '$currencySymbol${currencyFormat.format(totalIncome)}',
+                    color: PdfColor.fromHex('#2E7D32'),
+                  ),
+                ),
+                pw.SizedBox(width: 12),
+                pw.Expanded(
+                  child: _buildSummaryBox(
+                    title: 'Total Expense',
+                    value:
+                        '$currencySymbol${currencyFormat.format(totalExpense)}',
+                    color: PdfColor.fromHex('#C62828'),
+                  ),
+                ),
+                pw.SizedBox(width: 12),
+                pw.Expanded(
+                  child: _buildSummaryBox(
+                    title: 'Net Savings',
+                    value:
+                        '$currencySymbol${currencyFormat.format(netCashFlow)}',
+                    color: netCashFlow >= 0
+                        ? PdfColor.fromHex('#00897B')
+                        : PdfColor.fromHex('#C62828'),
+                  ),
+                ),
+              ],
+            ),
+            pw.SizedBox(height: 24),
+
+            // Accounts Breakdown
+            pw.Text(
+              'Account Balances',
+              style: const pw.TextStyle(
+                fontSize: 14,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+            pw.SizedBox(height: 8),
+            pw.Table(
+              border: pw.TableBorder.all(color: PdfColors.grey200, width: 0.5),
+              children: [
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey100),
+                  children: [
+                    _tableCell('Account Name', isHeader: true),
+                    _tableCell('Type', isHeader: true),
+                    _tableCell(
+                      'Current Balance',
+                      isHeader: true,
+                      alignRight: true,
+                    ),
+                  ],
+                ),
+                ...accounts.map(
+                  (acc) => pw.TableRow(
+                    children: [
+                      _tableCell(acc.name),
+                      _tableCell(acc.type.displayName),
+                      _tableCell(
+                        '$currencySymbol${currencyFormat.format(acc.balance)}',
+                        alignRight: true,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            pw.SizedBox(height: 24),
+
+            // Transactions Table
+            pw.Text(
+              'Transaction Ledger (${filtered.length} entries)',
+              style: const pw.TextStyle(
+                fontSize: 14,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+            pw.SizedBox(height: 8),
+            for (var start = 0; start < filtered.length; start += _rowsPerChunk)
+              pw.Table(
+                border: pw.TableBorder.all(
+                  color: PdfColors.grey200,
+                  width: 0.5,
+                ),
+                columnWidths: {
+                  0: const pw.FlexColumnWidth(2),
+                  1: const pw.FlexColumnWidth(3),
+                  2: const pw.FlexColumnWidth(2.5),
+                  3: const pw.FlexColumnWidth(2),
+                  4: const pw.FlexColumnWidth(2),
+                },
+                children: [
+                  if (start == 0)
+                    pw.TableRow(
+                      decoration: const pw.BoxDecoration(
+                        color: PdfColors.grey100,
+                      ),
+                      children: [
+                        _tableCell('Date', isHeader: true),
+                        _tableCell('Description', isHeader: true),
+                        _tableCell('Category', isHeader: true),
+                        _tableCell('Account', isHeader: true),
+                        _tableCell('Amount', isHeader: true, alignRight: true),
+                      ],
+                    ),
+                  ...filtered.skip(start).take(_rowsPerChunk).map((tx) {
+                    final isExpense = tx.type == TransactionType.expense;
+                    final isIncome = tx.type == TransactionType.income;
+                    final prefix = isExpense ? '-' : (isIncome ? '+' : '');
+                    final color = isExpense
+                        ? PdfColor.fromHex('#C62828')
+                        : (isIncome
+                              ? PdfColor.fromHex('#2E7D32')
+                              : PdfColors.blueGrey800);
+                    return pw.TableRow(
+                      children: [
+                        _tableCell(dateFormat.format(tx.date)),
+                        _tableCell(tx.title),
+                        _tableCell(categoryMap[tx.categoryId] ?? tx.categoryId),
+                        _tableCell(accountMap[tx.accountId] ?? tx.accountId),
+                        _tableCell(
+                          '$prefix$currencySymbol${currencyFormat.format(tx.amount)}',
+                          alignRight: true,
+                          textColor: color,
+                        ),
+                      ],
+                    );
+                  }),
+                ],
+              ),
+          ];
+        },
+      ),
+    );
+
+    return pdf.save();
+  }
+
+  static pw.Widget _buildSummaryBox({
+    required String title,
+    required String value,
+    required PdfColor color,
+  }) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+      decoration: pw.BoxDecoration(
+        color: PdfColors.grey50,
+        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(8)),
+        border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            title,
+            style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+          ),
+          pw.SizedBox(height: 6),
+          pw.Text(
+            value,
+            style: pw.TextStyle(
+              fontSize: 14,
+              fontWeight: pw.FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static pw.Widget _tableCell(
+    String text, {
+    bool isHeader = false,
+    bool alignRight = false,
+    PdfColor textColor = PdfColors.black,
+  }) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+      child: pw.Text(
+        text,
+        textAlign: alignRight ? pw.TextAlign.right : pw.TextAlign.left,
+        style: pw.TextStyle(
+          fontSize: isHeader ? 10 : 9,
+          fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
+          color: textColor,
+        ),
+      ),
+    );
+  }
+}

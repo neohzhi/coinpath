@@ -1,0 +1,177 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:home_widget/home_widget.dart';
+
+/// The three widgets Coinpath offers. `androidProvider` is the fully qualified
+/// class name of the Kotlin `AppWidgetProvider`; `iosKind` must equal the
+/// `kind` string of the matching WidgetKit widget.
+enum CoinpathWidget {
+  quickAdd(
+    title: 'Quick Add',
+    description: 'Add an expense, income or transfer in one tap',
+    androidProvider: 'com.coinpath.app.widget.QuickAddWidgetProvider',
+    iosKind: 'CoinpathQuickAdd',
+  ),
+  overview(
+    title: 'Overview',
+    description: 'Balance, this month and your next bill',
+    androidProvider: 'com.coinpath.app.widget.OverviewWidgetProvider',
+    iosKind: 'CoinpathOverview',
+  ),
+  budgets(
+    title: 'Budgets',
+    description: 'See which budgets need attention',
+    androidProvider: 'com.coinpath.app.widget.BudgetsWidgetProvider',
+    iosKind: 'CoinpathBudgets',
+  );
+
+  const CoinpathWidget({
+    required this.title,
+    required this.description,
+    required this.androidProvider,
+    required this.iosKind,
+  });
+
+  final String title;
+  final String description;
+  final String androidProvider;
+  final String iosKind;
+}
+
+/// What the app needs from the platform's home-screen widget system.
+abstract class HomeWidgetGateway {
+  /// One-time setup. Never throws.
+  Future<void> init();
+
+  /// Stores [snapshotJson] where the native widgets read it, then asks every
+  /// Coinpath widget to redraw. Never throws.
+  Future<void> publish(String snapshotJson);
+
+  /// Links opened by tapping a widget while the app is running.
+  Stream<Uri?> get clicks;
+
+  /// The link that cold-started the app, if it was started from a widget.
+  Future<Uri?> initialLaunchUri();
+
+  /// Whether the launcher can be asked to add a widget (Android 8+ launchers).
+  Future<bool> get canRequestPin;
+
+  /// Asks the launcher to add [widget]. `false` when it could not be asked.
+  Future<bool> requestPin(CoinpathWidget widget);
+}
+
+/// Default. Does nothing, so tests and platforms without widgets are unaffected.
+class NoopHomeWidgetGateway implements HomeWidgetGateway {
+  const NoopHomeWidgetGateway();
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<void> publish(String snapshotJson) async {}
+
+  @override
+  Stream<Uri?> get clicks => const Stream<Uri?>.empty();
+
+  @override
+  Future<Uri?> initialLaunchUri() async => null;
+
+  @override
+  Future<bool> get canRequestPin async => false;
+
+  @override
+  Future<bool> requestPin(CoinpathWidget widget) async => false;
+}
+
+/// Real implementation on top of the `home_widget` plugin (Android + iOS).
+///
+/// Every call is wrapped: a missing widget, an unsupported launcher or a
+/// platform hiccup must never crash the finance app, and widgets are a
+/// convenience, not a source of truth.
+class PluginHomeWidgetGateway implements HomeWidgetGateway {
+  const PluginHomeWidgetGateway();
+
+  /// Key the native side reads. Bump the suffix when the JSON shape changes.
+  static const String snapshotKey = 'coinpath_widget_snapshot_v1';
+
+  /// iOS App Group shared by the app and the widget extension. Create the same
+  /// group in Xcode for BOTH targets (see ios_widget_extension/README.md).
+  static const String appGroupId = 'group.com.coinpath.app';
+
+  static bool get _supported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  @override
+  Future<void> init() async {
+    if (!_supported) return;
+    try {
+      await HomeWidget.setAppGroupId(appGroupId);
+    } catch (e, st) {
+      debugPrint('HomeWidget init failed: $e\n$st');
+    }
+  }
+
+  @override
+  Future<void> publish(String snapshotJson) async {
+    if (!_supported) return;
+    try {
+      await HomeWidget.saveWidgetData<String>(snapshotKey, snapshotJson);
+      for (final w in CoinpathWidget.values) {
+        await HomeWidget.updateWidget(
+          qualifiedAndroidName: w.androidProvider,
+          iOSName: w.iosKind,
+        );
+      }
+    } catch (e, st) {
+      debugPrint('HomeWidget publish failed: $e\n$st');
+    }
+  }
+
+  @override
+  Stream<Uri?> get clicks {
+    if (!_supported) return const Stream<Uri?>.empty();
+    // A stream error (e.g. no native handler) must not become an unhandled
+    // exception: drop it.
+    return HomeWidget.widgetClicked.handleError((Object e) {
+      debugPrint('HomeWidget click stream error: $e');
+    });
+  }
+
+  @override
+  Future<Uri?> initialLaunchUri() async {
+    if (!_supported) return null;
+    try {
+      return await HomeWidget.initiallyLaunchedFromHomeWidget();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> get canRequestPin async {
+    if (!_supported || defaultTargetPlatform != TargetPlatform.android) {
+      return false;
+    }
+    try {
+      return (await HomeWidget.isRequestPinWidgetSupported()) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> requestPin(CoinpathWidget widget) async {
+    if (!await canRequestPin) return false;
+    try {
+      await HomeWidget.requestPinWidget(
+        qualifiedAndroidName: widget.androidProvider,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+}

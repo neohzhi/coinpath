@@ -1,0 +1,1145 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:coinpath/app/state/app_bootstrap.dart';
+import 'package:coinpath/app/state/app_data.dart';
+import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/state/monthly_totals.dart';
+import 'package:coinpath/app/state/restore_preview.dart';
+import 'package:coinpath/app/state/saved_order.dart';
+import 'package:coinpath/core/utils/money.dart';
+import 'package:coinpath/data/backup_codec.dart';
+import 'package:coinpath/data/ledger_repository.dart';
+import 'package:coinpath/data/seed_data.dart';
+import 'package:coinpath/features/accounts/domain/account.dart';
+import 'package:coinpath/features/assets/domain/asset_item.dart';
+import 'package:coinpath/features/bill_split/domain/bill_split.dart';
+import 'package:coinpath/features/budgets/domain/budget.dart';
+import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
+import 'package:coinpath/features/goals/domain/goal.dart';
+import 'package:coinpath/features/loans/domain/loan.dart';
+import 'package:coinpath/features/subscriptions/domain/subscription.dart';
+import 'package:coinpath/features/transactions/domain/balance_effects.dart';
+import 'package:coinpath/features/templates/domain/template_rules.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/features/templates/domain/transaction_template.dart';
+
+/// App state + commands. `state` is an immutable [AppData]; every command
+/// builds a new one (so Riverpod notifies and `select` works), then persists
+/// the *targeted* change through the [LedgerRepository].
+///
+/// The read helpers (`accounts`, `totalBalance`, `formatAmount`, ...) simply
+/// read `state`, which keeps the public API identical to the old provider.
+class AppController extends Notifier<AppData> {
+  late final LedgerRepository _repo = ref.read(ledgerRepositoryProvider);
+  late final String Function() _newId = ref.read(idGeneratorProvider);
+
+  Object? lastPersistError;
+
+  @override
+  AppData build() => ref.read(initialAppDataProvider);
+
+  // ------------------------------------------------------------ read access
+
+  List<Account> get accounts => state.accounts;
+  List<Category> get categories => state.categories;
+  List<TransactionItem> get transactions => state.transactions;
+  List<Budget> get budgets => state.budgets;
+  List<SavingsGoal> get goals => state.goals;
+  List<Subscription> get subscriptions => state.subscriptions;
+  List<LoanItem> get loans => state.loans;
+  List<BillSplit> get billSplits => state.billSplits;
+  List<AssetItem> get assets => state.assets;
+  List<TransactionTemplate> get templates => state.templates;
+
+  String get currency => state.currency;
+  String get currencySymbol => state.currencySymbol;
+  bool get isPrivacyMode => state.isPrivacyMode;
+  AppThemeMode get themeMode => state.themeMode;
+  bool get canUndoRestore => state.hasUndoSnapshot;
+  List<String> get startupWarnings => state.startupWarnings;
+
+  // ------------------------------------------------------------ persistence
+
+  Future<void> _writeChain = Future.value();
+
+  /// Counts failed writes. A caller that must KNOW its write landed compares
+  /// this before and after (the UI otherwise never sees a swallowed error).
+  int _persistFailures = 0;
+
+  /// Runs [op] after every write queued so far, and holds back writes queued
+  /// meanwhile, so a restore can never interleave with ordinary edits. Unlike
+  /// [_persist], errors are delivered to the caller.
+  Future<T> _exclusive<T>(Future<T> Function() op) {
+    final done = Completer<T>();
+    _writeChain = _writeChain.then((_) async {
+      try {
+        done.complete(await op());
+      } catch (e, st) {
+        done.completeError(e, st);
+      }
+    });
+    return done.future;
+  }
+
+  /// Runs [op] after earlier writes (serial queue). If it fails, memory is
+  /// re-synced from the database so the UI never shows unsaved data.
+  Future<void> _persist(Future<void> Function() op) {
+    _writeChain = _writeChain.then((_) => op()).catchError((
+      Object e,
+      StackTrace st,
+    ) async {
+      lastPersistError = e;
+      _persistFailures++;
+      developer.log(
+        'Coinpath: write failed, re-syncing from disk: $e',
+        name: 'coinpath',
+      );
+      try {
+        state = await AppBootstrap.load(_repo);
+      } catch (_) {}
+    });
+    return _writeChain;
+  }
+
+  Future<void> _setting(String key, String value) {
+    _writeChain = _writeChain
+        .then((_) => _repo.setSetting(key, value))
+        .catchError((Object e, StackTrace st) {
+          lastPersistError = e;
+        });
+    return _writeChain;
+  }
+
+  // --------------------------------------------------------------- settings
+
+  void togglePrivacyMode() {
+    final next = !state.isPrivacyMode;
+    state = state.copyWith(isPrivacyMode: next);
+    _setting(SettingKeys.privacyMode, '$next');
+  }
+
+  void setCurrency(String code, String symbol) {
+    state = state.copyWith(currency: code, currencySymbol: symbol);
+    _setting(SettingKeys.currency, code);
+    _setting(SettingKeys.currencySymbol, symbol);
+  }
+
+  void setThemeMode(AppThemeMode mode) {
+    state = state.copyWith(themeMode: mode);
+    _setting(SettingKeys.themeMode, mode.name);
+  }
+
+  // ----------------------------------------------------------- calculations
+
+  double get totalBalance => Money.round2(
+    state.accounts
+        .where((a) => !a.isExcludedFromTotal)
+        .fold(0.0, (s, a) => s + a.balance),
+  );
+
+  double _monthSum(TransactionType type) {
+    final now = DateTime.now();
+    return Money.round2(
+      state.transactions
+          .where(
+            (t) =>
+                t.type == type &&
+                t.date.year == now.year &&
+                t.date.month == now.month,
+          )
+          .fold(0.0, (s, t) => s + t.amount),
+    );
+  }
+
+  double get totalIncomeThisMonth => _monthSum(TransactionType.income);
+  double get totalExpenseThisMonth => _monthSum(TransactionType.expense);
+
+  double get totalAssetsValue =>
+      Money.round2(state.assets.fold(0.0, (s, a) => s + a.value));
+
+  double get totalReceivableLoans => Money.round2(
+    state.loans
+        .where((l) => l.type == LoanType.lent && !l.isSettled)
+        .fold(0.0, (s, l) => s + l.remainingAmount),
+  );
+
+  double get totalPayableLoans => Money.round2(
+    state.loans
+        .where((l) => l.type == LoanType.borrowed && !l.isSettled)
+        .fold(0.0, (s, l) => s + l.remainingAmount),
+  );
+
+  double get netWorth => Money.round2(
+    totalBalance + totalAssetsValue + totalReceivableLoans - totalPayableLoans,
+  );
+
+  double get monthlySubscriptionCost =>
+      Money.round2(state.subscriptions.fold(0.0, (s, x) => s + x.monthlyCost));
+
+  BudgetStatus budgetStatus(Budget budget) =>
+      BudgetCalculator.status(budget, state.transactions);
+
+  /// Income and expense totals for the last [months] calendar months, oldest first.
+  List<MonthlyTotals> monthlyTotals({int months = 6, DateTime? now}) {
+    final today = now ?? DateTime.now();
+    final result = <MonthlyTotals>[];
+    for (var i = months - 1; i >= 0; i--) {
+      result.add(MonthlyTotals(DateTime(today.year, today.month - i, 1), 0, 0));
+    }
+    final index = {
+      for (var i = 0; i < result.length; i++)
+        result[i].month.year * 12 + result[i].month.month: i,
+    };
+    for (final t in state.transactions) {
+      final slot = index[t.date.year * 12 + t.date.month];
+      if (slot == null) continue;
+      if (t.type == TransactionType.income) {
+        result[slot] = result[slot].add(income: t.amount);
+      } else if (t.type == TransactionType.expense) {
+        result[slot] = result[slot].add(expense: t.amount);
+      }
+    }
+    return result;
+  }
+
+  List<String> get frequentPayeeSuggestions {
+    final counts = <String, int>{};
+    final display = <String, String>{};
+    for (final tx in state.transactions) {
+      final name = tx.title.trim();
+      if (name.isEmpty) continue;
+      final key = name.toLowerCase();
+      counts[key] = (counts[key] ?? 0) + 1;
+      display.putIfAbsent(key, () => name);
+    }
+    final sorted = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return sorted.take(8).map((e) => display[e.key]!).toList();
+  }
+
+  List<String> get allTags {
+    final set = <String>{};
+    for (final tx in state.transactions) {
+      set.addAll(tx.tags);
+    }
+    return set.toList()..sort();
+  }
+
+  List<String> get allPeople => _distinct((t) => t.person);
+  List<String> get allPlaces => _distinct((t) => t.place);
+
+  List<String> _distinct(String? Function(TransactionItem) pick) {
+    final set = <String>{};
+    for (final tx in state.transactions) {
+      final v = pick(tx)?.trim();
+      if (v != null && v.isNotEmpty) set.add(v);
+    }
+    return set.toList()..sort();
+  }
+
+  Map<String, int> get tagCounts {
+    final m = <String, int>{};
+    for (final t in state.transactions) {
+      for (final tag in t.tags) {
+        m[tag] = (m[tag] ?? 0) + 1;
+      }
+    }
+    return m;
+  }
+
+  Map<String, int> get personCounts => _countBy((t) => t.person?.trim());
+  Map<String, int> get placeCounts => _countBy((t) => t.place?.trim());
+
+  Map<String, int> _countBy(String? Function(TransactionItem) pick) {
+    final m = <String, int>{};
+    for (final t in state.transactions) {
+      final v = pick(t);
+      if (v != null && v.isNotEmpty) m[v] = (m[v] ?? 0) + 1;
+    }
+    return m;
+  }
+
+  // ------------------------------------------------------------- formatting
+
+  static const Set<String> _zeroDecimalCurrencies = {
+    'JPY',
+    'KRW',
+    'VND',
+    'IDR',
+    'CLP',
+  };
+
+  /// Digits after the decimal point for the current currency (0 for JPY, KRW, VND, IDR, CLP).
+  int get currencyDecimals => decimalsFor(state.currency);
+
+  /// Same rule without needing the controller (used by the home-screen widget
+  /// snapshot so it formats money exactly like the app).
+  static int decimalsFor(String currency) =>
+      _zeroDecimalCurrencies.contains(currency) ? 0 : 2;
+
+  String formatAmount(
+    double amount, {
+    bool hideInPrivacy = true,
+    bool showSymbol = true,
+  }) {
+    if (hideInPrivacy && state.isPrivacyMode) return '••••••';
+    final decimals = currencyDecimals;
+    final body = Money.formatGrouped(amount, decimals: decimals);
+    final sign = amount < 0 && amount.abs() >= 0.005 ? '-' : '';
+    return showSymbol ? '$sign${state.currencySymbol}$body' : '$sign$body';
+  }
+
+  // ---------------------------------------------------------------- lookups
+
+  Account? getAccountById(String id) {
+    for (final a in state.accounts) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  Category? getCategoryById(String id) {
+    for (final c in state.categories) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+
+  // ----------------------------------------------------------- transactions
+
+  /// Same balance effect the database applies (shared pure function), so memory
+  /// and disk cannot disagree.
+  List<Account> _withDeltas(List<Account> accounts, Map<String, int> deltas) {
+    if (deltas.isEmpty) return accounts;
+    return [
+      for (final a in accounts)
+        deltas.containsKey(a.id)
+            ? a.copyWith(
+                balance: Money.fromMinor(
+                  Money.toMinor(a.balance) + deltas[a.id]!,
+                ),
+              )
+            : a,
+    ];
+  }
+
+  List<TransactionItem> _sorted(List<TransactionItem> list) =>
+      list..sort((a, b) => b.date.compareTo(a.date));
+
+  Future<void> addTransaction(TransactionItem item) => addTransactions([item]);
+
+  /// Adds many transactions in ONE database transaction.
+  Future<void> addTransactions(List<TransactionItem> items) {
+    if (items.isEmpty) return Future.value();
+    final stamped = [
+      for (final i in items) i.id.isEmpty ? i.copyWith(id: _newId()) : i,
+    ];
+    state = state.copyWith(
+      transactions: _sorted([...state.transactions, ...stamped]),
+      accounts: _withDeltas(
+        state.accounts,
+        combineDeltas(stamped.map(balanceDeltasMinor)),
+      ),
+    );
+    return _persist(() => _repo.insertTransactions(stamped));
+  }
+
+  /// Adds imported transactions and reports honestly whether they reached the
+  /// database. [ImportOutcome.ids] lets the caller offer "Undo" via
+  /// [removeTransactions].
+  Future<ImportOutcome> importTransactions(List<TransactionItem> items) async {
+    if (items.isEmpty) return const ImportOutcome(ids: [], saved: true);
+    final stamped = [
+      for (final i in items) i.id.isEmpty ? i.copyWith(id: _newId()) : i,
+    ];
+    final failuresBefore = _persistFailures;
+    state = state.copyWith(
+      transactions: _sorted([...state.transactions, ...stamped]),
+      accounts: _withDeltas(
+        state.accounts,
+        combineDeltas(stamped.map(balanceDeltasMinor)),
+      ),
+    );
+    await _persist(() => _repo.insertTransactions(stamped));
+    return ImportOutcome(
+      ids: [for (final t in stamped) t.id],
+      saved: _persistFailures == failuresBefore,
+    );
+  }
+
+  /// Removes many transactions at once (undo of an import), reversing their balance effects.
+  Future<void> removeTransactions(Iterable<String> ids) {
+    final wanted = ids.toSet();
+    final old = state.transactions.where((t) => wanted.contains(t.id)).toList();
+    if (old.isEmpty) return Future.value();
+    state = state.copyWith(
+      transactions: state.transactions
+          .where((t) => !wanted.contains(t.id))
+          .toList(),
+      accounts: _withDeltas(
+        state.accounts,
+        combineDeltas(old.map((t) => balanceDeltasMinor(t, reverse: true))),
+      ),
+    );
+    return _persist(() async {
+      for (final t in old) {
+        await _repo.removeTransaction(t);
+      }
+    });
+  }
+
+  Future<void> updateTransaction(TransactionItem item) {
+    final index = state.transactions.indexWhere((t) => t.id == item.id);
+    if (index == -1) return Future.value();
+    final previous = state.transactions[index];
+    final list = List.of(state.transactions)..[index] = item;
+    state = state.copyWith(
+      transactions: _sorted(list),
+      accounts: _withDeltas(
+        state.accounts,
+        combineDeltas([
+          balanceDeltasMinor(previous, reverse: true),
+          balanceDeltasMinor(item),
+        ]),
+      ),
+    );
+    return _persist(() => _repo.replaceTransaction(previous, item));
+  }
+
+  Future<void> deleteTransaction(String id) {
+    final index = state.transactions.indexWhere((t) => t.id == id);
+    if (index == -1) return Future.value();
+    final old = state.transactions[index];
+    state = state.copyWith(
+      transactions: [...state.transactions]..removeAt(index),
+      accounts: _withDeltas(
+        state.accounts,
+        balanceDeltasMinor(old, reverse: true),
+      ),
+    );
+    return _persist(() => _repo.removeTransaction(old));
+  }
+
+  // --------------------------------------------------------------- ordering
+
+  /// [items] with the element at [oldIndex] moved to [newIndex], or `null` if
+  /// nothing changes. [newIndex] is the item's FINAL position, which is what
+  /// `ReorderableListView.onReorderItem` passes (the older `onReorder` passed the
+  /// position before the dragged item was removed and needed a -1 adjustment).
+  static List<T>? _moved<T>(List<T> items, int oldIndex, int newIndex) {
+    if (oldIndex < 0 || oldIndex >= items.length) return null;
+    final target = newIndex.clamp(0, items.length - 1);
+    if (target == oldIndex) return null;
+    final list = [...items];
+    list.insert(target, list.removeAt(oldIndex));
+    return list;
+  }
+
+  // --------------------------------------------------------------- accounts
+
+  /// Adds an account at the end, or at [index] (used by "Undo delete" to put it back where it was).
+  Future<void> addAccount(Account account, {int? index}) {
+    final a = account.id.isEmpty ? account.copyWith(id: _newId()) : account;
+    final list = [...state.accounts]
+      ..insert(
+        (index ?? state.accounts.length).clamp(0, state.accounts.length),
+        a,
+      );
+    state = state.copyWith(accounts: list);
+    final saved = _persist(() => _repo.upsertAccount(a));
+    return index == null ? saved : _saveAccountOrder(list);
+  }
+
+  /// Moves an account to [newIndex], its FINAL position in the list.
+  Future<void> reorderAccounts(int oldIndex, int newIndex) {
+    final list = _moved(state.accounts, oldIndex, newIndex);
+    if (list == null) return Future.value();
+    state = state.copyWith(accounts: list);
+    return _saveAccountOrder(list);
+  }
+
+  Future<void> _saveAccountOrder(List<Account> list) => _setting(
+    SettingKeys.accountOrder,
+    SavedOrder.encode(list.map((a) => a.id)),
+  );
+
+  Future<void> updateAccount(Account account) {
+    final i = state.accounts.indexWhere((a) => a.id == account.id);
+    if (i == -1) return Future.value();
+    state = state.copyWith(accounts: [...state.accounts]..[i] = account);
+    return _persist(() => _repo.upsertAccount(account));
+  }
+
+  /// Returns `null` on success or a message explaining why it was refused.
+  Future<String?> deleteAccount(String id) async {
+    if (state.accounts.length <= 1) return 'At least one account is required.';
+    final txCount = state.transactions
+        .where((t) => t.accountId == id || t.toAccountId == id)
+        .length;
+    final subCount = state.subscriptions.where((s) => s.accountId == id).length;
+    final tmplCount = state.templates.where((t) => t.accountId == id).length;
+    if (txCount + subCount + tmplCount > 0) {
+      final parts = [
+        if (txCount > 0) '$txCount transaction(s)',
+        if (subCount > 0) '$subCount subscription(s)',
+        if (tmplCount > 0) '$tmplCount template(s)',
+      ];
+      return 'This account is still used by ${parts.join(', ')}. Move or delete those first.';
+    }
+    state = state.copyWith(
+      accounts: state.accounts.where((a) => a.id != id).toList(),
+    );
+    await _persist(() => _repo.deleteAccount(id));
+    return null;
+  }
+
+  // ------------------------------------------------------------ categories
+
+  Future<void> addCategory(Category category) {
+    final c = category.id.isEmpty ? category.copyWith(id: _newId()) : category;
+    state = state.copyWith(categories: [...state.categories, c]);
+    return _persist(() => _repo.upsertCategory(c));
+  }
+
+  /// Moves a category within its own group (expense or income) to [newIndex], its
+  /// FINAL position in that group. The other group's order is left as it is.
+  Future<void> reorderCategories({
+    required bool isIncome,
+    required int oldIndex,
+    required int newIndex,
+  }) {
+    final group = state.categories
+        .where((c) => c.isIncome == isIncome)
+        .toList();
+    final movedGroup = _moved(group, oldIndex, newIndex);
+    if (movedGroup == null) return Future.value();
+
+    var next = 0;
+    final list = [
+      for (final c in state.categories)
+        c.isIncome == isIncome ? movedGroup[next++] : c,
+    ];
+    state = state.copyWith(categories: list);
+    return _setting(
+      SettingKeys.categoryOrder,
+      SavedOrder.encode(list.map((c) => c.id)),
+    );
+  }
+
+  Future<void> updateCategory(Category category) {
+    final i = state.categories.indexWhere((c) => c.id == category.id);
+    if (i == -1) return Future.value();
+    state = state.copyWith(categories: [...state.categories]..[i] = category);
+    return _persist(() => _repo.upsertCategory(category));
+  }
+
+  /// Deletes a category, moving everything that used it to "Other" /
+  /// "Other Income". Returns an error message if refused.
+  Future<String?> deleteCategory(String id) async {
+    final cat = getCategoryById(id);
+    if (cat == null) return null;
+    if (id == SeedData.otherExpenseId || id == SeedData.otherIncomeId) {
+      return 'This is the catch-all category and cannot be deleted.';
+    }
+    final fallbackId = cat.isIncome
+        ? SeedData.otherIncomeId
+        : SeedData.otherExpenseId;
+    Category? created;
+    var categories = [...state.categories];
+    if (getCategoryById(fallbackId) == null) {
+      created = cat.isIncome ? SeedData.otherIncome() : SeedData.otherExpense();
+      categories.add(created);
+    }
+    categories.removeWhere((c) => c.id == id);
+
+    state = state.copyWith(
+      categories: categories,
+      transactions: [
+        for (final t in state.transactions)
+          t.categoryId == id ? t.copyWith(categoryId: fallbackId) : t,
+      ],
+      subscriptions: [
+        for (final s in state.subscriptions)
+          s.categoryId == id ? s.copyWith(categoryId: fallbackId) : s,
+      ],
+      templates: [
+        for (final t in state.templates)
+          t.categoryId == id ? t.copyWith(categoryId: fallbackId) : t,
+      ],
+      budgets: [
+        for (final b in state.budgets)
+          b.categoryIds.contains(id)
+              ? b.copyWith(
+                  categoryIds: b.categoryIds
+                      .map((c) => c == id ? fallbackId : c)
+                      .toSet()
+                      .toList(),
+                )
+              : b,
+      ],
+    );
+    await _persist(
+      () => _repo.mergeCategory(
+        fromId: id,
+        intoId: fallbackId,
+        ensureTarget: created,
+      ),
+    );
+    return null;
+  }
+
+  // --------------------------------------------------------------- budgets
+
+  /// Adds a budget at the end, or at [index] (used by "Undo delete" to put it back where it was).
+  Future<void> addBudget(Budget budget, {int? index}) {
+    final b = budget.id.isEmpty ? budget.copyWith(id: _newId()) : budget;
+    final list = [...state.budgets]
+      ..insert(
+        (index ?? state.budgets.length).clamp(0, state.budgets.length),
+        b,
+      );
+    state = state.copyWith(budgets: list);
+    final saved = _persist(() => _repo.upsertBudget(b));
+    return index == null ? saved : _saveBudgetOrder(list);
+  }
+
+  /// Moves a budget to [newIndex], its FINAL position in the list.
+  Future<void> reorderBudgets(int oldIndex, int newIndex) {
+    final list = _moved(state.budgets, oldIndex, newIndex);
+    if (list == null) return Future.value();
+    state = state.copyWith(budgets: list);
+    return _saveBudgetOrder(list);
+  }
+
+  Future<void> _saveBudgetOrder(List<Budget> list) => _setting(
+    SettingKeys.budgetOrder,
+    SavedOrder.encode(list.map((b) => b.id)),
+  );
+
+  Future<void> updateBudget(Budget budget) {
+    final i = state.budgets.indexWhere((b) => b.id == budget.id);
+    if (i == -1) return Future.value();
+    state = state.copyWith(budgets: [...state.budgets]..[i] = budget);
+    return _persist(() => _repo.upsertBudget(budget));
+  }
+
+  Future<void> deleteBudget(String id) {
+    state = state.copyWith(
+      budgets: state.budgets.where((b) => b.id != id).toList(),
+    );
+    return _persist(() => _repo.deleteBudget(id));
+  }
+
+  // ----------------------------------------------------------------- goals
+
+  Future<void> addGoal(SavingsGoal goal) {
+    final g = goal.id.isEmpty ? goal.copyWith(id: _newId()) : goal;
+    state = state.copyWith(goals: [...state.goals, g]);
+    return _persist(() => _repo.upsertDoc(DocKind.goals, g.id, g.toJson()));
+  }
+
+  /// Moves a goal to [newIndex], its FINAL position in the list (top = highest priority).
+  Future<void> reorderGoals(int oldIndex, int newIndex) {
+    final list = _moved(state.goals, oldIndex, newIndex);
+    if (list == null) return Future.value();
+    state = state.copyWith(goals: list);
+    return _setting(
+      SettingKeys.goalOrder,
+      SavedOrder.encode(list.map((g) => g.id)),
+    );
+  }
+
+  Future<void> updateGoal(SavingsGoal goal) {
+    final i = state.goals.indexWhere((g) => g.id == goal.id);
+    if (i == -1) return Future.value();
+    state = state.copyWith(goals: [...state.goals]..[i] = goal);
+    return _persist(
+      () => _repo.upsertDoc(DocKind.goals, goal.id, goal.toJson()),
+    );
+  }
+
+  Future<void> addGoalContribution(String goalId, double amount, String note) {
+    final i = state.goals.indexWhere((g) => g.id == goalId);
+    if (i == -1 || amount <= 0) return Future.value();
+    final goal = state.goals[i];
+    final contribution = GoalContribution(
+      id: _newId(),
+      amount: Money.round2(amount),
+      date: DateTime.now(),
+      note: note,
+    );
+    final updated = goal.copyWith(
+      currentAmount: Money.round2(goal.currentAmount + amount),
+      contributions: [contribution, ...goal.contributions],
+    );
+    state = state.copyWith(goals: [...state.goals]..[i] = updated);
+    return _persist(
+      () => _repo.upsertDoc(DocKind.goals, updated.id, updated.toJson()),
+    );
+  }
+
+  // --------------------------------------------------------- subscriptions
+
+  Future<void> addSubscription(Subscription sub) {
+    final s = sub.id.isEmpty ? sub.copyWith(id: _newId()) : sub;
+    state = state.copyWith(subscriptions: [...state.subscriptions, s]);
+    return _persist(
+      () => _repo.upsertDoc(DocKind.subscriptions, s.id, s.toJson()),
+    );
+  }
+
+  Future<void> updateSubscription(Subscription sub) {
+    final i = state.subscriptions.indexWhere((s) => s.id == sub.id);
+    if (i == -1) return Future.value();
+    state = state.copyWith(subscriptions: [...state.subscriptions]..[i] = sub);
+    return _persist(
+      () => _repo.upsertDoc(DocKind.subscriptions, sub.id, sub.toJson()),
+    );
+  }
+
+  Future<void> toggleSubscription(String id) {
+    final i = state.subscriptions.indexWhere((s) => s.id == id);
+    if (i == -1) return Future.value();
+    final updated = state.subscriptions[i].copyWith(
+      isActive: !state.subscriptions[i].isActive,
+    );
+    state = state.copyWith(
+      subscriptions: [...state.subscriptions]..[i] = updated,
+    );
+    return _persist(
+      () => _repo.upsertDoc(DocKind.subscriptions, id, updated.toJson()),
+    );
+  }
+
+  Future<void> deleteSubscription(String id) {
+    state = state.copyWith(
+      subscriptions: state.subscriptions.where((s) => s.id != id).toList(),
+    );
+    return _persist(() => _repo.deleteDoc(DocKind.subscriptions, id));
+  }
+
+  /// Records a subscription's charge as an expense (flagged recurring).
+  Future<void> logSubscriptionPayment(Subscription sub) {
+    final accountId = getAccountById(sub.accountId) != null
+        ? sub.accountId
+        : state.accounts.first.id;
+    return addTransaction(
+      TransactionItem(
+        id: '',
+        title: sub.name,
+        amount: sub.amount,
+        type: TransactionType.expense,
+        accountId: accountId,
+        categoryId: sub.categoryId,
+        date: DateTime.now(),
+        isRecurring: true,
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------------- loans
+
+  Future<void> addLoan(LoanItem loan) {
+    final l = loan.id.isEmpty ? loan.copyWith(id: _newId()) : loan;
+    state = state.copyWith(loans: [...state.loans, l]);
+    return _persist(() => _repo.upsertDoc(DocKind.loans, l.id, l.toJson()));
+  }
+
+  Future<void> recordLoanPayment(
+    String loanId,
+    double paymentAmount,
+    String note,
+  ) {
+    final i = state.loans.indexWhere((l) => l.id == loanId);
+    if (i == -1) return Future.value();
+    final loan = state.loans[i];
+    final applied = paymentAmount > loan.remainingAmount
+        ? loan.remainingAmount
+        : paymentAmount;
+    if (applied <= 0) return Future.value();
+    final remaining = Money.round2(loan.remainingAmount - applied);
+    final updated = loan.copyWith(
+      remainingAmount: remaining,
+      isSettled: remaining <= 0,
+      payments: [
+        LoanPayment(
+          id: _newId(),
+          amount: Money.round2(applied),
+          date: DateTime.now(),
+          notes: note,
+        ),
+        ...loan.payments,
+      ],
+    );
+    state = state.copyWith(loans: [...state.loans]..[i] = updated);
+    return _persist(
+      () => _repo.upsertDoc(DocKind.loans, loanId, updated.toJson()),
+    );
+  }
+
+  Future<void> deleteLoan(String id) {
+    state = state.copyWith(
+      loans: state.loans.where((l) => l.id != id).toList(),
+    );
+    return _persist(() => _repo.deleteDoc(DocKind.loans, id));
+  }
+
+  // ------------------------------------------------------------ bill splits
+
+  Future<void> addBillSplit(BillSplit split) {
+    final s = split.id.isEmpty ? split.copyWith(id: _newId()) : split;
+    state = state.copyWith(billSplits: [s, ...state.billSplits]);
+    return _persist(
+      () => _repo.upsertDoc(DocKind.billSplits, s.id, s.toJson()),
+    );
+  }
+
+  Future<void> toggleParticipantPaid(String splitId, String participantId) {
+    final i = state.billSplits.indexWhere((s) => s.id == splitId);
+    if (i == -1) return Future.value();
+    final split = state.billSplits[i];
+    final participants = split.participants
+        .map((p) => p.id == participantId ? p.copyWith(hasPaid: !p.hasPaid) : p)
+        .toList();
+    final updated = split.copyWith(
+      participants: participants,
+      isSettled:
+          participants.isNotEmpty && participants.every((p) => p.hasPaid),
+    );
+    state = state.copyWith(billSplits: [...state.billSplits]..[i] = updated);
+    return _persist(
+      () => _repo.upsertDoc(DocKind.billSplits, splitId, updated.toJson()),
+    );
+  }
+
+  Future<void> deleteBillSplit(String id) {
+    state = state.copyWith(
+      billSplits: state.billSplits.where((s) => s.id != id).toList(),
+    );
+    return _persist(() => _repo.deleteDoc(DocKind.billSplits, id));
+  }
+
+  // ---------------------------------------------------------------- assets
+
+  Future<void> addAsset(AssetItem asset) {
+    final a = asset.id.isEmpty ? asset.copyWith(id: _newId()) : asset;
+    state = state.copyWith(assets: [...state.assets, a]);
+    return _persist(() => _repo.upsertDoc(DocKind.assets, a.id, a.toJson()));
+  }
+
+  Future<void> updateAsset(AssetItem asset) {
+    final i = state.assets.indexWhere((a) => a.id == asset.id);
+    if (i == -1) return Future.value();
+    final updated = asset.copyWith(updatedAt: DateTime.now());
+    state = state.copyWith(assets: [...state.assets]..[i] = updated);
+    return _persist(
+      () => _repo.upsertDoc(DocKind.assets, updated.id, updated.toJson()),
+    );
+  }
+
+  Future<void> deleteAsset(String id) {
+    state = state.copyWith(
+      assets: state.assets.where((a) => a.id != id).toList(),
+    );
+    return _persist(() => _repo.deleteDoc(DocKind.assets, id));
+  }
+
+  // ------------------------------------------------------------- templates
+
+  /// Stores [ordered] with sortOrder = position, writing only rows that changed
+  /// (plus [alsoPersist]).
+  Future<void> _setTemplateOrder(
+    List<TransactionTemplate> ordered, {
+    Set<String> alsoPersist = const {},
+  }) {
+    final before = {for (final t in state.templates) t.id: t.sortOrder};
+    final renumbered = [
+      for (var i = 0; i < ordered.length; i++)
+        ordered[i].copyWith(sortOrder: i),
+    ];
+    state = state.copyWith(templates: renumbered);
+    final toWrite = [
+      for (final t in renumbered)
+        if (before[t.id] != t.sortOrder || alsoPersist.contains(t.id)) t,
+    ];
+    return _persist(() async {
+      for (final t in toWrite) {
+        await _repo.upsertDoc(DocKind.templates, t.id, t.toJson());
+      }
+    });
+  }
+
+  /// Adds a template with no validation (used by "undo delete" and demo data).
+  /// Prefer [saveTemplate] for anything the user typed.
+  Future<void> addTemplate(TransactionTemplate t) {
+    final next =
+        state.templates.fold<int>(
+          -1,
+          (m, e) => e.sortOrder > m ? e.sortOrder : m,
+        ) +
+        1;
+    final tmpl = t.id.isEmpty ? t.copyWith(id: _newId(), sortOrder: next) : t;
+    state = state.copyWith(
+      templates: sortTemplates([
+        ...state.templates.where((x) => x.id != tmpl.id),
+        tmpl,
+      ]),
+    );
+    return _persist(
+      () => _repo.upsertDoc(DocKind.templates, tmpl.id, tmpl.toJson()),
+    );
+  }
+
+  /// Creates or updates a template after validating it. Returns `null` on
+  /// success, otherwise the first problem as a user-facing message (nothing is
+  /// changed). The editor shows the same rules per field via [validateTemplate].
+  Future<String?> saveTemplate(TransactionTemplate input) async {
+    final name = input.name.trim();
+    final cleaned = input.copyWith(
+      name: name,
+      title: input.title.trim().isEmpty ? name : input.title.trim(),
+      notes: input.notes.trim(),
+      amount: Money.round2(input.amount),
+    );
+    final errors = validateTemplate(
+      cleaned,
+      existing: state.templates,
+      accounts: state.accounts,
+      categories: state.categories,
+    );
+    if (errors.isNotEmpty) {
+      final first =
+          (errors.keys.toList()..sort((a, b) => a.index.compareTo(b.index)))
+              .first;
+      return errors[first];
+    }
+
+    final existingIndex = state.templates.indexWhere((x) => x.id == cleaned.id);
+    if (existingIndex == -1) {
+      final next =
+          state.templates.fold<int>(
+            -1,
+            (m, e) => e.sortOrder > m ? e.sortOrder : m,
+          ) +
+          1;
+      final created = cleaned.copyWith(
+        id: cleaned.id.isEmpty ? _newId() : cleaned.id,
+        sortOrder: next,
+      );
+      state = state.copyWith(
+        templates: sortTemplates([...state.templates, created]),
+      );
+      await _persist(
+        () => _repo.upsertDoc(DocKind.templates, created.id, created.toJson()),
+      );
+    } else {
+      final updated = cleaned.copyWith(
+        sortOrder: state.templates[existingIndex].sortOrder,
+      );
+      final list = [...state.templates]..[existingIndex] = updated;
+      state = state.copyWith(templates: list);
+      await _persist(
+        () => _repo.upsertDoc(DocKind.templates, updated.id, updated.toJson()),
+      );
+    }
+    return null;
+  }
+
+  /// Copies a template right below the original. Returns an error message or `null`.
+  Future<String?> duplicateTemplate(String id) async {
+    final index = state.templates.indexWhere((t) => t.id == id);
+    if (index == -1) return 'That template no longer exists.';
+    final original = state.templates[index];
+    final copy = original.copyWith(
+      id: _newId(),
+      name: uniqueCopyName(original.name, state.templates),
+    );
+    final ordered = [...state.templates]..insert(index + 1, copy);
+    await _setTemplateOrder(ordered, alsoPersist: {copy.id});
+    return null;
+  }
+
+  /// Moves a template to [newIndex], its FINAL position in the list.
+  Future<void> reorderTemplates(int oldIndex, int newIndex) {
+    final list = _moved(state.templates, oldIndex, newIndex);
+    return list == null ? Future.value() : _setTemplateOrder(list);
+  }
+
+  Future<void> deleteTemplate(String id) {
+    state = state.copyWith(
+      templates: state.templates.where((t) => t.id != id).toList(),
+    );
+    return _persist(() => _repo.deleteDoc(DocKind.templates, id));
+  }
+
+  /// Problems with a stored template (deleted account/category, ...). Empty = fine.
+  Map<TemplateField, String> issuesFor(TransactionTemplate t) =>
+      templateIssues(t, accounts: state.accounts, categories: state.categories);
+
+  /// Logs a template as a real transaction dated now. The returned transaction
+  /// carries its id, so callers can offer "Undo" with [deleteTransaction].
+  Future<TemplateLogResult> logTemplate(String id) async {
+    final index = state.templates.indexWhere((t) => t.id == id);
+    if (index == -1) {
+      return const TemplateLogResult.failure('That template no longer exists.');
+    }
+    final t = state.templates[index];
+    final issues = issuesFor(t);
+    if (issues.isNotEmpty) {
+      return TemplateLogResult.failure(
+        '"${t.name}" needs attention: ${issues.values.first}',
+      );
+    }
+    final tx = TransactionItem(
+      id: _newId(),
+      title: t.title,
+      amount: t.amount,
+      type: t.type,
+      accountId: t.accountId,
+      categoryId: t.categoryId,
+      date: DateTime.now(),
+      notes: t.notes,
+    );
+    await addTransaction(tx);
+    return TemplateLogResult.success(tx);
+  }
+
+  // ------------------------------------------------------ backup & restore
+
+  BackupData _snapshot() => BackupData(
+    accounts: state.accounts,
+    categories: state.categories,
+    transactions: state.transactions,
+    budgets: state.budgets,
+    goals: state.goals,
+    subscriptions: state.subscriptions,
+    loans: state.loans,
+    billSplits: state.billSplits,
+    assets: state.assets,
+    templates: state.templates,
+    currency: state.currency,
+    currencySymbol: state.currencySymbol,
+  );
+
+  String exportBackup() => BackupCodec.encode(_snapshot());
+
+  /// Step 1 of a restore: read and fully validate [jsonText] without touching
+  /// any data. Returns a preview to show the user, or an error message.
+  Future<RestorePrep> prepareRestore(String jsonText) async {
+    final BackupParseResult parsed;
+    try {
+      parsed = BackupCodec.decode(jsonText);
+    } on FormatException catch (e) {
+      return RestorePrep.error(e.message);
+    }
+    return RestorePrep.ok(
+      RestorePreview(result: parsed, current: _snapshot().counts),
+    );
+  }
+
+  /// Step 2: replace everything with [preview]. Returns `null` on success,
+  /// otherwise a user-facing message (and nothing was changed).
+  ///
+  /// The undo point is written in the SAME database transaction as the
+  /// replacement, so a failed restore can never destroy an earlier undo point,
+  /// and a successful one always has its undo point.
+  Future<String?> applyRestore(
+    RestorePreview preview, {
+    List<String>? warningsOut,
+  }) {
+    return _exclusive<String?>(() async {
+      try {
+        final current = await _repo.loadData();
+        // An older backup that predates a collection must not erase it.
+        final data = preview.data.carryOver(
+          current,
+          preview.result.carriedOver,
+        );
+        await _repo.replaceAll(data, undoSnapshot: BackupCodec.encode(current));
+      } on StateError catch (e) {
+        return 'This backup is inconsistent: ${e.message}. Nothing was changed.';
+      } catch (e) {
+        developer.log('Coinpath: restore failed: $e', name: 'coinpath');
+        return 'The backup could not be saved to this device, so nothing was changed.';
+      }
+      state = await AppBootstrap.load(_repo);
+      warningsOut?.addAll(preview.warnings);
+      return null;
+    });
+  }
+
+  /// One-step convenience (prepare + apply). Returns `null` on success.
+  Future<String?> restoreBackup(
+    String jsonText, {
+    List<String>? warningsOut,
+  }) async {
+    final prep = await prepareRestore(jsonText);
+    final preview = prep.preview;
+    if (preview == null) return prep.error;
+    return applyRestore(preview, warningsOut: warningsOut);
+  }
+
+  /// Puts back the data saved before the last restore or reset. The undo point
+  /// is consumed (a second tap does nothing). Returns false if there is nothing
+  /// to undo or the saved copy is unreadable.
+  Future<bool> undoLastRestore() {
+    return _exclusive<bool>(() async {
+      final snapshot = (await _repo
+          .loadSettings())[SettingKeys.preRestoreSnapshot];
+      if (snapshot == null || snapshot.isEmpty) return false;
+      try {
+        final restored = BackupCodec.decode(snapshot);
+        final current = await _repo.loadData();
+        await _repo.replaceAll(
+          restored.data.carryOver(current, restored.carriedOver),
+          undoSnapshot: '',
+        );
+      } on FormatException {
+        return false;
+      } on StateError {
+        return false;
+      }
+      state = await AppBootstrap.load(_repo);
+      return true;
+    });
+  }
+
+  /// Clears financial data (preferences are kept). The undo copy is saved in the
+  /// same transaction as the wipe.
+  Future<void> resetAll() {
+    return _exclusive<void>(() async {
+      await _repo.clearData(
+        undoSnapshot: BackupCodec.encode(await _repo.loadData()),
+      );
+      state = await AppBootstrap.load(
+        _repo,
+      ); // re-creates the essential account + categories
+    });
+  }
+}
+
+/// Outcome of [AppController.importTransactions].
+class ImportOutcome {
+  const ImportOutcome({required this.ids, required this.saved});
+
+  /// Ids assigned to the imported transactions.
+  final List<String> ids;
+
+  /// False if saving to the database failed (the app shows the saved data again).
+  final bool saved;
+}
+
+/// Outcome of [AppController.logTemplate].
+class TemplateLogResult {
+  const TemplateLogResult.success(TransactionItem this.transaction)
+    : error = null;
+  const TemplateLogResult.failure(String this.error) : transaction = null;
+
+  final TransactionItem? transaction;
+  final String? error;
+  bool get ok => transaction != null;
+}
