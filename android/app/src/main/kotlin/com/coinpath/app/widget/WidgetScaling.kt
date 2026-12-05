@@ -1,0 +1,51 @@
+package com.coinpath.app.widget
+
+import android.content.Context
+import android.os.Build
+import android.util.TypedValue
+import android.widget.RemoteViews
+
+/**
+ * Thin RemoteViews helpers that apply a scale from [WidgetSizing].
+ *
+ * What works where:
+ *  - text size and padding: every Android version (setTextViewTextSize /
+ *    setViewPadding);
+ *  - element width/height (circles, icons, the balance box, the button):
+ *    Android 12 (API 31) and newer only (setViewLayoutWidth/Height). On older
+ *    versions those elements keep the dp sizes from the XML, so the widget looks
+ *    exactly as it did before this change, never worse.
+ */
+internal object WidgetScaling {
+
+    /** True when RemoteViews can resize elements at runtime. */
+    val canResizeViews: Boolean
+        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+    /** [baseSp] x [scale], floored at 10sp so small text stays legible. */
+    fun text(v: RemoteViews, id: Int, baseSp: Float, scale: Float) {
+        v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, maxOf(10f, baseSp * scale))
+    }
+
+    /** Resizes a view to [widthDp] x [heightDp]; a null side is left alone. No-op below API 31. */
+    fun box(v: RemoteViews, id: Int, widthDp: Float? = null, heightDp: Float? = null) {
+        // Checked inline (not via canResizeViews) so Android lint sees the API 31 guard.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        if (widthDp != null) v.setViewLayoutWidth(id, widthDp, TypedValue.COMPLEX_UNIT_DIP)
+        if (heightDp != null) v.setViewLayoutHeight(id, heightDp, TypedValue.COMPLEX_UNIT_DIP)
+    }
+
+    /** Symmetric-sides padding in dp (left/right absolute, so use it only where both are equal). */
+    fun padding(
+        context: Context,
+        v: RemoteViews,
+        id: Int,
+        horizontalDp: Float,
+        topDp: Float,
+        bottomDp: Float,
+    ) {
+        val d = context.resources.displayMetrics.density
+        fun px(dp: Float) = (dp * d + 0.5f).toInt()
+        v.setViewPadding(id, px(horizontalDp), px(topDp), px(horizontalDp), px(bottomDp))
+    }
+}

@@ -46,10 +46,19 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
     ) {
         val snap = WidgetData.read(prefs)
         val template = snap?.optJSONObject("template")
-        val heightDp = WidgetData.contentHeightDp(context, mgr.getAppWidgetOptions(id))
-        // Labels (and the template's name) are what make the icons unambiguous, so
-        // keep them whenever they fit (about 95dp); icons only below that.
-        val compact = heightDp < 96
+        val options = mgr.getAppWidgetOptions(id)
+        val resizable = WidgetScaling.canResizeViews
+        // Android 12+: the buttons are sized from the widget's real width AND height
+        // (see WidgetSizing.quickAdd), and labels stay while the circles remain a
+        // comfortable tap target. Older versions cannot resize elements, so they keep
+        // the fixed 54/56dp buttons and the original rule: labels from about 95dp up.
+        val plan = if (resizable) {
+            val (widthDp, heightDp) = WidgetData.sizeDp(context, options)
+            WidgetSizing.quickAdd(widthDp.toFloat(), heightDp.toFloat(), context.resources.configuration.fontScale)
+        } else {
+            null
+        }
+        val compact = if (plan != null) !plan.labels else WidgetData.contentHeightDp(context, options) < 96
 
         val layout = when (WidgetData.theme(snap)) {
             "light" -> if (compact) R.layout.cp_widget_quick_add_compact_light else R.layout.cp_widget_quick_add_light
@@ -69,6 +78,26 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         } else {
             v.setTextViewText(R.id.cp_lbl_template, context.getString(R.string.cp_templates))
             v.setOnClickPendingIntent(R.id.cp_btn_template, WidgetData.link(context, WidgetData.LINK_TEMPLATES))
+        }
+
+        if (plan != null) {
+            val circles = intArrayOf(
+                R.id.cp_qa_circle_expense, R.id.cp_qa_circle_income,
+                R.id.cp_qa_circle_transfer, R.id.cp_qa_circle_template,
+            )
+            val icons = intArrayOf(
+                R.id.cp_qa_icon_expense, R.id.cp_qa_icon_income,
+                R.id.cp_qa_icon_transfer, R.id.cp_qa_icon_template,
+            )
+            for (i in circles.indices) {
+                WidgetScaling.box(v, circles[i], plan.circleDp, plan.circleDp)
+                WidgetScaling.box(v, icons[i], plan.iconDp, plan.iconDp)
+            }
+            if (plan.labels) {
+                for (label in intArrayOf(R.id.cp_lbl_expense, R.id.cp_lbl_income, R.id.cp_lbl_transfer, R.id.cp_lbl_template)) {
+                    WidgetScaling.text(v, label, plan.labelSp, 1f)
+                }
+            }
         }
 
         mgr.updateAppWidget(id, v)

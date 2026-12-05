@@ -19,10 +19,12 @@
         android:gravity="center"
         android:orientation="vertical">
         <FrameLayout
+            android:id="@+id/cp_qa_circle_expense"
             android:layout_width="54dp"
             android:layout_height="54dp"
             android:background="@drawable/cp_circle_expense_l">
             <ImageView
+                android:id="@+id/cp_qa_icon_expense"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_gravity="center"
@@ -45,10 +47,12 @@
         android:gravity="center"
         android:orientation="vertical">
         <FrameLayout
+            android:id="@+id/cp_qa_circle_income"
             android:layout_width="54dp"
             android:layout_height="54dp"
             android:background="@drawable/cp_circle_income_l">
             <ImageView
+                android:id="@+id/cp_qa_icon_income"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_gravity="center"
@@ -71,10 +75,12 @@
         android:gravity="center"
         android:orientation="vertical">
         <FrameLayout
+            android:id="@+id/cp_qa_circle_transfer"
             android:layout_width="54dp"
             android:layout_height="54dp"
             android:background="@drawable/cp_circle_transfer_l">
             <ImageView
+                android:id="@+id/cp_qa_icon_transfer"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_gravity="center"
@@ -97,10 +103,12 @@
         android:gravity="center"
         android:orientation="vertical">
         <FrameLayout
+            android:id="@+id/cp_qa_circle_template"
             android:layout_width="54dp"
             android:layout_height="54dp"
             android:background="@drawable/cp_circle_warning_l">
             <ImageView
+                android:id="@+id/cp_qa_icon_template"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_gravity="center"

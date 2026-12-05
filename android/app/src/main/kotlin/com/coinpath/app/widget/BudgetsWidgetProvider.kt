@@ -52,10 +52,12 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         prefs: SharedPreferences,
     ) {
         val snap = WidgetData.read(prefs)
-        val heightDp = WidgetData.contentHeightDp(context, mgr.getAppWidgetOptions(id))
+        val options = mgr.getAppWidgetOptions(id)
+        val widthDp = WidgetData.sizeDp(context, options).first
+        val heightDp = WidgetData.contentHeightDp(context, options)
         // Padding 26dp + header ~ 26dp; a row needs ~ 46dp. Rows then share the
         // leftover height evenly (layout_weight), so nothing is left blank.
-        val fit = ((heightDp - 52) / 46).coerceIn(1, 3)
+        val fit = WidgetSizing.budgetRowsThatFit(heightDp.toFloat())
 
         val v = RemoteViews(
             context.packageName,
@@ -119,6 +121,20 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
             v.setProgressBar(barOkIds[i], 100, pct, false)
             v.setProgressBar(barNearIds[i], 100, pct, false)
             v.setProgressBar(barOverIds[i], 100, pct, false)
+        }
+
+        // Text grows with the space the widget has (1.0 at the designed size).
+        // Rows already stretch to share the height (layout_weight); the 10dp bars
+        // stay as designed because ProgressBar clamps to its XML min/max height.
+        val s = WidgetSizing.budgetsScale(widthDp.toFloat(), heightDp.toFloat(), shown)
+        WidgetScaling.text(v, R.id.cp_bd_title, 12f, s)
+        WidgetScaling.text(v, R.id.cp_bd_count, 12f, s)
+        for (i in 0 until shown) {
+            WidgetScaling.text(v, nameIds[i], 15f, s)
+            WidgetScaling.text(v, pctIds[i], 13f, s)
+            WidgetScaling.text(v, leftIds[i], 12f, s)
+            WidgetScaling.text(v, chipNearIds[i], 11f, s)
+            WidgetScaling.text(v, chipOverIds[i], 11f, s)
         }
 
         mgr.updateAppWidget(id, v)

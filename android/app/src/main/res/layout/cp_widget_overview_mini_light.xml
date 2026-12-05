@@ -28,6 +28,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
         <FrameLayout
+            android:id="@+id/cp_ov_balance_box"
             android:layout_width="0dp"
             android:layout_height="38dp"
             android:layout_weight="1">
@@ -35,7 +36,7 @@
                 android:id="@+id/cp_ov_balance"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:autoSizeMaxTextSize="32sp"
+                android:autoSizeMaxTextSize="42sp"
                 android:autoSizeMinTextSize="14sp"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
@@ -49,7 +50,7 @@
                 android:id="@+id/cp_ov_balance_neg"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:autoSizeMaxTextSize="32sp"
+                android:autoSizeMaxTextSize="42sp"
                 android:autoSizeMinTextSize="14sp"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
@@ -73,6 +74,7 @@
             android:paddingStart="10dp"
             android:paddingEnd="12dp">
             <ImageView
+                android:id="@+id/cp_ov_add_icon"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:importantForAccessibility="no"
@@ -115,6 +117,7 @@
             android:paddingBottom="7dp"
             android:layout_marginEnd="4dp">
             <ImageView
+                android:id="@+id/cp_ov_income_icon"
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:importantForAccessibility="no"
@@ -154,6 +157,7 @@
             android:paddingBottom="7dp"
             android:layout_marginStart="4dp">
             <ImageView
+                android:id="@+id/cp_ov_expense_icon"
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:importantForAccessibility="no"

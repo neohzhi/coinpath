@@ -74,6 +74,7 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
             v.setViewVisibility(R.id.cp_ov_row, View.GONE)
             v.setTextViewText(R.id.cp_ov_note, context.getString(R.string.cp_open_to_load))
             v.setViewVisibility(R.id.cp_ov_note, if (heightDp >= NOTE_MIN_DP) View.VISIBLE else View.GONE)
+            applyScale(context, v, widthDp, heightDp, mini, narrow, short, heightDp >= NOTE_MIN_DP, false)
             mgr.updateAppWidget(id, v)
             return
         }
@@ -146,10 +147,62 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
             v.setViewVisibility(R.id.cp_ov_net_neg, if (netNegative) View.VISIBLE else View.GONE)
         }
 
+        applyScale(context, v, widthDp, heightDp, mini, narrow, short, noteShown, showNet)
         mgr.updateAppWidget(id, v)
     }
 
+    /**
+     * Grows the content to use the space the widget really has (see WidgetSizing).
+     * Scale is 1.0 at the size the XML was designed for, so that look is unchanged.
+     * Text and the pill padding scale everywhere; element sizes (balance box,
+     * button, glyphs) scale on Android 12+ and keep their XML size before that.
+     * The balance text itself is auto-sized to its box, so it follows the box.
+     */
+    private fun applyScale(
+        context: Context,
+        v: RemoteViews,
+        widthDp: Int,
+        heightDp: Int,
+        mini: Boolean,
+        narrow: Boolean,
+        short: Boolean,
+        noteShown: Boolean,
+        netShown: Boolean,
+    ) {
+        val s = WidgetSizing.overviewScale(
+            widthDp.toFloat(), heightDp.toFloat(), mini, narrow, short, noteShown, netShown,
+        )
+        val grow = maxOf(1f, s) // the button and glyphs never shrink below their tap-friendly size
+        val valueSp = if (mini) 15f else 17f
+
+        WidgetScaling.text(v, R.id.cp_ov_label, 12f, s)
+        WidgetScaling.text(v, R.id.cp_ov_add_label, 12f, s)
+        WidgetScaling.text(v, R.id.cp_ov_income_label, 11f, s)
+        WidgetScaling.text(v, R.id.cp_ov_expense_label, 11f, s)
+        WidgetScaling.text(v, R.id.cp_ov_income, valueSp, s)
+        WidgetScaling.text(v, R.id.cp_ov_expense, valueSp, s)
+        WidgetScaling.text(v, R.id.cp_ov_net_label, 12f, s)
+        WidgetScaling.text(v, R.id.cp_ov_net_pos, 15f, s)
+        WidgetScaling.text(v, R.id.cp_ov_net_neg, 15f, s)
+        WidgetScaling.text(v, R.id.cp_ov_note, 11f, s)
+
+        WidgetScaling.box(v, R.id.cp_ov_balance_box, heightDp = (if (mini) 38f else 46f) * s)
+        WidgetScaling.box(v, R.id.cp_ov_add, heightDp = 34f * grow)
+        WidgetScaling.box(v, R.id.cp_ov_add_icon, 16f * grow, 16f * grow)
+        val arrow = (if (mini) 14f else 12f) * grow
+        WidgetScaling.box(v, R.id.cp_ov_income_icon, arrow, arrow)
+        WidgetScaling.box(v, R.id.cp_ov_expense_icon, arrow, arrow)
+
+        // Full layout pills are symmetric left/right (12dp), so absolute padding is RTL-safe.
+        // The mini pills are 10/8, so they keep their XML padding.
+        if (!mini) {
+            WidgetScaling.padding(context, v, R.id.cp_ov_income_col, 12f * s, 12f * s, 13f * s)
+            WidgetScaling.padding(context, v, R.id.cp_ov_expense_col, 12f * s, 12f * s, 13f * s)
+        }
+    }
+
     private companion object {
+        // Layout switch points, in dp of content height (already divided by font scale).
         const val MINI_BELOW_DP = 150
         const val NOTE_MIN_DP = 195
         const val NET_MIN_DP = 205
