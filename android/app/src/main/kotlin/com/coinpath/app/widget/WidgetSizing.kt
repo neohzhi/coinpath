@@ -28,24 +28,43 @@ internal object WidgetSizing {
 
     // ---- Sizes the widgets are laid out for (Android 12+) ---------------------
     //
-    // The launcher is given one finished layout per size below and picks the
-    // largest one that fits the widget's REAL size. Each layout is planned for its
-    // own (smaller or equal) size, so it always fits, and nothing depends on the
-    // launcher reporting the right size to us at the right moment. At most 16
-    // sizes are allowed. Widths/heights follow the points where the plans change
-    // (see the unit tests), and start at each widget's minimum resize size.
+    // The launcher is given one finished layout per size below. Android's rule
+    // (RemoteViews.findBestFitLayout): among the layouts that FIT the widget (both
+    // sides no bigger than it, +1dp), take the one NEAREST to its real size
+    // (smallest squared distance); if none fits, the smallest. Each layout is planned
+    // for its own size, so it always fits, and nothing depends on the launcher
+    // reporting the right size to us at the right moment. At most 16 sizes.
+    // The points follow where the plans change (see the unit tests) and start at
+    // each widget's minimum resize size.
 
-    /** Quick Add: 4 across (compact / labelled) up to a 2 x 2 grid when tall. */
-    val QUICK_ADD_WIDTHS = floatArrayOf(180f, 260f, 310f)
-    val QUICK_ADD_HEIGHTS = floatArrayOf(40f, 70f, 90f, 115f, 230f)
+    private fun lattice(widths: FloatArray, heights: FloatArray): List<Pair<Float, Float>> =
+        widths.flatMap { w -> heights.map { h -> w to h } }
+
+    /** Quick Add: rows (compact / labelled) on top, then 2 x 2 grids for tall widgets. */
+    val QUICK_ADD_SIZES: List<Pair<Float, Float>> =
+        lattice(floatArrayOf(180f, 260f, 310f), floatArrayOf(40f, 70f, 90f, 115f)) +
+            listOf(180f to 190f, 260f to 225f, 310f to 270f)
 
     /** Budgets: each height is the exact minimum for 1..8 rows (48 + 4 + 46 per row). */
-    val BUDGETS_WIDTHS = floatArrayOf(180f, 300f)
-    val BUDGETS_HEIGHTS = floatArrayOf(110f, 144f, 190f, 236f, 282f, 328f, 374f, 420f)
+    val BUDGETS_SIZES: List<Pair<Float, Float>> =
+        lattice(floatArrayOf(180f, 300f), floatArrayOf(110f, 144f, 190f, 236f, 282f, 328f, 374f, 420f))
 
     /** Overview: below 180 wide it is the narrow layout; heights follow its thresholds. */
-    val OVERVIEW_WIDTHS = floatArrayOf(110f, 180f, 300f)
-    val OVERVIEW_HEIGHTS = floatArrayOf(110f, 150f, 205f, 240f, 300f)
+    val OVERVIEW_SIZES: List<Pair<Float, Float>> =
+        lattice(floatArrayOf(110f, 180f, 300f), floatArrayOf(110f, 150f, 205f, 240f, 300f))
+
+    /** What the Android launcher does with [sizes] for a widget of [widthDp] x [heightDp]. */
+    fun pickSize(sizes: List<Pair<Float, Float>>, widthDp: Float, heightDp: Float): Pair<Float, Float> {
+        val fitting = sizes.filter { (w, h) ->
+            kotlin.math.ceil(widthDp) + 1 > w && kotlin.math.ceil(heightDp) + 1 > h
+        }
+        if (fitting.isEmpty()) return sizes.minByOrNull { it.first * it.second }!!
+        return fitting.minByOrNull { (w, h) ->
+            val dx = widthDp - w
+            val dy = heightDp - h
+            dx * dx + dy * dy
+        }!!
+    }
 
     /**
      * Uniform scale for a widget of [widthDp] x [heightDp] whose content needs
@@ -211,7 +230,8 @@ internal object WidgetSizing {
     private const val QA_LABEL_MIN_CELL = 56f
     private const val QA_LABEL_GAP = 6f
     private const val QA_CELL_MARGIN = 4f
-    private const val QA_GRID_ADVANTAGE = 1.15f
+    /** The grid is for widgets about as tall as they are wide (a 4 x 4 is ~1.3, a 4 x 2 is ~0.6). */
+    private const val QA_GRID_MIN_ASPECT = 0.85f
 
     private fun labelBlock(sp: Float, fontScale: Float) = ceil(sp * fontScale * LINE_FACTOR) + QA_LABEL_GAP
 
@@ -221,8 +241,9 @@ internal object WidgetSizing {
      *  - ROW_LABELLED: 4 across with labels (padding 6 / 8);
      *  - GRID: 2 x 2 with labels (padding 8 / 8), for widgets that are tall
      *    relative to their width, where a single row would leave buttons tiny.
-     * The grid must beat the row by 15% and keep a 48dp circle, so near the
-     * boundary the layout does not flip back and forth.
+     * The grid is chosen by SHAPE (height at least 85% of the width), as long as
+     * its circles stay a comfortable 48dp. It does not depend on a close
+     * comparison of circle sizes, which flipped with the user's font size.
      */
     fun quickAdd(widthDp: Float, heightDp: Float, fontScale: Float): QuickAddPlan {
         val w = if (widthDp > 0f) widthDp else 250f
@@ -240,7 +261,6 @@ internal object WidgetSizing {
         val rowLabelled = cellL >= QA_LABEL_MIN_CELL && dL >= QA_TOUCH_MIN
         val cellC = (w - 16f) / 4f
         val dC = clamp(min(cellC - QA_CELL_MARGIN, h - 12f), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
-        val rowD = if (rowLabelled) dL else dC
 
         // --- 2 x 2 grid
         val cellW = (w - 16f) / 2f
@@ -251,7 +271,7 @@ internal object WidgetSizing {
             dG = clamp(min(cellW - QA_CELL_MARGIN, cellH - labelBlock(spG, fs)), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
             spG = clamp(dG * 0.23f, 11f, 16f)
         }
-        val gridWins = cellW >= QA_LABEL_MIN_CELL && dG >= QA_TOUCH_MIN && dG >= rowD * QA_GRID_ADVANTAGE
+        val gridWins = h >= w * QA_GRID_MIN_ASPECT && cellW >= QA_LABEL_MIN_CELL && dG >= QA_TOUCH_MIN
         if (gridWins) return QuickAddPlan(QuickAddMode.GRID, dG, dG / 2f, spG)
 
         return if (rowLabelled) QuickAddPlan(QuickAddMode.ROW_LABELLED, dL, dL / 2f, sp)
@@ -263,5 +283,5 @@ internal object WidgetSizing {
      * only where two rows of them (plus labels) really fit.
      */
     fun quickAddLegacyGrid(contentHeightDp: Float, widthDp: Float): Boolean =
-        contentHeightDp >= 184f && widthDp >= 140f
+        contentHeightDp >= 184f && widthDp >= 140f && contentHeightDp >= widthDp * QA_GRID_MIN_ASPECT
 }

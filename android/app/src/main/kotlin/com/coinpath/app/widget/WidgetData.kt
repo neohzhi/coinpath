@@ -65,13 +65,11 @@ internal object WidgetData {
     }
 
     /**
-     * Height in dp that is actually available to content: the widget's height
-     * divided by the user's font scale, so large system fonts (which make every
-     * line taller) trigger the compact layouts earlier instead of clipping.
+     * Height in dp that is actually available to content: [heightDp] (the size the
+     * launcher picked on Android 12+, or reported on older versions) divided by the
+     * user's font scale, so large system fonts (which make every line taller) trigger
+     * the compact layouts earlier instead of clipping.
      */
-    fun contentHeightDp(context: Context, o: Bundle): Int = contentHeightDp(context, sizeDp(context, o).second)
-
-    /** Same, from a height in dp you already have (the size the launcher picked on Android 12+). */
     fun contentHeightDp(context: Context, heightDp: Int): Int {
         val scale = maxOf(1f, context.resources.configuration.fontScale)
         return (heightDp / scale).toInt()

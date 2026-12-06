@@ -60,13 +60,12 @@ internal object WidgetScaling {
  */
 internal object ResponsiveViews {
     fun sized(
-        widthsDp: FloatArray,
-        heightsDp: FloatArray,
+        sizesDp: List<Pair<Float, Float>>,
         make: (widthDp: Int, heightDp: Int) -> RemoteViews,
     ): RemoteViews? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         val map = LinkedHashMap<SizeF, RemoteViews>()
-        for (w in widthsDp) for (h in heightsDp) {
+        for ((w, h) in sizesDp) {
             map[SizeF(w, h)] = make(w.toInt(), h.toInt())
         }
         return RemoteViews(map)

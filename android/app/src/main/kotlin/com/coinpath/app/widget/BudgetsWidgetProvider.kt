@@ -46,7 +46,7 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         prefs: SharedPreferences,
     ) {
         val snap = WidgetData.read(prefs)
-        val views = ResponsiveViews.sized(WidgetSizing.BUDGETS_WIDTHS, WidgetSizing.BUDGETS_HEIGHTS) { w, h ->
+        val views = ResponsiveViews.sized(WidgetSizing.BUDGETS_SIZES) { w, h ->
             build(context, snap, w, h)
         } ?: run {
             // Android 11 and older: one layout for the size the launcher reports.
@@ -67,12 +67,13 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         // The launcher may re-apply this update onto the view it already shows, so
         // always clear the rows first; otherwise they would pile up.
         v.removeAllViews(R.id.cp_bd_rows)
+        v.setViewVisibility(R.id.cp_bd_rows, View.VISIBLE)
         v.setViewVisibility(R.id.cp_bd_empty, View.GONE)
         v.setTextViewText(R.id.cp_bd_count, "")
 
         if (snap == null) {
             v.setTextViewText(R.id.cp_bd_empty, context.getString(R.string.cp_open_to_load))
-            v.setViewVisibility(R.id.cp_bd_empty, View.VISIBLE)
+            showEmptyMessage(v)
             return v
         }
 
@@ -80,7 +81,7 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         val budgets = snap.optJSONArray("budgets")
         if (count == 0 || budgets == null || budgets.length() == 0) {
             v.setTextViewText(R.id.cp_bd_empty, context.getString(R.string.cp_no_budgets))
-            v.setViewVisibility(R.id.cp_bd_empty, View.VISIBLE)
+            showEmptyMessage(v)
             return v
         }
         v.setTextViewText(
@@ -137,5 +138,15 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         WidgetScaling.text(v, R.id.cp_bd_empty, 13f, s)
 
         return v
+    }
+
+    /**
+     * The message fills all the space under the header, centred. The (empty) rows
+     * container also has weight 1, so it must be hidden or the two would split the
+     * height and the message would sit in the lower half.
+     */
+    private fun showEmptyMessage(v: RemoteViews) {
+        v.setViewVisibility(R.id.cp_bd_rows, View.GONE)
+        v.setViewVisibility(R.id.cp_bd_empty, View.VISIBLE)
     }
 }

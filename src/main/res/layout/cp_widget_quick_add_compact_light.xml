@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick Add, compact 4 x 1: four round icon buttons only. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cp_qa_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/cp_widget_bg_l"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="6dp">
+    <LinearLayout
+        android:id="@+id/cp_btn_expense"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+        <FrameLayout
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:background="@drawable/cp_circle_expense_l">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/cp_expense"
+                android:src="@drawable/cp_ic_remove"
+                android:tint="@color/cp_l_expense" />
+        </FrameLayout>
+        <TextView
+            android:id="@+id/cp_lbl_expense"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="@string/cp_expense"
+            android:visibility="gone" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/cp_btn_income"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+        <FrameLayout
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:background="@drawable/cp_circle_income_l">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/cp_income"
+                android:src="@drawable/cp_ic_add"
+                android:tint="@color/cp_l_income" />
+        </FrameLayout>
+        <TextView
+            android:id="@+id/cp_lbl_income"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="@string/cp_income"
+            android:visibility="gone" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/cp_btn_transfer"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+        <FrameLayout
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:background="@drawable/cp_circle_transfer_l">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/cp_transfer"
+                android:src="@drawable/cp_ic_swap"
+                android:tint="@color/cp_l_transfer" />
+        </FrameLayout>
+        <TextView
+            android:id="@+id/cp_lbl_transfer"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="@string/cp_transfer"
+            android:visibility="gone" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/cp_btn_template"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+        <FrameLayout
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:background="@drawable/cp_circle_warning_l">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/cp_templates"
+                android:src="@drawable/cp_ic_bolt"
+                android:tint="@color/cp_l_warning" />
+        </FrameLayout>
+        <TextView
+            android:id="@+id/cp_lbl_template"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="@string/cp_templates"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

@@ -46,7 +46,7 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         prefs: SharedPreferences,
     ) {
         val snap = WidgetData.read(prefs)
-        val views = ResponsiveViews.sized(WidgetSizing.QUICK_ADD_WIDTHS, WidgetSizing.QUICK_ADD_HEIGHTS) { w, h ->
+        val views = ResponsiveViews.sized(WidgetSizing.QUICK_ADD_SIZES) { w, h ->
             build(context, snap, w, h)
         } ?: run {
             // Android 11 and older: one layout for the size the launcher reports.

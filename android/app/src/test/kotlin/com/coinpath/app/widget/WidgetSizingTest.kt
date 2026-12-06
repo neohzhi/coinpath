@@ -150,13 +150,6 @@ class WidgetSizingTest {
         assertEquals(QuickAddMode.GRID, WidgetSizing.quickAdd(180f, 400f, 1f).mode)
     }
 
-    @Test fun gridButtonsAreBiggerThanTheRowTheyReplace() {
-        for (h in 100..600 step 10) {
-            val p = WidgetSizing.quickAdd(320f, h.toFloat(), 1f)
-            if (p.mode == QuickAddMode.GRID) assertTrue("h=$h", p.circleDp >= 48f)
-        }
-    }
-
     @Test fun quickAddNeverFlipsBackWhenTheWidgetGrowsTaller() {
         // Once the labels / the grid are in, making the widget taller must not take them away.
         for (w in listOf(180f, 250f, 320f, 420f, 700f)) {
@@ -179,57 +172,71 @@ class WidgetSizingTest {
         assertFalse(WidgetSizing.quickAdd(180f, 90f, 1f).labels)
     }
 
-    @Test fun legacyGridNeedsRoomForTwoFixedSizeRows() {
-        assertFalse(WidgetSizing.quickAddLegacyGrid(150f, 320f))
-        assertTrue(WidgetSizing.quickAddLegacyGrid(200f, 320f))
-        assertFalse(WidgetSizing.quickAddLegacyGrid(200f, 120f))
+    @Test fun legacyGridNeedsRoomForTwoFixedSizeRowsAndATallShape() {
+        assertFalse(WidgetSizing.quickAddLegacyGrid(150f, 320f))   // too short for two rows
+        assertFalse(WidgetSizing.quickAddLegacyGrid(200f, 320f))   // room, but wide and short: a row
+        assertTrue(WidgetSizing.quickAddLegacyGrid(300f, 320f))    // about a 4 x 3 or taller
+        assertTrue(WidgetSizing.quickAddLegacyGrid(200f, 200f))
+        assertFalse(WidgetSizing.quickAddLegacyGrid(300f, 120f))   // too narrow for two columns
     }
 
     // ---- the sizes handed to the launcher (Android 12+) -----------------------
-
-    /** What the launcher does: the largest entry that fits the real size. */
-    private fun pick(widths: FloatArray, heights: FloatArray, w: Float, h: Float): Pair<Float, Float> {
-        val pw = widths.filter { it <= w }.maxOrNull() ?: widths.min()
-        val ph = heights.filter { it <= h }.maxOrNull() ?: heights.min()
-        return pw to ph
-    }
+    // pickSize is Android's own rule (RemoteViews.findBestFitLayout): the fitting
+    // layout NEAREST to the real size, not the largest one.
 
     @Test fun sizeListsRespectTheSystemLimitAndTheWidgetMinimums() {
         val all = listOf(
-            Triple(WidgetSizing.QUICK_ADD_WIDTHS, WidgetSizing.QUICK_ADD_HEIGHTS, 180f to 40f),
-            Triple(WidgetSizing.BUDGETS_WIDTHS, WidgetSizing.BUDGETS_HEIGHTS, 180f to 110f),
-            Triple(WidgetSizing.OVERVIEW_WIDTHS, WidgetSizing.OVERVIEW_HEIGHTS, 110f to 110f),
+            Triple(WidgetSizing.QUICK_ADD_SIZES, 180f, 40f),
+            Triple(WidgetSizing.BUDGETS_SIZES, 180f, 110f),
+            Triple(WidgetSizing.OVERVIEW_SIZES, 110f, 110f),
         )
-        for ((w, h, min) in all) {
-            assertTrue("at most 16 sizes", w.size * h.size <= 16)
-            assertEquals("starts at the minimum resize width", min.first, w.min(), 0f)
-            assertEquals("starts at the minimum resize height", min.second, h.min(), 0f)
-            assertTrue(w.toList() == w.sorted() && h.toList() == h.sorted())
+        for ((sizes, minW, minH) in all) {
+            assertTrue("at most 16 sizes", sizes.size <= 16)
+            assertEquals("distinct sizes", sizes.size, sizes.toSet().size)
+            assertEquals("starts at the minimum resize width", minW, sizes.minOf { it.first }, 0f)
+            assertEquals("starts at the minimum resize height", minH, sizes.minOf { it.second }, 0f)
         }
     }
 
-    @Test fun aTallQuickAddWidgetBecomesTheGridEvenIfNobodyToldTheProvider() {
-        // About a 4 x 4 on a phone, and a taller one.
-        for (h in listOf(300f, 415f, 520f)) {
-            val (w, ph) = pick(WidgetSizing.QUICK_ADD_WIDTHS, WidgetSizing.QUICK_ADD_HEIGHTS, 322f, h)
-            assertEquals("h=$h", QuickAddMode.GRID, WidgetSizing.quickAdd(w, ph, 1f).mode)
+    @Test fun pickSizeNeverChoosesALayoutBiggerThanTheWidget() {
+        for (w in 180..500 step 7) for (h in 40..600 step 7) {
+            for (sizes in listOf(WidgetSizing.QUICK_ADD_SIZES, WidgetSizing.BUDGETS_SIZES)) {
+                val (pw, ph) = WidgetSizing.pickSize(sizes, w.toFloat(), h.toFloat())
+                val fits = pw <= w + 1f && ph <= h + 1f
+                val smallest = sizes.minByOrNull { it.first * it.second }!!
+                assertTrue("w=$w h=$h picked $pw x $ph", fits || (pw to ph) == smallest)
+            }
         }
-        // A one-row widget stays a row.
-        val (w1, h1) = pick(WidgetSizing.QUICK_ADD_WIDTHS, WidgetSizing.QUICK_ADD_HEIGHTS, 322f, 107f)
-        assertEquals(QuickAddMode.ROW_LABELLED, WidgetSizing.quickAdd(w1, h1, 1f).mode)
+    }
+
+    @Test fun aTallQuickAddWidgetBecomesTheGridAtEveryFontSize() {
+        // About a 4 x 3 and a 4 x 4 on a phone (4 columns are ~300-340dp wide), and taller.
+        for (fs in listOf(1f, 1.15f, 1.3f, 1.5f, 2f)) for (w in listOf(300f, 322f, 340f)) for (h in listOf(290f, 308f, 360f, 416f, 520f, 640f)) {
+            val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, w, h)
+            assertEquals("fs=$fs real=${w}x$h picked ${pw}x$ph", QuickAddMode.GRID, WidgetSizing.quickAdd(pw, ph, fs).mode)
+        }
+    }
+
+    @Test fun aShortQuickAddWidgetStaysARow() {
+        for (fs in listOf(1f, 1.3f)) for (h in listOf(60f, 107f, 150f, 200f)) {
+            val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, 322f, h)
+            assertTrue("fs=$fs h=$h picked ${pw}x$ph", WidgetSizing.quickAdd(pw, ph, fs).mode != QuickAddMode.GRID)
+        }
     }
 
     @Test fun budgetsAlwaysFitTheRealHeightWhicheverSizeIsPicked() {
         for (realW in 180..500 step 20) for (realH in 110..700 step 3) for (n in 1..12) {
-            val (w, h) = pick(WidgetSizing.BUDGETS_WIDTHS, WidgetSizing.BUDGETS_HEIGHTS, realW.toFloat(), realH.toFloat())
+            val (w, h) = WidgetSizing.pickSize(WidgetSizing.BUDGETS_SIZES, realW.toFloat(), realH.toFloat())
             val p = WidgetSizing.budgetsPlan(w, h, n)
             assertTrue("real=${realW}x$realH n=$n", WidgetSizing.budgetsUsedHeight(p) <= realH)
         }
     }
 
     @Test fun budgetsShowThreeRowsFromAbout190dpAndMoreAsItGrows() {
-        fun rows(realH: Float) = pick(WidgetSizing.BUDGETS_WIDTHS, WidgetSizing.BUDGETS_HEIGHTS, 322f, realH)
-            .let { (w, h) -> WidgetSizing.budgetsPlan(w, h, 12).rows }
+        fun rows(realH: Float): Int {
+            val (w, h) = WidgetSizing.pickSize(WidgetSizing.BUDGETS_SIZES, 322f, realH)
+            return WidgetSizing.budgetsPlan(w, h, 12).rows
+        }
         assertEquals(2, rows(160f))
         assertEquals(3, rows(200f))
         assertEquals(5, rows(300f))

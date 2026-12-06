@@ -44,7 +44,7 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         prefs: SharedPreferences,
     ) {
         val snap = WidgetData.read(prefs)
-        val views = ResponsiveViews.sized(WidgetSizing.OVERVIEW_WIDTHS, WidgetSizing.OVERVIEW_HEIGHTS) { w, h ->
+        val views = ResponsiveViews.sized(WidgetSizing.OVERVIEW_SIZES) { w, h ->
             build(context, snap, w, h)
         } ?: run {
             // Android 11 and older: one layout for the size the launcher reports.
