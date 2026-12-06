@@ -26,8 +26,11 @@ class WidgetSnapshotBuilder {
 
   static const int schemaVersion = 1;
 
-  /// Budgets shown on the Budgets widget (worst first).
-  static const int maxBudgets = 3;
+  /// Most budgets written to the snapshot (worst first). The Android widget
+  /// shows as many as its current size has room for, so this is only a safety
+  /// bound on the payload, not a design limit. (The iOS widget takes its own
+  /// prefix of the list, so it is unaffected.)
+  static const int maxBudgets = 12;
 
   /// Only bills renewing within this many days appear on the Overview widget.
   static const int billLookaheadDays = 7;

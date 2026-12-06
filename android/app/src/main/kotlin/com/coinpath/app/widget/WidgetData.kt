@@ -48,13 +48,6 @@ internal object WidgetData {
         null
     }
 
-    /** "system", "light" or "dark": the app's own theme setting (Settings > Theme). */
-    fun theme(snap: JSONObject?): String = when (snap?.optString("theme")) {
-        "light" -> "light"
-        "dark" -> "dark"
-        else -> "system"
-    }
-
     /**
      * The widget's real size in dp for the current orientation. Launchers report
      * the *smallest* height as MIN_HEIGHT (landscape) and the largest as MAX_HEIGHT
@@ -76,9 +69,12 @@ internal object WidgetData {
      * divided by the user's font scale, so large system fonts (which make every
      * line taller) trigger the compact layouts earlier instead of clipping.
      */
-    fun contentHeightDp(context: Context, o: Bundle): Int {
+    fun contentHeightDp(context: Context, o: Bundle): Int = contentHeightDp(context, sizeDp(context, o).second)
+
+    /** Same, from a height in dp you already have (the size the launcher picked on Android 12+). */
+    fun contentHeightDp(context: Context, heightDp: Int): Int {
         val scale = maxOf(1f, context.resources.configuration.fontScale)
-        return (sizeDp(context, o).second / scale).toInt()
+        return (heightDp / scale).toInt()
     }
 
     /** Days since 1970-01-01 of today's local calendar date (same rule as Dart). */

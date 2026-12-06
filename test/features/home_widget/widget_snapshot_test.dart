@@ -138,10 +138,10 @@ void main() {
     expect(month['label'], 'Nov');
   });
 
-  test('budgets: worst first, at most three, count kept', () {
+  test('budgets: worst first, all of them while under the cap, count kept', () {
     final m = build(sample());
     final b = (m['budgets'] as List).cast<Map>();
-    expect(b, hasLength(3));
+    expect(b, hasLength(4));
     expect(m['budgetCount'], 4);
     expect(b.first['name'], 'Food');
     expect(b.first['state'], 'near');
@@ -151,6 +151,20 @@ void main() {
       b.first['endEpochDay'],
       WidgetSnapshotBuilder.epochDay(DateTime(2026, 12, 1)),
     );
+  });
+
+  test('budgets: capped at maxBudgets, real count kept', () {
+    final many = AppData(
+      budgets: [
+        for (var i = 0; i < 15; i++) _budget('b$i', 'B$i', 100),
+      ],
+    );
+    final m = build(many);
+    expect(
+      (m['budgets'] as List),
+      hasLength(WidgetSnapshotBuilder.maxBudgets),
+    );
+    expect(m['budgetCount'], 15);
   });
 
   test('next bill: soonest active one inside the look-ahead window', () {

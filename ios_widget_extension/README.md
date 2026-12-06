@@ -8,12 +8,12 @@ What you get (same design and data as Android):
 
 | Widget | Sizes | Notes |
 |---|---|---|
-| Quick Add | medium | Expense / Income / Transfer / first template |
+| Quick Add | medium, large | Expense / Income / Transfer / first template; four across (medium), 2 x 2 grid (large) |
 | Overview | small, medium, large | "+ Expense" button (medium/large), Net + next bill (large) |
-| Budgets | medium (2 rows), large (3 rows) | worst budget first, Over / Near limit chips |
+| Budgets | medium, large | worst budget first, as many rows as fit (about 2 medium, 6 large), Over / Near limit chips |
 
 The widget gallery shows generic sample data; your real figures only appear on placed widgets.
-Widgets follow the app's own Theme setting (System / Light / Dark).
+Widgets follow the phone's light/dark setting (like the Android widgets), not the app's own Theme setting.
 
 ## Steps
 1. `flutter pub get`, then open `ios/Runner.xcworkspace` in Xcode.

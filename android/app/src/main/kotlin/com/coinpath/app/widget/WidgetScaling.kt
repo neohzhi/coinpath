@@ -2,6 +2,7 @@ package com.coinpath.app.widget
 
 import android.content.Context
 import android.os.Build
+import android.util.SizeF
 import android.util.TypedValue
 import android.widget.RemoteViews
 
@@ -47,5 +48,27 @@ internal object WidgetScaling {
         val d = context.resources.displayMetrics.density
         fun px(dp: Float) = (dp * d + 0.5f).toInt()
         v.setViewPadding(id, px(horizontalDp), px(topDp), px(horizontalDp), px(bottomDp))
+    }
+}
+
+/**
+ * Android 12+ responsive widgets: hands the launcher one finished RemoteViews per
+ * size and lets IT choose the best fit for the widget's real size. That works
+ * even when the provider is not told about a resize, and when the options the
+ * launcher reports are rounded or stale. Returns null below Android 12; callers
+ * then build a single RemoteViews from the reported size as before.
+ */
+internal object ResponsiveViews {
+    fun sized(
+        widthsDp: FloatArray,
+        heightsDp: FloatArray,
+        make: (widthDp: Int, heightDp: Int) -> RemoteViews,
+    ): RemoteViews? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        val map = LinkedHashMap<SizeF, RemoteViews>()
+        for (w in widthsDp) for (h in heightsDp) {
+            map[SizeF(w, h)] = make(w.toInt(), h.toInt())
+        }
+        return RemoteViews(map)
     }
 }

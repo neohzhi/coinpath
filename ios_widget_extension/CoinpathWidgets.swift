@@ -1,9 +1,12 @@
 // Coinpath home-screen widgets (WidgetKit, iOS 15+).
 //
 // Same JSON contract and same look as the Android widgets:
-//   Quick Add  (medium)                  Expense / Income / Transfer / first template
+//   Quick Add  (medium, large)           Expense / Income / Transfer / first template:
+//                                        four across (medium), 2 x 2 grid (large)
 //   Overview   (small, medium, large)    balance, month income/spent, "+ Expense", net + bill (large)
-//   Budgets    (medium, large)           worst budgets first, progress bars
+//   Budgets    (medium, large)           worst budgets first, as many as fit, progress bars
+//
+// Always follows the PHONE's light/dark setting (like the Android widgets), never the app's own theme.
 //
 // NOT compiled or run (no Xcode where this was written). See README.md for the Xcode steps.
 import SwiftUI
@@ -35,7 +38,7 @@ struct Snap: Decodable {
     struct Template: Decodable { let id: String; let name: String }
 
     let v: Int
-    let theme: String?         // "system" | "light" | "dark": the app's own Theme setting
+    let theme: String?         // still written by the app; the widgets ignore it (they follow the phone)
     let privacy: Bool
     let balance: Balance
     let month: Month
@@ -147,13 +150,10 @@ struct Palette {
         income: hex(0x81C784), expense: hex(0xEF9A9A), transfer: hex(0x90CAF9), warning: hex(0xFFB74D))
 }
 
-/// The app's own Theme setting wins; "system" follows the phone.
+/// Follows the phone's light/dark setting, exactly like the Android widgets
+/// (res/values and res/values-night). The app's own Theme setting is not used.
 private func palette(_ snap: Snap?, _ scheme: ColorScheme) -> Palette {
-    switch snap?.theme {
-    case "light": return Palette.light
-    case "dark": return Palette.dark
-    default: return scheme == .dark ? Palette.dark : Palette.light
-    }
+    scheme == .dark ? Palette.dark : Palette.light
 }
 
 private extension View {
@@ -179,46 +179,87 @@ private func link(_ s: String) -> URL { URL(string: s)! }
 
 // MARK: - Quick Add
 
+/// Same rule as Android (WidgetSizing.quickAdd): the circle is as large as its cell and the space
+/// left under the label allow, between 28 and 88, and the label grows with it (11...16).
+/// [width] and [height] are the widget's content area; iOS already adds its own margins.
+private func quickAddMetrics(width: CGFloat, height: CGFloat, grid: Bool) -> (circle: CGFloat, label: CGFloat) {
+    let cellW = width / (grid ? 2 : 4)
+    let cellH = height / (grid ? 2 : 1)
+    var sp: CGFloat = 13
+    var d: CGFloat = 28
+    for _ in 0..<2 {
+        let labelBlock = (sp * 1.17).rounded(.up) + 6
+        d = min(max(min(cellW - 4, cellH - labelBlock), 28), 88)
+        sp = min(max(d * 0.23, 11), 16)
+    }
+    return (d, sp)
+}
+
 struct QuickAddView: View {
+    @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
     let entry: Entry
 
     var body: some View {
         let p = palette(entry.snap, scheme)
-        HStack(spacing: 0) {
-            tile(p, "Expense", "minus", p.expense, "coinpath://widget/add?type=expense")
-            tile(p, "Income", "plus", p.income, "coinpath://widget/add?type=income")
-            tile(p, "Transfer", "arrow.left.arrow.right", p.transfer, "coinpath://widget/add?type=transfer")
-            templateTile(p)
+        GeometryReader { g in
+            content(p, g.size)
+                .frame(width: g.size.width, height: g.size.height)
         }
         .widgetPadding()
         .cpBackground(p)
     }
 
-    @ViewBuilder private func templateTile(_ p: Palette) -> some View {
-        if let t = entry.snap?.template,
-           let id = t.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
-            tile(p, t.name, "bolt.fill", p.warning, "coinpath://widget/template?id=\(id)")
+    // Medium: four across. Large (about 4 x 4): a 2 x 2 grid, like Android's tall widget.
+    @ViewBuilder private func content(_ p: Palette, _ size: CGSize) -> some View {
+        let grid = family == .systemLarge
+        let m = quickAddMetrics(width: size.width, height: size.height, grid: grid)
+        if grid {
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    tile(p, m, "Expense", "minus", p.expense, "coinpath://widget/add?type=expense")
+                    tile(p, m, "Income", "plus", p.income, "coinpath://widget/add?type=income")
+                }
+                HStack(spacing: 0) {
+                    tile(p, m, "Transfer", "arrow.left.arrow.right", p.transfer, "coinpath://widget/add?type=transfer")
+                    templateTile(p, m)
+                }
+            }
         } else {
-            tile(p, "Templates", "bolt.fill", p.warning, "coinpath://widget/templates")
+            HStack(spacing: 0) {
+                tile(p, m, "Expense", "minus", p.expense, "coinpath://widget/add?type=expense")
+                tile(p, m, "Income", "plus", p.income, "coinpath://widget/add?type=income")
+                tile(p, m, "Transfer", "arrow.left.arrow.right", p.transfer, "coinpath://widget/add?type=transfer")
+                templateTile(p, m)
+            }
         }
     }
 
-    private func tile(_ p: Palette, _ title: String, _ icon: String, _ color: Color, _ url: String) -> some View {
+    @ViewBuilder private func templateTile(_ p: Palette, _ m: (circle: CGFloat, label: CGFloat)) -> some View {
+        if let t = entry.snap?.template,
+           let id = t.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
+            tile(p, m, t.name, "bolt.fill", p.warning, "coinpath://widget/template?id=\(id)")
+        } else {
+            tile(p, m, "Templates", "bolt.fill", p.warning, "coinpath://widget/templates")
+        }
+    }
+
+    private func tile(_ p: Palette, _ m: (circle: CGFloat, label: CGFloat), _ title: String, _ icon: String,
+                      _ color: Color, _ url: String) -> some View {
         Link(destination: link(url)) {
             VStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.system(size: m.circle * 0.42, weight: .bold))
                     .foregroundColor(color)
-                    .frame(width: 52, height: 52)
+                    .frame(width: m.circle, height: m.circle)
                     .background(color.opacity(0.14))
                     .clipShape(Circle())
                 Text(title)
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: m.label, weight: .bold))
                     .foregroundColor(p.text)
                     .lineLimit(1)
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
@@ -292,59 +333,63 @@ struct OverviewView: View {
     private func full(_ s: Snap, _ p: Palette) -> some View {
         let current = monthIsCurrent(s)
         let large = family == .systemLarge
+        // The large widget has the room Android's 4 x 4 has, so its content grows the same way.
+        let k: CGFloat = large ? 1.25 : 1
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Total balance").font(.system(size: 12)).foregroundColor(p.secondary)
+                Text("Total balance").font(.system(size: 12 * k)).foregroundColor(p.secondary)
                 Spacer()
                 Link(destination: link("coinpath://widget/add?type=expense")) {
                     HStack(spacing: 4) {
-                        Image(systemName: "plus").font(.system(size: 12, weight: .bold))
-                        Text("Expense").font(.system(size: 12, weight: .bold))
+                        Image(systemName: "plus").font(.system(size: 12 * k, weight: .bold))
+                        Text("Expense").font(.system(size: 12 * k, weight: .bold))
                     }
                     .foregroundColor(p.onPrimary)
                     .padding(.horizontal, 11)
-                    .frame(height: 30)
+                    .frame(height: 30 * k)
                     .background(p.primary)
                     .clipShape(Capsule())
                 }
             }
             Text(s.balance.text)
-                .font(.system(size: 34, weight: .bold)).monospacedDigit()
+                .font(.system(size: 34 * k, weight: .bold)).monospacedDigit()
                 .minimumScaleFactor(0.5).lineLimit(1)
                 .foregroundColor(s.balance.negative ? p.expense : p.text)
                 .padding(.top, 2)
             Spacer(minLength: 6)
             if large && current, let net = s.month.net {
                 HStack(spacing: 8) {
-                    Text("Net · \(s.month.label)").font(.system(size: 12)).foregroundColor(p.secondary)
-                    Text(net).font(.system(size: 15, weight: .bold)).monospacedDigit()
+                    Text("Net · \(s.month.label)").font(.system(size: 12 * k)).foregroundColor(p.secondary)
+                    Text(net).font(.system(size: 15 * k, weight: .bold)).monospacedDigit()
                         .foregroundColor((s.month.netNegative ?? false) ? p.expense : p.income)
                 }
                 Spacer(minLength: 6)
             }
             HStack(spacing: 8) {
-                pill(p, p.income, "arrow.down", "Income · \(s.month.label)", current ? s.month.income : "—")
-                pill(p, p.expense, "arrow.up", "Spent · \(s.month.label)", current ? s.month.expense : "—")
+                pill(p, k, p.income, "arrow.down", "Income · \(s.month.label)", current ? s.month.income : "—")
+                pill(p, k, p.expense, "arrow.up", "Spent · \(s.month.label)", current ? s.month.expense : "—")
             }
             if let text = note(s, current), large || !current {
-                Text(text).font(.system(size: 11)).foregroundColor(p.secondary)
+                Text(text).font(.system(size: 11 * k)).foregroundColor(p.secondary)
                     .lineLimit(1).padding(.top, 8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func pill(_ p: Palette, _ color: Color, _ icon: String, _ caption: String, _ value: String) -> some View {
+    private func pill(_ p: Palette, _ k: CGFloat, _ color: Color, _ icon: String, _ caption: String,
+                      _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 10, weight: .bold)).foregroundColor(color)
-                Text(caption).font(.system(size: 11)).foregroundColor(p.secondary).lineLimit(1)
+                Image(systemName: icon).font(.system(size: 10 * k, weight: .bold)).foregroundColor(color)
+                Text(caption).font(.system(size: 11 * k)).foregroundColor(p.secondary).lineLimit(1)
             }
-            Text(value).font(.system(size: 17, weight: .bold)).monospacedDigit()
-                .foregroundColor(color).lineLimit(1).minimumScaleFactor(0.7)
+            // Amounts shrink to fit (never cut short), down to 11pt: the same floor as Android.
+            Text(value).font(.system(size: 17 * k, weight: .bold)).monospacedDigit()
+                .foregroundColor(color).lineLimit(1).minimumScaleFactor(11 / (17 * k))
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 9)
+        .padding(.vertical, 9 * k)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12).fill(color.opacity(0.14)))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(color.opacity(0.2), lineWidth: 1))
@@ -362,62 +407,97 @@ struct OverviewView: View {
 
 // MARK: - Budgets
 
+/// Same rules as Android (WidgetSizing.budgetsPlan): as many rows as the height holds, never more
+/// than exist; text and bar grow (up to 1.4x) when there is room; spare height becomes padding
+/// around each row with the group centred, so a single budget is one larger, centred row.
+/// [width] and [height] are the widget's content area; iOS already adds its own margins.
+private struct BudgetsPlan {
+    let rows: Int
+    let scale: CGFloat
+    let rowPad: CGFloat
+
+    static let chrome: CGFloat = 26      // "Budgets" header line + gap
+    static let rowHeight: CGFloat = 46   // one row at scale 1, with a little air
+    static let textHeight: CGFloat = 33  // name line + percentage line at scale 1 (scale with text)
+    static let fixedHeight: CGFloat = 6  // the gap between them (does not scale)
+
+    init(width: CGFloat, height: CGFloat, available: Int) {
+        let avail = max(Self.rowHeight, height - Self.chrome - 4)
+        let fit = max(1, Int(avail / Self.rowHeight))
+        let n = max(0, min(available, fit))
+        rows = n
+        let designH = Self.chrome + 4 + CGFloat(max(n, 1)) * Self.rowHeight
+        let raw = min(width / 250, height / designH)
+        let s = (min(max(raw, 0.9), 1.4) * 20).rounded() / 20
+        scale = s
+        let rowH = min(avail / CGFloat(max(n, 1)), Self.rowHeight * s * 1.25)
+        rowPad = min(max((rowH - (Self.textHeight * s + Self.fixedHeight)) / 2 * 0.85, 0), 40)
+    }
+}
+
 struct BudgetsView: View {
-    @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
     let entry: Entry
 
     var body: some View {
         let p = palette(entry.snap, scheme)
-        Group {
-            if let s = entry.snap, s.budgetCount > 0, !s.budgets.isEmpty {
-                content(s, p)
-            } else {
-                Text(entry.snap == nil ? "Open Coinpath to load your data" : "No budgets yet. Tap to create one.")
-                    .font(.system(size: 13)).foregroundColor(p.text)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+        GeometryReader { g in
+            Group {
+                if let s = entry.snap, s.budgetCount > 0, !s.budgets.isEmpty {
+                    content(s, p, g.size)
+                } else {
+                    Text(entry.snap == nil ? "Open Coinpath to load your data" : "No budgets yet. Tap to create one.")
+                        .font(.system(size: 13)).foregroundColor(p.text)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
+            .frame(width: g.size.width, height: g.size.height)
         }
         .widgetURL(link("coinpath://widget/tab?i=2"))
         .widgetPadding()
         .cpBackground(p)
     }
 
-    private func content(_ s: Snap, _ p: Palette) -> some View {
-        let rows = Array(s.budgets.prefix(family == .systemLarge ? 3 : 2))
+    private func content(_ s: Snap, _ p: Palette, _ size: CGSize) -> some View {
+        let plan = BudgetsPlan(width: size.width, height: size.height, available: s.budgets.count)
+        let rows = Array(s.budgets.prefix(plan.rows))
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Budgets").font(.system(size: 12, weight: .medium)).foregroundColor(p.secondary)
+                Text("Budgets").font(.system(size: 12 * plan.scale, weight: .medium)).foregroundColor(p.secondary)
                 Spacer()
                 Text(s.budgetCount == 1 ? "1 budget" : "\(s.budgetCount) budgets")
-                    .font(.system(size: 12)).foregroundColor(p.secondary)
+                    .font(.system(size: 12 * plan.scale)).foregroundColor(p.secondary)
             }
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, b in
-                Spacer(minLength: 8)
-                row(b, p)
+            .padding(.bottom, 8)
+            Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, b in
+                    row(b, p, plan.scale)
+                        .padding(.vertical, plan.rowPad)
+                }
             }
-            Spacer(minLength: 2)
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func row(_ b: Snap.BudgetRow, _ p: Palette) -> some View {
+    private func row(_ b: Snap.BudgetRow, _ p: Palette, _ k: CGFloat) -> some View {
         let stale = !entry.isSample && b.endEpochDay <= epochDay(entry.date)
         let state = stale ? "ok" : b.state
         let color: Color = state == "over" ? p.expense : (state == "near" ? p.warning : p.primary)
         let pct = stale ? 0 : min(max(b.pct, 0), 100)
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Text(b.name).font(.system(size: 15, weight: .bold)).foregroundColor(p.text).lineLimit(1)
+                Text(b.name).font(.system(size: 15 * k, weight: .bold)).foregroundColor(p.text).lineLimit(1)
                 if state != "ok" {
                     Text(state == "over" ? "Over" : "Near limit")
-                        .font(.system(size: 11, weight: .bold)).foregroundColor(color)
+                        .font(.system(size: 11 * k, weight: .bold)).foregroundColor(color)
                         .padding(.horizontal, 6).padding(.vertical, 1)
                         .background(RoundedRectangle(cornerRadius: 6).fill(color.opacity(0.14)))
                 }
                 Spacer()
                 Text(stale ? "New period · tap to refresh" : b.left)
-                    .font(.system(size: 12)).foregroundColor(p.secondary)
+                    .font(.system(size: 12 * k)).foregroundColor(p.secondary)
                     .monospacedDigit().lineLimit(1)
             }
             HStack(spacing: 8) {
@@ -430,11 +510,11 @@ struct BudgetsView: View {
                         }
                     }
                 }
-                .frame(height: 10)
+                .frame(height: 10 * k)
                 Text(stale ? "" : "\(pct)%")
-                    .font(.system(size: 13, weight: .bold)).monospacedDigit()
+                    .font(.system(size: 13 * k, weight: .bold)).monospacedDigit()
                     .foregroundColor(p.text)
-                    .frame(width: 44, alignment: .trailing)
+                    .frame(width: 44 * k, alignment: .trailing)
             }
         }
     }
@@ -449,7 +529,7 @@ struct CoinpathQuickAdd: Widget {
         }
         .configurationDisplayName("Quick Add")
         .description("Add an expense, income or transfer in one tap")
-        .supportedFamilies([.systemMedium])
+        .supportedFamilies([.systemMedium, .systemLarge])
     }
 }
 

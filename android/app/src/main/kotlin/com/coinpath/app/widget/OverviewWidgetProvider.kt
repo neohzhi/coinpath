@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
+import org.json.JSONObject
 import com.coinpath.app.R
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
@@ -43,9 +44,18 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         prefs: SharedPreferences,
     ) {
         val snap = WidgetData.read(prefs)
-        val options = mgr.getAppWidgetOptions(id)
-        val widthDp = WidgetData.sizeDp(context, options).first
-        val heightDp = WidgetData.contentHeightDp(context, options)
+        val views = ResponsiveViews.sized(WidgetSizing.OVERVIEW_WIDTHS, WidgetSizing.OVERVIEW_HEIGHTS) { w, h ->
+            build(context, snap, w, h)
+        } ?: run {
+            // Android 11 and older: one layout for the size the launcher reports.
+            val (w, h) = WidgetData.sizeDp(context, mgr.getAppWidgetOptions(id))
+            build(context, snap, w, h)
+        }
+        mgr.updateAppWidget(id, views)
+    }
+
+    private fun build(context: Context, snap: JSONObject?, widthDp: Int, rawHeightDp: Int): RemoteViews {
+        val heightDp = WidgetData.contentHeightDp(context, rawHeightDp)
         val narrow = widthDp < 180
         // Height budget (dp): padding 20 + header 34 + balance 48 + pills 64 (46 without
         // captions) = 166 (148). Note line +27, net row +20. Each optional part appears
@@ -54,13 +64,11 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         // Two rows (about 110dp): a dedicated compact layout, so 4 x 2 always fits.
         val mini = heightDp < MINI_BELOW_DP
 
+        // Colours come from res/values and res/values-night, so the widget follows the
+        // PHONE's light/dark setting (like every other widget), not the app's own theme.
         val v = RemoteViews(
             context.packageName,
-            when (WidgetData.theme(snap)) {
-                "light" -> if (mini) R.layout.cp_widget_overview_mini_light else R.layout.cp_widget_overview_light
-                "dark" -> if (mini) R.layout.cp_widget_overview_mini_dark else R.layout.cp_widget_overview_dark
-                else -> if (mini) R.layout.cp_widget_overview_mini else R.layout.cp_widget_overview
-            },
+            if (mini) R.layout.cp_widget_overview_mini else R.layout.cp_widget_overview,
         )
         v.setOnClickPendingIntent(R.id.cp_ov_root, WidgetData.link(context, WidgetData.LINK_HOME))
         v.setOnClickPendingIntent(R.id.cp_ov_add, WidgetData.link(context, WidgetData.LINK_ADD_EXPENSE))
@@ -74,9 +82,8 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
             v.setViewVisibility(R.id.cp_ov_row, View.GONE)
             v.setTextViewText(R.id.cp_ov_note, context.getString(R.string.cp_open_to_load))
             v.setViewVisibility(R.id.cp_ov_note, if (heightDp >= NOTE_MIN_DP) View.VISIBLE else View.GONE)
-            applyScale(context, v, widthDp, heightDp, mini, narrow, short, heightDp >= NOTE_MIN_DP, false)
-            mgr.updateAppWidget(id, v)
-            return
+            applyScale(context, v, widthDp, heightDp, mini, narrow, short, heightDp >= NOTE_MIN_DP, false, "—", "—")
+            return v
         }
 
         // Balance. Two views (normal / negative) toggled by visibility so the
@@ -97,8 +104,10 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         v.setViewVisibility(R.id.cp_ov_row, View.VISIBLE)
         v.setTextViewText(R.id.cp_ov_income_label, context.getString(R.string.cp_income_month, label))
         v.setTextViewText(R.id.cp_ov_expense_label, context.getString(R.string.cp_expense_month, label))
-        v.setTextViewText(R.id.cp_ov_income, if (monthIsCurrent) month?.optString("income", "—") ?: "—" else "—")
-        v.setTextViewText(R.id.cp_ov_expense, if (monthIsCurrent) month?.optString("expense", "—") ?: "—" else "—")
+        val incomeText = if (monthIsCurrent) month?.optString("income", "—") ?: "—" else "—"
+        val expenseText = if (monthIsCurrent) month?.optString("expense", "—") ?: "—" else "—"
+        v.setTextViewText(R.id.cp_ov_income, incomeText)
+        v.setTextViewText(R.id.cp_ov_expense, expenseText)
         v.setViewVisibility(R.id.cp_ov_income_col, if (narrow) View.GONE else View.VISIBLE)
         val caption = if (short) View.GONE else View.VISIBLE
         v.setViewVisibility(R.id.cp_ov_income_label, caption)
@@ -147,8 +156,8 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
             v.setViewVisibility(R.id.cp_ov_net_neg, if (netNegative) View.VISIBLE else View.GONE)
         }
 
-        applyScale(context, v, widthDp, heightDp, mini, narrow, short, noteShown, showNet)
-        mgr.updateAppWidget(id, v)
+        applyScale(context, v, widthDp, heightDp, mini, narrow, short, noteShown, showNet, incomeText, expenseText)
+        return v
     }
 
     /**
@@ -168,6 +177,8 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         short: Boolean,
         noteShown: Boolean,
         netShown: Boolean,
+        incomeText: String,
+        expenseText: String,
     ) {
         val s = WidgetSizing.overviewScale(
             widthDp.toFloat(), heightDp.toFloat(), mini, narrow, short, noteShown, netShown,
@@ -179,8 +190,15 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         WidgetScaling.text(v, R.id.cp_ov_add_label, 12f, s)
         WidgetScaling.text(v, R.id.cp_ov_income_label, 11f, s)
         WidgetScaling.text(v, R.id.cp_ov_expense_label, 11f, s)
-        WidgetScaling.text(v, R.id.cp_ov_income, valueSp, s)
-        WidgetScaling.text(v, R.id.cp_ov_expense, valueSp, s)
+        // Amounts are never cut short ("RM12,34..." reads as a different amount): the
+        // size shrinks until both fit their pill, and both use the same size so the
+        // two pills stay visually balanced.
+        val pillWidth = WidgetSizing.overviewPillTextWidth(widthDp.toFloat(), mini, narrow, s)
+        val expenseFit = WidgetSizing.fitSp(expenseText, valueSp * s, pillWidth)
+        val valueFit = if (narrow) expenseFit // the income pill is hidden
+        else minOf(WidgetSizing.fitSp(incomeText, valueSp * s, pillWidth), expenseFit)
+        WidgetScaling.text(v, R.id.cp_ov_income, valueFit, 1f)
+        WidgetScaling.text(v, R.id.cp_ov_expense, valueFit, 1f)
         WidgetScaling.text(v, R.id.cp_ov_net_label, 12f, s)
         WidgetScaling.text(v, R.id.cp_ov_net_pos, 15f, s)
         WidgetScaling.text(v, R.id.cp_ov_net_neg, 15f, s)
