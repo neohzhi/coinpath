@@ -19,6 +19,7 @@
     <string name="cp_next_bill">Next bill · %1$s · %2$s · %3$s</string>
     <string name="cp_n_budgets">%1$d budgets</string>
     <string name="cp_one_budget">1 budget</string>
+    <string name="cp_n_more">+%1$d more</string>
     <string name="cp_income_month">Income · %1$s</string>
     <string name="cp_expense_month">Spent · %1$s</string>
     <string name="cp_net_month">Net · %1$s</string>

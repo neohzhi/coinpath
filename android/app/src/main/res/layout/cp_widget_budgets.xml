@@ -11,6 +11,7 @@
     android:paddingBottom="12dp">
 
     <LinearLayout
+        android:id="@+id/cp_bd_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"

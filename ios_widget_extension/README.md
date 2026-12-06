@@ -8,9 +8,9 @@ What you get (same design and data as Android):
 
 | Widget | Sizes | Notes |
 |---|---|---|
-| Quick Add | medium, large | Expense / Income / Transfer / first template; four across (medium), 2 x 2 grid (large) |
+| Quick Add | medium, large | Expense / Income / Transfer / first template, as a 2 x 2 grid (same as Android from a 4 x 2 up) |
 | Overview | small, medium, large | "+ Expense" button (medium/large), Net + next bill (large) |
-| Budgets | medium, large | worst budget first, as many rows as fit (about 2 medium, 6 large), Over / Near limit chips |
+| Budgets | small (one budget as a card), medium, large | worst budget first, as many rows as fit (about 2 medium, 6 large), Over / Near limit chips |
 
 The widget gallery shows generic sample data; your real figures only appear on placed widgets.
 Widgets follow the phone's light/dark setting (like the Android widgets), not the app's own Theme setting.

@@ -1,10 +1,11 @@
 // Coinpath home-screen widgets (WidgetKit, iOS 15+).
 //
 // Same JSON contract and same look as the Android widgets:
-//   Quick Add  (medium, large)           Expense / Income / Transfer / first template:
-//                                        four across (medium), 2 x 2 grid (large)
+//   Quick Add  (medium, large)           Expense / Income / Transfer / first template, as a 2 x 2 grid
+//                                        (iOS has no 4 x 1 size; its smallest is a 4 x 2, like Android's grid)
 //   Overview   (small, medium, large)    balance, month income/spent, "+ Expense", net + bill (large)
-//   Budgets    (medium, large)           worst budgets first, as many as fit, progress bars
+//   Budgets    (small, medium, large)    worst budgets first; small = one budget as a card; medium and
+//                                        large show as many rows as fit, progress bars
 //
 // Always follows the PHONE's light/dark setting (like the Android widgets), never the app's own theme.
 //
@@ -196,7 +197,6 @@ private func quickAddMetrics(width: CGFloat, height: CGFloat, grid: Bool) -> (ci
 }
 
 struct QuickAddView: View {
-    @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
     let entry: Entry
 
@@ -210,25 +210,16 @@ struct QuickAddView: View {
         .cpBackground(p)
     }
 
-    // Medium: four across. Large (about 4 x 4): a 2 x 2 grid, like Android's tall widget.
+    // A 2 x 2 grid in both sizes: iOS's medium widget is a 4 x 2, which is where Android's
+    // Quick Add becomes a grid too (a single row, Android's 4 x 1, does not exist on iOS).
     @ViewBuilder private func content(_ p: Palette, _ size: CGSize) -> some View {
-        let grid = family == .systemLarge
-        let m = quickAddMetrics(width: size.width, height: size.height, grid: grid)
-        if grid {
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    tile(p, m, "Expense", "minus", p.expense, "coinpath://widget/add?type=expense")
-                    tile(p, m, "Income", "plus", p.income, "coinpath://widget/add?type=income")
-                }
-                HStack(spacing: 0) {
-                    tile(p, m, "Transfer", "arrow.left.arrow.right", p.transfer, "coinpath://widget/add?type=transfer")
-                    templateTile(p, m)
-                }
-            }
-        } else {
+        let m = quickAddMetrics(width: size.width, height: size.height, grid: true)
+        VStack(spacing: 0) {
             HStack(spacing: 0) {
                 tile(p, m, "Expense", "minus", p.expense, "coinpath://widget/add?type=expense")
                 tile(p, m, "Income", "plus", p.income, "coinpath://widget/add?type=income")
+            }
+            HStack(spacing: 0) {
                 tile(p, m, "Transfer", "arrow.left.arrow.right", p.transfer, "coinpath://widget/add?type=transfer")
                 templateTile(p, m)
             }
@@ -436,6 +427,7 @@ private struct BudgetsPlan {
 }
 
 struct BudgetsView: View {
+    @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
     let entry: Entry
 
@@ -444,7 +436,8 @@ struct BudgetsView: View {
         GeometryReader { g in
             Group {
                 if let s = entry.snap, s.budgetCount > 0, !s.budgets.isEmpty {
-                    content(s, p, g.size)
+                    // Small (2 x 2): one budget as a card, like Android's 2 x 2.
+                    if family == .systemSmall { hero(s, p, g.size) } else { content(s, p, g.size) }
                 } else {
                     Text(entry.snap == nil ? "Open Coinpath to load your data" : "No budgets yet. Tap to create one.")
                         .font(.system(size: 13)).foregroundColor(p.text)
@@ -481,6 +474,60 @@ struct BudgetsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private func progressBar(_ p: Palette, _ color: Color, _ pct: Int, _ height: CGFloat) -> some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(p.track)
+                if pct > 0 {
+                    Capsule().fill(color)
+                        .frame(width: max(g.size.height, g.size.width * CGFloat(pct) / 100))
+                }
+            }
+        }
+        .frame(height: height)
+    }
+
+    /// Small widget: the most-used budget as a card (name, big percentage, bar, amount left),
+    /// with a hint when there are more. Same content and scale rule as Android's 2 x 2.
+    private func hero(_ s: Snap, _ p: Palette, _ size: CGSize) -> some View {
+        let b = s.budgets[0]
+        let raw = min(size.width / 140, size.height / 125)
+        let k = (min(max(raw, 0.9), 1.3) * 20).rounded() / 20
+        let stale = !entry.isSample && b.endEpochDay <= epochDay(entry.date)
+        let state = stale ? "ok" : b.state
+        let color: Color = state == "over" ? p.expense : (state == "near" ? p.warning : p.primary)
+        let pct = stale ? 0 : min(max(b.pct, 0), 100)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Text(b.name).font(.system(size: 15 * k, weight: .bold)).foregroundColor(p.text).lineLimit(1)
+                if state != "ok" {
+                    Text(state == "over" ? "Over" : "Near limit")
+                        .font(.system(size: 11 * k, weight: .bold)).foregroundColor(color)
+                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(color.opacity(0.14)))
+                }
+                Spacer(minLength: 0)
+            }
+            Text(stale ? "—" : "\(pct)%")
+                .font(.system(size: 34 * k, weight: .bold)).monospacedDigit()
+                .foregroundColor(p.text).lineLimit(1)
+            progressBar(p, color, pct, 10 * k)
+                .padding(.top, 4)
+            HStack(spacing: 6) {
+                Text(stale ? "New period · tap to refresh" : b.left)
+                    .font(.system(size: 12 * k)).foregroundColor(p.secondary)
+                    .monospacedDigit().lineLimit(1)
+                Spacer(minLength: 0)
+                if s.budgetCount > 1 {
+                    Text("+\(s.budgetCount - 1) more")
+                        .font(.system(size: 11 * k)).foregroundColor(p.secondary).lineLimit(1)
+                }
+            }
+            .padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
     private func row(_ b: Snap.BudgetRow, _ p: Palette, _ k: CGFloat) -> some View {
         let stale = !entry.isSample && b.endEpochDay <= epochDay(entry.date)
         let state = stale ? "ok" : b.state
@@ -501,16 +548,7 @@ struct BudgetsView: View {
                     .monospacedDigit().lineLimit(1)
             }
             HStack(spacing: 8) {
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(p.track)
-                        if pct > 0 {
-                            Capsule().fill(color)
-                                .frame(width: max(g.size.height, g.size.width * CGFloat(pct) / 100))
-                        }
-                    }
-                }
-                .frame(height: 10 * k)
+                progressBar(p, color, pct, 10 * k)
                 Text(stale ? "" : "\(pct)%")
                     .font(.system(size: 13 * k, weight: .bold)).monospacedDigit()
                     .foregroundColor(p.text)
@@ -551,7 +589,7 @@ struct CoinpathBudgets: Widget {
         }
         .configurationDisplayName("Budgets")
         .description("See which budgets need attention")
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 

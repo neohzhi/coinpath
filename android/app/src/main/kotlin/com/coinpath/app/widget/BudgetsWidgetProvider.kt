@@ -6,17 +6,19 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
+import org.json.JSONArray
 import org.json.JSONObject
 import com.coinpath.app.R
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
- * Budgets, most-used first, each with a progress bar. The rows are added at
- * runtime, so the widget shows as many as its current size has room for (the
- * app writes up to WidgetSnapshotBuilder.maxBudgets). Whatever space the rows
- * do not need is shared as padding with the group centred, so a single budget
- * in a tall widget is one larger, centred row rather than a tiny line.
+ * Budgets, most-used first. The arrangement follows the size (see WidgetSizing.budgetsKind):
+ *  - LIST:  as many rows as the height holds (the app writes up to WidgetSnapshotBuilder.maxBudgets),
+ *           spare height shared as padding with the group centred;
+ *  - STRIP: 4 x 1, the most-used budget as a single row;
+ *  - TINY:  2 x 1, the same without the amount left;
+ *  - HERO:  2 x 2, the most-used budget as a card (name, big percentage, bar, amount left).
  */
 class BudgetsWidgetProvider : HomeWidgetProvider() {
 
@@ -56,8 +58,32 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         mgr.updateAppWidget(id, views)
     }
 
+    /** What one budget row shows, resolved once so every arrangement agrees. */
+    private class Item(val name: String, val left: String, val state: String, val pct: Int, val stale: Boolean)
+
+    private fun item(context: Context, b: JSONObject, today: Long): Item {
+        // The budget's period ended after the app last wrote: don't show last
+        // period's numbers as if they were current.
+        val stale = b.optLong("endEpochDay", Long.MAX_VALUE) <= today
+        return Item(
+            name = b.optString("name"),
+            left = if (stale) context.getString(R.string.cp_new_period) else b.optString("left"),
+            state = if (stale) "ok" else b.optString("state", "ok"),
+            pct = if (stale) 0 else b.optInt("pct", 0).coerceIn(0, 100),
+            stale = stale,
+        )
+    }
+
     private fun build(context: Context, snap: JSONObject?, widthDp: Int, rawHeightDp: Int): RemoteViews {
         val heightDp = WidgetData.contentHeightDp(context, rawHeightDp)
+        val kind = WidgetSizing.budgetsKind(widthDp.toFloat(), heightDp.toFloat())
+        val count = snap?.optInt("budgetCount", 0) ?: 0
+        val budgets = snap?.optJSONArray("budgets")
+        val hasBudgets = snap != null && count > 0 && budgets != null && budgets.length() > 0
+
+        if (kind == WidgetSizing.BudgetsKind.HERO && hasBudgets) {
+            return buildHero(context, budgets!!, count, widthDp, heightDp)
+        }
 
         // Colours come from res/values and res/values-night: the widget follows the
         // PHONE's light/dark setting, not the app's own theme.
@@ -71,16 +97,15 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         v.setViewVisibility(R.id.cp_bd_empty, View.GONE)
         v.setTextViewText(R.id.cp_bd_count, "")
 
-        if (snap == null) {
-            v.setTextViewText(R.id.cp_bd_empty, context.getString(R.string.cp_open_to_load))
-            showEmptyMessage(v)
-            return v
-        }
+        // A one-row widget has no room for the "Budgets" header; the row is the content.
+        val glance = kind == WidgetSizing.BudgetsKind.STRIP || kind == WidgetSizing.BudgetsKind.TINY
+        v.setViewVisibility(R.id.cp_bd_header, if (glance) View.GONE else View.VISIBLE)
 
-        val count = snap.optInt("budgetCount", 0)
-        val budgets = snap.optJSONArray("budgets")
-        if (count == 0 || budgets == null || budgets.length() == 0) {
-            v.setTextViewText(R.id.cp_bd_empty, context.getString(R.string.cp_no_budgets))
+        if (!hasBudgets) {
+            v.setTextViewText(
+                R.id.cp_bd_empty,
+                context.getString(if (snap == null) R.string.cp_open_to_load else R.string.cp_no_budgets),
+            )
             showEmptyMessage(v)
             return v
         }
@@ -90,34 +115,33 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
             else context.getString(R.string.cp_n_budgets, count),
         )
 
-        val plan = WidgetSizing.budgetsPlan(widthDp.toFloat(), heightDp.toFloat(), budgets.length())
+        val plan: WidgetSizing.BudgetsPlan
+        if (glance) {
+            val g = WidgetSizing.budgetsGlance(widthDp.toFloat(), heightDp.toFloat())
+            plan = WidgetSizing.BudgetsPlan(1, g.scale, 0f)
+            WidgetScaling.padding(context, v, R.id.cp_bd_root, 14f, g.padDp, g.padDp)
+        } else {
+            plan = WidgetSizing.budgetsPlan(widthDp.toFloat(), heightDp.toFloat(), budgets!!.length())
+        }
         val s = plan.scale
-        val rowLayout = R.layout.cp_widget_budget_row
+        val showLeft = WidgetSizing.budgetsShowLeft(widthDp.toFloat())
 
         val today = WidgetData.todayEpochDay()
         for (i in 0 until plan.rows) {
-            val b = budgets.getJSONObject(i)
-            // The budget's period ended after the app last wrote: don't show
-            // last period's numbers as if they were current.
-            val stale = b.optLong("endEpochDay", Long.MAX_VALUE) <= today
-            val state = if (stale) "ok" else b.optString("state", "ok")
-            val pct = if (stale) 0 else b.optInt("pct", 0).coerceIn(0, 100)
-
-            val row = RemoteViews(context.packageName, rowLayout)
-            row.setTextViewText(R.id.cp_bd_name, b.optString("name"))
-            row.setTextViewText(R.id.cp_bd_pct, if (stale) "" else "$pct%")
-            row.setTextViewText(
-                R.id.cp_bd_left,
-                if (stale) context.getString(R.string.cp_new_period) else b.optString("left"),
-            )
-            row.setViewVisibility(R.id.cp_bd_chip_near, if (state == "near") View.VISIBLE else View.GONE)
-            row.setViewVisibility(R.id.cp_bd_chip_over, if (state == "over") View.VISIBLE else View.GONE)
-            row.setViewVisibility(R.id.cp_bd_bar_ok, if (state == "ok") View.VISIBLE else View.GONE)
-            row.setViewVisibility(R.id.cp_bd_bar_near, if (state == "near") View.VISIBLE else View.GONE)
-            row.setViewVisibility(R.id.cp_bd_bar_over, if (state == "over") View.VISIBLE else View.GONE)
-            row.setProgressBar(R.id.cp_bd_bar_ok, 100, pct, false)
-            row.setProgressBar(R.id.cp_bd_bar_near, 100, pct, false)
-            row.setProgressBar(R.id.cp_bd_bar_over, 100, pct, false)
+            val entry = item(context, budgets!!.getJSONObject(i), today)
+            val row = RemoteViews(context.packageName, R.layout.cp_widget_budget_row)
+            row.setTextViewText(R.id.cp_bd_name, entry.name)
+            row.setTextViewText(R.id.cp_bd_pct, if (entry.stale) "" else "${entry.pct}%")
+            row.setTextViewText(R.id.cp_bd_left, entry.left)
+            row.setViewVisibility(R.id.cp_bd_left, if (showLeft) View.VISIBLE else View.GONE)
+            row.setViewVisibility(R.id.cp_bd_chip_near, if (entry.state == "near") View.VISIBLE else View.GONE)
+            row.setViewVisibility(R.id.cp_bd_chip_over, if (entry.state == "over") View.VISIBLE else View.GONE)
+            row.setViewVisibility(R.id.cp_bd_bar_ok, if (entry.state == "ok") View.VISIBLE else View.GONE)
+            row.setViewVisibility(R.id.cp_bd_bar_near, if (entry.state == "near") View.VISIBLE else View.GONE)
+            row.setViewVisibility(R.id.cp_bd_bar_over, if (entry.state == "over") View.VISIBLE else View.GONE)
+            row.setProgressBar(R.id.cp_bd_bar_ok, 100, entry.pct, false)
+            row.setProgressBar(R.id.cp_bd_bar_near, 100, entry.pct, false)
+            row.setProgressBar(R.id.cp_bd_bar_over, 100, entry.pct, false)
 
             WidgetScaling.text(row, R.id.cp_bd_name, 15f, s)
             WidgetScaling.text(row, R.id.cp_bd_pct, 13f, s)
@@ -136,7 +160,43 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         WidgetScaling.text(v, R.id.cp_bd_title, 12f, s)
         WidgetScaling.text(v, R.id.cp_bd_count, 12f, s)
         WidgetScaling.text(v, R.id.cp_bd_empty, 13f, s)
+        return v
+    }
 
+    /** 2 x 2: the most-used budget as a card, with a hint that there are more. */
+    private fun buildHero(context: Context, budgets: JSONArray, count: Int, widthDp: Int, heightDp: Int): RemoteViews {
+        val v = RemoteViews(context.packageName, R.layout.cp_widget_budgets_hero)
+        v.setOnClickPendingIntent(R.id.cp_bh_root, WidgetData.link(context, WidgetData.LINK_BUDGETS))
+
+        val entry = item(context, budgets.getJSONObject(0), WidgetData.todayEpochDay())
+        v.setTextViewText(R.id.cp_bh_name, entry.name)
+        v.setTextViewText(R.id.cp_bh_pct, if (entry.stale) "—" else "${entry.pct}%")
+        v.setTextViewText(R.id.cp_bh_left, entry.left)
+        v.setViewVisibility(R.id.cp_bh_chip_near, if (entry.state == "near") View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.cp_bh_chip_over, if (entry.state == "over") View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.cp_bh_bar_ok, if (entry.state == "ok") View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.cp_bh_bar_near, if (entry.state == "near") View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.cp_bh_bar_over, if (entry.state == "over") View.VISIBLE else View.GONE)
+        v.setProgressBar(R.id.cp_bh_bar_ok, 100, entry.pct, false)
+        v.setProgressBar(R.id.cp_bh_bar_near, 100, entry.pct, false)
+        v.setProgressBar(R.id.cp_bh_bar_over, 100, entry.pct, false)
+        if (count > 1) {
+            v.setTextViewText(R.id.cp_bh_more, context.getString(R.string.cp_n_more, count - 1))
+            v.setViewVisibility(R.id.cp_bh_more, View.VISIBLE)
+        } else {
+            v.setViewVisibility(R.id.cp_bh_more, View.GONE)
+        }
+
+        val s = WidgetSizing.budgetsHeroScale(widthDp.toFloat(), heightDp.toFloat())
+        WidgetScaling.text(v, R.id.cp_bh_name, 15f, s)
+        WidgetScaling.text(v, R.id.cp_bh_pct, 34f, s)
+        WidgetScaling.text(v, R.id.cp_bh_left, 12f, s)
+        WidgetScaling.text(v, R.id.cp_bh_more, 11f, s)
+        WidgetScaling.text(v, R.id.cp_bh_chip_near, 11f, s)
+        WidgetScaling.text(v, R.id.cp_bh_chip_over, 11f, s)
+        for (bar in intArrayOf(R.id.cp_bh_bar_ok, R.id.cp_bh_bar_near, R.id.cp_bh_bar_over)) {
+            WidgetScaling.box(v, bar, heightDp = 10f * s)
+        }
         return v
     }
 

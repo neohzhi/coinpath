@@ -40,18 +40,46 @@ internal object WidgetSizing {
     private fun lattice(widths: FloatArray, heights: FloatArray): List<Pair<Float, Float>> =
         widths.flatMap { w -> heights.map { h -> w to h } }
 
-    /** Quick Add: rows (compact / labelled) on top, then 2 x 2 grids for tall widgets. */
-    val QUICK_ADD_SIZES: List<Pair<Float, Float>> =
-        lattice(floatArrayOf(180f, 260f, 310f), floatArrayOf(40f, 70f, 90f, 115f)) +
-            listOf(180f to 190f, 260f to 225f, 310f to 270f)
+    /**
+     * Quick Add. A single-row widget (about 4 x 1) is a row of four; from about 4 x 2
+     * up it is a 2 x 2 grid. Rows first (only the sizes where the plan changes), then
+     * the grids, with taller ones so the buttons keep growing up to a 4 x 4.
+     */
+    val QUICK_ADD_SIZES: List<Pair<Float, Float>> = listOf(
+        // Rows. At 40dp tall the buttons are limited by the height, not the width, so one width is enough there.
+        180f to 40f, 180f to 70f,
+        260f to 70f, 260f to 95f,
+        310f to 70f, 310f to 95f, 310f to 115f,
+        // 2 x 2 grids: from a short 4 x 2 (about 140dp) up to a 4 x 4 and beyond.
+        180f to 150f,
+        260f to 140f, 260f to 170f, 260f to 200f,
+        310f to 140f, 310f to 170f, 310f to 200f, 310f to 230f, 310f to 260f,
+    )
 
-    /** Budgets: each height is the exact minimum for 1..8 rows (48 + 4 + 46 per row). */
-    val BUDGETS_SIZES: List<Pair<Float, Float>> =
-        lattice(floatArrayOf(180f, 300f), floatArrayOf(110f, 144f, 190f, 236f, 282f, 328f, 374f, 420f))
+    /**
+     * Budgets: small arrangements first (2 x 1, 4 x 1, 2 x 2), then the list, whose wide
+     * heights are the exact minimum for 1..8 rows (48 + 4 + 46 per row).
+     */
+    val BUDGETS_SIZES: List<Pair<Float, Float>> = listOf(
+        140f to 60f,                                   // 2 x 1: one budget, no amount left
+        230f to 60f, 310f to 60f, 310f to 90f,         // 4 x 1: one budget, one row
+        110f to 130f, 140f to 165f,                    // 2 x 2: one budget as a card
+        140f to 190f, 140f to 300f,                    // narrow list (amount left hidden)
+        300f to 110f, 300f to 144f, 300f to 190f, 300f to 236f,
+        300f to 282f, 300f to 328f, 300f to 374f, 300f to 420f,
+    )
 
-    /** Overview: below 180 wide it is the narrow layout; heights follow its thresholds. */
-    val OVERVIEW_SIZES: List<Pair<Float, Float>> =
-        lattice(floatArrayOf(110f, 180f, 300f), floatArrayOf(110f, 150f, 205f, 240f, 300f))
+    /**
+     * Overview: 2 x 1 and 4 x 1 glance layouts, then the compact 4 x 2 and the full layout.
+     * Below 180 wide it is the narrow variant.
+     */
+    val OVERVIEW_SIZES: List<Pair<Float, Float>> = listOf(
+        110f to 60f, 140f to 60f, 140f to 100f,        // 2 x 1: label + amount
+        200f to 60f, 310f to 60f, 310f to 90f,         // 4 x 1: amount + "+ Expense"
+        180f to 115f, 300f to 115f,                    // 4 x 2, compact
+        140f to 140f, 140f to 175f, 140f to 240f,      // 2 x 2 and taller, narrow
+        180f to 150f, 300f to 150f, 300f to 205f, 300f to 240f, 300f to 300f,
+    )
 
     /** What the Android launcher does with [sizes] for a widget of [widthDp] x [heightDp]. */
     fun pickSize(sizes: List<Pair<Float, Float>>, widthDp: Float, heightDp: Float): Pair<Float, Float> {
@@ -115,6 +143,54 @@ internal object WidgetSizing {
     // ---- Overview ------------------------------------------------------------
 
     private const val OV_MINI_H = 112f
+
+    enum class OverviewKind { TINY, STRIP, MINI, FULL }
+
+    /** Content height below which the Overview is a single-line glance (2 x 1 / 4 x 1). */
+    private const val OV_GLANCE_BELOW = 112f
+    private const val OV_NARROW_FULL_FROM = 140f
+
+    /**
+     * Which Overview layout suits this size ([contentHeightDp] is already divided by the
+     * font scale):
+     *  - TINY  (2 x 1, narrow and short): label and amount, the whole widget opens the app;
+     *  - STRIP (4 x 1, wide and short): label and amount, plus the "+ Expense" button;
+     *  - MINI  (wide, about 4 x 2): the compact layout with both month pills;
+     *  - FULL  (everything else, including a 2 x 2: the amount gets its own full-width line
+     *    instead of sharing a row with the button, so long amounts are not squeezed).
+     */
+    fun overviewKind(widthDp: Float, contentHeightDp: Float): OverviewKind {
+        val narrow = widthDp < 180f
+        return when {
+            contentHeightDp < OV_GLANCE_BELOW -> if (narrow) OverviewKind.TINY else OverviewKind.STRIP
+            narrow -> if (contentHeightDp < OV_NARROW_FULL_FROM) OverviewKind.TINY else OverviewKind.FULL
+            contentHeightDp < 150f -> OverviewKind.MINI
+            else -> OverviewKind.FULL
+        }
+    }
+
+    data class GlancePlan(
+        /** The small label above the amount; dropped when the height only fits the amount. */
+        val showLabel: Boolean,
+        /** Height of the amount's box (dp); the amount auto-sizes to it. */
+        val boxDp: Float,
+        val labelSp: Float,
+    )
+
+    /**
+     * Plan for the TINY / STRIP layouts. Padding is 8dp top and bottom; the amount's box takes
+     * what is left after the label (and 2dp of slack), so it fits even at the smallest height.
+     */
+    fun overviewGlance(kind: OverviewKind, widthDp: Float, heightDp: Float): GlancePlan {
+        val strip = kind == OverviewKind.STRIP
+        val s = scale(widthDp, heightDp, if (strip) 230f else 130f, 60f, 0.9f, 1.3f)
+        val labelSp = (if (strip) 12f else 11f) * s
+        val showLabel = heightDp >= 66f
+        val labelH = if (showLabel) ceil(labelSp * LINE_FACTOR) + 2f else 0f
+        val box = clamp(heightDp - 18f - labelH, 24f, if (strip) 52f else 44f)
+        return GlancePlan(showLabel, box, labelSp)
+    }
+
 
     /** Height (dp) the Overview XML needs at scale 1 for what is currently shown. */
     fun overviewDesignHeight(mini: Boolean, short: Boolean, noteShown: Boolean, netShown: Boolean): Float {
@@ -211,6 +287,47 @@ internal object WidgetSizing {
         return BudgetsPlan(rows, s, pad)
     }
 
+    enum class BudgetsKind { LIST, STRIP, TINY, HERO }
+
+    /**
+     * Which Budgets layout suits this size ([contentHeightDp] is already divided by the font
+     * scale). Below 230dp wide the amount left no longer fits beside the name, so narrow
+     * layouts drop it (the list) or give it its own line (the card).
+     *  - STRIP (4 x 1): the most-used budget as one row, no header;
+     *  - TINY  (2 x 1): the same, without the amount left;
+     *  - HERO  (2 x 2): one budget as a card: name, big percentage, bar, amount left;
+     *  - LIST  (everything else): as many rows as fit.
+     */
+    fun budgetsKind(widthDp: Float, contentHeightDp: Float): BudgetsKind {
+        val narrow = widthDp < 230f
+        return when {
+            contentHeightDp < 110f -> if (narrow) BudgetsKind.TINY else BudgetsKind.STRIP
+            narrow && contentHeightDp < 125f -> BudgetsKind.TINY
+            narrow && contentHeightDp < 190f -> BudgetsKind.HERO
+            else -> BudgetsKind.LIST
+        }
+    }
+
+    /** Narrow widgets hide the amount left in the list rows. */
+    fun budgetsShowLeft(widthDp: Float): Boolean = widthDp >= 230f
+
+    data class BudgetsGlance(val scale: Float, val padDp: Float)
+
+    /**
+     * One row, vertically centred, for STRIP / TINY. As in the list, only 85% of the spare
+     * height becomes padding, so an estimate that is a little off shifts the row instead of
+     * clipping it.
+     */
+    fun budgetsGlance(widthDp: Float, heightDp: Float): BudgetsGlance {
+        val s = scale(widthDp, heightDp, 230f, 59f, 0.9f, 1.3f)
+        val pad = clamp((heightDp - budgetContentHeight(s)) / 2f * 0.85f, 4f, 18f)
+        return BudgetsGlance(s, pad)
+    }
+
+    /** Scale of the HERO card (text and bar), 1.0 at about 140 x 125dp. */
+    fun budgetsHeroScale(widthDp: Float, heightDp: Float): Float =
+        scale(widthDp, heightDp, 140f, 125f, 0.9f, 1.3f)
+
     // ---- Quick Add -----------------------------------------------------------
 
     enum class QuickAddMode { ROW_COMPACT, ROW_LABELLED, GRID }
@@ -230,20 +347,27 @@ internal object WidgetSizing {
     private const val QA_LABEL_MIN_CELL = 56f
     private const val QA_LABEL_GAP = 6f
     private const val QA_CELL_MARGIN = 4f
-    /** The grid is for widgets about as tall as they are wide (a 4 x 4 is ~1.3, a 4 x 2 is ~0.6). */
-    private const val QA_GRID_MIN_ASPECT = 0.85f
+    /** Grid circles may be smaller than a row's: two rows share the height. 40dp is the floor. */
+    private const val QA_GRID_MIN_CIRCLE = 40f
+
+    /**
+     * Height / width from which the widget is a grid. A phone's 4 x 1 is ~0.25-0.35 (a row),
+     * its 4 x 2 is ~0.45-0.65 (a grid). A wide tablet widget needs to be taller before a grid
+     * suits it, so there a row stays a row for longer.
+     */
+    private fun gridMinAspect(widthDp: Float): Float = if (widthDp <= 420f) 0.4f else 0.6f
 
     private fun labelBlock(sp: Float, fontScale: Float) = ceil(sp * fontScale * LINE_FACTOR) + QA_LABEL_GAP
 
     /**
-     * Picks the arrangement that gives the biggest buttons:
+     * Picks the arrangement:
      *  - ROW_COMPACT: 4 across, icons only (padding 8 / 6);
      *  - ROW_LABELLED: 4 across with labels (padding 6 / 8);
-     *  - GRID: 2 x 2 with labels (padding 8 / 8), for widgets that are tall
-     *    relative to their width, where a single row would leave buttons tiny.
-     * The grid is chosen by SHAPE (height at least 85% of the width), as long as
-     * its circles stay a comfortable 48dp. It does not depend on a close
-     * comparison of circle sizes, which flipped with the user's font size.
+     *  - GRID: 2 x 2 with labels (padding 8 / 8), from about a 4 x 2 up, where a
+     *    single row would leave the height empty.
+     * The grid is chosen by SHAPE (see [gridMinAspect]: from about a 4 x 2 up), as long as
+     * its circles stay at least 40dp. It does not depend on a close comparison of circle
+     * sizes, which flipped with the user's font size.
      */
     fun quickAdd(widthDp: Float, heightDp: Float, fontScale: Float): QuickAddPlan {
         val w = if (widthDp > 0f) widthDp else 250f
@@ -271,7 +395,7 @@ internal object WidgetSizing {
             dG = clamp(min(cellW - QA_CELL_MARGIN, cellH - labelBlock(spG, fs)), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
             spG = clamp(dG * 0.23f, 11f, 16f)
         }
-        val gridWins = h >= w * QA_GRID_MIN_ASPECT && cellW >= QA_LABEL_MIN_CELL && dG >= QA_TOUCH_MIN
+        val gridWins = h >= w * gridMinAspect(w) && cellW >= QA_LABEL_MIN_CELL && dG >= QA_GRID_MIN_CIRCLE
         if (gridWins) return QuickAddPlan(QuickAddMode.GRID, dG, dG / 2f, spG)
 
         return if (rowLabelled) QuickAddPlan(QuickAddMode.ROW_LABELLED, dL, dL / 2f, sp)
@@ -283,5 +407,5 @@ internal object WidgetSizing {
      * only where two rows of them (plus labels) really fit.
      */
     fun quickAddLegacyGrid(contentHeightDp: Float, widthDp: Float): Boolean =
-        contentHeightDp >= 184f && widthDp >= 140f && contentHeightDp >= widthDp * QA_GRID_MIN_ASPECT
+        contentHeightDp >= 184f && widthDp >= 140f && contentHeightDp >= widthDp * gridMinAspect(widthDp)
 }

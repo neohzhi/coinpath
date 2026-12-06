@@ -134,18 +134,19 @@ class WidgetSizingTest {
                 assertTrue("w=$w h=$h", p.circleDp <= h - 12f || p.circleDp == 28f)
             }
             if (p.mode == QuickAddMode.GRID) {
-                assertTrue("grid needs tappable circles", p.circleDp >= 48f)
+                assertTrue("grid circles stay usable", p.circleDp >= 40f)
                 assertTrue("w=$w h=$h", 2 * p.circleDp <= h - 16f)
             }
         }
     }
 
-    @Test fun shortWidgetsUseARowAndTallOnesUseTheGrid() {
+    @Test fun shortWidgetsUseARowAndFromAboutFourByTwoUpTheGrid() {
         assertEquals(QuickAddMode.ROW_COMPACT, WidgetSizing.quickAdd(320f, 70f, 1f).mode)
         assertEquals(QuickAddMode.ROW_LABELLED, WidgetSizing.quickAdd(320f, 107f, 1f).mode)
+        assertEquals(QuickAddMode.GRID, WidgetSizing.quickAdd(320f, 200f, 1f).mode)   // a 4 x 2
         assertEquals(QuickAddMode.GRID, WidgetSizing.quickAdd(320f, 300f, 1f).mode)
-        // a wide tablet widget stays a row: a grid would not make the buttons bigger
-        assertEquals(QuickAddMode.ROW_LABELLED, WidgetSizing.quickAdd(700f, 300f, 1f).mode)
+        // a wide tablet widget stays a row until it is much taller
+        assertEquals(QuickAddMode.ROW_LABELLED, WidgetSizing.quickAdd(700f, 200f, 1f).mode)
         // a narrow tall widget: four across would be tiny, so the grid
         assertEquals(QuickAddMode.GRID, WidgetSizing.quickAdd(180f, 400f, 1f).mode)
     }
@@ -172,11 +173,11 @@ class WidgetSizingTest {
         assertFalse(WidgetSizing.quickAdd(180f, 90f, 1f).labels)
     }
 
-    @Test fun legacyGridNeedsRoomForTwoFixedSizeRowsAndATallShape() {
-        assertFalse(WidgetSizing.quickAddLegacyGrid(150f, 320f))   // too short for two rows
-        assertFalse(WidgetSizing.quickAddLegacyGrid(200f, 320f))   // room, but wide and short: a row
-        assertTrue(WidgetSizing.quickAddLegacyGrid(300f, 320f))    // about a 4 x 3 or taller
-        assertTrue(WidgetSizing.quickAddLegacyGrid(200f, 200f))
+    @Test fun legacyGridNeedsRoomForTwoFixedSizeRows() {
+        assertFalse(WidgetSizing.quickAddLegacyGrid(150f, 320f))   // too short for two rows of 56dp buttons
+        assertTrue(WidgetSizing.quickAddLegacyGrid(200f, 320f))    // a 4 x 2: the grid
+        assertTrue(WidgetSizing.quickAddLegacyGrid(300f, 320f))
+        assertFalse(WidgetSizing.quickAddLegacyGrid(200f, 700f))   // wide tablet widget: still a row
         assertFalse(WidgetSizing.quickAddLegacyGrid(300f, 120f))   // too narrow for two columns
     }
 
@@ -187,8 +188,8 @@ class WidgetSizingTest {
     @Test fun sizeListsRespectTheSystemLimitAndTheWidgetMinimums() {
         val all = listOf(
             Triple(WidgetSizing.QUICK_ADD_SIZES, 180f, 40f),
-            Triple(WidgetSizing.BUDGETS_SIZES, 180f, 110f),
-            Triple(WidgetSizing.OVERVIEW_SIZES, 110f, 110f),
+            Triple(WidgetSizing.BUDGETS_SIZES, 110f, 60f),
+            Triple(WidgetSizing.OVERVIEW_SIZES, 110f, 60f),
         )
         for ((sizes, minW, minH) in all) {
             assertTrue("at most 16 sizes", sizes.size <= 16)
@@ -209,26 +210,68 @@ class WidgetSizingTest {
         }
     }
 
-    @Test fun aTallQuickAddWidgetBecomesTheGridAtEveryFontSize() {
-        // About a 4 x 3 and a 4 x 4 on a phone (4 columns are ~300-340dp wide), and taller.
-        for (fs in listOf(1f, 1.15f, 1.3f, 1.5f, 2f)) for (w in listOf(300f, 322f, 340f)) for (h in listOf(290f, 308f, 360f, 416f, 520f, 640f)) {
-            val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, w, h)
-            assertEquals("fs=$fs real=${w}x$h picked ${pw}x$ph", QuickAddMode.GRID, WidgetSizing.quickAdd(pw, ph, fs).mode)
+    private fun modeFor(w: Float, h: Float, fs: Float): QuickAddMode {
+        val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, w, h)
+        return WidgetSizing.quickAdd(pw, ph, fs).mode
+    }
+
+    @Test fun aFourByTwoBecomesTheGrid() {
+        // A phone's 4 x 2 is roughly 300-360dp wide and 145-215dp tall.
+        for (w in listOf(300f, 322f, 340f, 360f)) for (h in listOf(200f, 215f, 240f)) for (fs in listOf(1f, 1.15f, 1.3f, 1.5f, 2f)) {
+            assertEquals("fs=$fs real=${w}x$h", QuickAddMode.GRID, modeFor(w, h, fs))
+        }
+        // the shorter 4 x 2s too, at normal and moderately large fonts
+        for (w in listOf(310f, 322f, 340f)) for (h in listOf(146f, 160f, 175f)) for (fs in listOf(1f, 1.15f)) {
+            assertEquals("fs=$fs real=${w}x$h", QuickAddMode.GRID, modeFor(w, h, fs))
         }
     }
 
-    @Test fun aShortQuickAddWidgetStaysARow() {
-        for (fs in listOf(1f, 1.3f)) for (h in listOf(60f, 107f, 150f, 200f)) {
-            val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, 322f, h)
-            assertTrue("fs=$fs h=$h picked ${pw}x$ph", WidgetSizing.quickAdd(pw, ph, fs).mode != QuickAddMode.GRID)
+    @Test fun aFourByThreeAndFourByFourStayTheGridAtEveryFontSize() {
+        for (fs in listOf(1f, 1.15f, 1.3f, 1.5f, 2f)) for (w in listOf(300f, 322f, 340f)) for (h in listOf(290f, 308f, 360f, 416f, 520f, 640f)) {
+            assertEquals("fs=$fs real=${w}x$h", QuickAddMode.GRID, modeFor(w, h, fs))
         }
+    }
+
+    @Test fun aWideButNotVeryTallFourByFourStillBecomesTheGrid() {
+        // Some launchers report a 4 x 4 wider than it is tall (about 320 x 200..230).
+        for (fs in listOf(1f, 1.15f, 1.3f)) for (w in listOf(300f, 322f, 340f)) for (h in listOf(180f, 200f, 210f, 225f, 250f)) {
+            assertEquals("fs=$fs real=${w}x$h", QuickAddMode.GRID, modeFor(w, h, fs))
+        }
+    }
+
+    @Test fun gridButtonsGrowAcrossTheFourByTwoRange() {
+        // The nearest size must not leave a 230dp widget with the buttons of a 170dp one.
+        fun circle(h: Float) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, 322f, h)
+            .let { (w, ph) -> WidgetSizing.quickAdd(w, ph, 1f).circleDp }
+        assertTrue(circle(230f) > circle(200f))
+        assertTrue(circle(200f) > circle(170f))
+        assertTrue(circle(260f) >= circle(230f))
+    }
+
+    @Test fun aSingleRowWidgetStaysARow() {
+        for (fs in listOf(1f, 1.3f)) for (h in listOf(60f, 75f, 107f, 115f, 125f)) for (w in listOf(300f, 322f, 360f)) {
+            assertTrue("fs=$fs real=${w}x$h", modeFor(w, h, fs) != QuickAddMode.GRID)
+        }
+    }
+
+    @Test fun aNarrowTallWidgetGetsTheGrid() {
+        assertEquals(QuickAddMode.GRID, modeFor(240f, 170f, 1f))
     }
 
     @Test fun budgetsAlwaysFitTheRealHeightWhicheverSizeIsPicked() {
-        for (realW in 180..500 step 20) for (realH in 110..700 step 3) for (n in 1..12) {
+        for (realW in 110..500 step 20) for (realH in 60..700 step 3) for (n in 1..12) {
             val (w, h) = WidgetSizing.pickSize(WidgetSizing.BUDGETS_SIZES, realW.toFloat(), realH.toFloat())
-            val p = WidgetSizing.budgetsPlan(w, h, n)
-            assertTrue("real=${realW}x$realH n=$n", WidgetSizing.budgetsUsedHeight(p) <= realH)
+            val used = when (WidgetSizing.budgetsKind(w, h)) {
+                WidgetSizing.BudgetsKind.LIST -> WidgetSizing.budgetsUsedHeight(WidgetSizing.budgetsPlan(w, h, n))
+                WidgetSizing.BudgetsKind.STRIP, WidgetSizing.BudgetsKind.TINY -> {
+                    val g = WidgetSizing.budgetsGlance(w, h)
+                    WidgetSizing.budgetContentHeight(g.scale) + 2f * g.padDp
+                }
+                WidgetSizing.BudgetsKind.HERO -> 123f * WidgetSizing.budgetsHeroScale(w, h).coerceAtMost(1.04f)
+            }
+            // A widget below every size's minimum falls back to the smallest one; only check real sizes the
+            // launcher can produce (the minimum resize size is 110 x 60).
+            if (realW >= 110 && realH >= 60) assertTrue("real=${realW}x$realH n=$n used=$used", used <= realH)
         }
     }
 
@@ -241,5 +284,92 @@ class WidgetSizingTest {
         assertEquals(3, rows(200f))
         assertEquals(5, rows(300f))
         assertEquals(8, rows(480f))
+    }
+
+    // ---- Total balance and Budgets at small sizes -------------------------------
+
+    private fun overviewKindFor(w: Float, h: Float): WidgetSizing.OverviewKind {
+        val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.OVERVIEW_SIZES, w, h)
+        return WidgetSizing.overviewKind(pw, ph)
+    }
+
+    private fun budgetsKindFor(w: Float, h: Float): WidgetSizing.BudgetsKind {
+        val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.BUDGETS_SIZES, w, h)
+        return WidgetSizing.budgetsKind(pw, ph)
+    }
+
+    @Test fun overviewPicksTheRightLayoutForEachSmallSize() {
+        val k = WidgetSizing.OverviewKind.values().associateBy { it.name }
+        assertEquals(k["STRIP"], WidgetSizing.overviewKind(322f, 80f))    // 4 x 1
+        assertEquals(k["STRIP"], WidgetSizing.overviewKind(322f, 107f))   // a 4 x 1 on Samsung
+        assertEquals(k["MINI"], WidgetSizing.overviewKind(322f, 125f))    // a short 4 x 2
+        assertEquals(k["FULL"], WidgetSizing.overviewKind(322f, 200f))
+        assertEquals(k["TINY"], WidgetSizing.overviewKind(146f, 70f))     // 2 x 1
+        assertEquals(k["TINY"], WidgetSizing.overviewKind(146f, 120f))
+        assertEquals(k["FULL"], WidgetSizing.overviewKind(146f, 146f))    // 2 x 2: the amount gets a full-width line
+        assertEquals(k["FULL"], WidgetSizing.overviewKind(146f, 300f))
+    }
+
+    @Test fun overviewRealSizesReachTheRightLayoutThroughTheLauncherPick() {
+        assertEquals(WidgetSizing.OverviewKind.TINY, overviewKindFor(146f, 75f))
+        assertEquals(WidgetSizing.OverviewKind.STRIP, overviewKindFor(322f, 75f))
+        assertEquals(WidgetSizing.OverviewKind.STRIP, overviewKindFor(322f, 107f))
+        assertEquals(WidgetSizing.OverviewKind.MINI, overviewKindFor(322f, 130f))
+        assertEquals(WidgetSizing.OverviewKind.FULL, overviewKindFor(150f, 150f))
+        assertEquals(WidgetSizing.OverviewKind.FULL, overviewKindFor(322f, 300f))
+    }
+
+    @Test fun overviewGlanceAlwaysFitsItsHeight() {
+        for (w in 110..400 step 10) for (h in 60..111) {
+            val kind = if (w < 180) WidgetSizing.OverviewKind.TINY else WidgetSizing.OverviewKind.STRIP
+            val p = WidgetSizing.overviewGlance(kind, w.toFloat(), h.toFloat())
+            val labelH = if (p.showLabel) kotlin.math.ceil(p.labelSp * 1.17f) + 2f else 0f
+            assertTrue("w=$w h=$h", 16f + labelH + p.boxDp <= h)
+            assertTrue(p.boxDp >= 24f)
+        }
+    }
+
+    @Test fun overviewGlanceDropsTheLabelOnlyWhenHeightIsTight() {
+        assertFalse(WidgetSizing.overviewGlance(WidgetSizing.OverviewKind.STRIP, 322f, 60f).showLabel)
+        assertTrue(WidgetSizing.overviewGlance(WidgetSizing.OverviewKind.STRIP, 322f, 80f).showLabel)
+        assertTrue(WidgetSizing.overviewGlance(WidgetSizing.OverviewKind.TINY, 146f, 80f).showLabel)
+    }
+
+    @Test fun budgetsPickTheRightLayoutForEachSmallSize() {
+        val k = WidgetSizing.BudgetsKind.values().associateBy { it.name }
+        assertEquals(k["STRIP"], WidgetSizing.budgetsKind(322f, 80f))     // 4 x 1
+        assertEquals(k["STRIP"], WidgetSizing.budgetsKind(322f, 107f))
+        assertEquals(k["LIST"], WidgetSizing.budgetsKind(322f, 125f))
+        assertEquals(k["TINY"], WidgetSizing.budgetsKind(146f, 75f))      // 2 x 1
+        assertEquals(k["TINY"], WidgetSizing.budgetsKind(146f, 115f))
+        assertEquals(k["HERO"], WidgetSizing.budgetsKind(146f, 146f))     // 2 x 2
+        assertEquals(k["LIST"], WidgetSizing.budgetsKind(146f, 200f))
+    }
+
+    @Test fun budgetsRealSizesReachTheRightLayoutThroughTheLauncherPick() {
+        assertEquals(WidgetSizing.BudgetsKind.TINY, budgetsKindFor(146f, 75f))
+        assertEquals(WidgetSizing.BudgetsKind.STRIP, budgetsKindFor(322f, 75f))
+        assertEquals(WidgetSizing.BudgetsKind.STRIP, budgetsKindFor(322f, 107f))
+        assertEquals(WidgetSizing.BudgetsKind.LIST, budgetsKindFor(322f, 125f))   // a 4 x 1.5 keeps the header
+        assertEquals(WidgetSizing.BudgetsKind.HERO, budgetsKindFor(150f, 150f))
+        assertEquals(WidgetSizing.BudgetsKind.HERO, budgetsKindFor(150f, 175f))
+        assertEquals(WidgetSizing.BudgetsKind.LIST, budgetsKindFor(150f, 260f))
+    }
+
+    @Test fun budgetsShowTheAmountLeftOnlyWhereItFits() {
+        assertFalse(WidgetSizing.budgetsShowLeft(146f))
+        assertTrue(WidgetSizing.budgetsShowLeft(322f))
+    }
+
+    @Test fun everyListedSizeIsAnArrangementItWasMeantFor() {
+        // The size lists must not silently land an entry in the wrong arrangement.
+        for ((w, h) in WidgetSizing.OVERVIEW_SIZES) {
+            val kind = WidgetSizing.overviewKind(w, h)
+            if (h < 112f) assertTrue("$w x $h", kind == WidgetSizing.OverviewKind.TINY || kind == WidgetSizing.OverviewKind.STRIP)
+        }
+        val b = WidgetSizing.BUDGETS_SIZES.map { WidgetSizing.budgetsKind(it.first, it.second) }.toSet()
+        assertEquals(setOf(WidgetSizing.BudgetsKind.TINY, WidgetSizing.BudgetsKind.STRIP, WidgetSizing.BudgetsKind.HERO, WidgetSizing.BudgetsKind.LIST), b)
+        val o = WidgetSizing.OVERVIEW_SIZES.map { WidgetSizing.overviewKind(it.first, it.second) }.toSet()
+        assertEquals(WidgetSizing.OverviewKind.values().toSet(), o)
     }
 }

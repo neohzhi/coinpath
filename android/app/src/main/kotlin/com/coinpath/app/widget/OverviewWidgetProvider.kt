@@ -12,9 +12,10 @@ import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
- * 4 x 2. Total balance, this month's income and spending, next bill.
- * Shrinks gracefully: below ~180dp wide it shows balance + spending only,
- * below ~100dp tall it drops the note line.
+ * Total balance, this month's income and spending, next bill. The layout follows the size
+ * (see WidgetSizing.overviewKind): 2 x 1 and 4 x 1 are single-line glances; about 4 x 2 is
+ * the compact layout; anything taller (and a 2 x 2) is the full layout, whose optional
+ * rows (captions, next bill, net) appear only when they fit, never clipped.
  */
 class OverviewWidgetProvider : HomeWidgetProvider() {
 
@@ -56,13 +57,17 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
 
     private fun build(context: Context, snap: JSONObject?, widthDp: Int, rawHeightDp: Int): RemoteViews {
         val heightDp = WidgetData.contentHeightDp(context, rawHeightDp)
+        val kind = WidgetSizing.overviewKind(widthDp.toFloat(), heightDp.toFloat())
+        if (kind == WidgetSizing.OverviewKind.TINY || kind == WidgetSizing.OverviewKind.STRIP) {
+            return buildGlance(context, snap, kind, widthDp, heightDp)
+        }
         val narrow = widthDp < 180
         // Height budget (dp): padding 20 + header 34 + balance 48 + pills 64 (46 without
         // captions) = 166 (148). Note line +27, net row +20. Each optional part appears
         // only when it fits with a little slack, otherwise it is dropped, never clipped.
         val short = heightDp < 170   // tight: figures only, no pill captions
-        // Two rows (about 110dp): a dedicated compact layout, so 4 x 2 always fits.
-        val mini = heightDp < MINI_BELOW_DP
+        // Two rows (about 110-150dp, wide): a dedicated compact layout, so 4 x 2 always fits.
+        val mini = kind == WidgetSizing.OverviewKind.MINI
 
         // Colours come from res/values and res/values-night, so the widget follows the
         // PHONE's light/dark setting (like every other widget), not the app's own theme.
@@ -161,6 +166,46 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
     }
 
     /**
+     * 2 x 1 and 4 x 1: label and balance only (4 x 1 adds the "+ Expense" button). The balance
+     * auto-sizes to its box, which is sized to what is left after the label. A negative
+     * balance uses the red twin view, so the colour comes from XML and survives a dark-mode flip.
+     */
+    private fun buildGlance(
+        context: Context,
+        snap: JSONObject?,
+        kind: WidgetSizing.OverviewKind,
+        widthDp: Int,
+        heightDp: Int,
+    ): RemoteViews {
+        val strip = kind == WidgetSizing.OverviewKind.STRIP
+        val v = RemoteViews(
+            context.packageName,
+            if (strip) R.layout.cp_widget_overview_strip else R.layout.cp_widget_overview_tiny,
+        )
+        v.setOnClickPendingIntent(R.id.cp_ov_root, WidgetData.link(context, WidgetData.LINK_HOME))
+
+        val balance = snap?.optJSONObject("balance")
+        val text = balance?.optString("text", "—") ?: "—"
+        val negative = balance?.optBoolean("negative", false) ?: false
+        v.setTextViewText(R.id.cp_ov_balance, text)
+        v.setTextViewText(R.id.cp_ov_balance_neg, text)
+        v.setViewVisibility(R.id.cp_ov_balance, if (negative) View.GONE else View.VISIBLE)
+        v.setViewVisibility(R.id.cp_ov_balance_neg, if (negative) View.VISIBLE else View.GONE)
+
+        val plan = WidgetSizing.overviewGlance(kind, widthDp.toFloat(), heightDp.toFloat())
+        v.setViewVisibility(R.id.cp_ov_label, if (plan.showLabel) View.VISIBLE else View.GONE)
+        WidgetScaling.text(v, R.id.cp_ov_label, plan.labelSp, 1f)
+        WidgetScaling.box(v, R.id.cp_ov_balance_box, heightDp = plan.boxDp)
+
+        if (strip) {
+            v.setOnClickPendingIntent(R.id.cp_ov_add, WidgetData.link(context, WidgetData.LINK_ADD_EXPENSE))
+            // Narrower than ~250dp the button keeps its "+" and drops the word.
+            v.setViewVisibility(R.id.cp_ov_add_label, if (widthDp >= 250) View.VISIBLE else View.GONE)
+        }
+        return v
+    }
+
+    /**
      * Grows the content to use the space the widget really has (see WidgetSizing).
      * Scale is 1.0 at the size the XML was designed for, so that look is unchanged.
      * Text and the pill padding scale everywhere; element sizes (balance box,
@@ -220,8 +265,8 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
     }
 
     private companion object {
-        // Layout switch points, in dp of content height (already divided by font scale).
-        const val MINI_BELOW_DP = 150
+        // Optional-row switch points, in dp of content height (already divided by font scale).
+        // Which LAYOUT is used (2 x 1, 4 x 1, compact, full) is WidgetSizing.overviewKind.
         const val NOTE_MIN_DP = 195
         const val NET_MIN_DP = 205
         const val NET_WITH_NOTE_MIN_DP = 235
