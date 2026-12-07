@@ -1,9 +1,12 @@
-# Coinpath
-
-A private, offline-first personal finance tracker built with Flutter. Manage accounts, transactions, budgets, goals, loans, subscriptions, and analytics locally with full JSON backup/restore and CSV/PDF export.
+<div align="center">
+  <img src="assets/icons/coinpath_rounded_1024.png" width="96" height="96" alt="Coinpath app icon" />
+  <h1>Coinpath</h1>
+  <p>A private, offline-first personal finance tracker built with Flutter. Manage accounts, transactions, budgets, goals, loans, subscriptions, and analytics locally with full JSON backup/restore and CSV/PDF export.</p>
+</div>
 
 - **Package Name:** `coinpath`
 - **Platforms:** Android, iOS (including `CoinpathWidgets` WidgetKit extension), Web
+- **Dart SDK:** `>=3.14.0 <4.0.0`
 
 ---
 
@@ -25,11 +28,11 @@ lib/
 ├── app/                   # CoinpathApp shell, startup AppGate, MainScaffold, app state
 ├── core/                  # Services, theme, shared widgets, and utilities
 ├── data/
-│   ├── database/          # Drift SQLite schema and database setup
+│   ├── database/          # Drift SQLite schema, tables, and DriftLedgerRepository
 │   ├── backup_codec.dart  # JSON backup encoding/decoding
-│   ├── ledger_repository.dart
-│   ├── drift_ledger_repository.dart
 │   ├── in_memory_ledger_repository.dart
+│   ├── ledger_repository.dart
+│   ├── seed_data.dart     # Default categories/seed ledger data
 │   └── transaction_csv.dart
 └── features/
     ├── accounts/          # Account management
@@ -51,22 +54,32 @@ lib/
     ├── templates/         # Reusable transaction templates
     └── transactions/      # Activity feed and transaction editor
 ios_widget_extension/      # Native iOS WidgetKit extension (CoinpathWidgets.swift)
+assets/
+└── icons/                 # App icon assets
 ```
 
 ---
 
 ## Tech Stack
 
-- **Framework:** Flutter (Dart SDK `>=3.13.0 <4.0.0`)
+- **Framework:** Flutter (Dart SDK `>=3.14.0 <4.0.0`)
 - **State Management:** `flutter_riverpod`
 - **Persistence:** `drift`, `drift_flutter` (SQLite)
 - **Charts & Export:** `fl_chart`, `pdf`, `printing`, `file_picker`, `share_plus`
-- **Home Widgets:** `home_widget`, native Swift `WidgetKit`
+- **Home Widgets & UI:** `home_widget`, `material_ui`, native Swift `WidgetKit` (`CoinpathWidgets`)
+- **Utilities:** `intl`, `uuid`, `url_launcher`, `package_info_plus`
 - **Codegen & Testing:** `build_runner`, `drift_dev`, `flutter_test`
 
 ---
 
 ## Getting Started
+
+### Prerequisites
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (compatible with Dart `>=3.14.0 <4.0.0`)
+- Xcode (for iOS builds) and/or Android Studio / Android SDK (for Android builds)
+
+### Setup & Run
 
 ```bash
 # 1. Install dependencies
