@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/assets/domain/asset_item.dart';
@@ -283,7 +283,7 @@ class AssetsView extends ConsumerWidget {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '${asset.type.displayName} • Updated ${DateFormat('MMM dd').format(asset.updatedAt)}',
+                                    '${asset.type.displayName} • Updated ${DateText.shortDate(asset.updatedAt)}',
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: theme.textTheme.bodySmall?.color,

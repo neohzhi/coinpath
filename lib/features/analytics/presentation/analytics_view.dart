@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:printing/printing.dart';
@@ -104,9 +104,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     }
     if (maxValue <= 0) return const SizedBox.shrink();
 
-    final labels = months
-        .map((m) => DateFormat('MMM').format(m.month))
-        .toList();
+    final labels = months.map((m) => DateText.monthShort(m.month)).toList();
     final summary = [
       for (var i = 0; i < months.length; i++)
         '${labels[i]}: income ${state.formatAmount(months[i].income)}, expense ${state.formatAmount(months[i].expense)}',

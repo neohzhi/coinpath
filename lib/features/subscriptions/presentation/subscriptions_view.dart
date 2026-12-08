@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/subscriptions/domain/subscription.dart';
@@ -96,7 +96,7 @@ class SubscriptionsView extends ConsumerWidget {
               for (var m = 1; m <= 12; m++)
                 AppDropdownItem(
                   value: m,
-                  label: DateFormat.MMMM().format(DateTime(2000, m)),
+                  label: DateText.monthLong(DateTime(2000, m)),
                 ),
             ],
             onChanged: (m) => setModalState(() => billingMonth = m),
@@ -291,7 +291,7 @@ class SubscriptionsView extends ConsumerWidget {
                                         ? 'Due today'
                                         : daysLeft == 1
                                         ? 'Due tomorrow'
-                                        : 'Due in $daysLeft days'} (${DateFormat('MMM dd').format(sub.nextBillingDate)})',
+                                        : 'Due in $daysLeft days'} (${DateText.shortDate(sub.nextBillingDate)})',
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: theme.textTheme.bodySmall?.color,

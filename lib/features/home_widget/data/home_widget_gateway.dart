@@ -3,6 +3,22 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 
+/// Whether this build contains the iOS WidgetKit extension.
+///
+/// `ios_widget_extension/` holds Swift sources that are not part of any Xcode
+/// target yet, so on iOS there is no widget to update and nothing to offer. Set
+/// this to true after adding the target (see `ios_widget_extension/README.md`).
+const bool kIosWidgetExtensionBuilt = false;
+
+/// True where this build has home-screen widgets: Android always, iOS once
+/// [kIosWidgetExtensionBuilt] is true. Settings lists the widgets, and the
+/// gateway does any work, only then.
+bool get homeWidgetsAvailable =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.android ||
+        (defaultTargetPlatform == TargetPlatform.iOS &&
+            kIosWidgetExtensionBuilt));
+
 /// The three widgets Coinpath offers. `androidProvider` is the fully qualified
 /// class name of the Kotlin `AppWidgetProvider`; `iosKind` must equal the
 /// `kind` string of the matching WidgetKit widget.
@@ -99,10 +115,7 @@ class PluginHomeWidgetGateway implements HomeWidgetGateway {
   /// group in Xcode for BOTH targets (see ios_widget_extension/README.md).
   static const String appGroupId = 'group.com.coinpath.app';
 
-  static bool get _supported =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+  static bool get _supported => homeWidgetsAvailable;
 
   @override
   Future<void> init() async {

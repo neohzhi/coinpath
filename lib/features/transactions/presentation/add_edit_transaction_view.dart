@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
@@ -508,7 +508,7 @@ class _AddEditTransactionViewState
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              DateFormat('MMM dd, yyyy').format(_selectedDate),
+                              DateText.date(_selectedDate),
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -555,7 +555,7 @@ class _AddEditTransactionViewState
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              DateFormat('hh:mm a').format(_selectedDate),
+                              DateText.time(context, _selectedDate),
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                               ),

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -63,7 +63,7 @@ class TransactionTile extends ConsumerWidget {
       tx.type.displayName,
       state.isPrivacyMode ? 'amount hidden' : state.formatAmount(tx.amount),
       accountLabel.replaceAll('\u2192', 'to'),
-      DateFormat('MMMM d, y').format(tx.date),
+      DateText.longDate(tx.date),
       if (tx.type != TransactionType.transfer && category != null)
         category.name,
       if (tx.isRecurring) 'recurring',
@@ -137,8 +137,9 @@ class TransactionTile extends ConsumerWidget {
                       Text(accountLabel, style: muted),
                       Text('\u2022', style: muted),
                       Text(
-                        DateFormat(compact ? 'MMM dd' : 'MMM dd, yyyy')
-                            .format(tx.date),
+                        compact
+                            ? DateText.shortDate(tx.date)
+                            : DateText.date(tx.date),
                         style: muted,
                       ),
                       if (!compact && tx.person != null) ...[

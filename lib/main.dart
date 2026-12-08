@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:coinpath/app/coinpath_app.dart';
 import 'package:coinpath/app/state/app_bootstrap.dart';
@@ -14,6 +15,8 @@ import 'package:coinpath/features/legal/state/consent_state.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Month names and date order follow the phone's language (see DateText).
+  await initializeDateFormatting();
   // Draw behind the system bars (gesture bar / 3-button bar / status bar). Every
   // screen pads its bottom edge via core/utils/insets.dart.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

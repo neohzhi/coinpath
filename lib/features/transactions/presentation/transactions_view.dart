@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
@@ -118,7 +118,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
       categoryNames: categoryNames,
       accountNames: accountNames,
       formatAmount: (v) => state.formatAmount(v, hideInPrivacy: false),
-      formatDay: (d) => DateFormat.yMMMd().format(d),
+      formatDay: DateText.date,
     );
     final activeCount = f.activeCount;
 

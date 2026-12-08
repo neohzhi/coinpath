@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/features/goals/domain/goal.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/utils/insets.dart';
@@ -187,7 +187,7 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
                     const Icon(Icons.calendar_month, size: 20),
                     const SizedBox(width: 12),
                     Text(
-                      DateFormat('MMMM dd, yyyy').format(_targetDate),
+                      DateText.longDate(_targetDate),
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ],

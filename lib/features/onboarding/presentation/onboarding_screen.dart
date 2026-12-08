@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/features/onboarding/presentation/onboarding_previews.dart';
@@ -414,9 +414,7 @@ class _ReplayConsentInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final at = consent.acceptedAt;
-    final when = at == null
-        ? ''
-        : ' on ${DateFormat.yMMMd().format(at.toLocal())}';
+    final when = at == null ? '' : ' on ${DateText.date(at.toLocal())}';
 
     return Column(
       mainAxisSize: MainAxisSize.min,

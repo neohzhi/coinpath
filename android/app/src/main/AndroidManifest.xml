@@ -1,8 +1,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- allowBackup is stated on purpose: the ledger is meant to survive a phone
+         change (see the Privacy Policy, "Backups, exports and sharing"). What is
+         left out is listed in the two rule files. enableOnBackInvokedCallback
+         turns on Android's predictive back gesture; the app's back handling uses
+         PopScope, which is what that gesture needs. -->
     <application
         android:label="Coinpath"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"

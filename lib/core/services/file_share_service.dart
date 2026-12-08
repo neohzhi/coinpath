@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:coinpath/core/utils/default_share_origin.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 
 /// Single place that saves or shares generated text as a real file.
@@ -26,6 +27,7 @@ class FileShareService {
         files: [XFile.fromData(bytes, mimeType: mimeType, name: fileName)],
         fileNameOverrides: [fileName],
         subject: subject ?? fileName,
+        sharePositionOrigin: defaultShareOrigin(),
       ),
     );
   }

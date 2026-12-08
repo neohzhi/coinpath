@@ -5,7 +5,7 @@
 </div>
 
 - **Package Name:** `coinpath`
-- **Platforms:** Android, iOS (including `CoinpathWidgets` WidgetKit extension), Web
+- **Platforms:** Android, iOS, Web (iOS widgets: source only, see below)
 - **Dart SDK:** `>=3.14.0 <4.0.0`
 
 ---
@@ -15,7 +15,7 @@
 - **Home Dashboard & Activity Log:** Overview of balances and recent activity alongside fast add/edit transaction flows and reusable transaction templates.
 - **Budgets & Analytics:** Set category budgets and visualize spending trends with interactive charts (`fl_chart`).
 - **Comprehensive Money Tools:** Track accounts, assets, financial goals, loans, recurring subscriptions, custom categories, tags, and bill splits.
-- **Home-Screen Widgets:** Quick-glance summaries and deep-linked widget actions on Android (`home_widget`) and iOS (`ios_widget_extension/CoinpathWidgets.swift`).
+- **Home-Screen Widgets:** Quick-glance summaries and deep-linked widget actions on Android (`home_widget`). The iOS WidgetKit source in `ios_widget_extension/` is not part of the Xcode project yet, so iOS builds show no widgets; see `ios_widget_extension/README.md` to add the target.
 - **Backup, Restore & Export:** Atomic JSON backup and restore, CSV transaction export, and printable PDF reports (`pdf`, `printing`).
 - **Accessibility & Testing:** Dedicated accessibility and color-contrast test suites alongside repository contract and restore-atomicity tests.
 

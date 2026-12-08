@@ -27,7 +27,9 @@ Widgets follow the phone's light/dark setting (like the Android widgets), not th
    (`Runner.entitlements` and `CoinpathWidgets.entitlements` here show the expected contents.)
    If you use another group id, change it in `CoinpathWidgets.swift` AND `PluginHomeWidgetGateway.appGroupId`.
 5. The extension's bundle id must be the Runner id plus a suffix: `com.coinpath.app.CoinpathWidgets`.
-6. Build and run Runner once (the app writes the widget data), then add the widgets from the home screen.
+6. In `lib/features/home_widget/data/home_widget_gateway.dart`, set `kIosWidgetExtensionBuilt = true`. Until then the app
+   does not send widget data on iOS and hides Settings > Home Screen Widgets, because there is no widget to update.
+7. Build and run Runner once (the app writes the widget data), then add the widgets from the home screen.
 
 `Info.plist` already registers the `coinpath://` scheme and turns off Flutter's automatic deep-link
 routing, so widget taps are handled by the app (`HomeWidgetHost`).

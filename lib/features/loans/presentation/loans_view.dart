@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/loans/domain/loan.dart';
@@ -118,7 +118,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                 const SizedBox(width: 10),
                 Text(
                   dueDate != null
-                      ? 'Due: ${DateFormat('MMM dd, yyyy').format(dueDate!)}'
+                      ? 'Due: ${DateText.date(dueDate!)}'
                       : 'Select Due Date',
                 ),
               ],
@@ -396,7 +396,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                           ),
                           if (loan.dueDate != null)
                             Text(
-                              'Due ${DateFormat('MMM dd, yyyy').format(loan.dueDate!)}',
+                              'Due ${DateText.date(loan.dueDate!)}',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: theme.textTheme.bodySmall?.color,

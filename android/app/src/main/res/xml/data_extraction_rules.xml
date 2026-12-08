@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31+).
+
+     Coinpath's ledger is kept in the app's private storage, and its Privacy
+     Policy says the phone's own backup may keep a copy. These rules make that
+     explicit instead of leaving it to defaults: the ledger and settings follow
+     the person to a new phone (cloud backup and device-to-device transfer),
+     except for data that is rebuilt on its own.
+
+     Excluded: the home-screen widget snapshot. It is regenerated the next time
+     the app opens and holds a summary of the ledger that has no reason to
+     travel. Cache and no_backup folders are never backed up by the system. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="HomeWidgetPreferences.xml"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="HomeWidgetPreferences.xml"/>
+    </device-transfer>
+</data-extraction-rules>
