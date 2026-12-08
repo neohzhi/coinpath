@@ -13,9 +13,7 @@ import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/app/state/theme_mode_x.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
-import 'package:coinpath/features/legal/domain/legal_documents.dart';
-import 'package:coinpath/features/legal/presentation/legal_document_screen.dart';
-import 'package:coinpath/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:coinpath/features/settings/presentation/about_legal_screen.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/features/home_widget/presentation/home_widgets_view.dart';
 
@@ -384,41 +382,15 @@ class SettingsView extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
 
-          _sectionHeader(context, 'About & Legal'),
+          _sectionHeader(context, 'About'),
           AppCard(
             padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.privacy_tip_outlined),
-                  title: const Text('Privacy Policy'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                  onTap: () => context.pushPage(
-                    const LegalDocumentScreen(
-                      document: LegalDocuments.privacyPolicy,
-                    ),
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.description_outlined),
-                  title: const Text('Terms of Service'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                  onTap: () => context.pushPage(
-                    const LegalDocumentScreen(
-                      document: LegalDocuments.termsOfService,
-                    ),
-                  ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.slideshow_outlined),
-                  title: const Text('Replay Intro'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                  onTap: () =>
-                      context.pushPage(const OnboardingScreen(replay: true)),
-                ),
-              ],
+            child: ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: const Text('About & Legal'),
+              subtitle: const Text('Privacy Policy, Terms, intro'),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+              onTap: () => context.pushPage(const AboutLegalScreen()),
             ),
           ),
           const SizedBox(height: 24),

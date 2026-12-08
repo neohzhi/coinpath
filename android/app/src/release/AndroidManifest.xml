@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Coinpath works fully offline and its Privacy Policy says it requests no
+         internet access. Release builds must not be able to use the network,
+         even if a library asks for it. Debug and profile keep INTERNET for hot reload. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+</manifest>
