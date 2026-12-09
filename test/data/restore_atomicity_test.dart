@@ -109,22 +109,5 @@ void main() {
       expect(text, contains('REPLACE'));
       expect(text, contains('undo'));
     });
-
-    test(
-      'an older backup says that current records of missing kinds are kept',
-      () {
-        final j = sampleJson()
-          ..remove('schemaVersion')
-          ..remove('counts')
-          ..remove('billSplits')
-          ..remove('templates');
-        final text = RestorePreview(
-          result: BackupCodec.decode(asText(j)),
-          current: const {},
-        ).summary();
-        expect(text, contains('bill splits or templates'));
-        expect(text, contains('yours are kept'));
-      },
-    );
   });
 }

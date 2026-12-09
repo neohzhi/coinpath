@@ -21,7 +21,7 @@ void main() {
     test('round trip keeps everything', () {
       final r = BackupCodec.decode(BackupCodec.encode(sampleData()));
       expect(r.data.counts, equals(sampleData().counts));
-      expect(r.version, equals(2));
+      expect(r.version, equals(1));
       expect(r.warnings, isEmpty);
       expect(r.carriedOver, isEmpty);
       expect(r.data.currency, equals('USD'));
@@ -31,24 +31,10 @@ void main() {
       final r = BackupCodec.decode('\uFEFF${asText(sampleJson())}');
       expect(r.data.accounts, hasLength(2));
     });
-
-    test(
-      'legacy v1 file without newer collections is accepted and flagged',
-      () {
-        final j = sampleJson()
-          ..remove('schemaVersion')
-          ..remove('counts')
-          ..remove('billSplits')
-          ..remove('templates');
-        final r = BackupCodec.decode(asText(j));
-        expect(r.version, equals(1));
-        expect(r.carriedOver, equals(['billSplits', 'templates']));
-      },
-    );
   });
 
   group('files that would silently erase data are refused', () {
-    test('v2 file missing a collection', () {
+    test('file missing a collection', () {
       for (final key in [
         'categories',
         'transactions',
@@ -73,14 +59,6 @@ void main() {
       expectRejected(asText(j), mentioning: 'no accounts');
     });
 
-    test('v1 file missing a legacy collection', () {
-      final j = sampleJson()
-        ..remove('schemaVersion')
-        ..remove('counts')
-        ..remove('goals');
-      expectRejected(asText(j), mentioning: 'incomplete');
-    });
-
     test('record counts that do not match the content (cut off / edited)', () {
       final j = sampleJson();
       (j['transactions'] as List).removeLast();
@@ -91,11 +69,11 @@ void main() {
   group('malformed or hostile values', () {
     test('wrong-typed schemaVersion / currency never escape as TypeError', () {
       expectRejected(
-        asText(sampleJson()..['schemaVersion'] = '2'),
+        asText(sampleJson()..['schemaVersion'] = '1'),
         mentioning: 'version',
       );
       expectRejected(
-        asText(sampleJson()..['schemaVersion'] = 2.5),
+        asText(sampleJson()..['schemaVersion'] = 1.5),
         mentioning: 'version',
       );
       expectRejected(
@@ -118,7 +96,7 @@ void main() {
 
     test('newer schema, other app, not json, not an object', () {
       expectRejected(
-        asText(sampleJson()..['schemaVersion'] = 3),
+        asText(sampleJson()..['schemaVersion'] = 2),
         mentioning: 'newer app',
       );
       expectRejected(

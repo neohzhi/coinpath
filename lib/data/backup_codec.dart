@@ -97,7 +97,7 @@ class BackupParseResult {
   /// Non-fatal observations (e.g. negative amounts, odd dates).
   final List<String> warnings;
 
-  /// Format version of the file (1 = legacy).
+  /// Format version of the file.
   final int version;
 
   /// When the file was exported, if it says so.
@@ -110,37 +110,25 @@ class BackupParseResult {
 
 /// Versioned, validated backup format.
 ///
-/// * v1 (legacy, no `schemaVersion`): accounts…assets only. Still importable.
-/// * v2: adds `app`, `schemaVersion`, bill splits, templates and per-collection
-///   completeness.
+/// * v1: `app`, `schemaVersion`, every collection (accounts…templates) and
+///   per-collection completeness.
 ///
 /// [decode] is all-or-nothing: it either returns a fully parsed [BackupData]
 /// or throws [FormatException] (never any other exception type); nothing is
 /// written until parsing succeeded, so a bad file can never leave the app
 /// half-restored. It also refuses files that would silently erase data:
-/// incomplete v2 files, files without any account, files whose own record
+/// incomplete files, files without any account, files whose own record
 /// counts do not match, duplicate ids, impossible values.
 class BackupCodec {
   BackupCodec._();
 
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 1;
   static const String appId = 'coinpath';
 
   /// Sanity bounds (major currency units). Far above any real ledger, far below
   /// what could overflow the 64-bit integer sums the database uses.
   static const double maxAmount = 1e12;
   static const double maxBalance = 1e13;
-
-  static const _legacyKeys = [
-    'accounts',
-    'categories',
-    'transactions',
-    'budgets',
-    'goals',
-    'subscriptions',
-    'loans',
-    'assets',
-  ];
 
   static const _labels = {
     'accounts': 'accounts',
@@ -239,11 +227,10 @@ class BackupCodec {
       throw const FormatException('No Coinpath data found in this file.');
     }
 
-    // Completeness: a v2 file always carries every collection. A missing one means
+    // Completeness: a file always carries every collection. A missing one means
     // the file was cut off or edited; restoring it would silently erase that data.
-    final required = version >= 2 ? _collectionKeys : _legacyKeys;
     final missing = [
-      for (final k in required)
+      for (final k in _collectionKeys)
         if (map[k] == null) k,
     ];
     if (missing.isNotEmpty) {
@@ -252,10 +239,6 @@ class BackupCodec {
         'It may have been cut off or edited, so nothing was imported.',
       );
     }
-    final carriedOver = [
-      for (final k in _collectionKeys)
-        if (!required.contains(k) && map[k] == null) k,
-    ];
 
     List<T> list<T>(
       String key,
@@ -372,7 +355,6 @@ class BackupCodec {
       _integrityWarnings(data),
       version: version,
       exportedAt: exportedRaw is String ? DateTime.tryParse(exportedRaw) : null,
-      carriedOver: carriedOver,
     );
   }
 
