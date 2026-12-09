@@ -25,32 +25,27 @@ bool get homeWidgetsAvailable =>
 enum CoinpathWidget {
   quickAdd(
     title: 'Quick Add',
-    description: 'Add an expense, income or transfer in one tap',
     androidProvider: 'com.coinpath.app.widget.QuickAddWidgetProvider',
     iosKind: 'CoinpathQuickAdd',
   ),
   overview(
     title: 'Overview',
-    description: 'Balance, this month and your next bill',
     androidProvider: 'com.coinpath.app.widget.OverviewWidgetProvider',
     iosKind: 'CoinpathOverview',
   ),
   budgets(
     title: 'Budgets',
-    description: 'See which budgets need attention',
     androidProvider: 'com.coinpath.app.widget.BudgetsWidgetProvider',
     iosKind: 'CoinpathBudgets',
   );
 
   const CoinpathWidget({
     required this.title,
-    required this.description,
     required this.androidProvider,
     required this.iosKind,
   });
 
   final String title;
-  final String description;
   final String androidProvider;
   final String iosKind;
 }
@@ -75,6 +70,11 @@ abstract class HomeWidgetGateway {
 
   /// Asks the launcher to add [widget]. `false` when it could not be asked.
   Future<bool> requestPin(CoinpathWidget widget);
+
+  /// The widgets that have at least one instance on a home screen, or `null`
+  /// when the launcher cannot say. Display only: an unknown answer must never
+  /// be read as "none placed".
+  Future<Set<CoinpathWidget>?> placedWidgets();
 }
 
 /// Default. Does nothing, so tests and platforms without widgets are unaffected.
@@ -98,6 +98,9 @@ class NoopHomeWidgetGateway implements HomeWidgetGateway {
 
   @override
   Future<bool> requestPin(CoinpathWidget widget) async => false;
+
+  @override
+  Future<Set<CoinpathWidget>?> placedWidgets() async => null;
 }
 
 /// Real implementation on top of the `home_widget` plugin (Android + iOS).
@@ -187,4 +190,30 @@ class PluginHomeWidgetGateway implements HomeWidgetGateway {
       return false;
     }
   }
+
+  @override
+  Future<Set<CoinpathWidget>?> placedWidgets() async {
+    if (!_supported) return null;
+    try {
+      final installed = await HomeWidget.getInstalledWidgets();
+      return {
+        for (final w in CoinpathWidget.values)
+          if (installed.any(
+            (i) => switch (defaultTargetPlatform) {
+              TargetPlatform.iOS => i.iOSKind == w.iosKind,
+              _ => _sameClass(i.androidClassName, w.androidProvider),
+            },
+          ))
+            w,
+      };
+    } catch (e, st) {
+      debugPrint('HomeWidget placedWidgets failed: $e\n$st');
+      return null;
+    }
+  }
+
+  /// Launchers report the class name qualified or bare.
+  static bool _sameClass(String? reported, String qualified) =>
+      reported != null &&
+      (reported == qualified || qualified.endsWith('.$reported'));
 }

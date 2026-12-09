@@ -6,9 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// internet access and ships an iOS privacy manifest.
 void main() {
   test('release Android builds strip the INTERNET permission', () {
-    final release = File(
-      'android/app/src/release/AndroidManifest.xml',
-    ).readAsStringSync();
+    final release = File('android/app/src/release/AndroidManifest.xml')
+        .readAsStringSync();
     expect(release, contains('android.permission.INTERNET'));
     expect(release, contains('tools:node="remove"'));
     expect(

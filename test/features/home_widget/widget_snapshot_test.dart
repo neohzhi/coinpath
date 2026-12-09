@@ -155,15 +155,10 @@ void main() {
 
   test('budgets: capped at maxBudgets, real count kept', () {
     final many = AppData(
-      budgets: [
-        for (var i = 0; i < 15; i++) _budget('b$i', 'B$i', 100),
-      ],
+      budgets: [for (var i = 0; i < 15; i++) _budget('b$i', 'B$i', 100)],
     );
     final m = build(many);
-    expect(
-      (m['budgets'] as List),
-      hasLength(WidgetSnapshotBuilder.maxBudgets),
-    );
+    expect((m['budgets'] as List), hasLength(WidgetSnapshotBuilder.maxBudgets));
     expect(m['budgetCount'], 15);
   });
 

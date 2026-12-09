@@ -1,0 +1,99 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:coinpath/core/theme/app_theme.dart';
+import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
+import 'package:coinpath/features/home_widget/presentation/home_widgets_view.dart';
+import 'package:coinpath/features/home_widget/state/widget_providers.dart';
+
+class _FakeGateway extends NoopHomeWidgetGateway {
+  _FakeGateway({this.pinAnswer = true, Set<CoinpathWidget>? placed})
+    : placed = placed ?? {};
+
+  bool pinAnswer;
+  Set<CoinpathWidget>? placed;
+  final List<CoinpathWidget> requests = [];
+
+  @override
+  Future<bool> get canRequestPin async => true;
+
+  @override
+  Future<bool> requestPin(CoinpathWidget widget) async {
+    requests.add(widget);
+    return pinAnswer;
+  }
+
+  @override
+  Future<Set<CoinpathWidget>?> placedWidgets() async => placed;
+}
+
+Future<void> _pump(WidgetTester tester, _FakeGateway gateway) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [homeWidgetGatewayProvider.overrideWithValue(gateway)],
+      child: MaterialApp(
+        theme: AppTheme.lightTheme(),
+        home: const HomeWidgetsView(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  tearDown(() => HomeWidgetsView.giveUpAfter = const Duration(seconds: 30));
+
+  testWidgets('a placed widget shows Added instead of Add', (tester) async {
+    await _pump(tester, _FakeGateway(placed: {CoinpathWidget.overview}));
+    expect(find.text('Added'), findsOneWidget);
+    expect(find.text('Add'), findsNWidgets(2));
+  });
+
+  testWidgets('a second tap while confirming sends no second request', (
+    tester,
+  ) async {
+    final gateway = _FakeGateway();
+    await _pump(tester, gateway);
+
+    await tester.tap(find.text('Add').first);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.tap(find.byType(FilledButton).first, warnIfMissed: false);
+    await tester.pump();
+    expect(gateway.requests, hasLength(1));
+    await tester.pump(HomeWidgetsView.giveUpAfter);
+  });
+
+  testWidgets('a declined prompt shows no message and frees the button', (
+    tester,
+  ) async {
+    HomeWidgetsView.giveUpAfter = const Duration(milliseconds: 100);
+    await _pump(tester, _FakeGateway());
+
+    await tester.tap(find.text('Add').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Add'), findsNWidgets(3));
+  });
+
+  testWidgets('a launcher that cannot be asked shows the manual hint', (
+    tester,
+  ) async {
+    await _pump(tester, _FakeGateway(pinAnswer: false));
+
+    await tester.tap(find.text('Add').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Press and hold your home screen'),
+      findsWidgets,
+    );
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+}
