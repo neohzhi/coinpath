@@ -15,8 +15,6 @@ import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/features/settings/presentation/about_legal_screen.dart';
 import 'package:coinpath/core/utils/navigation.dart';
-import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
-import 'package:coinpath/features/home_widget/presentation/home_widgets_view.dart';
 
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
@@ -321,15 +319,6 @@ class SettingsView extends ConsumerWidget {
                   value: state.isPrivacyMode,
                   onChanged: (_) => state.togglePrivacyMode(),
                 ),
-                if (homeWidgetsAvailable) ...[
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.widgets_outlined),
-                    title: const Text('Home Screen Widgets'),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                    onTap: () => context.pushPage(const HomeWidgetsView()),
-                  ),
-                ],
               ],
             ),
           ),
@@ -391,7 +380,6 @@ class SettingsView extends ConsumerWidget {
             child: ListTile(
               leading: const Icon(Icons.info_outline),
               title: const Text('About & Legal'),
-              subtitle: const Text('Privacy Policy, Terms, intro'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 14),
               onTap: () => context.pushPage(const AboutLegalScreen()),
             ),

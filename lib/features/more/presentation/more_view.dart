@@ -16,6 +16,8 @@ import 'package:coinpath/features/templates/presentation/templates_view.dart';
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
+import 'package:coinpath/features/home_widget/presentation/home_widgets_view.dart';
 
 class MoreView extends ConsumerWidget {
   const MoreView({super.key});
@@ -111,6 +113,14 @@ class MoreView extends ConsumerWidget {
           _buildHubCard(
             context,
             items: [
+              if (homeWidgetsAvailable)
+                _HubItem(
+                  icon: Icons.widgets_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                  title: 'Home Screen Widgets',
+                  subtitle: 'Balance and quick-add on your home screen',
+                  onTap: () => context.pushPage(const HomeWidgetsView()),
+                ),
               _HubItem(
                 icon: Icons.settings,
                 color: Colors.grey[700]!,

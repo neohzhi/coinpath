@@ -11,7 +11,7 @@ import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
 import 'package:coinpath/features/home_widget/state/widget_providers.dart';
 
-/// Settings > Home Screen Widgets: one row per widget with its state (Add,
+/// More Features > Home Screen Widgets: one row per widget with its state (Add,
 /// confirming, Added). Where the launcher cannot be asked, a single hint line.
 class HomeWidgetsView extends ConsumerStatefulWidget {
   const HomeWidgetsView({super.key});
