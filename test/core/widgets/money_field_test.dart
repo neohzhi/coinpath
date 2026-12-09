@@ -7,7 +7,9 @@ import 'package:coinpath/app/state/app_bootstrap.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/core/theme/app_theme.dart';
-import 'package:coinpath/data/in_memory_ledger_repository.dart';
+
+import '../../support/in_memory_ledger_repository.dart';
+
 import 'package:coinpath/features/transactions/domain/amount_expression.dart';
 import 'package:coinpath/features/transactions/presentation/widgets/amount_expression_controller.dart';
 import 'package:coinpath/features/transactions/presentation/widgets/calc_amount_input.dart';

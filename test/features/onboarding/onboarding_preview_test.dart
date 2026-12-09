@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_theme.dart';
-import 'package:coinpath/data/in_memory_ledger_repository.dart';
+
+import '../../support/in_memory_ledger_repository.dart';
+
 import 'package:coinpath/features/legal/state/consent_state.dart';
 import 'package:coinpath/features/onboarding/presentation/onboarding_screen.dart';
 

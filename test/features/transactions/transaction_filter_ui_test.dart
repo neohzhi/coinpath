@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:coinpath/app/state/app_bootstrap.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_theme.dart';
-import 'package:coinpath/data/in_memory_ledger_repository.dart';
+
+import '../../support/in_memory_ledger_repository.dart';
+
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/transactions/presentation/transactions_view.dart';
 

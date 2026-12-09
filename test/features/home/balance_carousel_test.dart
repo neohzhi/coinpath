@@ -8,7 +8,9 @@ import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/widgets/app_logo.dart';
-import 'package:coinpath/data/in_memory_ledger_repository.dart';
+
+import '../../support/in_memory_ledger_repository.dart';
+
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/home/presentation/home_view.dart';
 

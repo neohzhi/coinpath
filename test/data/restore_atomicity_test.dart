@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:coinpath/app/state/restore_preview.dart';
 import 'package:coinpath/data/backup_codec.dart';
-import 'package:coinpath/data/in_memory_ledger_repository.dart';
+
+import '../support/in_memory_ledger_repository.dart';
+
 import 'package:coinpath/data/ledger_repository.dart';
 
 import '../support/ledger_fixtures.dart';

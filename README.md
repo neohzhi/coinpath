@@ -30,7 +30,6 @@ lib/
 ├── data/
 │   ├── database/          # Drift SQLite schema, tables, and DriftLedgerRepository
 │   ├── backup_codec.dart  # JSON backup encoding/decoding
-│   ├── in_memory_ledger_repository.dart
 │   ├── ledger_repository.dart
 │   ├── seed_data.dart     # Default categories/seed ledger data
 │   └── transaction_csv.dart

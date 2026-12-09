@@ -15,8 +15,8 @@ import 'package:coinpath/features/transactions/domain/balance_effects.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
 
-/// Reference implementation of [LedgerRepository] (also used by tests and
-/// previews). Stores everything as JSON so it round-trips like a real database.
+/// Reference implementation of [LedgerRepository] (used by tests). Stores
+/// everything as JSON so it round-trips like a real database.
 class InMemoryLedgerRepository implements LedgerRepository {
   final Map<String, Map<String, dynamic>> _accounts = {};
   final Map<String, Map<String, dynamic>> _categories = {};

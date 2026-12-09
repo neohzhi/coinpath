@@ -6,7 +6,9 @@ import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/utils/money.dart';
-import 'package:coinpath/data/in_memory_ledger_repository.dart';
+
+import '../support/in_memory_ledger_repository.dart';
+
 import 'package:coinpath/data/ledger_repository.dart';
 import 'package:coinpath/data/seed_data.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';

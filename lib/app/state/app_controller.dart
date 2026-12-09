@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:coinpath/app/state/app_bootstrap.dart';
@@ -1073,6 +1074,7 @@ class AppController extends Notifier<AppData> {
   }
 
   /// One-step convenience (prepare + apply). Returns `null` on success.
+  @visibleForTesting
   Future<String?> restoreBackup(
     String jsonText, {
     List<String>? warningsOut,
