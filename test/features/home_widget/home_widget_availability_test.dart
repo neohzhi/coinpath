@@ -25,4 +25,18 @@ void main() {
       expect(homeWidgetsAvailable, isFalse, reason: '$platform');
     }
   });
+
+  test('placed widgets are matched on the short class name Android reports', () {
+    const qualified = 'com.coinpath.app.widget.QuickAddWidgetProvider';
+    bool match(String? reported) =>
+        PluginHomeWidgetGateway.sameProviderClass(reported, qualified);
+
+    expect(match('.widget.QuickAddWidgetProvider'), isTrue);
+    expect(match(qualified), isTrue);
+    expect(match('QuickAddWidgetProvider'), isTrue);
+    expect(match('.widget.OverviewWidgetProvider'), isFalse);
+    expect(match('.widget.AddWidgetProvider'), isFalse);
+    expect(match(''), isFalse);
+    expect(match(null), isFalse);
+  });
 }

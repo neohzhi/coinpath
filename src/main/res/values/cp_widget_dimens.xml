@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <dimen name="cp_widget_radius">22dp</dimen>
-    <!-- Concentric corners: outer radius minus the 16dp inset (typical phones). -->
-    <dimen name="cp_widget_inner_radius">12dp</dimen>
-</resources>

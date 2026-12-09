@@ -201,7 +201,7 @@ class PluginHomeWidgetGateway implements HomeWidgetGateway {
           if (installed.any(
             (i) => switch (defaultTargetPlatform) {
               TargetPlatform.iOS => i.iOSKind == w.iosKind,
-              _ => _sameClass(i.androidClassName, w.androidProvider),
+              _ => sameProviderClass(i.androidClassName, w.androidProvider),
             },
           ))
             w,
@@ -212,8 +212,14 @@ class PluginHomeWidgetGateway implements HomeWidgetGateway {
     }
   }
 
-  /// Launchers report the class name qualified or bare.
-  static bool _sameClass(String? reported, String qualified) =>
-      reported != null &&
-      (reported == qualified || qualified.endsWith('.$reported'));
+  /// Android reports a provider as `ComponentName.shortClassName`: relative to
+  /// the app's package and starting with a dot (`.widget.QuickAddWidgetProvider`)
+  /// when the class lives inside it, otherwise the full name.
+  @visibleForTesting
+  static bool sameProviderClass(String? reported, String qualified) {
+    if (reported == null || reported.isEmpty) return false;
+    if (reported == qualified) return true;
+    final suffix = reported.startsWith('.') ? reported : '.$reported';
+    return qualified.endsWith(suffix);
+  }
 }
