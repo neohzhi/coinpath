@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -40,20 +41,28 @@ class HomeView extends ConsumerWidget {
           children: [
             const AppLogo(size: 40),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Coinpath',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  _greeting(),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.textTheme.bodySmall?.color?.withAlpha(160),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Coinpath',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                ),
-              ],
+                  Text(
+                    DateFormat.yMMMM().format(DateTime.now()),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -100,10 +109,14 @@ class HomeView extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Budget Health',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      'Budget Health',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   TextButton(
@@ -126,10 +139,14 @@ class HomeView extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Recent Transactions',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    'Recent Transactions',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 TextButton(
@@ -165,136 +182,95 @@ class HomeView extends ConsumerWidget {
     );
   }
 
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
-  }
-
   Widget _buildQuickActions(BuildContext context, AppController state) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _buildActionBtn(
-          context,
-          icon: Icons.remove_circle_outline,
-          label: 'Expense',
-          color: context.expenseColor,
-          onTap: () {
-            context.pushPage(
+        Expanded(
+          child: _QuickActionButton(
+            icon: Icons.remove_circle_outline,
+            label: 'Expense',
+            color: context.expenseColor,
+            onTap: () => context.pushPage(
               const AddEditTransactionView(
                 initialType: TransactionType.expense,
               ),
-            );
-          },
+            ),
+          ),
         ),
-        _buildActionBtn(
-          context,
-          icon: Icons.add_circle_outline,
-          label: 'Income',
-          color: context.incomeColor,
-          onTap: () {
-            context.pushPage(
+        const SizedBox(width: 8),
+        Expanded(
+          child: _QuickActionButton(
+            icon: Icons.add_circle_outline,
+            label: 'Income',
+            color: context.incomeColor,
+            onTap: () => context.pushPage(
               const AddEditTransactionView(initialType: TransactionType.income),
-            );
-          },
+            ),
+          ),
         ),
-        _buildActionBtn(
-          context,
-          icon: Icons.swap_horiz,
-          label: 'Transfer',
-          color: context.transferColor,
-          onTap: () {
-            context.pushPage(
+        const SizedBox(width: 8),
+        Expanded(
+          child: _QuickActionButton(
+            icon: Icons.swap_horiz,
+            label: 'Transfer',
+            color: context.transferColor,
+            onTap: () => context.pushPage(
               const AddEditTransactionView(
                 initialType: TransactionType.transfer,
               ),
-            );
-          },
+            ),
+          ),
         ),
-        _buildActionBtn(
-          context,
-          icon: Icons.flash_on,
-          label: 'Template',
-          color: context.warningColor,
-          onTap: () {
-            if (state.templates.isEmpty) {
-              // Nothing to pick: go straight to where one can be created.
-              context.pushPage(const TemplatesView());
-              return;
-            }
-            showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              builder: (_) => TemplateSelectorSheet(
-                templates: state.templates,
-                onSelected: (tmpl) async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  final result = await state.logTemplate(tmpl.id);
-                  if (result.ok) {
-                    showUndoSnackBar(
-                      messenger,
-                      'Logged "${tmpl.name}"',
-                      () => state.deleteTransaction(result.transaction!.id),
-                    );
-                  } else {
-                    showNotice(
-                      messenger,
-                      result.error ?? 'Could not log this template.',
-                      kind: NoticeKind.error,
-                      actionLabel: 'Fix',
-                      onAction: () {
-                        if (context.mounted) {
-                          showTemplateEditor(context, template: tmpl);
-                        }
-                      },
-                    );
-                  }
-                },
-              ),
-            );
-          },
+        const SizedBox(width: 8),
+        Expanded(
+          child: _QuickActionButton(
+            icon: Icons.flash_on,
+            label: 'Template',
+            color: context.warningColor,
+            onTap: () {
+              if (state.templates.isEmpty) {
+                // Nothing to pick: go straight to where one can be created.
+                context.pushPage(const TemplatesView());
+                return;
+              }
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                ),
+                builder: (_) => TemplateSelectorSheet(
+                  templates: state.templates,
+                  onSelected: (tmpl) async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final result = await state.logTemplate(tmpl.id);
+                    if (result.ok) {
+                      showUndoSnackBar(
+                        messenger,
+                        'Logged "${tmpl.name}"',
+                        () => state.deleteTransaction(result.transaction!.id),
+                      );
+                    } else {
+                      showNotice(
+                        messenger,
+                        result.error ?? 'Could not log this template.',
+                        kind: NoticeKind.error,
+                        actionLabel: 'Fix',
+                        onAction: () {
+                          if (context.mounted) {
+                            showTemplateEditor(context, template: tmpl);
+                          }
+                        },
+                      );
+                    }
+                  },
+                ),
+              );
+            },
+          ),
         ),
       ],
-    );
-  }
-
-  Widget _buildActionBtn(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return SizedBox(
-      width: 78,
-      child: AppCard(
-        onTap: onTap,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        radius: 18,
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: color.withAlpha(35),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: color, size: 20),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -414,47 +390,113 @@ class HomeView extends ConsumerWidget {
     return AppCard(
       padding: const EdgeInsets.all(16),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.accent.withAlpha(35),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.shield_outlined,
-                  color: AppColors.accent,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Estimated Net Worth',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withAlpha(35),
+                    shape: BoxShape.circle,
                   ),
-                  Text(
-                    'Assets + Balance - Debts',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: theme.textTheme.bodySmall?.color,
-                    ),
+                  child: const Icon(
+                    Icons.account_balance_wallet_outlined,
+                    color: AppColors.accent,
+                    size: 20,
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Estimated Net Worth',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      Text(
+                        'Assets + Balance - Debts',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: theme.textTheme.bodySmall?.color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          CurrencyText(
-            amount: state.netWorth,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.primary,
+          const SizedBox(width: 12),
+          Flexible(
+            flex: 0,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 130),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: CurrencyText(
+                  amount: state.netWorth,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickActionButton extends StatelessWidget {
+  const _QuickActionButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      radius: 18,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withAlpha(35),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ),
         ],

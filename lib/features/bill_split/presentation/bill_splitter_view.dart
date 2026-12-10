@@ -131,7 +131,7 @@ class BillSplitterView extends ConsumerWidget {
           ? EmptyState(
               icon: Icons.pie_chart_outline,
               title: 'No Shared Bills',
-              subtitle: 'Split restaurant checks, group trips, and groceries effortlessly with friends.',
+              subtitle: 'Split restaurant checks, group trips, and groceries with friends.',
               buttonText: 'Split a Bill',
               onButtonPressed: () => _showNewBillDialog(context, state),
             )

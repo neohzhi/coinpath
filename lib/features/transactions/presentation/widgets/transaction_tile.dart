@@ -163,15 +163,25 @@ class TransactionTile extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 12),
-            CurrencyText(
-              amount: tx.amount,
-              showSign: true,
-              isExpense: isExpense,
-              isIncome: isIncome,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: badgeColor,
+            Flexible(
+              flex: 0,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 140),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: CurrencyText(
+                    amount: tx.amount,
+                    showSign: true,
+                    isExpense: isExpense,
+                    isIncome: isIncome,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: badgeColor,
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

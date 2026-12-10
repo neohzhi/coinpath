@@ -138,6 +138,44 @@ class _AddEditTransactionViewState
     showNotice(ScaffoldMessenger.of(context), message, kind: NoticeKind.error);
   }
 
+  bool get _hasUnsavedChanges {
+    final edit = widget.transactionToEdit;
+    final title = _titleController.text.trim();
+    final notes = _notesController.text.trim();
+    final person = _personController.text.trim();
+    final place = _placeController.text.trim();
+    if (edit == null) {
+      return title.isNotEmpty ||
+          _resolvedAmount > 0 ||
+          notes.isNotEmpty ||
+          person.isNotEmpty ||
+          place.isNotEmpty ||
+          _tags.isNotEmpty;
+    }
+    return title != edit.title ||
+        Money.round2(_resolvedAmount) != Money.round2(edit.amount) ||
+        _selectedType != edit.type ||
+        _selectedAccountId != edit.accountId ||
+        _selectedToAccountId != edit.toAccountId ||
+        _selectedCategoryId != edit.categoryId ||
+        notes != edit.notes ||
+        person != (edit.person ?? '') ||
+        place != (edit.place ?? '');
+  }
+
+  Future<void> _confirmDiscard() async {
+    final discard = await confirmDestructive(
+      context,
+      title: 'Discard Changes?',
+      message: 'Your unsaved transaction details will be lost.',
+      confirmLabel: 'Discard',
+    );
+    if (discard && mounted) {
+      setState(() => _saving = true);
+      Navigator.of(context).pop();
+    }
+  }
+
   Future<void> _saveTransaction() async {
     if (_saving) return;
 
@@ -206,7 +244,11 @@ class _AddEditTransactionViewState
             _resolvedAmount = 0.0;
             _notesController.clear();
           });
-          _warn('Transaction saved! Enter next item.');
+          showNotice(
+            ScaffoldMessenger.of(context),
+            'Transaction saved. Ready for next.',
+            kind: NoticeKind.success,
+          );
         } else {
           Navigator.pop(context);
         }
@@ -241,7 +283,12 @@ class _AddEditTransactionViewState
       return true;
     }).toList();
 
-    return Scaffold(
+    return PopScope(
+      canPop: _saving || !_hasUnsavedChanges,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmDiscard();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Transaction' : 'New Transaction'),
         actions: [
@@ -273,7 +320,7 @@ class _AddEditTransactionViewState
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
-                  builder: (ctx) => AlertDialog(
+                  builder: (ctx) => AlertDialog.adaptive(
                     title: const Text('Delete Transaction?'),
                     content: const Text(
                       'This action cannot be undone and will restore account balances.',
@@ -361,6 +408,7 @@ class _AddEditTransactionViewState
               child: TextField(
                 controller: _titleController,
                 textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(
                   hintText: 'e.g. Starbucks, Salary, Supermarket',
                   prefixIcon: Icon(Icons.edit_note),
@@ -766,6 +814,7 @@ class _AddEditTransactionViewState
           ],
         ),
       ),
+    ),
     );
   }
 

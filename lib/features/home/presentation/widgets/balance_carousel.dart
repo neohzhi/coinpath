@@ -297,11 +297,16 @@ class _FlowBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Slightly deeper text in light mode keeps >=4.5:1 contrast over the tinted box.
+    final textColor = isDark
+        ? color
+        : Color.lerp(color, Colors.black, 0.25)!;
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: color.withAlpha(isDark ? 35 : 20),
+        color: color.withAlpha(isDark ? 35 : 24),
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withAlpha(isDark ? 60 : 42)),
       ),
       child: Row(
         children: [
@@ -335,7 +340,7 @@ class _FlowBox extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: color,
+                      color: textColor,
                     ),
                   ),
                 ),
@@ -401,7 +406,9 @@ class _TotalCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
+                      color: isDark
+                          ? theme.colorScheme.primary
+                          : AppColors.primaryDark,
                     ),
                   ),
                 ),

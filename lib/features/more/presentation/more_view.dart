@@ -118,7 +118,6 @@ class MoreView extends ConsumerWidget {
                   icon: Icons.widgets_outlined,
                   color: Theme.of(context).colorScheme.primary,
                   title: 'Home Screen Widgets',
-                  subtitle: 'Balance and quick-add on your home screen',
                   onTap: () => context.pushPage(const HomeWidgetsView()),
                 ),
               _HubItem(
