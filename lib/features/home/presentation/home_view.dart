@@ -14,7 +14,6 @@ import 'package:coinpath/features/templates/presentation/template_selector.dart'
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/presentation/template_editor_sheet.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
-import 'package:coinpath/app/state/theme_mode_x.dart';
 import 'package:coinpath/features/home/presentation/widgets/balance_carousel.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_progress_bar.dart';
@@ -77,15 +76,6 @@ class HomeView extends ConsumerWidget {
               color: state.isPrivacyMode ? context.warningColor : null,
             ),
             onPressed: () => state.togglePrivacyMode(),
-          ),
-          IconButton(
-            tooltip: 'Toggle Theme',
-            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () {
-              state.setThemeMode(
-                (isDark ? ThemeMode.light : ThemeMode.dark).app,
-              );
-            },
           ),
           const SizedBox(width: 8),
         ],
