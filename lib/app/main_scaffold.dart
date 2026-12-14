@@ -67,12 +67,22 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     if (!mounted) return;
     final action = ref.read(pendingWidgetActionProvider.notifier).take();
     if (action == null) return;
+    // Not awaited, so a failure would otherwise vanish and the tap would look
+    // dead. Say so instead.
     runWidgetAction(
       context: context,
       ref: ref,
       action: action,
       openTab: _onTabTapped,
-    );
+    ).catchError((Object e, StackTrace st) {
+      debugPrint('Widget action failed: $e\n$st');
+      if (!mounted) return;
+      showNotice(
+        ScaffoldMessenger.of(context),
+        'Could not complete that widget action.',
+        kind: NoticeKind.error,
+      );
+    });
   }
 
   void _onTabTapped(int index) {

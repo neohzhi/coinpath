@@ -3,7 +3,6 @@ package com.coinpath.app.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViews
 import org.json.JSONObject
@@ -15,8 +14,8 @@ import es.antonborri.home_widget.HomeWidgetProvider
  * Resizable. A short widget shows the four round buttons in a row (icons only
  * when tight, with labels when there is room); a tall one rearranges them into
  * a 2 x 2 grid. Expense / Income / Transfer
- * open the add form with the type chosen; the fourth button logs the user's
- * first usable template (the app shows Undo) or opens the templates screen.
+ * open the add form with the type chosen; the fourth button opens the app's
+ * template picker (or the templates screen when there are none).
  */
 class QuickAddWidgetProvider : HomeWidgetProvider() {
 
@@ -57,7 +56,6 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
     }
 
     private fun build(context: Context, snap: JSONObject?, widthDp: Int, heightDp: Int): RemoteViews {
-        val template = snap?.optJSONObject("template")
         // Android 12+: the four buttons are sized from the widget's real width AND
         // height, and the arrangement follows its shape: four across (icons only or
         // with labels) or a 2 x 2 grid once the widget is tall enough that a single
@@ -84,14 +82,11 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         v.setOnClickPendingIntent(R.id.cp_btn_income, WidgetData.link(context, WidgetData.LINK_ADD_INCOME))
         v.setOnClickPendingIntent(R.id.cp_btn_transfer, WidgetData.link(context, WidgetData.LINK_ADD_TRANSFER))
 
-        if (template != null && template.optString("id").isNotEmpty()) {
-            v.setTextViewText(R.id.cp_lbl_template, template.optString("name"))
-            val uri = "coinpath://widget/template?id=" + Uri.encode(template.optString("id"))
-            v.setOnClickPendingIntent(R.id.cp_btn_template, WidgetData.link(context, uri))
-        } else {
-            v.setTextViewText(R.id.cp_lbl_template, context.getString(R.string.cp_templates))
-            v.setOnClickPendingIntent(R.id.cp_btn_template, WidgetData.link(context, WidgetData.LINK_TEMPLATES))
-        }
+        // The fourth button always opens the template picker in the app, so the
+        // user chooses which template to add. Its label stays fixed ("Templates");
+        // it must not turn into a template's name.
+        v.setTextViewText(R.id.cp_lbl_template, context.getString(R.string.cp_templates))
+        v.setOnClickPendingIntent(R.id.cp_btn_template, WidgetData.link(context, WidgetData.LINK_TEMPLATES))
 
         if (plan != null) {
             val circles = intArrayOf(
