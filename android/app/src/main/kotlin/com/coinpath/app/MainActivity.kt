@@ -17,4 +17,17 @@ class MainActivity : FlutterActivity() {
         }
         super.onCreate(savedInstanceState)
     }
+
+    // The tap that wakes a killed-but-restorable app arrives HERE, right after
+    // onCreate, as a "new intent" for the restored activity. The home_widget
+    // plugin can only forward it to Dart while Dart is already listening, and at
+    // this moment Dart has not started yet, so the tap would be lost (the app
+    // opens and nothing happens). Keeping it as the activity's current intent
+    // lets Dart read it on startup (HomeWidget.initiallyLaunchedFromHomeWidget).
+    // If Dart IS already listening it also gets the tap from the plugin, and
+    // HomeWidgetHost ignores the same link arriving twice.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
 }

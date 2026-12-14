@@ -55,9 +55,12 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
     await gateway.init();
     if (!mounted) return;
     _ready = true;
-    await _publish();
+    // Read the tap that started the app FIRST. Publishing refreshes three
+    // widgets over the platform channel; a tap must not wait for that (it has
+    // only PendingWidgetAction.maxAge to be picked up by the main screen).
     final initial = await gateway.initialLaunchUri();
     if (mounted) _onLink(initial);
+    await _publish();
   }
 
   @override

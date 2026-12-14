@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
@@ -75,6 +76,14 @@ class TemplateSelectorSheet extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final tmpl = templates[index];
                   final broken = state.issuesFor(tmpl).isNotEmpty;
+                  // Same icon and colour as the template's category (food,
+                  // transport, ...), like the Templates screen.
+                  final category = state.getCategoryById(tmpl.categoryId);
+                  final tint = broken
+                      ? context.warningColor
+                      : (category != null
+                            ? Color(category.colorValue)
+                            : theme.colorScheme.primary);
                   return ListTile(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -88,16 +97,12 @@ class TemplateSelectorSheet extends ConsumerWidget {
                     ),
                     tileColor: theme.cardTheme.color,
                     leading: CircleAvatar(
-                      backgroundColor:
-                          (broken
-                                  ? context.warningColor
-                                  : theme.colorScheme.primary)
-                              .withAlpha(30),
+                      backgroundColor: tint.withAlpha(30),
                       child: Icon(
-                        broken ? Icons.warning_amber_rounded : Icons.flash_on,
-                        color: broken
-                            ? context.warningColor
-                            : theme.colorScheme.primary,
+                        broken
+                            ? Icons.warning_amber_rounded
+                            : AppIcons.resolve(category?.iconCode),
+                        color: tint,
                       ),
                     ),
                     title: Text(
