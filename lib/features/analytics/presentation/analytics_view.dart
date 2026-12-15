@@ -463,7 +463,9 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                             Flexible(
                               flex: 0,
                               child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 120),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 120,
+                                ),
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerRight,
@@ -506,11 +508,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                   const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.picture_as_pdf,
-                        color: Colors.white,
-                        size: 36,
-                      ),
+                      Icon(Icons.picture_as_pdf, color: Colors.white, size: 36),
                       SizedBox(width: 16),
                       Flexible(
                         child: Column(

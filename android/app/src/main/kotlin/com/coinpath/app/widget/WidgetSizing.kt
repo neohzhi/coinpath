@@ -41,19 +41,23 @@ internal object WidgetSizing {
         widths.flatMap { w -> heights.map { h -> w to h } }
 
     /**
-     * Quick Add. A single-row widget (about 4 x 1) is a row of four; from about 4 x 2
-     * up it is a 2 x 2 grid. Rows first (only the sizes where the plan changes), then
-     * the grids, with taller ones so the buttons keep growing up to a 4 x 4.
+     * Quick Add. A 2 x 1 (narrower than [QA_PAIR_MAX_WIDTH]) keeps only Expense and
+     * Income. A single-row widget from about 3 x 1 / 4 x 1 is a row of four; from
+     * about 4 x 2 up it is a 2 x 2 grid. Android allows at most 16 sizes, so each
+     * arrangement gets only the sizes where its plan really changes: the pair, then
+     * rows, then grids (taller ones so the buttons keep growing up to a 4 x 4).
      */
     val QUICK_ADD_SIZES: List<Pair<Float, Float>> = listOf(
-        // Rows. At 40dp tall the buttons are limited by the height, not the width, so one width is enough there.
-        180f to 40f, 180f to 70f,
+        // 2 x 1 pair. At 40dp tall the circle is limited by the height, so one width is enough there.
+        110f to 40f, 110f to 70f, 140f to 70f,
+        // Rows (at least 200dp wide). Again one width is enough at 40dp tall.
+        200f to 40f, 200f to 70f,
         260f to 70f, 260f to 95f,
-        310f to 70f, 310f to 95f, 310f to 115f,
+        310f to 115f,
         // 2 x 2 grids: from a short 4 x 2 (about 140dp) up to a 4 x 4 and beyond.
         180f to 150f,
         260f to 140f, 260f to 170f, 260f to 200f,
-        310f to 140f, 310f to 170f, 310f to 200f, 310f to 230f, 310f to 260f,
+        310f to 140f, 310f to 170f, 310f to 200f, 310f to 230f,
     )
 
     /**
@@ -330,7 +334,7 @@ internal object WidgetSizing {
 
     // ---- Quick Add -----------------------------------------------------------
 
-    enum class QuickAddMode { ROW_COMPACT, ROW_LABELLED, GRID }
+    enum class QuickAddMode { PAIR, ROW_COMPACT, ROW_LABELLED, GRID }
 
     data class QuickAddPlan(
         val mode: QuickAddMode,
@@ -338,7 +342,7 @@ internal object WidgetSizing {
         val iconDp: Float,
         val labelSp: Float,
     ) {
-        val labels: Boolean get() = mode != QuickAddMode.ROW_COMPACT
+        val labels: Boolean get() = mode == QuickAddMode.ROW_LABELLED || mode == QuickAddMode.GRID
     }
 
     private const val QA_MAX_CIRCLE = 88f
@@ -346,6 +350,11 @@ internal object WidgetSizing {
     private const val QA_TOUCH_MIN = 48f      // smallest circle that keeps its labels
     private const val QA_LABEL_MIN_CELL = 56f
     private const val QA_LABEL_GAP = 6f
+    /**
+     * Below this width the widget is a 2 x 1 (about 110-190dp) and shows only Expense and
+     * Income. A 3 x 1 is about 210dp or more and keeps all four buttons.
+     */
+    const val QA_PAIR_MAX_WIDTH = 200f
     private const val QA_CELL_MARGIN = 4f
     /** Grid circles may be smaller than a row's: two rows share the height. 40dp is the floor. */
     private const val QA_GRID_MIN_CIRCLE = 40f
@@ -361,6 +370,7 @@ internal object WidgetSizing {
 
     /**
      * Picks the arrangement:
+     *  - PAIR: only Expense and Income, icons only (padding 8 / 6), for a 2 x 1;
      *  - ROW_COMPACT: 4 across, icons only (padding 8 / 6);
      *  - ROW_LABELLED: 4 across with labels (padding 6 / 8);
      *  - GRID: 2 x 2 with labels (padding 8 / 8), from about a 4 x 2 up, where a
@@ -397,6 +407,12 @@ internal object WidgetSizing {
         }
         val gridWins = h >= w * gridMinAspect(w) && cellW >= QA_LABEL_MIN_CELL && dG >= QA_GRID_MIN_CIRCLE
         if (gridWins) return QuickAddPlan(QuickAddMode.GRID, dG, dG / 2f, spG)
+
+        if (w < QA_PAIR_MAX_WIDTH) {
+            val cellP = (w - 16f) / 2f
+            val dP = clamp(min(cellP - QA_CELL_MARGIN, h - 12f), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
+            return QuickAddPlan(QuickAddMode.PAIR, dP, dP / 2f, 0f)
+        }
 
         return if (rowLabelled) QuickAddPlan(QuickAddMode.ROW_LABELLED, dL, dL / 2f, sp)
         else QuickAddPlan(QuickAddMode.ROW_COMPACT, dC, dC / 2f, 0f)

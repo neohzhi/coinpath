@@ -11,9 +11,9 @@ import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
- * Resizable. A short widget shows the four round buttons in a row (icons only
- * when tight, with labels when there is room); a tall one rearranges them into
- * a 2 x 2 grid. Expense / Income / Transfer
+ * Resizable. A 2 x 1 widget keeps only Expense and Income. A wider short widget
+ * shows the four round buttons in a row (icons only when tight, with labels when
+ * there is room); a tall one rearranges them into a 2 x 2 grid. Expense / Income / Transfer
  * open the add form with the type chosen; the fourth button opens the app's
  * template picker (or the templates screen when there are none).
  */
@@ -56,7 +56,7 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
     }
 
     private fun build(context: Context, snap: JSONObject?, widthDp: Int, heightDp: Int): RemoteViews {
-        // Android 12+: the four buttons are sized from the widget's real width AND
+        // Android 12+: the buttons (two on a 2 x 1, otherwise four) are sized from the widget's real width AND
         // height, and the arrangement follows its shape: four across (icons only or
         // with labels) or a 2 x 2 grid once the widget is tall enough that a single
         // row would leave small buttons in a big card (see WidgetSizing.quickAdd).
@@ -71,32 +71,46 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         val contentHeight = WidgetData.contentHeightDp(context, heightDp)
         val mode = plan?.mode ?: when {
             WidgetSizing.quickAddLegacyGrid(contentHeight.toFloat(), widthDp.toFloat()) -> WidgetSizing.QuickAddMode.GRID
+            widthDp < WidgetSizing.QA_PAIR_MAX_WIDTH -> WidgetSizing.QuickAddMode.PAIR
             contentHeight < 96 -> WidgetSizing.QuickAddMode.ROW_COMPACT
             else -> WidgetSizing.QuickAddMode.ROW_LABELLED
         }
+        // A 2 x 1 has no Transfer or Templates button: their views are not in its layout.
+        val pair = mode == WidgetSizing.QuickAddMode.PAIR
 
         val layout = layoutFor(mode)
         val v = RemoteViews(context.packageName, layout)
 
         v.setOnClickPendingIntent(R.id.cp_btn_expense, WidgetData.link(context, WidgetData.LINK_ADD_EXPENSE))
         v.setOnClickPendingIntent(R.id.cp_btn_income, WidgetData.link(context, WidgetData.LINK_ADD_INCOME))
-        v.setOnClickPendingIntent(R.id.cp_btn_transfer, WidgetData.link(context, WidgetData.LINK_ADD_TRANSFER))
 
-        // The fourth button always opens the template picker in the app, so the
-        // user chooses which template to add. Its label stays fixed ("Templates");
-        // it must not turn into a template's name.
-        v.setTextViewText(R.id.cp_lbl_template, context.getString(R.string.cp_templates))
-        v.setOnClickPendingIntent(R.id.cp_btn_template, WidgetData.link(context, WidgetData.LINK_TEMPLATES))
+        if (!pair) {
+            v.setOnClickPendingIntent(R.id.cp_btn_transfer, WidgetData.link(context, WidgetData.LINK_ADD_TRANSFER))
+
+            // The fourth button always opens the template picker in the app, so the
+            // user chooses which template to add. Its label stays fixed ("Templates");
+            // it must not turn into a template's name.
+            v.setTextViewText(R.id.cp_lbl_template, context.getString(R.string.cp_templates))
+            v.setOnClickPendingIntent(R.id.cp_btn_template, WidgetData.link(context, WidgetData.LINK_TEMPLATES))
+        }
 
         if (plan != null) {
-            val circles = intArrayOf(
-                R.id.cp_qa_circle_expense, R.id.cp_qa_circle_income,
-                R.id.cp_qa_circle_transfer, R.id.cp_qa_circle_template,
-            )
-            val icons = intArrayOf(
-                R.id.cp_qa_icon_expense, R.id.cp_qa_icon_income,
-                R.id.cp_qa_icon_transfer, R.id.cp_qa_icon_template,
-            )
+            val circles = if (pair) {
+                intArrayOf(R.id.cp_qa_circle_expense, R.id.cp_qa_circle_income)
+            } else {
+                intArrayOf(
+                    R.id.cp_qa_circle_expense, R.id.cp_qa_circle_income,
+                    R.id.cp_qa_circle_transfer, R.id.cp_qa_circle_template,
+                )
+            }
+            val icons = if (pair) {
+                intArrayOf(R.id.cp_qa_icon_expense, R.id.cp_qa_icon_income)
+            } else {
+                intArrayOf(
+                    R.id.cp_qa_icon_expense, R.id.cp_qa_icon_income,
+                    R.id.cp_qa_icon_transfer, R.id.cp_qa_icon_template,
+                )
+            }
             for (i in circles.indices) {
                 WidgetScaling.box(v, circles[i], plan.circleDp, plan.circleDp)
                 WidgetScaling.box(v, icons[i], plan.iconDp, plan.iconDp)
@@ -114,6 +128,7 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
     // Colours come from res/values and res/values-night: the widget follows the
     // PHONE's light/dark setting, not the app's own theme.
     private fun layoutFor(mode: WidgetSizing.QuickAddMode): Int = when (mode) {
+        WidgetSizing.QuickAddMode.PAIR -> R.layout.cp_widget_quick_add_pair
         WidgetSizing.QuickAddMode.GRID -> R.layout.cp_widget_quick_add_grid
         WidgetSizing.QuickAddMode.ROW_COMPACT -> R.layout.cp_widget_quick_add_compact
         WidgetSizing.QuickAddMode.ROW_LABELLED -> R.layout.cp_widget_quick_add
