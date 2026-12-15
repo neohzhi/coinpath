@@ -5,10 +5,10 @@ import 'package:home_widget/home_widget.dart';
 
 /// Whether this build contains the iOS WidgetKit extension.
 ///
-/// `ios_widget_extension/` holds Swift sources that are not part of any Xcode
-/// target yet, so on iOS there is no widget to update and nothing to offer. Set
-/// this to true after adding the target (see `ios_widget_extension/README.md`).
-const bool kIosWidgetExtensionBuilt = false;
+/// The `CoinpathWidgetsExtension` target (sources in `ios/CoinpathWidgets/`) is part
+/// of the Xcode project, so iOS has widgets to update and to offer in Settings. Set
+/// this back to false only if the extension is removed from the project.
+const bool kIosWidgetExtensionBuilt = true;
 
 /// True where this build has home-screen widgets: Android always, iOS once
 /// [kIosWidgetExtensionBuilt] is true. Settings lists the widgets, and the
@@ -115,7 +115,7 @@ class PluginHomeWidgetGateway implements HomeWidgetGateway {
   static const String snapshotKey = 'coinpath_widget_snapshot_v1';
 
   /// iOS App Group shared by the app and the widget extension. Create the same
-  /// group in Xcode for BOTH targets (see ios_widget_extension/README.md).
+  /// group in Xcode for BOTH targets (see ios/CoinpathWidgets/README.md).
   static const String appGroupId = 'group.com.coinpath.app';
 
   static bool get _supported => homeWidgetsAvailable;

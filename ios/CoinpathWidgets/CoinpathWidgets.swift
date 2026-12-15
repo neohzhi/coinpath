@@ -9,7 +9,7 @@
 //
 // Always follows the PHONE's light/dark setting (like the Android widgets), never the app's own theme.
 //
-// NOT compiled or run (no Xcode where this was written). See README.md for the Xcode steps.
+// Compiled by .github/workflows/ios-build-check.yml. See README.md for signing and the on-device check.
 import SwiftUI
 import WidgetKit
 
