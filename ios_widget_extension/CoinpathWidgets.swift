@@ -1,7 +1,7 @@
 // Coinpath home-screen widgets (WidgetKit, iOS 15+).
 //
 // Same JSON contract and same look as the Android widgets:
-//   Quick Add  (medium, large)           Expense / Income / Transfer / first template, as a 2 x 2 grid
+//   Quick Add  (medium, large)           Expense / Income / Transfer / Templates (opens the picker), as a 2 x 2 grid
 //                                        (iOS has no 4 x 1 size; its smallest is a 4 x 2, like Android's grid)
 //   Overview   (small, medium, large)    balance, month income/spent, "+ Expense", net + bill (large)
 //   Budgets    (small, medium, large)    worst budgets first; small = one budget as a card; medium and
@@ -226,13 +226,10 @@ struct QuickAddView: View {
         }
     }
 
+    // Always opens the template picker in the app (the user chooses which template to add) and keeps
+    // a fixed "Templates" label, same as the Android widget.
     @ViewBuilder private func templateTile(_ p: Palette, _ m: (circle: CGFloat, label: CGFloat)) -> some View {
-        if let t = entry.snap?.template,
-           let id = t.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
-            tile(p, m, t.name, "bolt.fill", p.warning, "coinpath://widget/template?id=\(id)")
-        } else {
-            tile(p, m, "Templates", "bolt.fill", p.warning, "coinpath://widget/templates")
-        }
+        tile(p, m, "Templates", "bolt.fill", p.warning, "coinpath://widget/templates")
     }
 
     private func tile(_ p: Palette, _ m: (circle: CGFloat, label: CGFloat), _ title: String, _ icon: String,

@@ -8,7 +8,7 @@ What you get (same design and data as Android):
 
 | Widget | Sizes | Notes |
 |---|---|---|
-| Quick Add | medium, large | Expense / Income / Transfer / first template, as a 2 x 2 grid (same as Android from a 4 x 2 up) |
+| Quick Add | medium, large | Expense / Income / Transfer / Templates (opens the template picker), as a 2 x 2 grid (same as Android from a 4 x 2 up) |
 | Overview | small, medium, large | "+ Expense" button (medium/large), Net + next bill (large) |
 | Budgets | small (one budget as a card), medium, large | worst budget first, as many rows as fit (about 2 medium, 6 large), Over / Near limit chips |
 

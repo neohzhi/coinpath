@@ -118,19 +118,20 @@ class WidgetSizingTest {
     // ---- quick add ------------------------------------------------------------
 
     @Test fun quickAddCircleNeverExceedsItsCellOrTheHeight() {
-        for (w in 180..700 step 20) for (h in 40..500 step 10) for (fs in listOf(1f, 1.3f, 2f)) {
+        for (w in 110..700 step 10) for (h in 40..500 step 10) for (fs in listOf(1f, 1.3f, 2f)) {
             val p = WidgetSizing.quickAdd(w.toFloat(), h.toFloat(), fs)
             assertTrue(p.circleDp in 28f..88f)
             assertEquals(p.circleDp / 2f, p.iconDp, 0f)
             val (cols, padH) = when (p.mode) {
                 QuickAddMode.ROW_LABELLED -> 4 to 12f
                 QuickAddMode.ROW_COMPACT -> 4 to 16f
+                QuickAddMode.PAIR -> 2 to 16f
                 QuickAddMode.GRID -> 2 to 16f
             }
             val cell = (w - padH) / cols
             // The 28dp floor is the only way a circle may exceed a cell (below the widget's min resize size).
             assertTrue("w=$w h=$h ${p.mode}", p.circleDp <= cell || p.circleDp == 28f)
-            if (p.mode == QuickAddMode.ROW_COMPACT) {
+            if (p.mode == QuickAddMode.ROW_COMPACT || p.mode == QuickAddMode.PAIR) {
                 assertTrue("w=$w h=$h", p.circleDp <= h - 12f || p.circleDp == 28f)
             }
             if (p.mode == QuickAddMode.GRID) {
@@ -187,7 +188,7 @@ class WidgetSizingTest {
 
     @Test fun sizeListsRespectTheSystemLimitAndTheWidgetMinimums() {
         val all = listOf(
-            Triple(WidgetSizing.QUICK_ADD_SIZES, 180f, 40f),
+            Triple(WidgetSizing.QUICK_ADD_SIZES, 110f, 40f),
             Triple(WidgetSizing.BUDGETS_SIZES, 110f, 60f),
             Triple(WidgetSizing.OVERVIEW_SIZES, 110f, 60f),
         )
@@ -252,6 +253,50 @@ class WidgetSizingTest {
         for (fs in listOf(1f, 1.3f)) for (h in listOf(60f, 75f, 107f, 115f, 125f)) for (w in listOf(300f, 322f, 360f)) {
             assertTrue("fs=$fs real=${w}x$h", modeFor(w, h, fs) != QuickAddMode.GRID)
         }
+    }
+
+    // ---- quick add, 2 x 1 -------------------------------------------------------
+
+    @Test fun aTwoByOneKeepsOnlyExpenseAndIncome() {
+        // A phone's 2 x 1 is roughly 110-190dp wide and 50-110dp tall.
+        for (w in listOf(110f, 130f, 146f, 160f, 180f, 199f)) for (h in listOf(40f, 56f, 70f, 90f, 110f)) for (fs in listOf(1f, 1.3f, 2f)) {
+            val p = WidgetSizing.quickAdd(w, h, fs)
+            assertEquals("real=${w}x$h fs=$fs", QuickAddMode.PAIR, p.mode)
+            assertFalse("the pair has no labels", p.labels)
+        }
+    }
+
+    @Test fun aThreeByOneAndWiderKeepAllFourButtons() {
+        for (w in listOf(200f, 210f, 240f, 322f)) for (h in listOf(40f, 70f, 95f)) {
+            val m = WidgetSizing.quickAdd(w, h, 1f).mode
+            assertTrue("real=${w}x$h $m", m == QuickAddMode.ROW_COMPACT || m == QuickAddMode.ROW_LABELLED)
+        }
+    }
+
+    @Test fun aTwoByOneReachesThePairThroughTheLauncherPick() {
+        for (w in 110..199 step 3) for (h in 40..110 step 3) {
+            assertEquals("real=${w}x$h", QuickAddMode.PAIR, modeFor(w.toFloat(), h.toFloat(), 1f))
+        }
+        // a real 2 x 1 is about 146 x 70: its buttons are as large as the height allows
+        val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, 146f, 70f)
+        assertEquals(58f, WidgetSizing.quickAdd(pw, ph, 1f).circleDp, 0f)
+    }
+
+    @Test fun pairCirclesAlwaysFitTheRealWidgetWhicheverSizeIsPicked() {
+        for (w in 110..199) for (h in 40..130 step 2) {
+            val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, w.toFloat(), h.toFloat())
+            val p = WidgetSizing.quickAdd(pw, ph, 1f)
+            if (p.mode != QuickAddMode.PAIR) continue
+            assertTrue("height real=${w}x$h", p.circleDp <= h - 12f || p.circleDp == 28f)
+            assertTrue("width real=${w}x$h", 2 * p.circleDp <= w - 16f || p.circleDp == 28f)
+        }
+    }
+
+    @Test fun theWidthWhereThePairBecomesARowIsExact() {
+        assertEquals(QuickAddMode.PAIR, WidgetSizing.quickAdd(199.9f, 70f, 1f).mode)
+        assertTrue(WidgetSizing.quickAdd(200f, 70f, 1f).mode != QuickAddMode.PAIR)
+        // a tall narrow widget is still the grid, not the pair
+        assertEquals(QuickAddMode.GRID, WidgetSizing.quickAdd(180f, 400f, 1f).mode)
     }
 
     @Test fun aNarrowTallWidgetGetsTheGrid() {

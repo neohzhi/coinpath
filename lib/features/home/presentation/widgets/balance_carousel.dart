@@ -298,9 +298,7 @@ class _FlowBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     // Slightly deeper text in light mode keeps >=4.5:1 contrast over the tinted box.
-    final textColor = isDark
-        ? color
-        : Color.lerp(color, Colors.black, 0.25)!;
+    final textColor = isDark ? color : Color.lerp(color, Colors.black, 0.25)!;
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
