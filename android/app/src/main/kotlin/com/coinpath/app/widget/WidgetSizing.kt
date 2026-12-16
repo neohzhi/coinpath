@@ -49,17 +49,18 @@ internal object WidgetSizing {
      * the sizes where its plan really changes, and the picked size's own shape decides.
      */
     val QUICK_ADD_SIZES: List<Pair<Float, Float>> = listOf(
-        // 2 x 1 pair: the narrowest, a Pixel's 2 x 1, and a taller one (Samsung).
-        110f to 40f, 140f to 70f, 170f to 100f,
+        // 2 x 1 pair: the narrowest, then a Pixel's (large display size), and a taller one (Samsung).
+        110f to 40f, 140f to 70f, 150f to 95f, 170f to 100f,
         // Rows (wide and short).
         180f to 70f, 200f to 70f,
-        260f to 70f, 260f to 95f,
+        260f to 95f,
         310f to 115f,
-        // 2 x 2 grids, narrow (2-3 cells wide), growing to the largest button at about 210dp tall ...
-        120f to 140f, 200f to 165f, 200f to 210f,
-        // ... and wide (from a 4 x 2 up).
-        240f to 140f, 240f to 170f,
-        310f to 140f, 310f to 170f, 310f to 210f,
+        // 2 x 2 grids, narrow (a Pixel's 2 x 2, and 2 cells wide up to the largest button at about 210dp tall) ...
+        120f to 140f, 200f to 210f,
+        // ... and wide (from a 3 x 2 up). The tall ones sit a little BELOW where phones land (about 200dp
+        // for a 4 x 2 with a large display size), so those widgets still get a near-full-size button.
+        240f to 140f, 240f to 170f, 240f to 200f,
+        310f to 140f, 310f to 170f, 310f to 200f,
         // (16 in all: the most Android accepts.)
     )
 

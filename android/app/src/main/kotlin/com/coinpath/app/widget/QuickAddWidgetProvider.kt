@@ -26,7 +26,7 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
-        appWidgetIds.forEach { render(context, appWidgetManager, it, widgetData) }
+        appWidgetIds.forEach { render(context, appWidgetManager, it, widgetData, appWidgetManager.getAppWidgetOptions(it)) }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -36,7 +36,9 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         newOptions: Bundle,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
-        render(context, appWidgetManager, appWidgetId, HomeWidgetPlugin.getData(context))
+        // Use the options this callback delivers: re-reading them from the manager right after a resize can still
+        // return the previous size.
+        render(context, appWidgetManager, appWidgetId, HomeWidgetPlugin.getData(context), newOptions)
     }
 
     private fun render(
@@ -44,16 +46,17 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         mgr: AppWidgetManager,
         id: Int,
         prefs: SharedPreferences,
+        options: Bundle,
     ) {
         val snap = WidgetData.read(prefs)
         // The launcher's own list of sizes for this widget joins the fixed list, so the
         // layout is chosen for the widget's real size on any phone and launcher grid.
-        val sizes = WidgetSizing.withExactSizes(WidgetSizing.QUICK_ADD_SIZES, WidgetData.reportedSizes(mgr.getAppWidgetOptions(id)))
+        val sizes = WidgetSizing.withExactSizes(WidgetSizing.QUICK_ADD_SIZES, WidgetData.reportedSizes(options))
         val views = ResponsiveViews.sized(sizes) { w, h ->
             build(context, snap, w, h)
         } ?: run {
             // Android 11 and older: one layout for the size the launcher reports.
-            val (w, h) = WidgetData.sizeDp(context, mgr.getAppWidgetOptions(id))
+            val (w, h) = WidgetData.sizeDp(context, options)
             build(context, snap, w, h)
         }
         mgr.updateAppWidget(id, views)
