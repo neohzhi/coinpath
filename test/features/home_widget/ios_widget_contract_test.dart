@@ -162,7 +162,7 @@ void _expectSameShape(Object? swift, Object? dart, String path) {
 /// the optional parts of the snapshot are written too.
 AppData _data() => AppData(
   accounts: [
-    Account(
+    const Account(
       id: 'a1',
       name: 'a1',
       type: AccountType.bank,
@@ -172,7 +172,7 @@ AppData _data() => AppData(
       isExcludedFromTotal: false,
     ),
   ],
-  categories: [Category(id: 'c1', name: 'c1', iconCode: 0, colorValue: 0)],
+  categories: [const Category(id: 'c1', name: 'c1', iconCode: 0, colorValue: 0)],
   currency: 'MYR',
   currencySymbol: 'RM',
   isPrivacyMode: false,
@@ -188,7 +188,7 @@ AppData _data() => AppData(
     ),
   ],
   subscriptions: [
-    Subscription(
+    const Subscription(
       id: 's1',
       name: 'Netflix',
       amount: 55,
