@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
 import com.coinpath.app.R
@@ -45,7 +46,10 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         prefs: SharedPreferences,
     ) {
         val snap = WidgetData.read(prefs)
-        val views = ResponsiveViews.sized(WidgetSizing.QUICK_ADD_SIZES) { w, h ->
+        // The launcher's own list of sizes for this widget joins the fixed list, so the
+        // layout is chosen for the widget's real size on any phone and launcher grid.
+        val sizes = WidgetSizing.withExactSizes(WidgetSizing.QUICK_ADD_SIZES, WidgetData.reportedSizes(mgr.getAppWidgetOptions(id)))
+        val views = ResponsiveViews.sized(sizes) { w, h ->
             build(context, snap, w, h)
         } ?: run {
             // Android 11 and older: one layout for the size the launcher reports.
@@ -71,7 +75,7 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         val contentHeight = WidgetData.contentHeightDp(context, heightDp)
         val mode = plan?.mode ?: when {
             WidgetSizing.quickAddLegacyGrid(contentHeight.toFloat(), widthDp.toFloat()) -> WidgetSizing.QuickAddMode.GRID
-            widthDp < WidgetSizing.QA_PAIR_MAX_WIDTH -> WidgetSizing.QuickAddMode.PAIR
+            WidgetSizing.quickAddIsPair(widthDp.toFloat(), contentHeight.toFloat()) -> WidgetSizing.QuickAddMode.PAIR
             contentHeight < 96 -> WidgetSizing.QuickAddMode.ROW_COMPACT
             else -> WidgetSizing.QuickAddMode.ROW_LABELLED
         }
@@ -84,7 +88,19 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         v.setOnClickPendingIntent(R.id.cp_btn_expense, WidgetData.link(context, WidgetData.LINK_ADD_EXPENSE))
         v.setOnClickPendingIntent(R.id.cp_btn_income, WidgetData.link(context, WidgetData.LINK_ADD_INCOME))
 
-        if (!pair) {
+        if (pair) {
+            // Labels only where there is room (the layout has them visible by default).
+            val showLabels = plan?.labels ?: (contentHeight >= 96)
+            val vis = if (showLabels) View.VISIBLE else View.GONE
+            v.setViewVisibility(R.id.cp_lbl_expense, vis)
+            v.setViewVisibility(R.id.cp_lbl_income, vis)
+        } else {
+            if (plan != null && mode == WidgetSizing.QuickAddMode.GRID && !plan.labels) {
+                // A narrow 2 x 2: icons only.
+                for (label in intArrayOf(R.id.cp_lbl_expense, R.id.cp_lbl_income, R.id.cp_lbl_transfer, R.id.cp_lbl_template)) {
+                    v.setViewVisibility(label, View.GONE)
+                }
+            }
             v.setOnClickPendingIntent(R.id.cp_btn_transfer, WidgetData.link(context, WidgetData.LINK_ADD_TRANSFER))
 
             // The fourth button always opens the template picker in the app, so the
@@ -116,7 +132,12 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
                 WidgetScaling.box(v, icons[i], plan.iconDp, plan.iconDp)
             }
             if (plan.labels) {
-                for (label in intArrayOf(R.id.cp_lbl_expense, R.id.cp_lbl_income, R.id.cp_lbl_transfer, R.id.cp_lbl_template)) {
+                val labelIds = if (pair) {
+                    intArrayOf(R.id.cp_lbl_expense, R.id.cp_lbl_income)
+                } else {
+                    intArrayOf(R.id.cp_lbl_expense, R.id.cp_lbl_income, R.id.cp_lbl_transfer, R.id.cp_lbl_template)
+                }
+                for (label in labelIds) {
                     WidgetScaling.text(v, label, plan.labelSp, 1f)
                 }
             }

@@ -170,8 +170,9 @@ class WidgetSizingTest {
     @Test fun quickAddKeepsLabelsOnlyWhenCirclesStayTappable() {
         assertFalse(WidgetSizing.quickAdd(320f, 70f, 1f).labels)
         assertTrue(WidgetSizing.quickAdd(320f, 107f, 1f).circleDp >= 48f)
-        // a narrow, short widget cannot fit labels
-        assertFalse(WidgetSizing.quickAdd(180f, 90f, 1f).labels)
+        // a narrow, short widget (a 2 x 1) cannot fit labels; a taller one can
+        assertFalse(WidgetSizing.quickAdd(180f, 70f, 1f).labels)
+        assertTrue(WidgetSizing.quickAdd(200f, 110f, 1f).labels)
     }
 
     @Test fun legacyGridNeedsRoomForTwoFixedSizeRows() {
@@ -255,48 +256,140 @@ class WidgetSizingTest {
         }
     }
 
-    // ---- quick add, 2 x 1 -------------------------------------------------------
+    // ---- quick add: real phone sizes ---------------------------------------------
+    // Measured from screenshots. Samsung (about 2.25 px per dp): 2 x 1 = 211 x 124, 3 x 1 = 323 x 124,
+    // 4 x 1 = 436 x 124, 2 x 2 = 211 x 261, 4 x 2 = 436 x 261. Pixel: 2 x 1 about 146 x 70,
+    // 3 x 1 about 220 x 70, 4 x 1 about 300 x 70, 2 x 2 about 146 x 150, 4 x 2 about 300 x 150.
 
-    @Test fun aTwoByOneKeepsOnlyExpenseAndIncome() {
-        // A phone's 2 x 1 is roughly 110-190dp wide and 50-110dp tall.
-        for (w in listOf(110f, 130f, 146f, 160f, 180f, 199f)) for (h in listOf(40f, 56f, 70f, 90f, 110f)) for (fs in listOf(1f, 1.3f, 2f)) {
-            val p = WidgetSizing.quickAdd(w, h, fs)
-            assertEquals("real=${w}x$h fs=$fs", QuickAddMode.PAIR, p.mode)
-            assertFalse("the pair has no labels", p.labels)
+    private fun planFor(w: Float, h: Float) =
+        WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, w, h).let { (pw, ph) -> WidgetSizing.quickAdd(pw, ph, 1f) }
+
+    @Test fun aTwoByOneKeepsOnlyExpenseAndIncomeOnEveryPhone() {
+        for ((w, h) in listOf(211f to 124f, 146f to 70f, 160f to 70f, 130f to 70f, 190f to 107f, 120f to 50f, 110f to 40f)) {
+            assertEquals("real=${w}x$h", QuickAddMode.PAIR, planFor(w, h).mode)
         }
     }
 
-    @Test fun aThreeByOneAndWiderKeepAllFourButtons() {
-        for (w in listOf(200f, 210f, 240f, 322f)) for (h in listOf(40f, 70f, 95f)) {
-            val m = WidgetSizing.quickAdd(w, h, 1f).mode
+    @Test fun aSamsungTwoByOneShowsLabelsAndALargeButton() {
+        val p = planFor(211f, 124f)
+        assertEquals(QuickAddMode.PAIR, p.mode)
+        assertTrue(p.labels)
+        assertTrue(p.circleDp >= 56f)
+    }
+
+    @Test fun aPixelTwoByOneIsIconsOnlyAsLargeAsTheHeightAllows() {
+        val p = planFor(146f, 70f)
+        assertEquals(QuickAddMode.PAIR, p.mode)
+        assertFalse(p.labels)
+        assertEquals(58f, p.circleDp, 0f)
+    }
+
+    @Test fun aThreeByOneAndAFourByOneKeepAllFourButtons() {
+        for ((w, h) in listOf(323f to 124f, 436f to 124f, 220f to 70f, 300f to 70f, 322f to 95f, 240f to 70f)) {
+            val m = planFor(w, h).mode
             assertTrue("real=${w}x$h $m", m == QuickAddMode.ROW_COMPACT || m == QuickAddMode.ROW_LABELLED)
         }
     }
 
-    @Test fun aTwoByOneReachesThePairThroughTheLauncherPick() {
-        for (w in 110..199 step 3) for (h in 40..110 step 3) {
-            assertEquals("real=${w}x$h", QuickAddMode.PAIR, modeFor(w.toFloat(), h.toFloat(), 1f))
+    @Test fun aTwoByTwoIsAGridWithLargeButtons() {
+        // Samsung 2 x 2: the buttons used to stay small because only a short narrow size existed.
+        val samsung = planFor(211f, 261f)
+        assertEquals(QuickAddMode.GRID, samsung.mode)
+        assertTrue("samsung circle ${samsung.circleDp}", samsung.circleDp >= 80f)
+        val pixel = planFor(146f, 150f)
+        assertEquals(QuickAddMode.GRID, pixel.mode)
+        assertTrue("pixel circle ${pixel.circleDp}", pixel.circleDp >= 44f)
+        for ((w, h) in listOf(436f to 261f, 323f to 261f, 300f to 150f)) {
+            assertEquals("real=${w}x$h", QuickAddMode.GRID, planFor(w, h).mode)
         }
-        // a real 2 x 1 is about 146 x 70: its buttons are as large as the height allows
-        val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, 146f, 70f)
-        assertEquals(58f, WidgetSizing.quickAdd(pw, ph, 1f).circleDp, 0f)
+    }
+
+    // ---- quick add: any launcher grid, not one phone ------------------------------
+    // (cell width, gap, cell height, gap, columns). The widget's size is n * cell - gap, for n up to the
+    // number of columns. Samsung is measured; the others are plausible grids so the rules are checked on
+    // shapes, not on one device.
+    private val grids = listOf(
+        listOf(112.5f, 14f, 137f, 13f, 4f), // Samsung, small screen zoom (measured)
+        listOf(90f, 0f, 117f, 10f, 4f),     // Samsung, default zoom
+        listOf(82f, 18f, 74f, 4f, 4f),      // Pixel, 4 columns
+        listOf(66f, 10f, 80f, 6f, 5f),      // 5 columns, narrow phone
+        listOf(88f, 14f, 100f, 8f, 4f),     // 4 columns, 393dp phone
+        listOf(68f, 12f, 70f, 6f, 4f),      // small 320dp phone
+        listOf(110f, 16f, 120f, 10f, 5f),   // tablet
+    )
+
+    /** What the launcher reports for the widget: its exact size joins the fixed list. */
+    private fun exactPlan(w: Float, h: Float, fs: Float = 1f): WidgetSizing.QuickAddPlan {
+        val sizes = WidgetSizing.withExactSizes(WidgetSizing.QUICK_ADD_SIZES, listOf(w to h))
+        val (pw, ph) = WidgetSizing.pickSize(sizes, Math.round(w).toFloat(), Math.round(h).toFloat())
+        return WidgetSizing.quickAdd(pw, ph, fs)
+    }
+
+    @Test fun onEveryLauncherGridTheShapeDecidesTheArrangement() {
+        for (g in grids) for (m in 1..4) for (n in 2..g[4].toInt()) {
+            val w = n * g[0] - g[1]
+            val h = m * g[2] - g[3]
+            val p = exactPlan(w, h)
+            val msg = "grid=${g} ${n}x$m real=${w}x$h -> ${p.mode}"
+            when {
+                // two cells wide and one tall: Expense and Income only
+                m == 1 && n == 2 -> assertEquals(msg, QuickAddMode.PAIR, p.mode)
+                // three or more cells wide, one tall: all four buttons in a row
+                m == 1 -> assertTrue(msg, p.mode == QuickAddMode.ROW_COMPACT || p.mode == QuickAddMode.ROW_LABELLED)
+                // very wide and only two rows (a tablet-sized widget): a row may stay a row
+                w > 480f && m == 2 -> assertTrue(msg, p.mode == QuickAddMode.GRID || p.mode == QuickAddMode.ROW_LABELLED)
+                // otherwise two rows or more: the 2 x 2 grid (icons only when too narrow for labels)
+                else -> assertEquals(msg, QuickAddMode.GRID, p.mode)
+            }
+        }
+    }
+
+    @Test fun buttonsNeverOverflowTheWidgetOnAnyGridOrFontSize() {
+        for (g in grids) for (m in 1..4) for (n in 2..g[4].toInt()) for (fs in listOf(1f, 1.3f, 2f)) {
+            val w = n * g[0] - g[1]
+            val h = m * g[2] - g[3]
+            val p = exactPlan(w, h, fs)
+            val cols = if (p.mode == QuickAddMode.ROW_COMPACT || p.mode == QuickAddMode.ROW_LABELLED) 4 else 2
+            assertTrue("width grid=$g ${n}x$m fs=$fs c=${p.circleDp}", cols * p.circleDp <= w - 8f || p.circleDp == 28f)
+            if (p.mode != QuickAddMode.GRID || !p.labels) {
+                assertTrue("height grid=$g ${n}x$m fs=$fs c=${p.circleDp}", p.circleDp <= h - 8f || p.circleDp == 28f)
+            }
+        }
+    }
+
+    @Test fun reportedSizesNeverPushTheListPastWhatAndroidAccepts() {
+        val fixed = WidgetSizing.QUICK_ADD_SIZES
+        assertEquals(WidgetSizing.MAX_RESPONSIVE_SIZES, fixed.size)
+        val merged = WidgetSizing.withExactSizes(fixed, listOf(211.4f to 124.2f, 173f to 262f, 211f to 124f, 5f to 5f))
+        assertTrue(merged.size <= WidgetSizing.MAX_RESPONSIVE_SIZES)
+        assertTrue(211f to 124f in merged)
+        assertTrue(173f to 262f in merged)
+        assertEquals(merged.size, merged.distinct().size)
+        // nothing reported: the fixed list is untouched
+        assertEquals(fixed, WidgetSizing.withExactSizes(fixed, emptyList()))
+    }
+
+    @Test fun theFixedListAloneStillCoversThePhonesItWasMeasuredOn() {
+        // safety net for launchers that report no sizes: Samsung and Pixel keep working
+        assertEquals(QuickAddMode.PAIR, planFor(211f, 124f).mode)
+        assertEquals(QuickAddMode.GRID, planFor(211f, 261f).mode)
+        assertEquals(QuickAddMode.PAIR, planFor(146f, 70f).mode)
+        assertEquals(QuickAddMode.GRID, planFor(146f, 150f).mode)
+    }
+
+    @Test fun aNarrowGridKeepsGrowingAsItGetsTaller() {
+        val heights = listOf(165f, 210f, 261f)
+        val circles = heights.map { planFor(211f, it).circleDp }
+        assertTrue("circles $circles", circles[0] <= circles[1] && circles[1] <= circles[2] && circles[0] < circles[2])
     }
 
     @Test fun pairCirclesAlwaysFitTheRealWidgetWhicheverSizeIsPicked() {
-        for (w in 110..199) for (h in 40..130 step 2) {
-            val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, w.toFloat(), h.toFloat())
-            val p = WidgetSizing.quickAdd(pw, ph, 1f)
+        for (w in 110..260 step 2) for (h in 40..140 step 2) {
+            val p = planFor(w.toFloat(), h.toFloat())
             if (p.mode != QuickAddMode.PAIR) continue
             assertTrue("height real=${w}x$h", p.circleDp <= h - 12f || p.circleDp == 28f)
             assertTrue("width real=${w}x$h", 2 * p.circleDp <= w - 16f || p.circleDp == 28f)
         }
-    }
-
-    @Test fun theWidthWhereThePairBecomesARowIsExact() {
-        assertEquals(QuickAddMode.PAIR, WidgetSizing.quickAdd(199.9f, 70f, 1f).mode)
-        assertTrue(WidgetSizing.quickAdd(200f, 70f, 1f).mode != QuickAddMode.PAIR)
-        // a tall narrow widget is still the grid, not the pair
-        assertEquals(QuickAddMode.GRID, WidgetSizing.quickAdd(180f, 400f, 1f).mode)
     }
 
     @Test fun aNarrowTallWidgetGetsTheGrid() {

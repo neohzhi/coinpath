@@ -41,23 +41,26 @@ internal object WidgetSizing {
         widths.flatMap { w -> heights.map { h -> w to h } }
 
     /**
-     * Quick Add. A 2 x 1 (narrower than [QA_PAIR_MAX_WIDTH]) keeps only Expense and
-     * Income. A single-row widget from about 3 x 1 / 4 x 1 is a row of four; from
-     * about 4 x 2 up it is a 2 x 2 grid. Android allows at most 16 sizes, so each
-     * arrangement gets only the sizes where its plan really changes: the pair, then
-     * rows, then grids (taller ones so the buttons keep growing up to a 4 x 4).
+     * Quick Add. The arrangement follows the widget's SHAPE, not a fixed width, because the
+     * size of "2 cells" differs a lot between phones (about 145dp wide x 70 tall on a Pixel,
+     * about 210 x 125 on a Samsung): a squarish or narrow widget (a 2 x 1) keeps only Expense
+     * and Income; a wide, short one (3 x 1, 4 x 1) is a row of four; a tall enough one (2 x 2
+     * and up) is a 2 x 2 grid. Android allows at most 16 sizes, so each arrangement gets only
+     * the sizes where its plan really changes, and the picked size's own shape decides.
      */
     val QUICK_ADD_SIZES: List<Pair<Float, Float>> = listOf(
-        // 2 x 1 pair. At 40dp tall the circle is limited by the height, so one width is enough there.
-        110f to 40f, 110f to 70f, 140f to 70f,
-        // Rows (at least 200dp wide). Again one width is enough at 40dp tall.
-        200f to 40f, 200f to 70f,
+        // 2 x 1 pair: the narrowest, a Pixel's 2 x 1, and a taller one where labels fit (Samsung).
+        110f to 40f, 140f to 70f, 170f to 100f,
+        // Rows (wide and short).
+        180f to 70f,
         260f to 70f, 260f to 95f,
         310f to 115f,
-        // 2 x 2 grids: from a short 4 x 2 (about 140dp) up to a 4 x 4 and beyond.
-        180f to 150f,
-        260f to 140f, 260f to 170f, 260f to 200f,
+        // 2 x 2 grids, narrow (2-3 cells wide; icons only below ~128dp), taller up to a 2 x 4 ...
+        120f to 140f, 200f to 165f, 200f to 250f,
+        // ... and wide (from a 4 x 2 up).
+        240f to 140f, 240f to 170f,
         310f to 140f, 310f to 170f, 310f to 200f, 310f to 230f,
+        // (16 in all: the most Android accepts.)
     )
 
     /**
@@ -342,7 +345,7 @@ internal object WidgetSizing {
         val iconDp: Float,
         val labelSp: Float,
     ) {
-        val labels: Boolean get() = mode == QuickAddMode.ROW_LABELLED || mode == QuickAddMode.GRID
+        val labels: Boolean get() = labelSp > 0f
     }
 
     private const val QA_MAX_CIRCLE = 88f
@@ -351,26 +354,74 @@ internal object WidgetSizing {
     private const val QA_LABEL_MIN_CELL = 56f
     private const val QA_LABEL_GAP = 6f
     /**
-     * Below this width the widget is a 2 x 1 (about 110-190dp) and shows only Expense and
-     * Income. A 3 x 1 is about 210dp or more and keeps all four buttons.
+     * A widget this narrow cannot hold four buttons, whatever its height.
      */
-    const val QA_PAIR_MAX_WIDTH = 200f
+    private const val QA_PAIR_ALWAYS_BELOW_WIDTH = 150f
+    /**
+     * Width / height below which a widget is a 2 x 1 (two buttons). Measured: a Pixel's 2 x 1
+     * is about 2.1-2.4, a Samsung's 1.7; a 3 x 1 is 2.6 (Samsung) to 3.1 (Pixel) and a 4 x 1 is
+     * 3.5 or more.
+     */
+    private const val QA_PAIR_MAX_ASPECT = 2.5f
+    /** A 2 x 1 is never wider than this (a Samsung's is about 210dp); a wider, squarish one is not a pair. */
+    private const val QA_PAIR_MAX_WIDTH = 240f
+
+    /** Android accepts at most this many sizes in one responsive RemoteViews. */
+    const val MAX_RESPONSIVE_SIZES = 16
+
+    /**
+     * [fixed] plus the sizes the launcher reported for this very widget. Each reported size replaces
+     * the fixed entry nearest to it, so the total never exceeds [MAX_RESPONSIVE_SIZES]. The launcher
+     * then finds an exact match for the widget's real size on any phone, and the fixed list is the
+     * safety net if the reported sizes are missing or stale.
+     */
+    fun withExactSizes(
+        fixed: List<Pair<Float, Float>>,
+        reported: List<Pair<Float, Float>>,
+    ): List<Pair<Float, Float>> {
+        val out = fixed.toMutableList()
+        val exact = reported
+            .filter { it.first >= 40f && it.second >= 40f }
+            .map { (w, h) -> Math.round(w) .toFloat() to Math.round(h).toFloat() }
+            .distinct()
+            .take(4)
+        for (e in exact) {
+            if (e in out) continue
+            if (out.size >= MAX_RESPONSIVE_SIZES) {
+                val nearest = out.indices.minByOrNull { i ->
+                    val dx = out[i].first - e.first
+                    val dy = out[i].second - e.second
+                    dx * dx + dy * dy
+                }!!
+                out.removeAt(nearest)
+            }
+            out.add(e)
+        }
+        return out
+    }
+
+    /** Whether a widget of this size (that is not a grid) is the 2 x 1 with Expense and Income only. */
+    fun quickAddIsPair(widthDp: Float, heightDp: Float): Boolean {
+        val w = if (widthDp > 0f) widthDp else 250f
+        val h = if (heightDp > 0f) heightDp else 110f
+        return w < QA_PAIR_ALWAYS_BELOW_WIDTH || (w < QA_PAIR_MAX_WIDTH && w / h < QA_PAIR_MAX_ASPECT)
+    }
     private const val QA_CELL_MARGIN = 4f
     /** Grid circles may be smaller than a row's: two rows share the height. 40dp is the floor. */
     private const val QA_GRID_MIN_CIRCLE = 40f
 
     /**
      * Height / width from which the widget is a grid. A phone's 4 x 1 is ~0.25-0.35 (a row),
-     * its 4 x 2 is ~0.45-0.65 (a grid). A wide tablet widget needs to be taller before a grid
+     * its 4 x 2 is ~0.45-0.65 (a grid). A wide tablet widget (a phone at small screen zoom is up to ~440dp for 4 cells) needs to be taller before a grid
      * suits it, so there a row stays a row for longer.
      */
-    private fun gridMinAspect(widthDp: Float): Float = if (widthDp <= 420f) 0.4f else 0.6f
+    private fun gridMinAspect(widthDp: Float): Float = if (widthDp <= 480f) 0.4f else 0.6f
 
     private fun labelBlock(sp: Float, fontScale: Float) = ceil(sp * fontScale * LINE_FACTOR) + QA_LABEL_GAP
 
     /**
      * Picks the arrangement:
-     *  - PAIR: only Expense and Income, icons only (padding 8 / 6), for a 2 x 1;
+     *  - PAIR: only Expense and Income (padding 8 / 6), for a 2 x 1; labels when there is room;
      *  - ROW_COMPACT: 4 across, icons only (padding 8 / 6);
      *  - ROW_LABELLED: 4 across with labels (padding 6 / 8);
      *  - GRID: 2 x 2 with labels (padding 8 / 8), from about a 4 x 2 up, where a
@@ -408,8 +459,24 @@ internal object WidgetSizing {
         val gridWins = h >= w * gridMinAspect(w) && cellW >= QA_LABEL_MIN_CELL && dG >= QA_GRID_MIN_CIRCLE
         if (gridWins) return QuickAddPlan(QuickAddMode.GRID, dG, dG / 2f, spG)
 
-        if (w < QA_PAIR_MAX_WIDTH) {
+        // A 2 x 2 on a very narrow phone (about 5 launcher columns): too narrow for the labels, but two
+        // rows of icon-only buttons still fit and beat a pair in a tall box.
+        if (cellW < QA_LABEL_MIN_CELL && h >= w * gridMinAspect(w)) {
+            val dGc = clamp(min(cellW - QA_CELL_MARGIN, cellH - QA_CELL_MARGIN), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
+            if (dGc >= QA_GRID_MIN_CIRCLE) return QuickAddPlan(QuickAddMode.GRID, dGc, dGc / 2f, 0f)
+        }
+
+        if (quickAddIsPair(w, h)) {
             val cellP = (w - 16f) / 2f
+            var spP = 13f
+            var dPL = QA_MIN_CIRCLE
+            repeat(2) {
+                dPL = clamp(min(cellP - QA_CELL_MARGIN, (h - 16f) - labelBlock(spP, fs)), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
+                spP = clamp(dPL * 0.23f, 11f, 16f)
+            }
+            if (cellP >= QA_LABEL_MIN_CELL && dPL >= QA_TOUCH_MIN) {
+                return QuickAddPlan(QuickAddMode.PAIR, dPL, dPL / 2f, spP)
+            }
             val dP = clamp(min(cellP - QA_CELL_MARGIN, h - 12f), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
             return QuickAddPlan(QuickAddMode.PAIR, dP, dP / 2f, 0f)
         }

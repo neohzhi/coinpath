@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.appwidget.AppWidgetManager
 import android.os.Bundle
+import android.util.SizeF
 import android.net.Uri
 import com.coinpath.app.MainActivity
 import com.coinpath.app.R
@@ -62,6 +63,17 @@ internal object WidgetData {
         val w = (if (landscape) maxW else minW).takeIf { it > 0 } ?: maxOf(minW, maxW).takeIf { it > 0 } ?: 250
         val h = (if (landscape) minH else maxH).takeIf { it > 0 } ?: maxOf(minH, maxH).takeIf { it > 0 } ?: 110
         return Pair(w, h)
+    }
+
+    /**
+     * The sizes (dp) the launcher says this widget can currently have (portrait and landscape).
+     * Android 12+ only; empty when the launcher does not report them.
+     */
+    @Suppress("DEPRECATION")
+    fun reportedSizes(o: Bundle): List<Pair<Float, Float>> {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return emptyList()
+        val list = o.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES) ?: return emptyList()
+        return list.map { it.width to it.height }
     }
 
     /**
