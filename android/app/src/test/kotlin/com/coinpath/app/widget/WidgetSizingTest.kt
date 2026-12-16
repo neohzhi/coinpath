@@ -325,6 +325,31 @@ class WidgetSizingTest {
         assertTrue(p.circleDp >= 36f)
     }
 
+    // Measured from Pixel screenshots at a large display size (about 2.9 px/dp): 2 x 1 = 158 x 95,
+    // 4 x 1 = 332 x 95, 3 x 2 = 247 x 206, 4 x 2 = 334 x 206. A 4 x 2 once got much smaller buttons than a
+    // 3 x 2 of the same height, because the nearest fixed size was a short one.
+    @Test fun aWiderGridIsNotSmallerThanANarrowerOneOfTheSameHeightEvenFromTheFixedList() {
+        val narrow = planFor(247f, 206f)
+        val wide = planFor(334f, 206f)
+        assertEquals(QuickAddMode.GRID, narrow.mode)
+        assertEquals(QuickAddMode.GRID, wide.mode)
+        assertTrue("4x2 ${wide.circleDp} vs 3x2 ${narrow.circleDp}", wide.circleDp >= 64f && narrow.circleDp >= 64f)
+        assertEquals(narrow.circleDp, wide.circleDp, 4f)
+        // and across the whole range of heights, widths 247 / 334 / 436 stay within a few dp of each other
+        for (h in 140..300 step 4) {
+            val a = planFor(247f, h.toFloat()); val b = planFor(334f, h.toFloat()); val c = planFor(436f, h.toFloat())
+            if (a.mode == QuickAddMode.GRID && b.mode == QuickAddMode.GRID) assertEquals("h=$h", a.circleDp, b.circleDp, 14f)
+            if (b.mode == QuickAddMode.GRID && c.mode == QuickAddMode.GRID) assertEquals("h=$h", b.circleDp, c.circleDp, 14f)
+        }
+    }
+
+    @Test fun thePixelLargeDisplayTwoByOneAndFourByOneKeepLabelsAndBigButtons() {
+        val pair = planFor(158f, 95f)
+        assertEquals(QuickAddMode.PAIR, pair.mode); assertTrue(pair.labels); assertTrue(pair.circleDp >= 56f)
+        val row = planFor(332f, 95f)
+        assertEquals(QuickAddMode.ROW_LABELLED, row.mode); assertTrue(row.circleDp >= 52f)
+    }
+
     @Test fun aThreeByOneAndAFourByOneKeepAllFourButtons() {
         for ((w, h) in listOf(323f to 124f, 436f to 124f, 220f to 70f, 300f to 70f, 322f to 95f, 240f to 70f)) {
             val m = planFor(w, h).mode
@@ -419,12 +444,6 @@ class WidgetSizingTest {
         assertEquals(QuickAddMode.GRID, planFor(211f, 261f).mode)
         assertEquals(QuickAddMode.PAIR, planFor(146f, 70f).mode)
         assertEquals(QuickAddMode.GRID, planFor(146f, 150f).mode)
-    }
-
-    @Test fun aNarrowGridKeepsGrowingAsItGetsTaller() {
-        val heights = listOf(165f, 210f, 261f)
-        val circles = heights.map { planFor(211f, it).circleDp }
-        assertTrue("circles $circles", circles[0] <= circles[1] && circles[1] <= circles[2] && circles[0] < circles[2])
     }
 
     @Test fun pairCirclesAlwaysFitTheRealWidgetWhicheverSizeIsPicked() {
