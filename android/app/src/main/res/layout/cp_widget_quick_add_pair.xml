@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quick Add, 2 x 1: only Expense and Income, as two round icon buttons. -->
+<!-- Quick Add, 2 x 1: only Expense and Income. Labels show when there is room (the provider hides them otherwise). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/cp_qa_root"
     android:layout_width="match_parent"
@@ -32,6 +32,20 @@
                 android:src="@drawable/cp_ic_remove"
                 android:tint="@color/cp_widget_expense" />
         </FrameLayout>
+        <TextView
+            android:id="@+id/cp_lbl_expense"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:text="@string/cp_expense"
+            android:textColor="@color/cp_widget_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
     <LinearLayout
         android:id="@+id/cp_btn_income"
@@ -54,5 +68,19 @@
                 android:src="@drawable/cp_ic_add"
                 android:tint="@color/cp_widget_income" />
         </FrameLayout>
+        <TextView
+            android:id="@+id/cp_lbl_income"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:text="@string/cp_income"
+            android:textColor="@color/cp_widget_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
