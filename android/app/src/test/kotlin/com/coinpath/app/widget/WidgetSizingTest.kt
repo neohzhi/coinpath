@@ -117,10 +117,13 @@ class WidgetSizingTest {
 
     // ---- quick add ------------------------------------------------------------
 
+    /** Height the label needs: the same rule the layouts use (line height 1.25 x text size, plus the 6dp gap). */
+    private fun labelPx(p: WidgetSizing.QuickAddPlan, fs: Float) = kotlin.math.ceil(p.labelSp * fs * 1.25f) + 6f
+
     @Test fun quickAddCircleNeverExceedsItsCellOrTheHeight() {
         for (w in 110..700 step 10) for (h in 40..500 step 10) for (fs in listOf(1f, 1.3f, 2f)) {
             val p = WidgetSizing.quickAdd(w.toFloat(), h.toFloat(), fs)
-            assertTrue(p.circleDp in 28f..88f)
+            assertTrue(p.circleDp in 28f..72f)
             assertEquals(p.circleDp / 2f, p.iconDp, 0f)
             val (cols, padH) = when (p.mode) {
                 QuickAddMode.ROW_LABELLED -> 4 to 12f
@@ -131,18 +134,51 @@ class WidgetSizingTest {
             val cell = (w - padH) / cols
             // The 28dp floor is the only way a circle may exceed a cell (below the widget's min resize size).
             assertTrue("w=$w h=$h ${p.mode}", p.circleDp <= cell || p.circleDp == 28f)
-            if (p.mode == QuickAddMode.ROW_COMPACT || p.mode == QuickAddMode.PAIR) {
+            if (!p.labels && p.mode != QuickAddMode.GRID) {
                 assertTrue("w=$w h=$h", p.circleDp <= h - 12f || p.circleDp == 28f)
             }
             if (p.mode == QuickAddMode.GRID) {
-                assertTrue("grid circles stay usable", p.circleDp >= 40f)
-                assertTrue("w=$w h=$h", 2 * p.circleDp <= h - 16f)
+                assertTrue("grid circles stay usable", p.circleDp >= 36f)
+            }
+            // The guarantee behind "labels are never cut off": button + label always fit the height.
+            if (p.labels) {
+                val need = if (p.mode == QuickAddMode.GRID) 2 * (p.circleDp + labelPx(p, fs)) + 16f
+                else p.circleDp + labelPx(p, fs) + 12f
+                assertTrue("labels would be clipped: w=$w h=$h fs=$fs ${p.mode} c=${p.circleDp} need=$need", need <= h)
+            }
+        }
+    }
+
+    @Test fun everyArrangementShowsItsLabelsWheneverTheyFit() {
+        // a row, a Pixel's 2 x 1, a Samsung 2 x 1, a grid: all with text
+        for ((w, h) in listOf(320f to 70f, 322f to 95f, 146f to 70f, 211f to 124f, 211f to 261f, 300f to 150f, 188f to 74f)) {
+            assertTrue("labels expected at ${w}x$h", WidgetSizing.quickAdd(w, h, 1f).labels)
+        }
+        // only a widget too short for a button AND its text goes icons-only
+        assertFalse(WidgetSizing.quickAdd(320f, 48f, 1f).labels)
+    }
+
+    @Test fun bigWidgetsGetTheSameButtonSize() {
+        // a Pixel's 4 x 3 and 4 x 4 (and anything taller) have identical buttons: the size stops growing
+        val c = listOf(218f, 250f, 292f, 400f, 600f).map { WidgetSizing.quickAdd(310f, it, 1f).circleDp }
+        assertTrue("circles $c", c.all { it == c.first() })
+    }
+
+    @Test fun buttonsNeverShrinkWhenAGridGetsTaller() {
+        for (w in listOf(146f, 211f, 260f, 310f, 436f)) {
+            var last = 0f
+            for (h in 100..700 step 4) {
+                val p = WidgetSizing.quickAdd(w, h.toFloat(), 1f)
+                if (p.mode != QuickAddMode.GRID) continue
+                assertTrue("shrank at w=$w h=$h: ${p.circleDp} < $last", p.circleDp >= last)
+                last = p.circleDp
             }
         }
     }
 
     @Test fun shortWidgetsUseARowAndFromAboutFourByTwoUpTheGrid() {
-        assertEquals(QuickAddMode.ROW_COMPACT, WidgetSizing.quickAdd(320f, 70f, 1f).mode)
+        assertEquals(QuickAddMode.ROW_LABELLED, WidgetSizing.quickAdd(320f, 70f, 1f).mode)   // labels even at one row
+        assertEquals(QuickAddMode.ROW_COMPACT, WidgetSizing.quickAdd(320f, 48f, 1f).mode)    // too short for text
         assertEquals(QuickAddMode.ROW_LABELLED, WidgetSizing.quickAdd(320f, 107f, 1f).mode)
         assertEquals(QuickAddMode.GRID, WidgetSizing.quickAdd(320f, 200f, 1f).mode)   // a 4 x 2
         assertEquals(QuickAddMode.GRID, WidgetSizing.quickAdd(320f, 300f, 1f).mode)
@@ -167,12 +203,15 @@ class WidgetSizingTest {
         }
     }
 
-    @Test fun quickAddKeepsLabelsOnlyWhenCirclesStayTappable() {
-        assertFalse(WidgetSizing.quickAdd(320f, 70f, 1f).labels)
+    @Test fun labelsKeepAUsableButtonNextToThem() {
+        val row = WidgetSizing.quickAdd(320f, 70f, 1f)
+        assertTrue(row.labels)
+        assertTrue(row.circleDp >= 36f)
         assertTrue(WidgetSizing.quickAdd(320f, 107f, 1f).circleDp >= 48f)
-        // a narrow, short widget (a 2 x 1) cannot fit labels; a taller one can
-        assertFalse(WidgetSizing.quickAdd(180f, 70f, 1f).labels)
-        assertTrue(WidgetSizing.quickAdd(200f, 110f, 1f).labels)
+        // a 2 x 1 has labels too, with a button that fits its height
+        val pair = WidgetSizing.quickAdd(170f, 70f, 1f)
+        assertEquals(QuickAddMode.PAIR, pair.mode)
+        assertTrue(pair.labels)
     }
 
     @Test fun legacyGridNeedsRoomForTwoFixedSizeRows() {
@@ -241,13 +280,15 @@ class WidgetSizingTest {
         }
     }
 
-    @Test fun gridButtonsGrowAcrossTheFourByTwoRange() {
-        // The nearest size must not leave a 230dp widget with the buttons of a 170dp one.
+    @Test fun gridButtonsGrowAcrossTheFourByTwoRangeThenStop() {
+        // The nearest size must not leave a 215dp widget with the buttons of a 145dp one; past about
+        // 210dp the buttons are at their largest and stay the same.
         fun circle(h: Float) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, 322f, h)
             .let { (w, ph) -> WidgetSizing.quickAdd(w, ph, 1f).circleDp }
-        assertTrue(circle(230f) > circle(200f))
-        assertTrue(circle(200f) > circle(170f))
-        assertTrue(circle(260f) >= circle(230f))
+        assertTrue(circle(215f) > circle(170f))
+        assertTrue(circle(170f) > circle(145f))
+        assertEquals(circle(215f), circle(260f), 0f)
+        assertEquals(circle(215f), circle(400f), 0f)
     }
 
     @Test fun aSingleRowWidgetStaysARow() {
@@ -277,11 +318,11 @@ class WidgetSizingTest {
         assertTrue(p.circleDp >= 56f)
     }
 
-    @Test fun aPixelTwoByOneIsIconsOnlyAsLargeAsTheHeightAllows() {
+    @Test fun aPixelTwoByOneShowsLabelsToo() {
         val p = planFor(146f, 70f)
         assertEquals(QuickAddMode.PAIR, p.mode)
-        assertFalse(p.labels)
-        assertEquals(58f, p.circleDp, 0f)
+        assertTrue(p.labels)
+        assertTrue(p.circleDp >= 36f)
     }
 
     @Test fun aThreeByOneAndAFourByOneKeepAllFourButtons() {
@@ -295,10 +336,10 @@ class WidgetSizingTest {
         // Samsung 2 x 2: the buttons used to stay small because only a short narrow size existed.
         val samsung = planFor(211f, 261f)
         assertEquals(QuickAddMode.GRID, samsung.mode)
-        assertTrue("samsung circle ${samsung.circleDp}", samsung.circleDp >= 80f)
+        assertTrue("samsung circle ${samsung.circleDp}", samsung.circleDp >= 70f)
         val pixel = planFor(146f, 150f)
         assertEquals(QuickAddMode.GRID, pixel.mode)
-        assertTrue("pixel circle ${pixel.circleDp}", pixel.circleDp >= 44f)
+        assertTrue("pixel circle ${pixel.circleDp}", pixel.circleDp >= 40f)
         for ((w, h) in listOf(436f to 261f, 323f to 261f, 300f to 150f)) {
             assertEquals("real=${w}x$h", QuickAddMode.GRID, planFor(w, h).mode)
         }
@@ -351,9 +392,12 @@ class WidgetSizingTest {
             val p = exactPlan(w, h, fs)
             val cols = if (p.mode == QuickAddMode.ROW_COMPACT || p.mode == QuickAddMode.ROW_LABELLED) 4 else 2
             assertTrue("width grid=$g ${n}x$m fs=$fs c=${p.circleDp}", cols * p.circleDp <= w - 8f || p.circleDp == 28f)
-            if (p.mode != QuickAddMode.GRID || !p.labels) {
-                assertTrue("height grid=$g ${n}x$m fs=$fs c=${p.circleDp}", p.circleDp <= h - 8f || p.circleDp == 28f)
+            val need = when {
+                p.labels && p.mode == QuickAddMode.GRID -> 2 * (p.circleDp + labelPx(p, fs)) + 16f
+                p.labels -> p.circleDp + labelPx(p, fs) + 12f
+                else -> p.circleDp + 8f
             }
+            assertTrue("height grid=$g ${n}x$m fs=$fs c=${p.circleDp} need=$need real=$h", need <= h || p.circleDp == 28f)
         }
     }
 

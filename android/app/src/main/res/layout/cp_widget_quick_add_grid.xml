@@ -7,9 +7,9 @@
     android:background="@drawable/cp_widget_bg"
     android:orientation="vertical"
     android:paddingStart="8dp"
-    android:paddingTop="8dp"
+    android:paddingTop="6dp"
     android:paddingEnd="8dp"
-    android:paddingBottom="8dp">
+    android:paddingBottom="6dp">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -44,6 +44,7 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
+                android:includeFontPadding="false"
                 android:paddingStart="2dp"
                 android:paddingEnd="2dp"
                 android:text="@string/cp_expense"
@@ -80,6 +81,7 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
+                android:includeFontPadding="false"
                 android:paddingStart="2dp"
                 android:paddingEnd="2dp"
                 android:text="@string/cp_income"
@@ -122,6 +124,7 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
+                android:includeFontPadding="false"
                 android:paddingStart="2dp"
                 android:paddingEnd="2dp"
                 android:text="@string/cp_transfer"
@@ -158,6 +161,7 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
+                android:includeFontPadding="false"
                 android:paddingStart="2dp"
                 android:paddingEnd="2dp"
                 android:text="@string/cp_templates"
