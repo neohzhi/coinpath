@@ -340,23 +340,27 @@ internal object WidgetSizing {
 
     enum class QuickAddMode { PAIR, ROW_COMPACT, ROW_LABELLED, GRID }
 
+    /**
+     * Which arrangement to use and whether it shows labels. The layouts size the buttons themselves (they
+     * fill their cell); [circleDp] is the size they will come out at, used here only to decide whether the
+     * labels and the grid have room, and by the tests. [labelSp] is 0 when labels are hidden.
+     */
     data class QuickAddPlan(
         val mode: QuickAddMode,
         val circleDp: Float,
-        val iconDp: Float,
         val labelSp: Float,
     ) {
         val labels: Boolean get() = labelSp > 0f
     }
 
-    /** The same size on every big widget: a 4 x 3 and a 4 x 4 get identical buttons. */
+    /** Largest button (the layouts cap it at the same 72dp, so a 4 x 3 and a 4 x 4 get identical buttons). */
     private const val QA_MAX_CIRCLE = 72f
     private const val QA_MIN_CIRCLE = 28f
     /** Smallest button that still gets its label. */
     private const val QA_LABELLED_MIN_CIRCLE = 30f
     /** Narrowest column that still shows its label ("Templates" is the longest, about 5 x the text size). */
     private const val QA_LABEL_MIN_CELL = 44f
-    private const val QA_LABEL_GAP = 6f
+    private const val QA_LABEL_GAP = 4f
     /** Line height of the label (the layouts turn off font padding, so this is the real height) and a safety margin. */
     private const val QA_LINE_FACTOR = 1.25f
     private const val QA_SAFE_INSET = 4f
@@ -415,7 +419,7 @@ internal object WidgetSizing {
     }
     private const val QA_CELL_MARGIN = 4f
     /** Grid circles may be smaller than a row's: two rows share the height. 40dp is the floor. */
-    private const val QA_GRID_MIN_CIRCLE = 36f
+    private const val QA_GRID_MIN_CIRCLE = 42f
 
     /**
      * Height / width from which the widget is a grid. A phone's 4 x 1 is ~0.25-0.35 (a row),
@@ -466,28 +470,22 @@ internal object WidgetSizing {
         val grid = fitLabelled(cellW, (hs - 12f) / 2f, fs)
         val gridShape = h >= w * gridMinAspect(w)
         if (grid != null && gridShape && grid.first >= QA_GRID_MIN_CIRCLE) {
-            return QuickAddPlan(QuickAddMode.GRID, grid.first, grid.first / 2f, grid.second)
+            return QuickAddPlan(QuickAddMode.GRID, grid.first, grid.second)
         }
 
         // --- 2 x 1: Expense and Income only (padding 8 across, 4 down)
         if (quickAddIsPair(w, h)) {
             val cellP = (w - 16f) / 2f
-            fitLabelled(cellP, hs - 8f, fs)?.let { return QuickAddPlan(QuickAddMode.PAIR, it.first, it.first / 2f, it.second) }
+            fitLabelled(cellP, hs - 12f, fs)?.let { return QuickAddPlan(QuickAddMode.PAIR, it.first, it.second) }
             val dP = clamp(min(cellP - QA_CELL_MARGIN, h - 12f), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
-            return QuickAddPlan(QuickAddMode.PAIR, dP, dP / 2f, 0f)
+            return QuickAddPlan(QuickAddMode.PAIR, dP, 0f)
         }
 
         // --- one row of four (labelled: padding 6 across, 4 down)
-        fitLabelled((w - 12f) / 4f, hs - 8f, fs)?.let { return QuickAddPlan(QuickAddMode.ROW_LABELLED, it.first, it.first / 2f, it.second) }
+        fitLabelled((w - 12f) / 4f, hs - 12f, fs)?.let { return QuickAddPlan(QuickAddMode.ROW_LABELLED, it.first, it.second) }
         val cellC = (w - 16f) / 4f
         val dC = clamp(min(cellC - QA_CELL_MARGIN, h - 12f), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
-        return QuickAddPlan(QuickAddMode.ROW_COMPACT, dC, dC / 2f, 0f)
+        return QuickAddPlan(QuickAddMode.ROW_COMPACT, dC, 0f)
     }
 
-    /**
-     * Android 11 and older cannot resize the 56dp circles, so the grid is used
-     * only where two rows of them (plus labels) really fit.
-     */
-    fun quickAddLegacyGrid(contentHeightDp: Float, widthDp: Float): Boolean =
-        contentHeightDp >= 184f && widthDp >= 140f && contentHeightDp >= widthDp * gridMinAspect(widthDp)
 }

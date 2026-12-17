@@ -117,14 +117,13 @@ class WidgetSizingTest {
 
     // ---- quick add ------------------------------------------------------------
 
-    /** Height the label needs: the same rule the layouts use (line height 1.25 x text size, plus the 6dp gap). */
-    private fun labelPx(p: WidgetSizing.QuickAddPlan, fs: Float) = kotlin.math.ceil(p.labelSp * fs * 1.25f) + 6f
+    /** Height the label needs: the same rule the layouts use (line height 1.25 x text size, plus the 4dp gap). */
+    private fun labelPx(p: WidgetSizing.QuickAddPlan, fs: Float) = kotlin.math.ceil(p.labelSp * fs * 1.25f) + 4f
 
     @Test fun quickAddCircleNeverExceedsItsCellOrTheHeight() {
         for (w in 110..700 step 10) for (h in 40..500 step 10) for (fs in listOf(1f, 1.3f, 2f)) {
             val p = WidgetSizing.quickAdd(w.toFloat(), h.toFloat(), fs)
             assertTrue(p.circleDp in 28f..72f)
-            assertEquals(p.circleDp / 2f, p.iconDp, 0f)
             val (cols, padH) = when (p.mode) {
                 QuickAddMode.ROW_LABELLED -> 4 to 12f
                 QuickAddMode.ROW_COMPACT -> 4 to 16f
@@ -214,13 +213,6 @@ class WidgetSizingTest {
         assertTrue(pair.labels)
     }
 
-    @Test fun legacyGridNeedsRoomForTwoFixedSizeRows() {
-        assertFalse(WidgetSizing.quickAddLegacyGrid(150f, 320f))   // too short for two rows of 56dp buttons
-        assertTrue(WidgetSizing.quickAddLegacyGrid(200f, 320f))    // a 4 x 2: the grid
-        assertTrue(WidgetSizing.quickAddLegacyGrid(300f, 320f))
-        assertFalse(WidgetSizing.quickAddLegacyGrid(200f, 700f))   // wide tablet widget: still a row
-        assertFalse(WidgetSizing.quickAddLegacyGrid(300f, 120f))   // too narrow for two columns
-    }
 
     // ---- the sizes handed to the launcher (Android 12+) -----------------------
     // pickSize is Android's own rule (RemoteViews.findBestFitLayout): the fitting
