@@ -157,6 +157,39 @@ class WidgetSizingTest {
         assertFalse(WidgetSizing.quickAdd(320f, 48f, 1f).labels)
     }
 
+    @Test fun tallWidgetsCentreTheirButtonsAndShortOnesFillTheSpace() {
+        // a Pixel 4 x 3 / 4 x 4 and a Samsung 4 x 1 have spare height beyond a full-size button + label
+        for ((w, h) in listOf(310f to 218f, 310f to 292f, 334f to 317f, 211f to 261f, 436f to 124f, 436f to 261f)) {
+            assertTrue("roomy expected at ${w}x$h", WidgetSizing.quickAdd(w, h, 1f).roomy)
+        }
+        // short widgets (one row on a Pixel, a 2 x 1, a 4 x 2 at default display size) have none to spare
+        for ((w, h) in listOf(310f to 70f, 146f to 70f, 310f to 144f, 158f to 95f, 332f to 95f)) {
+            assertFalse("not roomy at ${w}x$h", WidgetSizing.quickAdd(w, h, 1f).roomy)
+        }
+        // icons-only widgets are never "roomy": their single image already centres itself
+        assertFalse(WidgetSizing.quickAdd(320f, 48f, 1f).roomy)
+    }
+
+    @Test fun aRoomyCellAlwaysHasHeightForAFullButtonPlusItsLabel() {
+        // The tall layouts draw the button at min(72dp, cell width) and the label under it, centred: that
+        // must always fit the cell, at every size and font scale.
+        for (w in 110..700 step 10) for (h in 40..600 step 10) for (fs in listOf(1f, 1.3f, 2f)) {
+            val p = WidgetSizing.quickAdd(w.toFloat(), h.toFloat(), fs)
+            if (!p.roomy) continue
+            assertTrue("labels expected when roomy", p.labels)
+            val (cols, rows, padH) = when (p.mode) {
+                QuickAddMode.GRID -> Triple(2, 2, 16f)
+                QuickAddMode.PAIR -> Triple(2, 1, 16f)
+                else -> Triple(4, 1, 12f)
+            }
+            val cellW = (w - padH) / cols
+            val cellH = (h - 12f) / rows
+            val button = minOf(72f, cellW)
+            val label = kotlin.math.ceil(p.labelSp * fs * 1.25f) + 4f
+            assertTrue("tall layout would clip: w=$w h=$h fs=$fs ${p.mode} need=${button + label} cell=$cellH", button + label <= cellH)
+        }
+    }
+
     @Test fun bigWidgetsGetTheSameButtonSize() {
         // a Pixel's 4 x 3 and 4 x 4 (and anything taller) have identical buttons: the size stops growing
         val c = listOf(218f, 250f, 292f, 400f, 600f).map { WidgetSizing.quickAdd(310f, it, 1f).circleDp }

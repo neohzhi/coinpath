@@ -17,8 +17,10 @@ import es.antonborri.home_widget.HomeWidgetProvider
  *
  * The SIZE of the buttons is not computed here. Each button is one picture that its layout stretches to
  * fill its cell (after the label has taken its height, so the label is never cut off), up to 72dp. That
- * makes every widget size, on every phone and launcher, scale the same way. All this class decides is the
- * arrangement and whether the labels fit (see [WidgetSizing.quickAdd]).
+ * makes every widget size, on every phone and launcher, scale the same way. Once a cell is taller than a
+ * full-size button plus its label, a "tall" layout keeps the button at 72dp and centres button and label
+ * in the cell. All this class decides is the arrangement, whether the labels fit and whether the cell is
+ * that tall (see [WidgetSizing.quickAdd]).
  */
 class QuickAddWidgetProvider : HomeWidgetProvider() {
 
@@ -61,7 +63,7 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         val plan = WidgetSizing.quickAdd(widthDp.toFloat(), heightDp.toFloat(), context.resources.configuration.fontScale)
         // A 2 x 1 has no Transfer or Templates button: their views are not in its layout.
         val pair = plan.mode == WidgetSizing.QuickAddMode.PAIR
-        val v = RemoteViews(context.packageName, layoutFor(plan.mode))
+        val v = RemoteViews(context.packageName, layoutFor(plan))
 
         v.setOnClickPendingIntent(R.id.cp_btn_expense, WidgetData.link(context, WidgetData.LINK_ADD_EXPENSE))
         v.setOnClickPendingIntent(R.id.cp_btn_income, WidgetData.link(context, WidgetData.LINK_ADD_INCOME))
@@ -90,10 +92,10 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
 
     // Colours come from res/values and res/values-night: the widget follows the
     // PHONE's light/dark setting, not the app's own theme.
-    private fun layoutFor(mode: WidgetSizing.QuickAddMode): Int = when (mode) {
-        WidgetSizing.QuickAddMode.PAIR -> R.layout.cp_widget_quick_add_pair
-        WidgetSizing.QuickAddMode.GRID -> R.layout.cp_widget_quick_add_grid
+    private fun layoutFor(plan: WidgetSizing.QuickAddPlan): Int = when (plan.mode) {
+        WidgetSizing.QuickAddMode.PAIR -> if (plan.roomy) R.layout.cp_widget_quick_add_pair_tall else R.layout.cp_widget_quick_add_pair
+        WidgetSizing.QuickAddMode.GRID -> if (plan.roomy) R.layout.cp_widget_quick_add_grid_tall else R.layout.cp_widget_quick_add_grid
         WidgetSizing.QuickAddMode.ROW_COMPACT -> R.layout.cp_widget_quick_add_compact
-        WidgetSizing.QuickAddMode.ROW_LABELLED -> R.layout.cp_widget_quick_add
+        WidgetSizing.QuickAddMode.ROW_LABELLED -> if (plan.roomy) R.layout.cp_widget_quick_add_tall else R.layout.cp_widget_quick_add
     }
 }

@@ -28,7 +28,7 @@
             android:adjustViewBounds="true"
             android:contentDescription="@string/cp_expense"
             android:maxWidth="72dp"
-            android:scaleType="fitEnd"
+            android:scaleType="fitCenter"
             android:src="@drawable/cp_btn_art_expense" />
         <TextView
             android:id="@+id/cp_lbl_expense"
@@ -64,7 +64,7 @@
             android:adjustViewBounds="true"
             android:contentDescription="@string/cp_income"
             android:maxWidth="72dp"
-            android:scaleType="fitEnd"
+            android:scaleType="fitCenter"
             android:src="@drawable/cp_btn_art_income" />
         <TextView
             android:id="@+id/cp_lbl_income"
