@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quick Add, 2 x 1: only Expense and Income. Labels show when there is room (the provider hides them otherwise). -->
+<!-- Quick Add, 2 x 1: only Expense and Income. Labels are shown or hidden by the provider. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/cp_qa_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/cp_widget_bg"
-    android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="8dp"
-    android:paddingTop="4dp"
+    android:paddingTop="6dp"
     android:paddingEnd="8dp"
-    android:paddingBottom="4dp">
+    android:paddingBottom="6dp">
     <LinearLayout
         android:id="@+id/cp_btn_expense"
         android:layout_width="0dp"
@@ -18,34 +17,33 @@
         android:layout_weight="1"
         android:gravity="center"
         android:orientation="vertical">
-        <FrameLayout
-            android:id="@+id/cp_qa_circle_expense"
-            android:layout_width="54dp"
-            android:layout_height="54dp"
-            android:background="@drawable/cp_circle_expense">
-            <ImageView
-                android:id="@+id/cp_qa_icon_expense"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/cp_expense"
-                android:src="@drawable/cp_ic_remove"
-                android:tint="@color/cp_widget_expense" />
-        </FrameLayout>
+        <!-- Takes whatever height is left AFTER the label, so the label can never be cut off. Its width follows
+             its height (adjustViewBounds) up to 72dp, so every big widget gets the same button size. -->
+        <ImageView
+            android:id="@+id/cp_qa_art_expense"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_weight="1"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/cp_expense"
+            android:maxWidth="72dp"
+            android:scaleType="fitEnd"
+            android:src="@drawable/cp_btn_art_expense" />
         <TextView
             android:id="@+id/cp_lbl_expense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:gravity="center"
-            android:maxLines="1"
             android:includeFontPadding="false"
+            android:maxLines="1"
             android:paddingStart="2dp"
             android:paddingEnd="2dp"
             android:text="@string/cp_expense"
             android:textColor="@color/cp_widget_text"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
     <LinearLayout
@@ -55,34 +53,33 @@
         android:layout_weight="1"
         android:gravity="center"
         android:orientation="vertical">
-        <FrameLayout
-            android:id="@+id/cp_qa_circle_income"
-            android:layout_width="54dp"
-            android:layout_height="54dp"
-            android:background="@drawable/cp_circle_income">
-            <ImageView
-                android:id="@+id/cp_qa_icon_income"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/cp_income"
-                android:src="@drawable/cp_ic_add"
-                android:tint="@color/cp_widget_income" />
-        </FrameLayout>
+        <!-- Takes whatever height is left AFTER the label, so the label can never be cut off. Its width follows
+             its height (adjustViewBounds) up to 72dp, so every big widget gets the same button size. -->
+        <ImageView
+            android:id="@+id/cp_qa_art_income"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_weight="1"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/cp_income"
+            android:maxWidth="72dp"
+            android:scaleType="fitEnd"
+            android:src="@drawable/cp_btn_art_income" />
         <TextView
             android:id="@+id/cp_lbl_income"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:gravity="center"
-            android:maxLines="1"
             android:includeFontPadding="false"
+            android:maxLines="1"
             android:paddingStart="2dp"
             android:paddingEnd="2dp"
             android:text="@string/cp_income"
             android:textColor="@color/cp_widget_text"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
