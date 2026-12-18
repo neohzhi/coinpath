@@ -305,15 +305,54 @@ class WidgetSizingTest {
         }
     }
 
-    @Test fun gridButtonsGrowAcrossTheFourByTwoRangeThenStop() {
-        // The nearest size must not leave a 215dp widget with the buttons of a 145dp one; past about
-        // 210dp the buttons are at their largest and stay the same.
-        fun circle(h: Float) = WidgetSizing.pickSize(WidgetSizing.QUICK_ADD_SIZES, 322f, h)
-            .let { (w, ph) -> WidgetSizing.quickAdd(w, ph, 1f).circleDp }
-        assertTrue(circle(215f) > circle(170f))
-        assertTrue(circle(170f) > circle(145f))
-        assertEquals(circle(215f), circle(260f), 0f)
-        assertEquals(circle(215f), circle(400f), 0f)
+    /**
+     * The button size the LAYOUT draws at the REAL widget size (not the size of the entry that picked the layout):
+     * a button fills what is left of its cell after the label, up to 72dp; in a "roomy" (tall) layout it is
+     * min(72dp, cell width) and the group is centred.
+     */
+    private fun visibleCircle(w: Float, h: Float, fs: Float = 1f, fixedListOnly: Boolean = true): Pair<WidgetSizing.QuickAddPlan, Float> {
+        val sizes = if (fixedListOnly) WidgetSizing.QUICK_ADD_SIZES else WidgetSizing.withExactSizes(WidgetSizing.QUICK_ADD_SIZES, listOf(w to h))
+        val (pw, ph) = WidgetSizing.pickSize(sizes, Math.round(w).toFloat(), Math.round(h).toFloat())
+        val p = WidgetSizing.quickAdd(pw, ph, fs)
+        val (cols, rows, padH) = when (p.mode) {
+            QuickAddMode.GRID -> Triple(2, 2, 16f)
+            QuickAddMode.PAIR -> Triple(2, 1, 16f)
+            QuickAddMode.ROW_LABELLED -> Triple(4, 1, 12f)
+            QuickAddMode.ROW_COMPACT -> Triple(4, 1, 16f)
+        }
+        val cellW = (w - padH) / cols
+        val cellH = (h - 12f) / rows
+        val label = if (p.labels) kotlin.math.ceil(p.labelSp * fs * 1.2f) + 4f else 0f
+        return p to (if (p.roomy) minOf(72f, cellW) else minOf(72f, cellW, cellH - label))
+    }
+
+    @Test fun aTallWidgetGetsTheCentredLayoutWhateverItsHeight() {
+        // Regression: a 4 x 4 (about 335 x 320dp) used to be planned from a 200dp-tall entry, so it was not
+        // "roomy" and its buttons floated away from their labels. The list now has entries at and above the
+        // height where the centred layout starts, so every taller widget gets it.
+        for (w in listOf(247f, 310f, 334f, 436f)) for (h in listOf(222f, 240f, 292f, 320f, 400f, 600f)) {
+            val (p, _) = visibleCircle(w, h)
+            assertEquals("w=$w h=$h", QuickAddMode.GRID, p.mode)
+            assertTrue("w=$w h=$h should be roomy", p.roomy)
+        }
+        // and it keeps the full-size button at every one of those heights
+        for (w in listOf(310f, 334f, 436f)) for (h in listOf(222f, 320f, 600f)) assertEquals(72f, visibleCircle(w, h).second, 0f)
+    }
+
+    @Test fun gridButtonsGrowThenStopAtTheSameSizeOnEveryWidth() {
+        for (w in listOf(247f, 310f, 334f, 436f)) {
+            var last = 0f
+            for (h in 140..600 step 4) {
+                val (p, c) = visibleCircle(w, h.toFloat())
+                if (p.mode != QuickAddMode.GRID) continue
+                assertTrue("shrank at w=$w h=$h: $c < $last", c >= last - 2f)  // the label size steps between entries: up to ~1dp
+                last = c
+            }
+            assertEquals("w=$w ends at the largest size", 72f, last, 0f)
+        }
+        // a 4 x 3 and a 4 x 4 are identical, and a 3 x 2 matches a 4 x 2 of the same height
+        assertEquals(visibleCircle(310f, 218f).second, visibleCircle(310f, 292f).second, 0f)
+        assertEquals(visibleCircle(247f, 206f).second, visibleCircle(334f, 206f).second, 6f)
     }
 
     @Test fun aSingleRowWidgetStaysARow() {
@@ -354,25 +393,25 @@ class WidgetSizingTest {
     // 4 x 1 = 332 x 95, 3 x 2 = 247 x 206, 4 x 2 = 334 x 206. A 4 x 2 once got much smaller buttons than a
     // 3 x 2 of the same height, because the nearest fixed size was a short one.
     @Test fun aWiderGridIsNotSmallerThanANarrowerOneOfTheSameHeightEvenFromTheFixedList() {
-        val narrow = planFor(247f, 206f)
-        val wide = planFor(334f, 206f)
+        val (narrow, nc) = visibleCircle(247f, 206f)
+        val (wide, wc) = visibleCircle(334f, 206f)
         assertEquals(QuickAddMode.GRID, narrow.mode)
         assertEquals(QuickAddMode.GRID, wide.mode)
-        assertTrue("4x2 ${wide.circleDp} vs 3x2 ${narrow.circleDp}", wide.circleDp >= 64f && narrow.circleDp >= 64f)
-        assertEquals(narrow.circleDp, wide.circleDp, 4f)
+        assertTrue("4x2 $wc vs 3x2 $nc", wc >= 64f && nc >= 64f)
+        assertEquals(nc, wc, 4f)
         // and across the whole range of heights, widths 247 / 334 / 436 stay within a few dp of each other
         for (h in 140..300 step 4) {
-            val a = planFor(247f, h.toFloat()); val b = planFor(334f, h.toFloat()); val c = planFor(436f, h.toFloat())
-            if (a.mode == QuickAddMode.GRID && b.mode == QuickAddMode.GRID) assertEquals("h=$h", a.circleDp, b.circleDp, 14f)
-            if (b.mode == QuickAddMode.GRID && c.mode == QuickAddMode.GRID) assertEquals("h=$h", b.circleDp, c.circleDp, 14f)
+            val (pa, a) = visibleCircle(247f, h.toFloat()); val (pb, b) = visibleCircle(334f, h.toFloat()); val (pc, c) = visibleCircle(436f, h.toFloat())
+            if (pa.mode == QuickAddMode.GRID && pb.mode == QuickAddMode.GRID) assertEquals("h=$h", a, b, 8f)
+            if (pb.mode == QuickAddMode.GRID && pc.mode == QuickAddMode.GRID) assertEquals("h=$h", b, c, 8f)
         }
     }
 
     @Test fun thePixelLargeDisplayTwoByOneAndFourByOneKeepLabelsAndBigButtons() {
-        val pair = planFor(158f, 95f)
-        assertEquals(QuickAddMode.PAIR, pair.mode); assertTrue(pair.labels); assertTrue(pair.circleDp >= 56f)
-        val row = planFor(332f, 95f)
-        assertEquals(QuickAddMode.ROW_LABELLED, row.mode); assertTrue(row.circleDp >= 52f)
+        val (pair, pc) = visibleCircle(158f, 95f)
+        assertEquals(QuickAddMode.PAIR, pair.mode); assertTrue(pair.labels); assertTrue("pair $pc", pc >= 56f)
+        val (row, rc) = visibleCircle(332f, 95f)
+        assertEquals(QuickAddMode.ROW_LABELLED, row.mode); assertTrue(row.labels); assertTrue("row $rc", rc >= 56f)
     }
 
     @Test fun aThreeByOneAndAFourByOneKeepAllFourButtons() {
