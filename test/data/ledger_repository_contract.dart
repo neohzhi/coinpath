@@ -44,16 +44,8 @@ TransactionItem tx(
   isRecurring: true,
 );
 
-Future<void> expectFails(Future<void> Function() f, [String? why]) async {
-  try {
-    await f();
-  } catch (_) {
-    return;
-  }
-  throw StateError(
-    'Expected a failure${why == null ? '' : ' ($why)'} but the call succeeded',
-  );
-}
+Future<void> expectFails(Future<void> Function() f, [String? why]) =>
+    expectLater(f, throwsA(anything), reason: why);
 
 Future<double> balance(LedgerRepository r, String id) async =>
     (await r.loadData()).accounts.firstWhere((a) => a.id == id).balance;

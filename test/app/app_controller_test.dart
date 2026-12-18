@@ -56,6 +56,7 @@ Future<Harness> boot([LedgerRepository? repository]) async {
       idGeneratorProvider.overrideWithValue(() => 'id${++n}'),
     ],
   );
+  addTearDown(container.dispose);
   return Harness(container, repo);
 }
 
@@ -338,8 +339,16 @@ void main() {
 
     test('frequent payees are case-insensitive and ranked', () async {
       final h = await boot();
-      await h.ctl.addTransactions([tx('', 1)..toString()]);
       await h.ctl.addTransactions([
+        TransactionItem(
+          id: '',
+          title: 'Tea',
+          amount: 1,
+          type: TransactionType.expense,
+          accountId: 'acc_cash',
+          categoryId: 'cat_food',
+          date: DateTime(2026, 1, 1),
+        ),
         TransactionItem(
           id: '',
           title: 'Coffee',
@@ -359,7 +368,10 @@ void main() {
           date: DateTime(2026, 1, 2),
         ),
       ]);
-      expect(h.ctl.frequentPayeeSuggestions.first.toLowerCase(), 'coffee');
+      expect(
+        h.ctl.frequentPayeeSuggestions.map((s) => s.toLowerCase()),
+        equals(['coffee', 'tea']),
+      );
     });
   });
 }

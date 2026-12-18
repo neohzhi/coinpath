@@ -97,10 +97,7 @@ void main() {
     test('letters, symbols and pasted currency text are ignored', () {
       expect(MoneyEntry.reformat('RM 1,234.56'), '1,234.56');
       expect(MoneyEntry.reformat('abc'), '0.00');
-      expect(
-        MoneyEntry.reformat('12.5.7!'),
-        '1.257'.replaceAll('1.257', '12.57'),
-      );
+      expect(MoneyEntry.reformat('12.5.7!'), '12.57');
     });
 
     test('digits typed in other scripts are understood (Arabic-Indic, Persian, full-width)', () {

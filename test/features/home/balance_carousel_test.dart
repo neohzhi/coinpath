@@ -108,9 +108,18 @@ void main() {
   testWidgets('swiping left reveals the next account card', (tester) async {
     await _pump(tester, extra: [_account('sav', 'Savings', 500)]);
     await _swipeLeft(tester); // Total -> Cash
-    expect(find.text('Money in'), findsWidgets);
+    expect(
+      find.descendant(of: find.byType(PageView), matching: find.text('Cash')),
+      findsWidgets,
+    );
     await _swipeLeft(tester); // Cash -> Savings
-    expect(find.text('Savings'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(PageView),
+        matching: find.text('Savings'),
+      ),
+      findsWidgets,
+    );
   });
 
   testWidgets('the dots are real buttons: tapping one jumps to that card', (
@@ -119,7 +128,13 @@ void main() {
     await _pump(tester, extra: [_account('sav', 'Savings', 500)]);
     await tester.tap(find.bySemanticsLabel('Show Savings'));
     await tester.pumpAndSettle();
-    expect(find.text('Money in'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(PageView),
+        matching: find.text('Savings'),
+      ),
+      findsWidgets,
+    );
   });
 
   testWidgets(
@@ -128,7 +143,15 @@ void main() {
       await _pump(tester, extra: [_account('sav', 'Savings', 500)]);
       await tester.tap(find.bySemanticsLabel('Show Savings'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Savings').first);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(PageView),
+              matching: find.text('Savings'),
+            )
+            .first,
+        warnIfMissed: false,
+      );
       await tester.pumpAndSettle();
       expect(find.widgetWithText(InputChip, 'Savings'), findsOneWidget);
     },
@@ -187,16 +210,23 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await _pump(
-      tester,
-      extra: [
-        _account('sav', 'A savings account with a very long name', 1234567.89),
-      ],
-      textScale: 2.0,
-    );
-    expect(tester.takeException(), isNull);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    handle.dispose();
+    try {
+      await _pump(
+        tester,
+        extra: [
+          _account(
+            'sav',
+            'A savings account with a very long name',
+            1234567.89,
+          ),
+        ],
+        textScale: 2.0,
+      );
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    } finally {
+      handle.dispose();
+    }
   });
 }

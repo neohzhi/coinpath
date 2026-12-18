@@ -56,10 +56,11 @@ void main() {
   group('resolveLocale', () {
     test('keeps a locale that has data', () {
       expect(DateText.resolveLocale('en_US'), 'en_US');
-      expect(DateText.resolveLocale('ms_MY'), 'ms_MY');
+      expect(DateText.resolveLocale('en_GB'), 'en_GB');
     });
 
     test('shortens a region with no data to its language', () {
+      expect(DateText.resolveLocale('ms_MY'), 'ms');
       expect(DateText.resolveLocale('ms_XX'), 'ms');
     });
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart'; // CustomSemanticsAction
 import 'package:flutter/services.dart';
@@ -216,12 +218,15 @@ class _PageIndicator extends StatelessWidget {
                     onTap: () => onSelect(i),
                     child: InkResponse(
                       onTap: () => onSelect(i),
-                      radius: 22,
+                      radius: 24,
                       child: Builder(
                         builder: (context) {
                           final t = (1 - (position - i).abs()).clamp(0.0, 1.0);
                           return SizedBox(
-                            width: dotSize + (activeWidth - dotSize) * t + gap,
+                            width: math.max(
+                              48.0,
+                              dotSize + (activeWidth - dotSize) * t + gap,
+                            ),
                             height: 48,
                             child: Center(
                               child: Container(

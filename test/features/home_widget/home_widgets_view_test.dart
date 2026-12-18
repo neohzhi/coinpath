@@ -91,8 +91,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Press and hold your home screen'),
-      findsWidgets,
+      find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.textContaining('Press and hold your home screen'),
+      ),
+      findsOneWidget,
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });

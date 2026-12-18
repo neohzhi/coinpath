@@ -6,6 +6,9 @@ import 'package:coinpath/data/backup_codec.dart';
 import '../support/in_memory_ledger_repository.dart';
 
 import 'package:coinpath/data/ledger_repository.dart';
+import 'package:coinpath/features/bill_split/domain/bill_split.dart';
+import 'package:coinpath/features/templates/domain/transaction_template.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 
 import '../support/ledger_fixtures.dart';
 
@@ -87,11 +90,59 @@ void main() {
 
   group('older backups never erase what they do not know about', () {
     test('carryOver keeps current bill splits / templates, takes the rest from the file', () {
-      final file = sampleData();
-      final current = sampleData().carryOver(sampleData(), const []);
-      final merged = file.carryOver(current, ['billSplits', 'templates']);
-      expect(merged.accounts.length, equals(file.accounts.length));
-      expect(merged.currency, equals('USD'));
+      final base = sampleData();
+      final file = BackupData(
+        accounts: [acct('f1', name: 'File Account')],
+        categories: base.categories,
+        transactions: [tx('ft1', accountId: 'f1')],
+        budgets: const [],
+        goals: const [],
+        subscriptions: const [],
+        loans: const [],
+        billSplits: const [],
+        assets: const [],
+        templates: const [],
+        currency: 'EUR',
+        currencySymbol: '€',
+      );
+      final keptSplit = BillSplit(
+        id: 'bs1',
+        title: 'Dinner',
+        totalAmount: 40,
+        createdAt: DateTime(2026, 11, 1),
+        participants: const [
+          BillParticipant(id: 'p1', name: 'Alex', amountOwed: 20),
+        ],
+      );
+      const keptTemplate = TransactionTemplate(
+        id: 'tpl1',
+        name: 'Morning Coffee',
+        title: 'Coffee',
+        amount: 4.5,
+        type: TransactionType.expense,
+        accountId: 'a1',
+        categoryId: 'c1',
+      );
+      final current = BackupData(
+        accounts: base.accounts,
+        categories: base.categories,
+        transactions: base.transactions,
+        budgets: const [],
+        goals: const [],
+        subscriptions: const [],
+        loans: const [],
+        billSplits: [keptSplit],
+        assets: const [],
+        templates: [keptTemplate],
+        currency: 'USD',
+        currencySymbol: r'$',
+      );
+
+      final merged = file.carryOver(current, const ['billSplits', 'templates']);
+      expect(merged.accounts.map((a) => a.id), equals(['f1']));
+      expect(merged.currency, equals('EUR'));
+      expect(merged.billSplits.map((b) => b.id), equals(['bs1']));
+      expect(merged.templates.map((t) => t.id), equals(['tpl1']));
     });
   });
 

@@ -42,7 +42,7 @@ Future<ProviderContainer> _pump(
     type: type,
     accountId: 'acc_cash',
     categoryId: category,
-    date: DateTime.now(),
+    date: DateTime(2026, 11, 14),
   );
   await container.read(appControllerProvider.notifier).addTransactions([
     tx('Coffee', 5, TransactionType.expense, 'cat_food'),
@@ -126,7 +126,13 @@ void main() {
       expect(find.text('Salary'), findsNothing);
       expect(find.text('3 Results'), findsOneWidget);
       expect(find.widgetWithText(InputChip, 'Expense'), findsOneWidget);
-      expect(find.text('1'), findsWidgets); // the badge on the Filter button
+      expect(
+        find.descendant(
+          of: find.byType(FloatingActionButton),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      ); // the badge on the Filter button
 
       // Removing the chip restores everything.
       await tester.tap(find.byTooltip('Remove filter: Expense'));
@@ -227,12 +233,15 @@ void main() {
     'the sheet has no overflow and meets tap-target guidelines at 2x text',
     (tester) async {
       final handle = tester.ensureSemantics();
-      await _pump(tester, textScale: 2.0);
-      await _openSheet(tester);
-      expect(tester.takeException(), isNull);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      handle.dispose();
+      try {
+        await _pump(tester, textScale: 2.0);
+        await _openSheet(tester);
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      } finally {
+        handle.dispose();
+      }
     },
   );
 }
