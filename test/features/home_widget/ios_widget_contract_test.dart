@@ -24,26 +24,24 @@ void main() {
   const extensionId = '$appId.CoinpathWidgets';
   const group = 'group.$appId';
 
-  final swift = File(
-    'ios/CoinpathWidgets/CoinpathWidgets.swift',
-  ).readAsStringSync();
-  final project = File(
-    'ios/Runner.xcodeproj/project.pbxproj',
-  ).readAsStringSync();
+  final swift = File('ios/CoinpathWidgets/CoinpathWidgets.swift')
+      .readAsStringSync();
+  final project = File('ios/Runner.xcodeproj/project.pbxproj')
+      .readAsStringSync();
 
   test('the extension bundle id is the app id plus the extension name', () {
-    final ids = RegExp(
-      r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);',
-    ).allMatches(project).map((m) => m.group(1)!).toSet();
+    final ids = RegExp(r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);')
+        .allMatches(project)
+        .map((m) => m.group(1)!)
+        .toSet();
     expect(ids, containsAll([appId, extensionId]));
   });
 
   test('the App Group is the same in Dart, Swift and both entitlements', () {
     expect(PluginHomeWidgetGateway.appGroupId, group);
 
-    final inSwift = RegExp(
-      r'private let appGroupId = "([^"]+)"',
-    ).firstMatch(swift);
+    final inSwift = RegExp(r'private let appGroupId = "([^"]+)"')
+        .firstMatch(swift);
     expect(inSwift, isNotNull, reason: 'appGroupId not found in the Swift');
     expect(inSwift!.group(1), group);
 
@@ -60,18 +58,20 @@ void main() {
   });
 
   test('Dart refreshes the widget kinds the Swift widgets declare', () {
-    final swiftKinds = RegExp(
-      r'StaticConfiguration\(kind: "(\w+)"',
-    ).allMatches(swift).map((m) => m.group(1)!).toSet();
+    final swiftKinds = RegExp(r'StaticConfiguration\(kind: "(\w+)"')
+        .allMatches(swift)
+        .map((m) => m.group(1)!)
+        .toSet();
 
     expect(swiftKinds, isNotEmpty, reason: 'no widget kinds in the Swift');
     expect({for (final w in CoinpathWidget.values) w.iosKind}, swiftKinds);
   });
 
   test('every link the Swift widgets open is understood by the app', () {
-    final urls = RegExp(
-      r'"(coinpath://[^"]+)"',
-    ).allMatches(swift).map((m) => m.group(1)!).toSet();
+    final urls = RegExp(r'"(coinpath://[^"]+)"')
+        .allMatches(swift)
+        .map((m) => m.group(1)!)
+        .toSet();
 
     expect(urls.length, greaterThanOrEqualTo(6), reason: 'links not found');
     final actions = <Type>{};
@@ -82,11 +82,7 @@ void main() {
     }
     expect(
       actions,
-      containsAll([
-        AddTransactionAction,
-        OpenTemplatesAction,
-        OpenTabAction,
-      ]),
+      containsAll([AddTransactionAction, OpenTemplatesAction, OpenTabAction]),
     );
   });
 
@@ -111,14 +107,9 @@ void main() {
     expect(sample, isNotNull, reason: 'Snap.sample not found in the Swift');
     final swiftJson = jsonDecode(sample!.group(1)!) as Map<String, dynamic>;
 
-    final dartJson =
-        jsonDecode(
-              WidgetSnapshotBuilder.build(
-                _data(),
-                now: DateTime(2026, 11, 18, 10),
-              ),
-            )
-            as Map<String, dynamic>;
+    final dartJson = jsonDecode(
+      WidgetSnapshotBuilder.build(_data(), now: DateTime(2026, 11, 18, 10)),
+    ) as Map<String, dynamic>;
 
     expect(swiftJson['v'], WidgetSnapshotBuilder.schemaVersion);
     _expectSameShape(swiftJson, dartJson, r'$');
@@ -172,7 +163,9 @@ AppData _data() => AppData(
       isExcludedFromTotal: false,
     ),
   ],
-  categories: [const Category(id: 'c1', name: 'c1', iconCode: 0, colorValue: 0)],
+  categories: [
+    const Category(id: 'c1', name: 'c1', iconCode: 0, colorValue: 0),
+  ],
   currency: 'MYR',
   currencySymbol: 'RM',
   isPrivacyMode: false,

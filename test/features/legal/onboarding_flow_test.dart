@@ -20,6 +20,7 @@ import 'package:coinpath/features/onboarding/presentation/onboarding_screen.dart
 Widget _app({
   ConsentRecord consent = ConsentRecord.none,
   InMemoryLedgerRepository? repo,
+  double textScale = 1.0,
 }) {
   return ProviderScope(
     overrides: [
@@ -31,6 +32,11 @@ Widget _app({
     ],
     child: MaterialApp(
       theme: AppTheme.lightTheme(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: AppGate(mainBuilder: (_) => const Text('MAIN')),
     ),
   );
@@ -61,7 +67,7 @@ void main() {
       expect(parsed.needsOnboarding, isFalse);
       expect(parsed.needsReconsent, isFalse);
       expect(parsed.policyVersion, kLegalPolicyVersion);
-      expect(parsed.acceptedAt, isNotNull);
+      expect(parsed.acceptedAt, DateTime.utc(2026, 11, 14));
     });
 
     test('an older policy version needs re-consent', () {
@@ -140,11 +146,9 @@ void main() {
       ) async {
         tester.view.physicalSize = const Size(360, 640);
         tester.view.devicePixelRatio = 1;
-        tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.view.reset);
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-        await tester.pumpWidget(_app());
+        await tester.pumpWidget(_app(textScale: scale));
         for (var i = 0; i < 2; i++) {
           expect(tester.takeException(), isNull);
           await tester.tap(find.widgetWithText(ElevatedButton, 'Next'));

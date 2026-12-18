@@ -215,6 +215,7 @@ void main() {
       );
       expect(r.transactions, isEmpty);
       expect(r.skipped.length, 1);
+      expect(r.skipped.single.toLowerCase(), contains('account'));
     });
     test('header only / empty', () {
       expect(imp('title,amount').transactions, isEmpty);

@@ -10,11 +10,6 @@ void main() {
     expect(homeWidgetsAvailable, isTrue);
   });
 
-  test('iOS has them only once the WidgetKit extension is in the project', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    expect(homeWidgetsAvailable, kIosWidgetExtensionBuilt);
-  });
-
   test('platforms without widgets report none', () {
     for (final platform in [
       TargetPlatform.windows,

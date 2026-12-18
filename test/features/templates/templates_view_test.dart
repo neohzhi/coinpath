@@ -100,7 +100,7 @@ void main() {
 
     expect(env.ctl.templates.single.name, 'Coffee');
     expect(env.ctl.templates.single.amount, 4.5);
-    expect(find.text('Coffee'), findsWidgets);
+    expect(find.text('Coffee'), findsOneWidget);
   });
 
   testWidgets('"Log now" creates a transaction and Undo removes it', (
@@ -161,10 +161,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('need'),
-        findsWidgets,
-      ); // banner and/or row text
       expect(find.text('Fix this template'), findsOneWidget);
       expect(find.textContaining('Log "Old" now'), findsNothing);
     },

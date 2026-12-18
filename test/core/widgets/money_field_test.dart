@@ -18,11 +18,14 @@ Future<void> _pump(
   WidgetTester tester,
   Widget child, {
   String? currency,
+  String? currencySymbol,
 }) async {
   final repo = InMemoryLedgerRepository();
   if (currency != null) {
     await repo.setSetting('currency', currency);
-    await repo.setSetting('currency_symbol', '¥');
+  }
+  if (currencySymbol != null) {
+    await repo.setSetting('currency_symbol', currencySymbol);
   }
   final data = await AppBootstrap.load(repo, firstRunSeed: true);
   final container = ProviderContainer(
@@ -100,13 +103,26 @@ void main() {
     });
 
     testWidgets('the currency symbol comes from settings', (tester) async {
-      await _pump(tester, MoneyField(controller: MoneyEditingController()));
-      expect(find.textContaining(r'$'), findsWidgets);
+      await _pump(
+        tester,
+        MoneyField(controller: MoneyEditingController()),
+        currency: 'MYR',
+        currencySymbol: 'RM',
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).decoration?.prefixText,
+        'RM ',
+      );
     });
 
     testWidgets('currencies without cents have no decimals', (tester) async {
       final c = MoneyEditingController(decimals: 0);
-      await _pump(tester, MoneyField(controller: c), currency: 'JPY');
+      await _pump(
+        tester,
+        MoneyField(controller: c),
+        currency: 'JPY',
+        currencySymbol: '¥',
+      );
       expect(c.text, '0');
       await _press(tester, c, '5');
       await _press(tester, c, '0');
@@ -166,15 +182,18 @@ void main() {
 
     testWidgets('it has an accessible label', (tester) async {
       final handle = tester.ensureSemantics();
-      await _pump(
-        tester,
-        MoneyField(
-          controller: MoneyEditingController(),
-          label: 'Spending limit',
-        ),
-      );
-      expect(find.bySemanticsLabel(RegExp('Spending limit')), findsOneWidget);
-      handle.dispose();
+      try {
+        await _pump(
+          tester,
+          MoneyField(
+            controller: MoneyEditingController(),
+            label: 'Spending limit',
+          ),
+        );
+        expect(find.bySemanticsLabel(RegExp('Spending limit')), findsOneWidget);
+      } finally {
+        handle.dispose();
+      }
     });
   });
 
@@ -231,8 +250,10 @@ void main() {
       final c = await pumpCalc(tester);
       await type(tester, c, '200');
       await tester.tap(find.text('+'));
+      await tester.pump();
       await type(tester, c, '300');
       await tester.tap(find.text('\u00D7'));
+      await tester.pump();
       await type(tester, c, '400');
       expect(c.total, 14.0); // 2 + 3 x 4
     });

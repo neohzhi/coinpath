@@ -37,6 +37,7 @@ Future<H> boot() async {
       idGeneratorProvider.overrideWithValue(() => 'id${++n}'),
     ],
   );
+  addTearDown(c.dispose);
   return H(c, repo);
 }
 

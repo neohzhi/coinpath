@@ -85,12 +85,15 @@ void main() {
   });
 
   group('theme-aware helpers', () {
-    test('incomeFor / expenseFor pick the dark variants in dark mode', () {
+    test('incomeFor / expenseFor / transferFor / warningFor pick light and dark variants', () {
       expect(AppColors.incomeFor(true), AppColors.incomeDark);
       expect(AppColors.incomeFor(false), AppColors.income);
       expect(AppColors.expenseFor(true), AppColors.expenseDark);
+      expect(AppColors.expenseFor(false), AppColors.expense);
       expect(AppColors.transferFor(true), AppColors.transferDark);
+      expect(AppColors.transferFor(false), AppColors.transfer);
       expect(AppColors.warningFor(true), AppColors.warningDark);
+      expect(AppColors.warningFor(false), AppColors.warning);
     });
   });
 }

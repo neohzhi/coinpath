@@ -92,20 +92,32 @@ void main() {
       for (final tab in _tabs) {
         testWidgets('$tab: tap targets and labels', (tester) async {
           final handle = tester.ensureSemantics();
-          await _pumpApp(tester, brightness: brightness);
-          await _openTab(tester, tab);
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          handle.dispose();
+          try {
+            await _pumpApp(tester, brightness: brightness);
+            await _openTab(tester, tab);
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+            );
+          } finally {
+            handle.dispose();
+          }
         });
 
         testWidgets('$tab: text contrast', (tester) async {
           final handle = tester.ensureSemantics();
-          await _pumpApp(tester, brightness: brightness);
-          await _openTab(tester, tab);
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-          handle.dispose();
+          try {
+            await _pumpApp(tester, brightness: brightness);
+            await _openTab(tester, tab);
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+          } finally {
+            handle.dispose();
+          }
         });
 
         for (final scale in [1.3, 2.0]) {
@@ -126,15 +138,18 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await _pumpApp(tester, brightness: Brightness.light);
-    await _openTab(tester, 'Activity');
-    expect(
-      find.bySemanticsLabel(
-        RegExp(r'Weekly groceries.*expense.*\$1,234\.56.*Cash'),
-      ),
-      findsOneWidget,
-    );
-    handle.dispose();
+    try {
+      await _pumpApp(tester, brightness: Brightness.light);
+      await _openTab(tester, 'Activity');
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'Weekly groceries.*Expense.*\$1,234\.56.*Cash'),
+        ),
+        findsOneWidget,
+      );
+    } finally {
+      handle.dispose();
+    }
   });
 
   for (final brightness in Brightness.values) {
@@ -142,68 +157,71 @@ void main() {
       'Templates screen (${brightness.name}): tap targets, labels, contrast, 2x text',
       (tester) async {
         final handle = tester.ensureSemantics();
-        tester.view.physicalSize = const Size(1080, 2340);
-        tester.view.devicePixelRatio = 3;
-        addTearDown(tester.view.reset);
+        try {
+          tester.view.physicalSize = const Size(1080, 2340);
+          tester.view.devicePixelRatio = 3;
+          addTearDown(tester.view.reset);
 
-        final repo = InMemoryLedgerRepository();
-        final data = await AppBootstrap.load(repo, firstRunSeed: true);
-        final container = ProviderContainer(
-          overrides: [
-            ledgerRepositoryProvider.overrideWithValue(repo),
-            initialAppDataProvider.overrideWithValue(data),
-          ],
-        );
-        addTearDown(container.dispose);
-        final ctl = container.read(appControllerProvider.notifier);
-        await ctl.saveTemplate(
-          const TransactionTemplate(
-            id: '',
-            name: 'A very long template name that should wrap or ellipsize cleanly',
-            title: '',
-            amount: 1234.5,
-            type: TransactionType.expense,
-            accountId: 'acc_cash',
-            categoryId: 'cat_food',
-          ),
-        );
-        await ctl.addTemplate(
-          const TransactionTemplate(
-            id: 'broken',
-            name: 'Broken',
-            title: 'Broken',
-            amount: 5,
-            type: TransactionType.expense,
-            accountId: 'gone',
-            categoryId: 'cat_food',
-          ),
-        );
-
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: MaterialApp(
-              theme: AppTheme.lightTheme(),
-              darkTheme: AppTheme.darkTheme(),
-              themeMode: brightness == Brightness.dark
-                  ? ThemeMode.dark
-                  : ThemeMode.light,
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: const TextScaler.linear(2.0)),
-                child: child!,
-              ),
-              home: const TemplatesView(),
+          final repo = InMemoryLedgerRepository();
+          final data = await AppBootstrap.load(repo, firstRunSeed: true);
+          final container = ProviderContainer(
+            overrides: [
+              ledgerRepositoryProvider.overrideWithValue(repo),
+              initialAppDataProvider.overrideWithValue(data),
+            ],
+          );
+          addTearDown(container.dispose);
+          final ctl = container.read(appControllerProvider.notifier);
+          await ctl.saveTemplate(
+            const TransactionTemplate(
+              id: '',
+              name: 'A very long template name that should wrap or ellipsize cleanly',
+              title: '',
+              amount: 1234.5,
+              type: TransactionType.expense,
+              accountId: 'acc_cash',
+              categoryId: 'cat_food',
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull); // no overflow at 2x
+          );
+          await ctl.addTemplate(
+            const TransactionTemplate(
+              id: 'broken',
+              name: 'Broken',
+              title: 'Broken',
+              amount: 5,
+              type: TransactionType.expense,
+              accountId: 'gone',
+              categoryId: 'cat_food',
+            ),
+          );
 
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        handle.dispose();
+          await tester.pumpWidget(
+            UncontrolledProviderScope(
+              container: container,
+              child: MaterialApp(
+                theme: AppTheme.lightTheme(),
+                darkTheme: AppTheme.darkTheme(),
+                themeMode: brightness == Brightness.dark
+                    ? ThemeMode.dark
+                    : ThemeMode.light,
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: const TextScaler.linear(2.0)),
+                  child: child!,
+                ),
+                home: const TemplatesView(),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull); // no overflow at 2x
+
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          handle.dispose();
+        }
       },
     );
   }

@@ -182,6 +182,7 @@ class DashboardPreview extends ConsumerWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
+              flex: 3,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -203,11 +204,21 @@ class DashboardPreview extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              amount,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: amountColor,
-                fontWeight: FontWeight.w800,
+            Flexible(
+              flex: 2,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    amount,
+                    maxLines: 1,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: amountColor,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

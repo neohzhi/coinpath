@@ -59,6 +59,7 @@ Future<_Harness> _boot() async {
       idGeneratorProvider.overrideWithValue(() => 'id${++n}'),
     ],
   );
+  addTearDown(container.dispose);
   return _Harness(container, repo);
 }
 
