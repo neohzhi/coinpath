@@ -1,11 +1,11 @@
 // Coinpath home-screen widgets (WidgetKit, iOS 15+).
 //
 // Same JSON contract and same look as the Android widgets:
-//   Quick Add  (medium, large)           Expense / Income / Transfer / Templates (opens the picker), as a 2 x 2 grid
+//   Quick Add  (medium)                  Expense / Income / Transfer / Templates (opens the picker), as a 2 x 2 grid
 //                                        (iOS has no 4 x 1 size; its smallest is a 4 x 2, like Android's grid)
-//   Overview   (small, medium, large)    balance, month income/spent, "+ Expense", net + bill (large)
-//   Budgets    (small, medium, large)    worst budgets first; small = one budget as a card; medium and
-//                                        large show as many rows as fit, progress bars
+//   Overview   (small, medium)           balance, month income/spent, "+ Expense", next bill
+//   Budgets    (small, medium)           worst budgets first; small = one budget as a card; medium
+//                                        shows as many rows as fit, progress bars
 //
 // Always follows the PHONE's light/dark setting (like the Android widgets), never the app's own theme.
 //
@@ -317,67 +317,56 @@ struct OverviewView: View {
         .padding(.top, 2)
     }
 
-    // 4x2 and 4x4
+    // 4x2
     private func full(_ s: Snap, _ p: Palette) -> some View {
         let current = monthIsCurrent(s)
-        let large = family == .systemLarge
-        // The large widget has the room Android's 4 x 4 has, so its content grows the same way.
-        let k: CGFloat = large ? 1.25 : 1
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Total balance").font(.system(size: 12 * k)).foregroundColor(p.secondary)
+                Text("Total balance").font(.system(size: 12)).foregroundColor(p.secondary)
                 Spacer()
                 Link(destination: link("coinpath://widget/add?type=expense")) {
                     HStack(spacing: 4) {
-                        Image(systemName: "plus").font(.system(size: 12 * k, weight: .bold))
-                        Text("Expense").font(.system(size: 12 * k, weight: .bold))
+                        Image(systemName: "plus").font(.system(size: 12, weight: .bold))
+                        Text("Expense").font(.system(size: 12, weight: .bold))
                     }
                     .foregroundColor(p.onPrimary)
                     .padding(.horizontal, 11)
-                    .frame(height: 30 * k)
+                    .frame(height: 30)
                     .background(p.primary)
                     .clipShape(Capsule())
                 }
             }
             Text(s.balance.text)
-                .font(.system(size: 34 * k, weight: .bold)).monospacedDigit()
+                .font(.system(size: 34, weight: .bold)).monospacedDigit()
                 .minimumScaleFactor(0.5).lineLimit(1)
                 .foregroundColor(s.balance.negative ? p.expense : p.text)
                 .padding(.top, 2)
             Spacer(minLength: 6)
-            if large && current, let net = s.month.net {
-                HStack(spacing: 8) {
-                    Text("Net · \(s.month.label)").font(.system(size: 12 * k)).foregroundColor(p.secondary)
-                    Text(net).font(.system(size: 15 * k, weight: .bold)).monospacedDigit()
-                        .foregroundColor((s.month.netNegative ?? false) ? p.expense : p.income)
-                }
-                Spacer(minLength: 6)
-            }
             HStack(spacing: 8) {
-                pill(p, k, p.income, "arrow.down", "Income · \(s.month.label)", current ? s.month.income : "—")
-                pill(p, k, p.expense, "arrow.up", "Spent · \(s.month.label)", current ? s.month.expense : "—")
+                pill(p, p.income, "arrow.down", "Income · \(s.month.label)", current ? s.month.income : "—")
+                pill(p, p.expense, "arrow.up", "Spent · \(s.month.label)", current ? s.month.expense : "—")
             }
-            if let text = note(s, current), large || !current {
-                Text(text).font(.system(size: 11 * k)).foregroundColor(p.secondary)
+            if let text = note(s, current), !current {
+                Text(text).font(.system(size: 11)).foregroundColor(p.secondary)
                     .lineLimit(1).padding(.top, 8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func pill(_ p: Palette, _ k: CGFloat, _ color: Color, _ icon: String, _ caption: String,
+    private func pill(_ p: Palette, _ color: Color, _ icon: String, _ caption: String,
                       _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 10 * k, weight: .bold)).foregroundColor(color)
-                Text(caption).font(.system(size: 11 * k)).foregroundColor(p.secondary).lineLimit(1)
+                Image(systemName: icon).font(.system(size: 10, weight: .bold)).foregroundColor(color)
+                Text(caption).font(.system(size: 11)).foregroundColor(p.secondary).lineLimit(1)
             }
             // Amounts shrink to fit (never cut short), down to 11pt: the same floor as Android.
-            Text(value).font(.system(size: 17 * k, weight: .bold)).monospacedDigit()
-                .foregroundColor(color).lineLimit(1).minimumScaleFactor(11 / (17 * k))
+            Text(value).font(.system(size: 17, weight: .bold)).monospacedDigit()
+                .foregroundColor(color).lineLimit(1).minimumScaleFactor(11 / 17)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 9 * k)
+        .padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12).fill(color.opacity(0.14)))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(color.opacity(0.2), lineWidth: 1))
@@ -564,7 +553,7 @@ struct CoinpathQuickAdd: Widget {
         }
         .configurationDisplayName("Quick Add")
         .description("Add an expense, income or transfer in one tap")
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .supportedFamilies([.systemMedium])
     }
 }
 
@@ -575,7 +564,7 @@ struct CoinpathOverview: Widget {
         }
         .configurationDisplayName("Overview")
         .description("Balance, this month and your next bill")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
@@ -586,7 +575,7 @@ struct CoinpathBudgets: Widget {
         }
         .configurationDisplayName("Budgets")
         .description("See which budgets need attention")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
