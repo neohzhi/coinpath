@@ -107,6 +107,19 @@
                 android:maxLines="1"
                 android:textColor="@color/cp_widget_text_secondary"
                 android:textSize="12sp" />
+            <TextView
+                android:id="@+id/cp_bd_pct1"
+        android:text="84%"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:minWidth="30dp"
+                android:fontFeatureSettings="tnum"
+                android:gravity="end"
+                android:maxLines="1"
+                android:textColor="@color/cp_widget_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -155,17 +168,6 @@
                     android:progressDrawable="@drawable/cp_progress_over"
                     android:visibility="gone" />
             </FrameLayout>
-            <TextView
-                android:id="@+id/cp_bd_pct1"
-        android:text="84%"
-                android:layout_width="50dp"
-                android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-                android:gravity="end"
-                android:maxLines="1"
-                android:textColor="@color/cp_widget_text"
-                android:textSize="13sp"
-                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout
@@ -239,6 +241,19 @@
                 android:maxLines="1"
                 android:textColor="@color/cp_widget_text_secondary"
                 android:textSize="12sp" />
+            <TextView
+                android:id="@+id/cp_bd_pct2"
+        android:text="46%"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:minWidth="30dp"
+                android:fontFeatureSettings="tnum"
+                android:gravity="end"
+                android:maxLines="1"
+                android:textColor="@color/cp_widget_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -287,17 +302,6 @@
                     android:progressDrawable="@drawable/cp_progress_over"
                     android:visibility="gone" />
             </FrameLayout>
-            <TextView
-                android:id="@+id/cp_bd_pct2"
-        android:text="46%"
-                android:layout_width="50dp"
-                android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-                android:gravity="end"
-                android:maxLines="1"
-                android:textColor="@color/cp_widget_text"
-                android:textSize="13sp"
-                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout
@@ -369,6 +373,18 @@
                 android:maxLines="1"
                 android:textColor="@color/cp_widget_text_secondary"
                 android:textSize="12sp" />
+            <TextView
+                android:id="@+id/cp_bd_pct3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:minWidth="30dp"
+                android:fontFeatureSettings="tnum"
+                android:gravity="end"
+                android:maxLines="1"
+                android:textColor="@color/cp_widget_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -417,16 +433,6 @@
                     android:progressDrawable="@drawable/cp_progress_over"
                     android:visibility="gone" />
             </FrameLayout>
-            <TextView
-                android:id="@+id/cp_bd_pct3"
-                android:layout_width="50dp"
-                android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-                android:gravity="end"
-                android:maxLines="1"
-                android:textColor="@color/cp_widget_text"
-                android:textSize="13sp"
-                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
