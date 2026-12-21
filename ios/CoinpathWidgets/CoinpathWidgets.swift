@@ -246,6 +246,7 @@ struct QuickAddView: View {
                     .font(.system(size: m.label, weight: .bold))
                     .foregroundColor(p.text)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }

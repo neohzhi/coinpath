@@ -250,12 +250,12 @@ internal object WidgetSizing {
     // ---- Budgets -------------------------------------------------------------
 
     // Measured from the layouts (fontScale 1): root padding 14 + 12, header line
-    // 12sp (~14dp) + 8dp margin = 48dp. A row is the name line (15sp, ~18dp), a
-    // 6dp gap and the bar line (13sp percentage, ~16dp) = ~39dp.
+    // 12sp (~14dp) + 8dp margin = 48dp. A row is the name line (15sp, ~18dp; the
+    // percentage sits on it), a 6dp gap and the 10dp bar = ~34dp.
     private const val BD_CHROME_H = 48f
     private const val BD_SAFETY = 4f        // launchers round sizes; never plan to the last dp
     private const val BD_ROW_H = 46f        // one row at scale 1: content plus a little air
-    private const val BD_TEXT_H = 33f       // the two text lines at scale 1 (they scale with text)
+    private const val BD_TEXT_H = 28f       // the name line and the bar at scale 1 (both scale)
     private const val BD_FIXED_H = 6f       // the gap between them (does not scale)
 
     /** Height of one row's content (without padding) at [scale]. */
