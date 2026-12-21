@@ -28,7 +28,9 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
-        appWidgetIds.forEach { render(context, appWidgetManager, it, widgetData) }
+        appWidgetIds.forEach {
+            render(context, appWidgetManager, it, widgetData, appWidgetManager.getAppWidgetOptions(it))
+        }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -38,7 +40,8 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         newOptions: Bundle,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
-        render(context, appWidgetManager, appWidgetId, HomeWidgetPlugin.getData(context))
+        // Use the options this callback delivers: re-reading them right after a resize can return the old size.
+        render(context, appWidgetManager, appWidgetId, HomeWidgetPlugin.getData(context), newOptions)
     }
 
     private fun render(
@@ -46,13 +49,15 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         mgr: AppWidgetManager,
         id: Int,
         prefs: SharedPreferences,
+        options: Bundle,
     ) {
         val snap = WidgetData.read(prefs)
-        val views = ResponsiveViews.sized(WidgetSizing.BUDGETS_SIZES) { w, h ->
+        val sizes = WidgetSizing.withExactSizes(WidgetSizing.BUDGETS_SIZES, WidgetData.reportedSizes(options))
+        val views = ResponsiveViews.sized(sizes) { w, h ->
             build(context, snap, w, h)
         } ?: run {
             // Android 11 and older: one layout for the size the launcher reports.
-            val (w, h) = WidgetData.sizeDp(context, mgr.getAppWidgetOptions(id))
+            val (w, h) = WidgetData.sizeDp(context, options)
             build(context, snap, w, h)
         }
         mgr.updateAppWidget(id, views)
