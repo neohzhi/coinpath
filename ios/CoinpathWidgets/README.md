@@ -5,9 +5,9 @@ Same JSON contract and deep links as the Android widgets (`coinpath://widget/...
 
 | Widget | Sizes |
 |---|---|
-| Quick Add | medium (iOS has no 4 x 1 size) |
-| Overview | small, medium |
-| Budgets | small (one budget), medium |
+| Quick Add | medium, large (iOS has no 4 x 1 size) |
+| Overview | small, medium, large |
+| Budgets | small (one budget), medium, large |
 
 Widgets follow the phone's light/dark setting, not the app's own Theme setting. The gallery shows sample data.
 
@@ -27,5 +27,5 @@ Widgets follow the phone's light/dark setting, not the app's own Theme setting. 
 ## Notes
 - The extension's version comes from the app's (`FLUTTER_BUILD_NAME` / `FLUTTER_BUILD_NUMBER`), as App Store upload requires.
 - iOS decides when widgets refresh. The app asks for a refresh on every data change and the widget re-renders shortly after midnight.
-- Small widgets have one tap target, so the buttons only work in medium.
+- Small widgets have one tap target, so the buttons only work in medium and large.
 - `.github/workflows/ios-build-check.yml` compiles the app and the extension on macOS without signing.
