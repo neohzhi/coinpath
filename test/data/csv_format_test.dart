@@ -166,7 +166,7 @@ void main() {
     test(
       'zero / non-numeric amounts are skipped and reported, not imported as 0',
       () {
-        final r = imp('title,amount\nOk,5\nBad,abc\nZero,0\n');
+        final r = imp('title,amount,date\nOk,5,\nBad,abc,\nZero,0,\n');
         expect(r.transactions.length, 1);
         expect(r.skipped.length, 2);
         expect(r.skipped.first.contains('Row 3'), isTrue);
@@ -174,7 +174,7 @@ void main() {
     );
     test('transfer without a valid destination is skipped (would corrupt balances)', () {
       final r = imp(
-        'title,amount,type,account,toaccount\nT,10,transfer,Checking,Nowhere\nU,10,transfer,Checking,Checking\nV,10,transfer,Checking,Savings',
+        'date,title,amount,type,account,toaccount\n,T,10,transfer,Checking,Nowhere\n,U,10,transfer,Checking,Checking\n,V,10,transfer,Checking,Savings',
       );
       expect(r.transactions.length, 1);
       expect(r.transactions.single.toAccountId, 'a2');
@@ -182,7 +182,7 @@ void main() {
     });
     test('unknown account / category fall back and are counted', () {
       final r = imp(
-        'title,amount,type,account,category\nA,5,expense,Mystery,Nothing\nB,5,income,Mystery,Nothing',
+        'date,title,amount,type,account,category\n,A,5,expense,Mystery,Nothing\n,B,5,income,Mystery,Nothing',
       );
       expect(r.defaultedAccount, 2);
       expect(r.defaultedCategory, 2);
@@ -205,11 +205,14 @@ void main() {
       expect(r.skipped.length, 1);
     });
     test('negative amounts are stored as positive magnitudes', () {
-      expect(imp('title,amount\nX,-45.00').transactions.single.amount, 45.0);
+      expect(
+        imp('date,title,amount\n,X,-45.00').transactions.single.amount,
+        45.0,
+      );
     });
     test('no accounts -> clear message, no crash', () {
       final r = TransactionCsv.importTransactionsFromCsv(
-        csvString: 'title,amount\nX,5',
+        csvString: 'date,title,amount\n,X,5',
         accounts: const [],
         categories: _cat,
       );

@@ -294,12 +294,13 @@ class SettingsView extends ConsumerWidget {
       );
       return;
     }
+    // Notes first: the Undo notice times out, so it must not start behind them.
+    if (notes.isNotEmpty) await _showDetails(context, 'Import notes', notes);
     showUndoSnackBar(
       messenger,
       'Imported $n transaction${n == 1 ? '' : 's'}.',
       () => commands.removeTransactions(outcome.ids),
     );
-    if (notes.isNotEmpty) await _showDetails(context, 'Import notes', notes);
   }
 
   @override
