@@ -5,17 +5,15 @@ import 'package:coinpath/core/widgets/app_notice.dart';
 
 void main() {
   Future<void> show(WidgetTester tester, {required bool screenReader}) async {
+    // Set on the platform: the messenger sits above MaterialApp.builder, so a
+    // MediaQuery override there would never reach it.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        FakeAccessibilityFeatures(accessibleNavigation: screenReader);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
     final key = GlobalKey<ScaffoldMessengerState>();
     await tester.pumpWidget(
-      MaterialApp(
-        scaffoldMessengerKey: key,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(accessibleNavigation: screenReader),
-          child: child!,
-        ),
-        home: const Scaffold(),
-      ),
+      MaterialApp(scaffoldMessengerKey: key, home: const Scaffold()),
     );
     showNotice(key.currentState!, 'Deleted', actionLabel: 'Undo');
     await tester.pumpAndSettle();

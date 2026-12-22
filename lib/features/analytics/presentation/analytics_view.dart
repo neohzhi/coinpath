@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/core/utils/date_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,8 +28,10 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
   int _touchedPieIndex = -1;
   bool _exporting = false;
 
-  List<TransactionItem> _filterTransactions(List<TransactionItem> all) {
-    final now = DateTime.now();
+  List<TransactionItem> _filterTransactions(
+    List<TransactionItem> all,
+    DateTime now,
+  ) {
     switch (_selectedPeriod) {
       case AnalyticsPeriod.thisMonth:
         return all
@@ -101,7 +104,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
   Widget _buildTrendChart(WidgetRef ref, ThemeData theme, bool isDark) {
     final transactions = ref.watch(transactionsProvider);
     final money = ref.watch(moneyProvider);
-    final months = transactions.monthlyTotals(now: DateTime.now());
+    final months = transactions.monthlyTotals(now: ref.watch(todayProvider));
     var maxValue = 0.0;
     for (final t in months) {
       if (t.income > maxValue) maxValue = t.income;
@@ -229,7 +232,10 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final filtered = _filterTransactions(transactions);
+    final filtered = _filterTransactions(
+      transactions,
+      ref.watch(todayProvider),
+    );
 
     double totalIncome = 0;
     double totalExpense = 0;

@@ -233,48 +233,72 @@ class TransactionFilter {
     DateTime? now,
     Map<String, String> categoryNames = const {},
     Map<String, String> accountNames = const {},
-  }) {
-    if (types.isNotEmpty && !types.contains(tx.type)) return false;
-    if (accountIds.isNotEmpty &&
-        !accountIds.contains(tx.accountId) &&
-        !(tx.toAccountId != null && accountIds.contains(tx.toAccountId))) {
-      return false;
-    }
-    if (categoryIds.isNotEmpty && !categoryIds.contains(tx.categoryId)) {
-      return false;
-    }
-    if (tags.isNotEmpty && !tx.tags.any(tags.contains)) return false;
-    if (people.isNotEmpty &&
-        !(tx.person != null && people.contains(tx.person!.trim()))) {
-      return false;
-    }
-    if (places.isNotEmpty &&
-        !(tx.place != null && places.contains(tx.place!.trim()))) {
-      return false;
-    }
-    if (recurringOnly && !tx.isRecurring) return false;
-    if (attachmentOnly && !tx.hasAttachment) return false;
+  }) => _matcher(now, categoryNames, accountNames)(tx);
 
+  /// Each transaction's searchable text, lower-cased once. Items are immutable,
+  /// so an entry never goes stale and is freed with its transaction.
+  static final _searchText = Expando<String>();
+
+  static String _textOf(TransactionItem tx) => _searchText[tx] ??= [
+    tx.title,
+    tx.notes,
+    ?tx.person,
+    ?tx.place,
+    ...tx.tags,
+  ].join('\n').toLowerCase();
+
+  /// The test for one pass over the list: everything that does not depend on the
+  /// transaction is worked out here, once, not once per row.
+  bool Function(TransactionItem) _matcher(
+    DateTime? now,
+    Map<String, String> categoryNames,
+    Map<String, String> accountNames,
+  ) {
     final range = dateRange(now ?? DateTime.now());
-    if (range != null && !range.contains(tx.date)) return false;
-
-    final cents = Money.toMinor(tx.amount);
-    if (minAmount != null && cents < Money.toMinor(minAmount!)) return false;
-    if (maxAmount != null && cents > Money.toMinor(maxAmount!)) return false;
-
+    final min = minAmount == null ? null : Money.toMinor(minAmount!);
+    final max = maxAmount == null ? null : Money.toMinor(maxAmount!);
     final q = query.trim().toLowerCase();
-    if (q.isNotEmpty) {
-      final hit =
-          tx.title.toLowerCase().contains(q) ||
-          tx.notes.toLowerCase().contains(q) ||
-          (tx.person?.toLowerCase().contains(q) ?? false) ||
-          (tx.place?.toLowerCase().contains(q) ?? false) ||
-          tx.tags.any((t) => t.toLowerCase().contains(q)) ||
-          (categoryNames[tx.categoryId]?.toLowerCase().contains(q) ?? false) ||
-          (accountNames[tx.accountId]?.toLowerCase().contains(q) ?? false);
-      if (!hit) return false;
-    }
-    return true;
+
+    Set<String> named(Map<String, String> names) => {
+      if (q.isNotEmpty)
+        for (final e in names.entries)
+          if (e.value.toLowerCase().contains(q)) e.key,
+    };
+    final namedCategories = named(categoryNames);
+    final namedAccounts = named(accountNames);
+
+    return (tx) {
+      if (types.isNotEmpty && !types.contains(tx.type)) return false;
+      if (accountIds.isNotEmpty &&
+          !accountIds.contains(tx.accountId) &&
+          !(tx.toAccountId != null && accountIds.contains(tx.toAccountId))) {
+        return false;
+      }
+      if (categoryIds.isNotEmpty && !categoryIds.contains(tx.categoryId)) {
+        return false;
+      }
+      if (tags.isNotEmpty && !tx.tags.any(tags.contains)) return false;
+      if (people.isNotEmpty &&
+          !(tx.person != null && people.contains(tx.person!.trim()))) {
+        return false;
+      }
+      if (places.isNotEmpty &&
+          !(tx.place != null && places.contains(tx.place!.trim()))) {
+        return false;
+      }
+      if (recurringOnly && !tx.isRecurring) return false;
+      if (attachmentOnly && !tx.hasAttachment) return false;
+      if (range != null && !range.contains(tx.date)) return false;
+      if (min != null || max != null) {
+        final cents = Money.toMinor(tx.amount);
+        if (min != null && cents < min) return false;
+        if (max != null && cents > max) return false;
+      }
+      return q.isEmpty ||
+          namedCategories.contains(tx.categoryId) ||
+          namedAccounts.contains(tx.accountId) ||
+          _textOf(tx).contains(q);
+    };
   }
 
   /// Number of matches (no sorting): cheap enough to recompute on every tap in the sheet.
@@ -284,19 +308,7 @@ class TransactionFilter {
     Map<String, String> categoryNames = const {},
     Map<String, String> accountNames = const {},
   }) {
-    final n = now ?? DateTime.now();
-    var c = 0;
-    for (final t in all) {
-      if (matches(
-        t,
-        now: n,
-        categoryNames: categoryNames,
-        accountNames: accountNames,
-      )) {
-        c++;
-      }
-    }
-    return c;
+    return all.where(_matcher(now, categoryNames, accountNames)).length;
   }
 
   /// Matches, ordered by [sort]. Equal keys fall back to newest-first so the
@@ -307,22 +319,13 @@ class TransactionFilter {
     Map<String, String> categoryNames = const {},
     Map<String, String> accountNames = const {},
   }) {
-    final n = now ?? DateTime.now();
-    final out = [
-      for (final t in all)
-        if (matches(
-          t,
-          now: n,
-          categoryNames: categoryNames,
-          accountNames: accountNames,
-        ))
-          t,
-    ];
+    final out = all.where(_matcher(now, categoryNames, accountNames)).toList();
     int byDate(TransactionItem a, TransactionItem b) =>
         b.date.compareTo(a.date);
     switch (sort) {
       case TransactionSort.newest:
-        out.sort(byDate);
+        // The app's list already arrives newest first: check before sorting.
+        if (!_isOrdered(out, byDate)) out.sort(byDate);
       case TransactionSort.oldest:
         out.sort((a, b) => a.date.compareTo(b.date));
       case TransactionSort.highest:
@@ -337,6 +340,13 @@ class TransactionFilter {
         });
     }
     return out;
+  }
+
+  static bool _isOrdered<T>(List<T> list, int Function(T, T) compare) {
+    for (var i = 1; i < list.length; i++) {
+      if (compare(list[i - 1], list[i]) > 0) return false;
+    }
+    return true;
   }
 
   /// Labels for the removable chips. Name lookups and formatting are passed in
