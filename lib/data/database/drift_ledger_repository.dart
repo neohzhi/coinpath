@@ -180,6 +180,15 @@ class DriftLedgerRepository implements LedgerRepository {
     });
   }
 
+  @override
+  Future<void> removeTransactions(List<TransactionItem> items) {
+    return _db.transaction(() async {
+      for (final t in items) {
+        await removeTransaction(t);
+      }
+    });
+  }
+
   // --------------------------------------------------------------- accounts
 
   @override

@@ -106,11 +106,17 @@ class AccountsView extends ConsumerWidget {
             final bal = balanceController.amount ?? 0.0;
             final iconCode = selectedType.icon.codePoint;
 
+            // An untouched field keeps the latest balance: it can change while
+            // this sheet is open (for example, a home-screen widget tap).
+            final latest = accountToEdit != null && bal == accountToEdit.balance
+                ? state.getAccountById(accountToEdit.id)?.balance
+                : null;
+
             final acc = Account(
               id: accountToEdit?.id ?? '',
               name: name,
               type: selectedType,
-              balance: Money.round2(bal),
+              balance: latest ?? Money.round2(bal),
               colorValue: selectedColor,
               iconCode: iconCode,
               isExcludedFromTotal: isExcluded,

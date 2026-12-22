@@ -33,6 +33,9 @@ abstract class LedgerRepository {
   );
   Future<void> removeTransaction(TransactionItem tx);
 
+  /// Removes many and reverses their balance effects, atomically.
+  Future<void> removeTransactions(List<TransactionItem> items);
+
   Future<void> upsertAccount(Account account);
 
   /// Throws if any transaction still references the account.
