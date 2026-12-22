@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -117,6 +119,17 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     // A widget tap while the app is already open.
     ref.listen(pendingWidgetActionProvider, (_, next) {
       if (next != null) _drainWidgetAction();
+    });
+    ref.listen(saveFailureProvider, (_, _) {
+      // Deferred so it replaces the caller's own "saved" notice.
+      Timer.run(() {
+        if (!context.mounted) return;
+        showNotice(
+          ScaffoldMessenger.of(context),
+          'Could not save your last change. Showing what is stored on this device.',
+          kind: NoticeKind.error,
+        );
+      });
     });
     final isWide = MediaQuery.sizeOf(context).width >= 720;
 

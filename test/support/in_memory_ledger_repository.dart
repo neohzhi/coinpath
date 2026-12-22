@@ -123,6 +123,19 @@ class InMemoryLedgerRepository implements LedgerRepository {
   }
 
   @override
+  Future<void> removeTransactions(List<TransactionItem> items) async {
+    final accounts = _withDeltas(
+      combineDeltas(items.map((t) => balanceDeltasMinor(t, reverse: true))),
+    );
+    _accounts
+      ..clear()
+      ..addAll(accounts);
+    for (final t in items) {
+      _transactions.remove(t.id);
+    }
+  }
+
+  @override
   Future<void> removeTransaction(TransactionItem tx) async {
     final accounts = _withDeltas(balanceDeltasMinor(tx, reverse: true));
     _accounts

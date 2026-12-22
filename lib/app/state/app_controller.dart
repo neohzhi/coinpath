@@ -67,16 +67,54 @@ class AppController extends Notifier<AppData> {
 
   Future<void> _writeChain = Future.value();
 
+  /// Writes queued or running.
+  int _queued = 0;
+
+  /// Memory may differ from disk; reload once the queue is empty.
+  bool _stale = false;
+
+  /// A failed write that the user has not been told about yet.
+  bool _unreported = false;
+
   /// Counts failed writes. A caller that must KNOW its write landed compares
-  /// this before and after (the UI otherwise never sees a swallowed error).
+  /// this before and after.
   int _persistFailures = 0;
+
+  /// The single serial queue every write goes through. [job] must not throw.
+  Future<void> _enqueue(Future<void> Function() job) {
+    _queued++;
+    return _writeChain = _writeChain.then((_) async {
+      await job();
+      _queued--;
+      await _resyncIfIdle();
+    });
+  }
+
+  /// Reloading while writes are still queued would hide them from the UI even
+  /// though they go on to be saved, so this waits for the last one.
+  Future<void> _resyncIfIdle() async {
+    if (!_stale || _queued > 0) return;
+    try {
+      final data = await AppBootstrap.load(_repo);
+      // A command issued during the load queued a write; it will reload.
+      if (_queued > 0 || !ref.mounted) return;
+      state = data;
+      _stale = false;
+    } catch (e) {
+      developer.log('Coinpath: re-sync failed: $e', name: 'coinpath');
+    }
+    if (_unreported && ref.mounted) {
+      _unreported = false;
+      ref.read(saveFailureProvider.notifier).report();
+    }
+  }
 
   /// Runs [op] after every write queued so far, and holds back writes queued
   /// meanwhile, so a restore can never interleave with ordinary edits. Unlike
   /// [_persist], errors are delivered to the caller.
   Future<T> _exclusive<T>(Future<T> Function() op) {
     final done = Completer<T>();
-    _writeChain = _writeChain.then((_) async {
+    _enqueue(() async {
       try {
         done.complete(await op());
       } catch (e, st) {
@@ -86,33 +124,27 @@ class AppController extends Notifier<AppData> {
     return done.future;
   }
 
-  /// Runs [op] after earlier writes (serial queue). If it fails, memory is
-  /// re-synced from the database so the UI never shows unsaved data.
-  Future<void> _persist(Future<void> Function() op) {
-    _writeChain = _writeChain.then((_) => op()).catchError((
-      Object e,
-      StackTrace st,
-    ) async {
+  /// Queues a write. If it fails, memory is re-synced from the database so the
+  /// UI never shows unsaved data.
+  Future<void> _persist(Future<void> Function() op) => _enqueue(() async {
+    try {
+      await op();
+    } catch (e) {
       lastPersistError = e;
       _persistFailures++;
-      developer.log(
-        'Coinpath: write failed, re-syncing from disk: $e',
-        name: 'coinpath',
-      );
-      try {
-        state = await AppBootstrap.load(_repo);
-      } catch (_) {}
-    });
-    return _writeChain;
-  }
+      _stale = _unreported = true;
+      developer.log('Coinpath: write failed: $e', name: 'coinpath');
+    }
+  });
 
-  Future<void> _setting(String key, String value) {
-    _writeChain = _writeChain
-        .then((_) => _repo.setSetting(key, value))
-        .catchError((Object e, StackTrace st) {
-          lastPersistError = e;
-        });
-    return _writeChain;
+  Future<void> _setting(String key, String value) =>
+      _persist(() => _repo.setSetting(key, value));
+
+  /// Loads the data a restore or reset has just written.
+  Future<void> _reload() async {
+    state = await AppBootstrap.load(_repo);
+    // Reload again for edits queued behind this one, or an unreported failure.
+    _stale = _unreported || _queued > 1;
   }
 
   // --------------------------------------------------------------- settings
@@ -386,11 +418,7 @@ class AppController extends Notifier<AppData> {
         combineDeltas(old.map((t) => balanceDeltasMinor(t, reverse: true))),
       ),
     );
-    return _persist(() async {
-      for (final t in old) {
-        await _repo.removeTransaction(t);
-      }
-    });
+    return _persist(() => _repo.removeTransactions(old));
   }
 
   Future<void> updateTransaction(TransactionItem item) {
@@ -1067,7 +1095,7 @@ class AppController extends Notifier<AppData> {
         developer.log('Coinpath: restore failed: $e', name: 'coinpath');
         return 'The backup could not be saved to this device, so nothing was changed.';
       }
-      state = await AppBootstrap.load(_repo);
+      await _reload();
       warningsOut?.addAll(preview.warnings);
       return null;
     });
@@ -1105,7 +1133,7 @@ class AppController extends Notifier<AppData> {
       } on StateError {
         return false;
       }
-      state = await AppBootstrap.load(_repo);
+      await _reload();
       return true;
     });
   }
@@ -1117,9 +1145,7 @@ class AppController extends Notifier<AppData> {
       await _repo.clearData(
         undoSnapshot: BackupCodec.encode(await _repo.loadData()),
       );
-      state = await AppBootstrap.load(
-        _repo,
-      ); // re-creates the essential account + categories
+      await _reload(); // re-creates the essential account + categories
     });
   }
 }

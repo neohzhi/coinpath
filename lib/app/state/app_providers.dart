@@ -32,6 +32,18 @@ final appControllerProvider = NotifierProvider<AppController, AppData>(
   AppController.new,
 );
 
+/// Counts failed saves; the app shell listens and tells the user.
+class SaveFailures extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void report() => state++;
+}
+
+final saveFailureProvider = NotifierProvider<SaveFailures, int>(
+  SaveFailures.new,
+);
+
 /// Granular, rebuild-friendly slice: widgets that only need the theme mode
 /// rebuild only when it changes (add more slices the same way when needed).
 final themeModeProvider = Provider(

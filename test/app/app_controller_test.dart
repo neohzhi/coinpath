@@ -37,6 +37,24 @@ class _FailingRepo extends InMemoryLedgerRepository {
       throw StateError('disk full');
 }
 
+/// Fails the first transaction insert only.
+class _FailOnceRepo extends InMemoryLedgerRepository {
+  var _failed = false;
+
+  @override
+  Future<void> insertTransactions(List<TransactionItem> items) {
+    if (_failed) return super.insertTransactions(items);
+    _failed = true;
+    throw StateError('disk full');
+  }
+}
+
+class _FailingSettingsRepo extends InMemoryLedgerRepository {
+  @override
+  Future<void> setSetting(String key, String value) =>
+      throw StateError('disk full');
+}
+
 class Harness {
   Harness(this.container, this.repo);
   final ProviderContainer container;
@@ -178,8 +196,26 @@ void main() {
         expect(h.data.transactions, isEmpty);
         expect(h.data.accounts.single.balance, 0.0);
         expect(h.ctl.lastPersistError, isNotNull);
+        expect(h.container.read(saveFailureProvider), 1);
       },
     );
+
+    test('a re-sync keeps writes that were queued behind a failure', () async {
+      final h = await boot(_FailOnceRepo());
+      final lost = h.ctl.addTransaction(tx('a', 50));
+      final kept = h.ctl.addTransaction(tx('b', 20));
+      await Future.wait([lost, kept]);
+      expect(h.data.transactions.map((t) => t.id), ['b']);
+      expect(h.data.accounts.single.balance, -20.0);
+    });
+
+    test('a failed setting write is reverted and reported', () async {
+      final h = await boot(_FailingSettingsRepo());
+      h.ctl.togglePrivacyMode();
+      await pumpEventQueue();
+      expect(h.data.isPrivacyMode, isFalse);
+      expect(h.container.read(saveFailureProvider), 1);
+    });
   });
 
   group('referential rules', () {
