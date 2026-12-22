@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/goals/domain/goal.dart';
 import 'package:coinpath/core/widgets/empty_state.dart';
@@ -20,12 +19,12 @@ class GoalsView extends ConsumerWidget {
 
   void _showAddFundsDialog(
     BuildContext context,
-    AppController state,
+    WidgetRef ref,
     SavingsGoal goal,
   ) {
-    final amountController = MoneyEditingController(
-      decimals: state.currencyDecimals,
-    );
+    final commands = ref.commands;
+    final money = ref.read(moneyProvider);
+    final amountController = MoneyEditingController(decimals: money.decimals);
     final noteController = TextEditingController();
 
     showDialog(
@@ -52,7 +51,7 @@ class GoalsView extends ConsumerWidget {
             onPressed: () {
               final amt = amountController.amount ?? 0.0;
               if (amt > 0) {
-                state.addGoalContribution(
+                commands.addGoalContribution(
                   goal.id,
                   amt,
                   noteController.text.trim(),
@@ -60,7 +59,7 @@ class GoalsView extends ConsumerWidget {
                 Navigator.pop(ctx);
                 showNotice(
                   ScaffoldMessenger.of(context),
-                  'Added ${state.formatAmount(amt)} to ${goal.name}! 🎉',
+                  'Added ${money.format(amt)} to ${goal.name}! 🎉',
                   kind: NoticeKind.success,
                 );
               }
@@ -74,7 +73,8 @@ class GoalsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final goals = ref.watch(goalsProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -90,7 +90,7 @@ class GoalsView extends ConsumerWidget {
           ),
         ],
       ),
-      body: state.goals.isEmpty
+      body: goals.isEmpty
           ? EmptyState(
               icon: Icons.flag_outlined,
               title: 'No Savings Goals',
@@ -103,9 +103,9 @@ class GoalsView extends ConsumerWidget {
           : LongPressReorderList<SavingsGoal>(
               padding: context.scrollPadding(),
               spacing: 14,
-              items: state.goals,
+              items: goals,
               idOf: (goal) => goal.id,
-              onReorder: state.reorderGoals,
+              onReorder: commands.reorderGoals,
               itemBuilder: (context, goal) {
                 final progress = goal.progressPercentage;
                 final goalColor = Color(goal.colorValue);
@@ -241,7 +241,7 @@ class GoalsView extends ConsumerWidget {
                             ),
                           ),
                           onPressed: () =>
-                              _showAddFundsDialog(context, state, goal),
+                              _showAddFundsDialog(context, ref, goal),
                         ),
                       ),
                     ],

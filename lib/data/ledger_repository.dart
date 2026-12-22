@@ -56,6 +56,10 @@ abstract class LedgerRepository {
   Future<void> deleteBudget(String id);
 
   Future<void> upsertDoc(DocKind kind, String id, Map<String, dynamic> json);
+
+  /// Upserts many documents of one kind, atomically.
+  Future<void> upsertDocs(DocKind kind, Map<String, Map<String, dynamic>> docs);
+
   Future<void> deleteDoc(DocKind kind, String id);
 
   /// Replaces ALL data. Throws (changing nothing) if the data is inconsistent.

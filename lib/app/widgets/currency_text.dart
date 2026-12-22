@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/state/money_format.dart';
 
 class CurrencyText extends ConsumerWidget {
   final double amount;
@@ -24,16 +24,10 @@ class CurrencyText extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Rebuild only when privacy mode / currency change, not on every data edit.
-    ref.watch(
-      appControllerProvider.select(
-        (d) => (d.isPrivacyMode, d.currencySymbol, d.currency),
-      ),
-    );
-    final AppController state = ref.readApp();
-    if (hideInPrivacy && state.isPrivacyMode) {
+    final money = ref.watch(moneyProvider);
+    if (hideInPrivacy && money.hidden) {
       return Text(
-        '••••••',
+        MoneyFormat.mask,
         semanticsLabel: 'Amount hidden', // not "bullet bullet bullet..."
         style: (style ?? const TextStyle()).copyWith(letterSpacing: 2),
       );
@@ -52,7 +46,7 @@ class CurrencyText extends ConsumerWidget {
       }
     }
 
-    final formatted = state.formatAmount(amount.abs(), hideInPrivacy: false);
+    final formatted = money.format(amount.abs(), hideInPrivacy: false);
     return Text('$sign$formatted', style: style);
   }
 }

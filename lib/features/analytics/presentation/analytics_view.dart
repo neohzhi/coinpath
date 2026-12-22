@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/core/utils/date_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:printing/printing.dart';
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
@@ -49,9 +49,12 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
   }
 
   Future<void> _exportPdfReport(
-    AppController state,
+    WidgetRef ref,
     List<TransactionItem> filtered,
   ) async {
+    final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
+    final money = ref.read(moneyProvider);
     if (_exporting) return;
     final now = DateTime.now();
     DateTime? start;
@@ -73,10 +76,10 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     try {
       final pdfBytes = await PdfReportService.generateFinancialReport(
         transactions: filtered,
-        accounts: state.accounts,
-        categories: state.categories,
-        currencySymbol: state.currencySymbol,
-        currencyCode: state.currency,
+        accounts: accounts,
+        categories: categories,
+        currencySymbol: money.symbol,
+        currencyCode: money.code,
         startDate: start,
         endDate: start == null ? null : now,
       );
@@ -95,8 +98,10 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     }
   }
 
-  Widget _buildTrendChart(AppController state, ThemeData theme, bool isDark) {
-    final months = state.monthlyTotals(months: 6);
+  Widget _buildTrendChart(WidgetRef ref, ThemeData theme, bool isDark) {
+    final transactions = ref.watch(transactionsProvider);
+    final money = ref.watch(moneyProvider);
+    final months = transactions.monthlyTotals(now: DateTime.now());
     var maxValue = 0.0;
     for (final t in months) {
       if (t.income > maxValue) maxValue = t.income;
@@ -107,7 +112,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     final labels = months.map((m) => DateText.monthShort(m.month)).toList();
     final summary = [
       for (var i = 0; i < months.length; i++)
-        '${labels[i]}: income ${state.formatAmount(months[i].income)}, expense ${state.formatAmount(months[i].expense)}',
+        '${labels[i]}: income ${money.format(months[i].income)}, expense ${money.format(months[i].expense)}',
     ].join('; ');
 
     return Padding(
@@ -219,11 +224,12 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watchApp();
+    final categories = ref.watch(categoriesProvider);
+    final transactions = ref.watch(transactionsProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final filtered = _filterTransactions(state.transactions);
+    final filtered = _filterTransactions(transactions);
 
     double totalIncome = 0;
     double totalExpense = 0;
@@ -260,7 +266,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                 : const Icon(Icons.picture_as_pdf_outlined),
             onPressed: _exporting
                 ? null
-                : () => _exportPdfReport(state, filtered),
+                : () => _exportPdfReport(ref, filtered),
           ),
         ],
       ),
@@ -332,7 +338,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
             const SizedBox(height: 24),
 
             // 6-month trend
-            _buildTrendChart(state, theme, isDark),
+            _buildTrendChart(ref, theme, isDark),
 
             // Category Breakdown Chart (Donut Chart)
             Text(
@@ -386,7 +392,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                               i,
                             ) {
                               final entry = sortedCategories[i];
-                              final cat = state.getCategoryById(entry.key);
+                              final cat = categories.byId(entry.key);
                               final isTouched = i == _touchedPieIndex;
                               final radius = isTouched ? 45.0 : 38.0;
                               final color = cat != null
@@ -421,7 +427,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                       separatorBuilder: (_, _) => const Divider(height: 16),
                       itemBuilder: (context, index) {
                         final entry = sortedCategories[index];
-                        final cat = state.getCategoryById(entry.key);
+                        final cat = categories.byId(entry.key);
                         final catColor = cat != null
                             ? Color(cat.colorValue)
                             : AppColors.primary;
@@ -551,7 +557,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                       ),
                       onPressed: _exporting
                           ? null
-                          : () => _exportPdfReport(state, filtered),
+                          : () => _exportPdfReport(ref, filtered),
                       child: Text(_exporting ? 'Working…' : 'Export'),
                     ),
                   ],

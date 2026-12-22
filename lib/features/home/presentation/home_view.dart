@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:coinpath/app/state/app_controller.dart';
+import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/widgets/app_logo.dart';
@@ -27,12 +27,15 @@ class HomeView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final transactions = ref.watch(transactionsProvider);
+    final budgets = ref.watch(budgetsProvider);
+    final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final recentTransactions = state.transactions.take(5).toList();
-    final activeBudgets = state.budgets.take(2).toList();
+    final recentTransactions = transactions.take(5).toList();
+    final activeBudgets = budgets.take(2).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -68,14 +71,14 @@ class HomeView extends ConsumerWidget {
         actions: [
           // Privacy mode: masks every monetary figure
           IconButton(
-            tooltip: state.isPrivacyMode
+            tooltip: money.hidden
                 ? 'Disable Privacy Mode'
                 : 'Enable Privacy Mode',
             icon: Icon(
-              state.isPrivacyMode ? Icons.visibility_off : Icons.visibility,
-              color: state.isPrivacyMode ? context.warningColor : null,
+              money.hidden ? Icons.visibility_off : Icons.visibility,
+              color: money.hidden ? context.warningColor : null,
             ),
-            onPressed: () => state.togglePrivacyMode(),
+            onPressed: () => commands.togglePrivacyMode(),
           ),
           const SizedBox(width: 8),
         ],
@@ -91,7 +94,7 @@ class HomeView extends ConsumerWidget {
             const SizedBox(height: 8),
 
             // 2. Quick Actions Bar
-            _buildQuickActions(context, state),
+            _buildQuickActions(context, ref),
             const SizedBox(height: 24),
 
             // 3. Budgets At a Glance
@@ -117,12 +120,12 @@ class HomeView extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              ...activeBudgets.map((b) => _buildBudgetCard(context, state, b)),
+              ...activeBudgets.map((b) => _buildBudgetCard(context, ref, b)),
               const SizedBox(height: 20),
             ],
 
             // 4. Net Worth Summary Strip
-            _buildNetWorthStrip(context, state),
+            _buildNetWorthStrip(context, ref),
             const SizedBox(height: 24),
 
             // 5. Recent Transactions
@@ -172,7 +175,9 @@ class HomeView extends ConsumerWidget {
     );
   }
 
-  Widget _buildQuickActions(BuildContext context, AppController state) {
+  Widget _buildQuickActions(BuildContext context, WidgetRef ref) {
+    final commands = ref.commands;
+    final templates = ref.watch(templatesProvider);
     return Row(
       children: [
         Expanded(
@@ -218,7 +223,7 @@ class HomeView extends ConsumerWidget {
             label: 'Template',
             color: context.warningColor,
             onTap: () {
-              if (state.templates.isEmpty) {
+              if (templates.isEmpty) {
                 // Nothing to pick: go straight to where one can be created.
                 context.pushPage(const TemplatesView());
                 return;
@@ -231,15 +236,16 @@ class HomeView extends ConsumerWidget {
                   borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 ),
                 builder: (_) => TemplateSelectorSheet(
-                  templates: state.templates,
+                  templates: templates,
                   onSelected: (tmpl) async {
                     final messenger = ScaffoldMessenger.of(context);
-                    final result = await state.logTemplate(tmpl.id);
+                    final result = await commands.logTemplate(tmpl.id);
                     if (result.ok) {
                       showUndoSnackBar(
                         messenger,
                         'Logged "${tmpl.name}"',
-                        () => state.deleteTransaction(result.transaction!.id),
+                        () =>
+                            commands.deleteTransaction(result.transaction!.id),
                       );
                     } else {
                       showNotice(
@@ -264,13 +270,11 @@ class HomeView extends ConsumerWidget {
     );
   }
 
-  Widget _buildBudgetCard(
-    BuildContext context,
-    AppController state,
-    Budget budget,
-  ) {
+  Widget _buildBudgetCard(BuildContext context, WidgetRef ref, Budget budget) {
+    final transactions = ref.watch(transactionsProvider);
+    final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
-    final status = state.budgetStatus(budget);
+    final status = BudgetCalculator.status(budget, transactions);
     final spent = status.spent;
     final effectiveLimit = status.limit;
     final progress = status.progress;
@@ -323,7 +327,7 @@ class HomeView extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Rollover: ${status.carriedOver > 0 ? '+' : ''}${state.formatAmount(status.carriedOver)}',
+                          'Rollover: ${status.carriedOver > 0 ? '+' : ''}${money.format(status.carriedOver)}',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -354,14 +358,14 @@ class HomeView extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Spent: ${state.formatAmount(spent)}',
+                'Spent: ${money.format(spent)}',
                 style: TextStyle(
                   fontSize: 12,
                   color: theme.textTheme.bodySmall?.color,
                 ),
               ),
               Text(
-                'Limit: ${state.formatAmount(effectiveLimit)}',
+                'Limit: ${money.format(effectiveLimit)}',
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -374,7 +378,8 @@ class HomeView extends ConsumerWidget {
     );
   }
 
-  Widget _buildNetWorthStrip(BuildContext context, AppController state) {
+  Widget _buildNetWorthStrip(BuildContext context, WidgetRef ref) {
+    final netWorth = ref.watch(netWorthProvider);
     final theme = Theme.of(context);
 
     return AppCard(
@@ -434,7 +439,7 @@ class HomeView extends ConsumerWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
                 child: CurrencyText(
-                  amount: state.netWorth,
+                  amount: netWorth,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

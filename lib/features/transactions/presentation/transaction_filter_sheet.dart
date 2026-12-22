@@ -42,12 +42,12 @@ class _TransactionFilterSheetState
   // Optional: an empty box means "no limit" (shown as a grey 0.00).
   late final MoneyEditingController _min = MoneyEditingController(
     amount: widget.initial.minAmount,
-    decimals: ref.readApp().currencyDecimals,
+    decimals: ref.read(moneyProvider).decimals,
     optional: true,
   );
   late final MoneyEditingController _max = MoneyEditingController(
     amount: widget.initial.maxAmount,
-    decimals: ref.readApp().currencyDecimals,
+    decimals: ref.read(moneyProvider).decimals,
     optional: true,
   );
   String? _amountError;
@@ -192,20 +192,23 @@ class _TransactionFilterSheetState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final state = ref.watchApp();
-    final categoryNames = {for (final c in state.categories) c.id: c.name};
-    final accountNames = {for (final a in state.accounts) a.id: a.name};
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final transactions = ref.watch(transactionsProvider);
+    final labels = ref.watch(labelStatsProvider);
+    final categoryNames = {for (final c in categories) c.id: c.name};
+    final accountNames = {for (final a in accounts) a.id: a.name};
     final count = _draft.count(
-      state.transactions,
+      transactions,
       categoryNames: categoryNames,
       accountNames: accountNames,
     );
 
-    final expenseCats = state.categories.where((c) => !c.isIncome).toList();
-    final incomeCats = state.categories.where((c) => c.isIncome).toList();
-    final tags = state.allTags;
-    final people = state.allPeople;
-    final places = state.allPlaces;
+    final expenseCats = categories.where((c) => !c.isIncome).toList();
+    final incomeCats = categories.where((c) => c.isIncome).toList();
+    final tags = labels.tags.keys.toList();
+    final people = labels.people.keys.toList();
+    final places = labels.places.keys.toList();
 
     final media = MediaQuery.of(context);
     final keyboardOpen = media.viewInsets.bottom > 0;
@@ -430,11 +433,11 @@ class _TransactionFilterSheetState
                     ),
                     hint: 'Leave a box empty for no limit.',
                   ),
-                  if (state.accounts.length > 1)
+                  if (accounts.length > 1)
                     _section(
                       'Accounts',
                       _wrap([
-                        for (final a in state.accounts)
+                        for (final a in accounts)
                           _pill(
                             a.name,
                             _draft.accountIds.contains(a.id),

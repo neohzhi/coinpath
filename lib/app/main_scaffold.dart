@@ -50,7 +50,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final warnings = ref.readApp().startupWarnings;
+      final warnings = ref.read(appControllerProvider).startupWarnings;
       if (warnings.isEmpty) return;
       showNotice(
         ScaffoldMessenger.of(context),

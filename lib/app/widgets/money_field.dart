@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/utils/money_entry.dart';
 
@@ -139,9 +138,7 @@ class MoneyField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final symbol = ref.watch(
-      appControllerProvider.select((AppData d) => d.currencySymbol),
-    );
+    final symbol = ref.watch(moneyProvider.select((m) => m.symbol));
     final theme = Theme.of(context);
     final zero = MoneyEntry.format(0, decimals: controller.decimals);
 

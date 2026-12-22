@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:coinpath/features/templates/domain/transaction_template.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/app_bootstrap.dart';
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_data.dart';
@@ -55,10 +58,21 @@ class _FailingSettingsRepo extends InMemoryLedgerRepository {
       throw StateError('disk full');
 }
 
+class _FailingDocsRepo extends InMemoryLedgerRepository {
+  bool fail = false;
+
+  @override
+  Future<void> upsertDocs(
+    DocKind kind,
+    Map<String, Map<String, dynamic>> docs,
+  ) => fail ? throw StateError('disk full') : super.upsertDocs(kind, docs);
+}
+
 class Harness {
   Harness(this.container, this.repo);
   final ProviderContainer container;
   final LedgerRepository repo;
+  T read<T>(ProviderListenable<T> p) => container.read(p);
   AppController get ctl => container.read(appControllerProvider.notifier);
   AppData get data => container.read(appControllerProvider);
 }
@@ -183,9 +197,9 @@ void main() {
           date: DateTime(2026, 11, 1),
         ),
       );
-      expect(h.ctl.getAccountById('acc_cash')!.balance, -30.0);
-      expect(h.ctl.getAccountById('b')!.balance, 130.0);
-      expect(h.ctl.totalBalance, 100.0);
+      expect(h.data.accounts.byId('acc_cash')!.balance, -30.0);
+      expect(h.data.accounts.byId('b')!.balance, 130.0);
+      expect(h.read(totalBalanceProvider), 100.0);
     });
 
     test(
@@ -195,7 +209,6 @@ void main() {
         await h.ctl.addTransaction(tx('a', 50));
         expect(h.data.transactions, isEmpty);
         expect(h.data.accounts.single.balance, 0.0);
-        expect(h.ctl.lastPersistError, isNotNull);
         expect(h.container.read(saveFailureProvider), 1);
       },
     );
@@ -215,6 +228,46 @@ void main() {
       await pumpEventQueue();
       expect(h.data.isPrivacyMode, isFalse);
       expect(h.container.read(saveFailureProvider), 1);
+    });
+
+    test('logging a template reports a failed save', () async {
+      final h = await boot(_FailingRepo());
+      final account = h.data.accounts.single.id;
+      await h.ctl.addTemplate(
+        TransactionTemplate(
+          id: '',
+          name: 'Coffee',
+          title: 'Coffee',
+          amount: 5,
+          type: TransactionType.expense,
+          accountId: account,
+          categoryId: 'cat_food',
+        ),
+      );
+      final result = await h.ctl.logTemplate(h.data.templates.single.id);
+      expect(result.ok, isFalse);
+      expect(h.data.transactions, isEmpty);
+    });
+
+    test('a failed template reorder leaves the saved order', () async {
+      final repo = _FailingDocsRepo();
+      final h = await boot(repo);
+      for (final name in ['A', 'B']) {
+        await h.ctl.addTemplate(
+          TransactionTemplate(
+            id: '',
+            name: name,
+            title: name,
+            amount: 1,
+            type: TransactionType.expense,
+            accountId: h.data.accounts.single.id,
+            categoryId: 'cat_food',
+          ),
+        );
+      }
+      repo.fail = true;
+      await h.ctl.reorderTemplates(0, 1);
+      expect(h.data.templates.map((t) => t.name), ['A', 'B']);
     });
   });
 
@@ -270,7 +323,7 @@ void main() {
 
       expect(await h.ctl.restoreBackup(backup), isNull);
       expect(h.data.transactions.map((t) => t.id), ['keep']);
-      expect(h.ctl.canUndoRestore, isTrue);
+      expect(h.data.hasUndoSnapshot, isTrue);
 
       expect(await h.ctl.undoLastRestore(), isTrue);
       expect(h.data.transactions.length, 2);
@@ -308,15 +361,18 @@ void main() {
       'formatAmount: grouping, sign, symbol, privacy, zero-decimal currencies',
       () async {
         final h = await boot();
-        expect(h.ctl.formatAmount(1234567.891), '\$1,234,567.89');
-        expect(h.ctl.formatAmount(-5), '-\$5.00');
-        expect(h.ctl.formatAmount(0.004), '\$0.00');
-        expect(h.ctl.formatAmount(1234.5, showSymbol: false), '1,234.50');
+        expect(h.read(moneyProvider).format(1234567.891), '\$1,234,567.89');
+        expect(h.read(moneyProvider).format(-5), '-\$5.00');
+        expect(h.read(moneyProvider).format(0.004), '\$0.00');
+        expect(
+          h.read(moneyProvider).format(1234.5, showSymbol: false),
+          '1,234.50',
+        );
         h.ctl.setCurrency('JPY', '¥');
-        expect(h.ctl.formatAmount(1234567), '¥1,234,567');
+        expect(h.read(moneyProvider).format(1234567), '¥1,234,567');
         h.ctl.togglePrivacyMode();
-        expect(h.ctl.formatAmount(5), '••••••');
-        expect(h.ctl.formatAmount(5, hideInPrivacy: false), '¥5');
+        expect(h.read(moneyProvider).format(5), '••••••');
+        expect(h.read(moneyProvider).format(5, hideInPrivacy: false), '¥5');
       },
     );
 
@@ -324,11 +380,11 @@ void main() {
       'currencyDecimals follows the currency (money fields use it)',
       () async {
         final h = await boot();
-        expect(h.ctl.currencyDecimals, 2);
+        expect(h.read(moneyProvider).decimals, 2);
         h.ctl.setCurrency('JPY', '¥');
-        expect(h.ctl.currencyDecimals, 0);
+        expect(h.read(moneyProvider).decimals, 0);
         h.ctl.setCurrency('MYR', 'RM');
-        expect(h.ctl.currencyDecimals, 2);
+        expect(h.read(moneyProvider).decimals, 2);
       },
     );
 
@@ -365,10 +421,16 @@ void main() {
           date: now,
         ),
       ]);
-      expect(h.ctl.totalIncomeThisMonth, 100.0);
-      expect(h.ctl.totalExpenseThisMonth, 30.0);
-      expect(h.ctl.netWorth, 70.0);
-      final last = h.ctl.monthlyTotals().last;
+      expect(
+        h.data.transactions.monthTotal(TransactionType.income, DateTime.now()),
+        100.0,
+      );
+      expect(
+        h.data.transactions.monthTotal(TransactionType.expense, DateTime.now()),
+        30.0,
+      );
+      expect(h.read(netWorthProvider), 70.0);
+      final last = h.data.transactions.monthlyTotals(now: DateTime.now()).last;
       expect(last.income, 100.0);
       expect(last.expense, 30.0);
     });
@@ -405,7 +467,7 @@ void main() {
         ),
       ]);
       expect(
-        h.ctl.frequentPayeeSuggestions.map((s) => s.toLowerCase()),
+        h.read(frequentPayeesProvider).map((s) => s.toLowerCase()),
         equals(['coffee', 'tea']),
       );
     });

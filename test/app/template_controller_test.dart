@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/app_bootstrap.dart';
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_data.dart';
@@ -227,12 +228,12 @@ void main() {
       expect(r.ok, isTrue);
       expect(r.transaction!.amount, 5.0);
       expect(r.transaction!.categoryId, 'cat_food');
-      expect(h.ctl.getAccountById('acc_cash')!.balance, -5.0);
+      expect(h.data.accounts.byId('acc_cash')!.balance, -5.0);
       expect(h.data.templates.length, 1);
 
       // The id it returns is what "Undo" deletes.
       await h.ctl.deleteTransaction(r.transaction!.id);
-      expect(h.ctl.getAccountById('acc_cash')!.balance, 0.0);
+      expect(h.data.accounts.byId('acc_cash')!.balance, 0.0);
     });
 
     test(
@@ -251,9 +252,11 @@ void main() {
           ),
         );
         expect(
-          h.ctl
-              .issuesFor(h.data.templates.single)
-              .containsKey(TemplateField.account),
+          templateIssues(
+            h.data.templates.single,
+            accounts: h.data.accounts,
+            categories: h.data.categories,
+          ).containsKey(TemplateField.account),
           isTrue,
         );
         final r = await h.ctl.logTemplate('broken');
@@ -282,7 +285,7 @@ void main() {
         isNull,
       );
       await h.ctl.logTemplate(h.data.templates.single.id);
-      expect(h.ctl.getAccountById('acc_cash')!.balance, 100.0);
+      expect(h.data.accounts.byId('acc_cash')!.balance, 100.0);
     });
   });
 

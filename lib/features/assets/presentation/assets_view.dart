@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/features/loans/domain/loan.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/core/utils/date_text.dart';
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/assets/domain/asset_item.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -20,13 +21,15 @@ class AssetsView extends ConsumerWidget {
 
   void _showAddEditAssetDialog(
     BuildContext context,
-    AppController state, [
+    WidgetRef ref, [
     AssetItem? assetToEdit,
   ]) {
+    final commands = ref.commands;
+    final money = ref.read(moneyProvider);
     final nameController = TextEditingController(text: assetToEdit?.name ?? '');
     final valueController = MoneyEditingController(
       amount: assetToEdit?.value,
-      decimals: state.currencyDecimals,
+      decimals: money.decimals,
     );
     AssetType selectedType = assetToEdit?.type ?? AssetType.stocks;
 
@@ -99,9 +102,9 @@ class AssetsView extends ConsumerWidget {
             );
 
             if (assetToEdit != null) {
-              await state.updateAsset(asset);
+              await commands.updateAsset(asset);
             } else {
-              await state.addAsset(asset);
+              await commands.addAsset(asset);
             }
             Navigator.pop(ctx);
           },
@@ -113,7 +116,11 @@ class AssetsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final loans = ref.watch(loansProvider);
+    final assets = ref.watch(assetsProvider);
+    final totalBalance = ref.watch(totalBalanceProvider);
+    final netWorth = ref.watch(netWorthProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -124,7 +131,7 @@ class AssetsView extends ConsumerWidget {
           IconButton(
             tooltip: 'Add Asset',
             icon: const Icon(Icons.add),
-            onPressed: () => _showAddEditAssetDialog(context, state),
+            onPressed: () => _showAddEditAssetDialog(context, ref),
           ),
         ],
       ),
@@ -161,7 +168,7 @@ class AssetsView extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 CurrencyText(
-                  amount: state.netWorth,
+                  amount: netWorth,
                   style: const TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w800,
@@ -182,7 +189,7 @@ class AssetsView extends ConsumerWidget {
                           ),
                         ),
                         CurrencyText(
-                          amount: state.totalBalance,
+                          amount: totalBalance,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
@@ -201,7 +208,7 @@ class AssetsView extends ConsumerWidget {
                           ),
                         ),
                         CurrencyText(
-                          amount: state.totalAssetsValue,
+                          amount: assets.totalValue,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
@@ -221,7 +228,7 @@ class AssetsView extends ConsumerWidget {
                           ),
                         ),
                         CurrencyText(
-                          amount: state.totalPayableLoans,
+                          amount: loans.outstanding(LoanType.borrowed),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
@@ -237,14 +244,14 @@ class AssetsView extends ConsumerWidget {
           ),
 
           Expanded(
-            child: state.assets.isEmpty
+            child: assets.isEmpty
                 ? EmptyState(
                     icon: Icons.account_balance_outlined,
                     title: 'No Assets Logged',
                     subtitle: 'Track your investments, real estate, gold, and crypto portfolios alongside daily spending.',
                     buttonText: 'Add First Asset',
                     onButtonPressed: () =>
-                        _showAddEditAssetDialog(context, state),
+                        _showAddEditAssetDialog(context, ref),
                   )
                 : ListView.separated(
                     padding: context.scrollPadding(
@@ -252,10 +259,10 @@ class AssetsView extends ConsumerWidget {
                       bottom: 0,
                       fab: true,
                     ),
-                    itemCount: state.assets.length,
+                    itemCount: assets.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
-                      final asset = state.assets[index];
+                      final asset = assets[index];
                       final col = Color(asset.colorValue);
 
                       return AppCard(
@@ -313,7 +320,7 @@ class AssetsView extends ConsumerWidget {
                                       ),
                                       onPressed: () => _showAddEditAssetDialog(
                                         context,
-                                        state,
+                                        ref,
                                         asset,
                                       ),
                                     ),
@@ -334,11 +341,11 @@ class AssetsView extends ConsumerWidget {
                                               '"${asset.name}" will be removed from your net worth.',
                                         );
                                         if (!ok) return;
-                                        await state.deleteAsset(asset.id);
+                                        await commands.deleteAsset(asset.id);
                                         showUndoSnackBar(
                                           messenger,
                                           'Asset deleted',
-                                          () => state.addAsset(asset),
+                                          () => commands.addAsset(asset),
                                         );
                                       },
                                     ),
@@ -358,7 +365,7 @@ class AssetsView extends ConsumerWidget {
         heroTag: null,
         tooltip: 'Add Asset',
         child: const Icon(Icons.add),
-        onPressed: () => _showAddEditAssetDialog(context, state),
+        onPressed: () => _showAddEditAssetDialog(context, ref),
       ),
     );
   }

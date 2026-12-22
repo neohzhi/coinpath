@@ -32,11 +32,11 @@ class _TagsViewState extends ConsumerState<TagsView>
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watchApp();
+    final labels = ref.watch(labelStatsProvider);
 
-    final tags = state.allTags;
-    final people = state.allPeople;
-    final places = state.allPlaces;
+    final tags = labels.tags.keys.toList();
+    final people = labels.people.keys.toList();
+    final places = labels.places.keys.toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -58,7 +58,7 @@ class _TagsViewState extends ConsumerState<TagsView>
             icon: Icons.label_outline,
             prefix: '#',
             color: Theme.of(context).colorScheme.primary,
-            counts: state.tagCounts,
+            counts: labels.tags,
             onTap: (item) => _open(TransactionsView(initialTag: item)),
           ),
           _buildItemGrid(
@@ -66,7 +66,7 @@ class _TagsViewState extends ConsumerState<TagsView>
             icon: Icons.person_outline,
             prefix: '@',
             color: AppColors.secondary,
-            counts: state.personCounts,
+            counts: labels.people,
             onTap: (item) => _open(TransactionsView(initialPerson: item)),
           ),
           _buildItemGrid(
@@ -74,7 +74,7 @@ class _TagsViewState extends ConsumerState<TagsView>
             icon: Icons.place_outlined,
             prefix: '📍 ',
             color: context.warningColor,
-            counts: state.placeCounts,
+            counts: labels.places,
             onTap: (item) => _open(TransactionsView(initialPlace: item)),
           ),
         ],

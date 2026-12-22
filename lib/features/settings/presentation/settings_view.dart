@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 
 import 'dart:convert';
 
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/data/transaction_csv.dart';
 import 'package:coinpath/core/services/file_share_service.dart';
@@ -33,7 +32,9 @@ class SettingsView extends ConsumerWidget {
     {'code': 'BRL', 'symbol': 'R\$', 'name': 'Brazilian Real'},
   ];
 
-  void _showCurrencyPicker(BuildContext context, AppController state) {
+  void _showCurrencyPicker(BuildContext context, WidgetRef ref) {
+    final commands = ref.commands;
+    final money = ref.read(moneyProvider);
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -45,7 +46,7 @@ class SettingsView extends ConsumerWidget {
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           final c = _currencies[index];
-          final isSelected = state.currency == c['code'];
+          final isSelected = money.code == c['code'];
           return ListTile(
             title: Text('${c['name']} (${c['code']})'),
             trailing: Text(
@@ -54,7 +55,7 @@ class SettingsView extends ConsumerWidget {
             ),
             selected: isSelected,
             onTap: () {
-              state.setCurrency(c['code']!, c['symbol']!);
+              commands.setCurrency(c['code']!, c['symbol']!);
               Navigator.pop(ctx);
             },
           );
@@ -63,22 +64,26 @@ class SettingsView extends ConsumerWidget {
     );
   }
 
-  void _exportFullBackup(BuildContext context, AppController state) {
+  void _exportFullBackup(BuildContext context, WidgetRef ref) {
+    final commands = ref.commands;
     final date = DateTime.now().toIso8601String().substring(0, 10);
     FileShareService.exportTextFile(
       context,
       title: 'Back up your data',
       fileName: 'Coinpath_Backup_$date.json',
-      content: state.exportBackup(),
+      content: commands.exportBackup(),
       mimeType: 'application/json',
     );
   }
 
-  void _exportLedgerCsv(BuildContext context, AppController state) {
+  void _exportLedgerCsv(BuildContext context, WidgetRef ref) {
+    final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
+    final transactions = ref.read(transactionsProvider);
     final csv = TransactionCsv.exportTransactionsToCsv(
-      transactions: state.transactions,
-      accounts: state.accounts,
-      categories: state.categories,
+      transactions: transactions,
+      accounts: accounts,
+      categories: categories,
     );
     FileShareService.exportTextFile(
       context,
@@ -118,10 +123,7 @@ class SettingsView extends ConsumerWidget {
   /// Largest file we will read into memory (a backup of ~100k transactions is ~25 MB).
   static const _maxImportBytes = 30 * 1024 * 1024;
 
-  Future<void> _importBackupFile(
-    BuildContext context,
-    AppController state,
-  ) async {
+  Future<void> _importBackupFile(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final pickedFiles = await FilePicker.pickFiles(
@@ -146,10 +148,10 @@ class SettingsView extends ConsumerWidget {
       switch (file.extension?.toLowerCase()) {
         case 'json':
           if (!context.mounted) return;
-          await _restoreBackup(context, messenger, state, content);
+          await _restoreBackup(context, messenger, ref, content);
         case 'csv':
           if (!context.mounted) return;
-          await _importCsv(context, messenger, state, content);
+          await _importCsv(context, messenger, ref, content);
         default:
           showNotice(
             messenger,
@@ -166,10 +168,11 @@ class SettingsView extends ConsumerWidget {
   Future<void> _restoreBackup(
     BuildContext context,
     ScaffoldMessengerState messenger,
-    AppController state,
+    WidgetRef ref,
     String content,
   ) async {
-    final prep = await state.prepareRestore(content);
+    final commands = ref.commands;
+    final prep = await commands.prepareRestore(content);
     final preview = prep.preview;
     if (preview == null) {
       showNotice(
@@ -192,7 +195,7 @@ class SettingsView extends ConsumerWidget {
     final error = await runWithProgress(
       context,
       'Restoring your data…',
-      () => state.applyRestore(preview, warningsOut: warnings),
+      () => commands.applyRestore(preview, warningsOut: warnings),
     );
     if (!context.mounted) return;
     if (error != null) {
@@ -213,14 +216,18 @@ class SettingsView extends ConsumerWidget {
   Future<void> _importCsv(
     BuildContext context,
     ScaffoldMessengerState messenger,
-    AppController state,
+    WidgetRef ref,
     String content,
   ) async {
+    final commands = ref.commands;
+    final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
+    final transactions = ref.read(transactionsProvider);
     final result = TransactionCsv.importTransactionsFromCsv(
       csvString: content,
-      accounts: state.accounts,
-      categories: state.categories,
-      existing: state.transactions,
+      accounts: accounts,
+      categories: categories,
+      existing: transactions,
     );
 
     final notes = <String>[
@@ -265,7 +272,7 @@ class SettingsView extends ConsumerWidget {
     final outcome = await runWithProgress(
       context,
       'Importing…',
-      () => state.importTransactions(result.transactions),
+      () => commands.importTransactions(result.transactions),
     );
     if (!context.mounted) return;
     if (!outcome.saved) {
@@ -279,14 +286,17 @@ class SettingsView extends ConsumerWidget {
     showUndoSnackBar(
       messenger,
       'Imported $n transaction${n == 1 ? '' : 's'}.',
-      () => state.removeTransactions(outcome.ids),
+      () => commands.removeTransactions(outcome.ids),
     );
     if (notes.isNotEmpty) await _showDetails(context, 'Import notes', notes);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final money = ref.watch(moneyProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final canUndoRestore = ref.watch(canUndoRestoreProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -295,8 +305,8 @@ class SettingsView extends ConsumerWidget {
         children: [
           _sectionHeader(context, 'Appearance'),
           _AppearanceSelector(
-            selected: state.themeMode.material,
-            onChanged: (mode) => state.setThemeMode(mode.app),
+            selected: themeMode.material,
+            onChanged: (mode) => commands.setThemeMode(mode.app),
           ),
           const SizedBox(height: 24),
 
@@ -308,16 +318,16 @@ class SettingsView extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.currency_exchange),
                   title: const Text('Primary Currency'),
-                  subtitle: Text('${state.currency} (${state.currencySymbol})'),
+                  subtitle: Text('${money.code} (${money.symbol})'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                  onTap: () => _showCurrencyPicker(context, state),
+                  onTap: () => _showCurrencyPicker(context, ref),
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
                   secondary: const Icon(Icons.visibility_off_outlined),
                   title: const Text('Privacy Mode'),
-                  value: state.isPrivacyMode,
-                  onChanged: (_) => state.togglePrivacyMode(),
+                  value: money.hidden,
+                  onChanged: (_) => commands.togglePrivacyMode(),
                 ),
               ],
             ),
@@ -332,21 +342,21 @@ class SettingsView extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.cloud_upload_outlined),
                   title: const Text('Back Up My Data'),
-                  onTap: () => _exportFullBackup(context, state),
+                  onTap: () => _exportFullBackup(context, ref),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.cloud_download_outlined),
                   title: const Text('Restore From Backup'),
-                  onTap: () => _importBackupFile(context, state),
+                  onTap: () => _importBackupFile(context, ref),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.table_chart_outlined),
                   title: const Text('Export to Spreadsheet'),
-                  onTap: () => _exportLedgerCsv(context, state),
+                  onTap: () => _exportLedgerCsv(context, ref),
                 ),
-                if (state.canUndoRestore) ...[
+                if (canUndoRestore) ...[
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.undo),
@@ -360,7 +370,7 @@ class SettingsView extends ConsumerWidget {
                         confirmLabel: 'Undo',
                       );
                       if (!ok) return;
-                      final done = await state.undoLastRestore();
+                      final done = await commands.undoLastRestore();
                       showNotice(
                         messenger,
                         done ? 'Previous data restored.' : 'Nothing to undo.',
@@ -410,11 +420,11 @@ class SettingsView extends ConsumerWidget {
                   confirmLabel: 'Reset All',
                 );
                 if (confirm) {
-                  await state.resetAll();
+                  await commands.resetAll();
                   showUndoSnackBar(
                     messenger,
                     'All data has been reset.',
-                    () => state.undoLastRestore(),
+                    () => commands.undoLastRestore(),
                   );
                 }
               },

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/core/utils/date_text.dart';
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/subscriptions/domain/subscription.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -22,13 +22,17 @@ class SubscriptionsView extends ConsumerWidget {
 
   void _showAddEditSubscriptionDialog(
     BuildContext context,
-    AppController state, [
+    WidgetRef ref, [
     Subscription? subToEdit,
   ]) {
+    final commands = ref.commands;
+    final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
+    final money = ref.read(moneyProvider);
     final nameController = TextEditingController(text: subToEdit?.name ?? '');
     final amountController = MoneyEditingController(
       amount: subToEdit?.amount,
-      decimals: state.currencyDecimals,
+      decimals: money.decimals,
     );
     BillingCycle selectedCycle = subToEdit?.cycle ?? BillingCycle.monthly;
     int billingDay = subToEdit?.billingDay ?? 1;
@@ -120,26 +124,24 @@ class SubscriptionsView extends ConsumerWidget {
                   : null,
               categoryId:
                   subToEdit?.categoryId ??
-                  (state.categories.isEmpty
+                  (categories.isEmpty
                       ? 'cat_general'
-                      : state.categories
+                      : categories
                             .firstWhere(
                               (c) => !c.isIncome,
-                              orElse: () => state.categories.first,
+                              orElse: () => categories.first,
                             )
                             .id),
               accountId:
                   subToEdit?.accountId ??
-                  (state.accounts.isNotEmpty
-                      ? state.accounts.first.id
-                      : 'acc_default'),
+                  (accounts.isNotEmpty ? accounts.first.id : 'acc_default'),
               isActive: subToEdit?.isActive ?? true,
             );
 
             if (subToEdit != null) {
-              await state.updateSubscription(sub);
+              await commands.updateSubscription(sub);
             } else {
-              await state.addSubscription(sub);
+              await commands.addSubscription(sub);
             }
             if (ctx.mounted) Navigator.pop(ctx);
           },
@@ -153,7 +155,8 @@ class SubscriptionsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final subscriptions = ref.watch(subscriptionsProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -164,7 +167,7 @@ class SubscriptionsView extends ConsumerWidget {
           IconButton(
             tooltip: 'Add Subscription',
             icon: const Icon(Icons.add),
-            onPressed: () => _showAddEditSubscriptionDialog(context, state),
+            onPressed: () => _showAddEditSubscriptionDialog(context, ref),
           ),
         ],
       ),
@@ -201,7 +204,7 @@ class SubscriptionsView extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     CurrencyText(
-                      amount: state.monthlySubscriptionCost,
+                      amount: subscriptions.monthlyCost,
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -220,7 +223,7 @@ class SubscriptionsView extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${state.subscriptions.where((s) => s.isActive).length} Active',
+                    '${subscriptions.where((s) => s.isActive).length} Active',
                     style: TextStyle(
                       color: context.expenseColor,
                       fontWeight: FontWeight.bold,
@@ -233,14 +236,14 @@ class SubscriptionsView extends ConsumerWidget {
           ),
 
           Expanded(
-            child: state.subscriptions.isEmpty
+            child: subscriptions.isEmpty
                 ? EmptyState(
                     icon: Icons.subscriptions_outlined,
                     title: 'No Subscriptions',
                     subtitle: 'Track Netflix, Spotify, gym memberships, and renewal alerts in one place.',
                     buttonText: 'Add Subscription',
                     onButtonPressed: () =>
-                        _showAddEditSubscriptionDialog(context, state),
+                        _showAddEditSubscriptionDialog(context, ref),
                   )
                 : ListView.separated(
                     padding: context.scrollPadding(
@@ -248,15 +251,15 @@ class SubscriptionsView extends ConsumerWidget {
                       bottom: 0,
                       fab: true,
                     ),
-                    itemCount: state.subscriptions.length,
+                    itemCount: subscriptions.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
-                      final sub = state.subscriptions[index];
+                      final sub = subscriptions[index];
                       final daysLeft = sub.daysUntilRenewal;
 
                       return AppCard(
                         onTap: () =>
-                            _showAddEditSubscriptionDialog(context, state, sub),
+                            _showAddEditSubscriptionDialog(context, ref, sub),
                         padding: const EdgeInsets.all(16),
                         child: Row(
                           children: [
@@ -318,14 +321,14 @@ class SubscriptionsView extends ConsumerWidget {
                                       child: Switch(
                                         value: sub.isActive,
                                         onChanged: (_) =>
-                                            state.toggleSubscription(sub.id),
+                                            commands.toggleSubscription(sub.id),
                                       ),
                                     ),
                                     CompactIconButton(
                                       tooltip: 'Log this payment as an expense',
                                       icon: Icons.check_circle_outline,
                                       onPressed: () {
-                                        state.logSubscriptionPayment(sub);
+                                        commands.logSubscriptionPayment(sub);
                                         showNotice(
                                           ScaffoldMessenger.of(context),
                                           'Logged ${sub.name} as an expense',
@@ -347,11 +350,13 @@ class SubscriptionsView extends ConsumerWidget {
                                               '"${sub.name}" will stop being tracked.',
                                         );
                                         if (!ok) return;
-                                        await state.deleteSubscription(sub.id);
+                                        await commands.deleteSubscription(
+                                          sub.id,
+                                        );
                                         showUndoSnackBar(
                                           messenger,
                                           'Subscription deleted',
-                                          () => state.addSubscription(sub),
+                                          () => commands.addSubscription(sub),
                                         );
                                       },
                                     ),
@@ -371,7 +376,7 @@ class SubscriptionsView extends ConsumerWidget {
         heroTag: null,
         tooltip: 'Add Subscription',
         child: const Icon(Icons.add),
-        onPressed: () => _showAddEditSubscriptionDialog(context, state),
+        onPressed: () => _showAddEditSubscriptionDialog(context, ref),
       ),
     );
   }

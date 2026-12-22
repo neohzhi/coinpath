@@ -5,7 +5,8 @@ import 'package:flutter/semantics.dart'; // CustomSemanticsAction
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:coinpath/app/state/app_controller.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -64,17 +65,13 @@ class _BalanceCarouselState extends ConsumerState<BalanceCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watchApp();
-    final accounts = state.accounts;
+    final accounts = ref.watch(accountsProvider);
 
     if (accounts.length <= 1) {
       _page = 0;
       // Same fixed height as the carousel cards: the card lays out with a Spacer,
       // which needs a bounded height (Home scrolls, so it would otherwise be unbounded).
-      return SizedBox(
-        height: _cardHeight(context),
-        child: _TotalCard(state: state),
-      );
+      return SizedBox(height: _cardHeight(context), child: const _TotalCard());
     }
 
     final count = accounts.length + 1;
@@ -107,10 +104,9 @@ class _BalanceCarouselState extends ConsumerState<BalanceCarousel> {
                 setState(() => _page = i);
               },
               itemBuilder: (context, i) => i == 0
-                  ? _TotalCard(state: state)
+                  ? const _TotalCard()
                   : _AccountCard(
                       account: accounts[i - 1],
-                      state: state,
                       onOpen: () => context.pushPage(
                         TransactionsView(initialAccountId: accounts[i - 1].id),
                       ),
@@ -356,16 +352,19 @@ class _FlowBox extends StatelessWidget {
   }
 }
 
-class _TotalCard extends StatelessWidget {
-  const _TotalCard({required this.state});
-  final AppController state;
+class _TotalCard extends ConsumerWidget {
+  const _TotalCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final accounts = ref.watch(accountsProvider);
+    final transactions = ref.watch(transactionsProvider);
+    final totalBalance = ref.watch(totalBalanceProvider);
+    final now = DateTime.now();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final n = state.accounts.length;
-    final excluded = state.accounts.where((a) => a.isExcludedFromTotal).length;
+    final n = accounts.length;
+    final excluded = accounts.where((a) => a.isExcludedFromTotal).length;
     final chip =
         '$n ${n == 1 ? 'account' : 'accounts'}${excluded > 0 ? ' · $excluded excluded' : ''}';
 
@@ -423,7 +422,7 @@ class _TotalCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: CurrencyText(
-              amount: state.totalBalance,
+              amount: totalBalance,
               style: TextStyle(
                 fontSize: 36,
                 fontWeight: FontWeight.w800,
@@ -438,7 +437,7 @@ class _TotalCard extends StatelessWidget {
               Expanded(
                 child: _FlowBox(
                   label: 'Income',
-                  amount: state.totalIncomeThisMonth,
+                  amount: transactions.monthTotal(TransactionType.income, now),
                   color: context.incomeColor,
                   icon: Icons.arrow_downward,
                 ),
@@ -447,7 +446,7 @@ class _TotalCard extends StatelessWidget {
               Expanded(
                 child: _FlowBox(
                   label: 'Expense',
-                  amount: state.totalExpenseThisMonth,
+                  amount: transactions.monthTotal(TransactionType.expense, now),
                   color: context.expenseColor,
                   icon: Icons.arrow_upward,
                 ),
@@ -460,26 +459,22 @@ class _TotalCard extends StatelessWidget {
   }
 }
 
-class _AccountCard extends StatelessWidget {
-  const _AccountCard({
-    required this.account,
-    required this.state,
-    required this.onOpen,
-  });
+class _AccountCard extends ConsumerWidget {
+  const _AccountCard({required this.account, required this.onOpen});
 
   final Account account;
-  final AppController state;
   final VoidCallback onOpen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final transactions = ref.watch(transactionsProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final tint = Color(account.colorValue);
     final base = isDark ? const Color(0xFF1E222B) : Colors.white;
     final summary = summarizeAccountMonth(
       account.id,
-      state.transactions,
+      transactions,
       DateTime.now(),
     );
     final negative = account.balance < 0;

@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/app/state/app_bootstrap.dart';
 import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/app/state/app_providers.dart';
-import 'package:coinpath/app/state/monthly_totals.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/restore_preview.dart';
 import 'package:coinpath/app/state/saved_order.dart';
 import 'package:coinpath/core/utils/money.dart';
@@ -18,7 +18,6 @@ import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/assets/domain/asset_item.dart';
 import 'package:coinpath/features/bill_split/domain/bill_split.dart';
 import 'package:coinpath/features/budgets/domain/budget.dart';
-import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/features/goals/domain/goal.dart';
 import 'package:coinpath/features/loans/domain/loan.dart';
@@ -28,40 +27,16 @@ import 'package:coinpath/features/templates/domain/template_rules.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
 
-/// App state + commands. `state` is an immutable [AppData]; every command
-/// builds a new one (so Riverpod notifies and `select` works), then persists
-/// the *targeted* change through the [LedgerRepository].
-///
-/// The read helpers (`accounts`, `totalBalance`, `formatAmount`, ...) simply
-/// read `state`, which keeps the public API identical to the old provider.
+/// Commands only. `state` is an immutable [AppData]; every command builds a new
+/// one (so Riverpod notifies and `select` works), then persists the *targeted*
+/// change through the [LedgerRepository]. Reads live in `app_providers.dart`
+/// and `ledger_math.dart`.
 class AppController extends Notifier<AppData> {
   late final LedgerRepository _repo = ref.read(ledgerRepositoryProvider);
   late final String Function() _newId = ref.read(idGeneratorProvider);
 
-  Object? lastPersistError;
-
   @override
   AppData build() => ref.read(initialAppDataProvider);
-
-  // ------------------------------------------------------------ read access
-
-  List<Account> get accounts => state.accounts;
-  List<Category> get categories => state.categories;
-  List<TransactionItem> get transactions => state.transactions;
-  List<Budget> get budgets => state.budgets;
-  List<SavingsGoal> get goals => state.goals;
-  List<Subscription> get subscriptions => state.subscriptions;
-  List<LoanItem> get loans => state.loans;
-  List<BillSplit> get billSplits => state.billSplits;
-  List<AssetItem> get assets => state.assets;
-  List<TransactionTemplate> get templates => state.templates;
-
-  String get currency => state.currency;
-  String get currencySymbol => state.currencySymbol;
-  bool get isPrivacyMode => state.isPrivacyMode;
-  AppThemeMode get themeMode => state.themeMode;
-  bool get canUndoRestore => state.hasUndoSnapshot;
-  List<String> get startupWarnings => state.startupWarnings;
 
   // ------------------------------------------------------------ persistence
 
@@ -75,10 +50,6 @@ class AppController extends Notifier<AppData> {
 
   /// A failed write that the user has not been told about yet.
   bool _unreported = false;
-
-  /// Counts failed writes. A caller that must KNOW its write landed compares
-  /// this before and after.
-  int _persistFailures = 0;
 
   /// The single serial queue every write goes through. [job] must not throw.
   Future<void> _enqueue(Future<void> Function() job) {
@@ -124,18 +95,21 @@ class AppController extends Notifier<AppData> {
     return done.future;
   }
 
-  /// Queues a write. If it fails, memory is re-synced from the database so the
-  /// UI never shows unsaved data.
-  Future<void> _persist(Future<void> Function() op) => _enqueue(() async {
-    try {
-      await op();
-    } catch (e) {
-      lastPersistError = e;
-      _persistFailures++;
-      _stale = _unreported = true;
-      developer.log('Coinpath: write failed: $e', name: 'coinpath');
-    }
-  });
+  /// Queues a write and completes with whether it reached the database. If it
+  /// failed, memory is re-synced so the UI never shows unsaved data.
+  Future<bool> _persist(Future<void> Function() op) async {
+    var saved = true;
+    await _enqueue(() async {
+      try {
+        await op();
+      } catch (e) {
+        saved = false;
+        _stale = _unreported = true;
+        developer.log('Coinpath: write failed: $e', name: 'coinpath');
+      }
+    });
+    return saved;
+  }
 
   Future<void> _setting(String key, String value) =>
       _persist(() => _repo.setSetting(key, value));
@@ -166,182 +140,6 @@ class AppController extends Notifier<AppData> {
     _setting(SettingKeys.themeMode, mode.name);
   }
 
-  // ----------------------------------------------------------- calculations
-
-  double get totalBalance => Money.round2(
-    state.accounts
-        .where((a) => !a.isExcludedFromTotal)
-        .fold(0.0, (s, a) => s + a.balance),
-  );
-
-  double _monthSum(TransactionType type) {
-    final now = DateTime.now();
-    return Money.round2(
-      state.transactions
-          .where(
-            (t) =>
-                t.type == type &&
-                t.date.year == now.year &&
-                t.date.month == now.month,
-          )
-          .fold(0.0, (s, t) => s + t.amount),
-    );
-  }
-
-  double get totalIncomeThisMonth => _monthSum(TransactionType.income);
-  double get totalExpenseThisMonth => _monthSum(TransactionType.expense);
-
-  double get totalAssetsValue =>
-      Money.round2(state.assets.fold(0.0, (s, a) => s + a.value));
-
-  double get totalReceivableLoans => Money.round2(
-    state.loans
-        .where((l) => l.type == LoanType.lent && !l.isSettled)
-        .fold(0.0, (s, l) => s + l.remainingAmount),
-  );
-
-  double get totalPayableLoans => Money.round2(
-    state.loans
-        .where((l) => l.type == LoanType.borrowed && !l.isSettled)
-        .fold(0.0, (s, l) => s + l.remainingAmount),
-  );
-
-  double get netWorth => Money.round2(
-    totalBalance + totalAssetsValue + totalReceivableLoans - totalPayableLoans,
-  );
-
-  double get monthlySubscriptionCost =>
-      Money.round2(state.subscriptions.fold(0.0, (s, x) => s + x.monthlyCost));
-
-  BudgetStatus budgetStatus(Budget budget) =>
-      BudgetCalculator.status(budget, state.transactions);
-
-  /// Income and expense totals for the last [months] calendar months, oldest first.
-  List<MonthlyTotals> monthlyTotals({int months = 6, DateTime? now}) {
-    final today = now ?? DateTime.now();
-    final result = <MonthlyTotals>[];
-    for (var i = months - 1; i >= 0; i--) {
-      result.add(MonthlyTotals(DateTime(today.year, today.month - i, 1), 0, 0));
-    }
-    final index = {
-      for (var i = 0; i < result.length; i++)
-        result[i].month.year * 12 + result[i].month.month: i,
-    };
-    for (final t in state.transactions) {
-      final slot = index[t.date.year * 12 + t.date.month];
-      if (slot == null) continue;
-      if (t.type == TransactionType.income) {
-        result[slot] = result[slot].add(income: t.amount);
-      } else if (t.type == TransactionType.expense) {
-        result[slot] = result[slot].add(expense: t.amount);
-      }
-    }
-    return result;
-  }
-
-  List<String> get frequentPayeeSuggestions {
-    final counts = <String, int>{};
-    final display = <String, String>{};
-    for (final tx in state.transactions) {
-      final name = tx.title.trim();
-      if (name.isEmpty) continue;
-      final key = name.toLowerCase();
-      counts[key] = (counts[key] ?? 0) + 1;
-      display.putIfAbsent(key, () => name);
-    }
-    final sorted = counts.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    return sorted.take(8).map((e) => display[e.key]!).toList();
-  }
-
-  List<String> get allTags {
-    final set = <String>{};
-    for (final tx in state.transactions) {
-      set.addAll(tx.tags);
-    }
-    return set.toList()..sort();
-  }
-
-  List<String> get allPeople => _distinct((t) => t.person);
-  List<String> get allPlaces => _distinct((t) => t.place);
-
-  List<String> _distinct(String? Function(TransactionItem) pick) {
-    final set = <String>{};
-    for (final tx in state.transactions) {
-      final v = pick(tx)?.trim();
-      if (v != null && v.isNotEmpty) set.add(v);
-    }
-    return set.toList()..sort();
-  }
-
-  Map<String, int> get tagCounts {
-    final m = <String, int>{};
-    for (final t in state.transactions) {
-      for (final tag in t.tags) {
-        m[tag] = (m[tag] ?? 0) + 1;
-      }
-    }
-    return m;
-  }
-
-  Map<String, int> get personCounts => _countBy((t) => t.person?.trim());
-  Map<String, int> get placeCounts => _countBy((t) => t.place?.trim());
-
-  Map<String, int> _countBy(String? Function(TransactionItem) pick) {
-    final m = <String, int>{};
-    for (final t in state.transactions) {
-      final v = pick(t);
-      if (v != null && v.isNotEmpty) m[v] = (m[v] ?? 0) + 1;
-    }
-    return m;
-  }
-
-  // ------------------------------------------------------------- formatting
-
-  static const Set<String> _zeroDecimalCurrencies = {
-    'JPY',
-    'KRW',
-    'VND',
-    'IDR',
-    'CLP',
-  };
-
-  /// Digits after the decimal point for the current currency (0 for JPY, KRW, VND, IDR, CLP).
-  int get currencyDecimals => decimalsFor(state.currency);
-
-  /// Same rule without needing the controller (used by the home-screen widget
-  /// snapshot so it formats money exactly like the app).
-  static int decimalsFor(String currency) =>
-      _zeroDecimalCurrencies.contains(currency) ? 0 : 2;
-
-  String formatAmount(
-    double amount, {
-    bool hideInPrivacy = true,
-    bool showSymbol = true,
-  }) {
-    if (hideInPrivacy && state.isPrivacyMode) return '••••••';
-    final decimals = currencyDecimals;
-    final body = Money.formatGrouped(amount, decimals: decimals);
-    final sign = amount < 0 && amount.abs() >= 0.005 ? '-' : '';
-    return showSymbol ? '$sign${state.currencySymbol}$body' : '$sign$body';
-  }
-
-  // ---------------------------------------------------------------- lookups
-
-  Account? getAccountById(String id) {
-    for (final a in state.accounts) {
-      if (a.id == id) return a;
-    }
-    return null;
-  }
-
-  Category? getCategoryById(String id) {
-    for (final c in state.categories) {
-      if (c.id == id) return c;
-    }
-    return null;
-  }
-
   // ----------------------------------------------------------- transactions
 
   /// Same balance effect the database applies (shared pure function), so memory
@@ -363,33 +161,27 @@ class AppController extends Notifier<AppData> {
   List<TransactionItem> _sorted(List<TransactionItem> list) =>
       list..sort((a, b) => b.date.compareTo(a.date));
 
-  Future<void> addTransaction(TransactionItem item) => addTransactions([item]);
+  Future<void> addTransaction(TransactionItem item) => _insert([item]).saved;
 
   /// Adds many transactions in ONE database transaction.
-  Future<void> addTransactions(List<TransactionItem> items) {
-    if (items.isEmpty) return Future.value();
-    final stamped = [
-      for (final i in items) i.id.isEmpty ? i.copyWith(id: _newId()) : i,
-    ];
-    state = state.copyWith(
-      transactions: _sorted([...state.transactions, ...stamped]),
-      accounts: _withDeltas(
-        state.accounts,
-        combineDeltas(stamped.map(balanceDeltasMinor)),
-      ),
-    );
-    return _persist(() => _repo.insertTransactions(stamped));
-  }
+  Future<void> addTransactions(List<TransactionItem> items) =>
+      _insert(items).saved;
 
   /// Adds imported transactions and reports honestly whether they reached the
   /// database. [ImportOutcome.ids] lets the caller offer "Undo" via
   /// [removeTransactions].
   Future<ImportOutcome> importTransactions(List<TransactionItem> items) async {
-    if (items.isEmpty) return const ImportOutcome(ids: [], saved: true);
+    final insert = _insert(items);
+    return ImportOutcome(ids: insert.ids, saved: await insert.saved);
+  }
+
+  ({List<String> ids, Future<bool> saved}) _insert(
+    List<TransactionItem> items,
+  ) {
+    if (items.isEmpty) return (ids: const [], saved: Future.value(true));
     final stamped = [
       for (final i in items) i.id.isEmpty ? i.copyWith(id: _newId()) : i,
     ];
-    final failuresBefore = _persistFailures;
     state = state.copyWith(
       transactions: _sorted([...state.transactions, ...stamped]),
       accounts: _withDeltas(
@@ -397,10 +189,9 @@ class AppController extends Notifier<AppData> {
         combineDeltas(stamped.map(balanceDeltasMinor)),
       ),
     );
-    await _persist(() => _repo.insertTransactions(stamped));
-    return ImportOutcome(
+    return (
       ids: [for (final t in stamped) t.id],
-      saved: _persistFailures == failuresBefore,
+      saved: _persist(() => _repo.insertTransactions(stamped)),
     );
   }
 
@@ -569,7 +360,7 @@ class AppController extends Notifier<AppData> {
   /// Deletes a category, moving everything that used it to "Other" /
   /// "Other Income". Returns an error message if refused.
   Future<String?> deleteCategory(String id) async {
-    final cat = getCategoryById(id);
+    final cat = state.categories.byId(id);
     if (cat == null) return null;
     if (id == SeedData.otherExpenseId || id == SeedData.otherIncomeId) {
       return 'This is the catch-all category and cannot be deleted.';
@@ -579,7 +370,7 @@ class AppController extends Notifier<AppData> {
         : SeedData.otherExpenseId;
     Category? created;
     var categories = [...state.categories];
-    if (getCategoryById(fallbackId) == null) {
+    if (state.categories.byId(fallbackId) == null) {
       created = cat.isIncome ? SeedData.otherIncome() : SeedData.otherExpense();
       categories.add(created);
     }
@@ -753,7 +544,7 @@ class AppController extends Notifier<AppData> {
 
   /// Records a subscription's charge as an expense (flagged recurring).
   Future<void> logSubscriptionPayment(Subscription sub) {
-    final accountId = getAccountById(sub.accountId) != null
+    final accountId = state.accounts.byId(sub.accountId) != null
         ? sub.accountId
         : state.accounts.first.id;
     return addTransaction(
@@ -895,11 +686,11 @@ class AppController extends Notifier<AppData> {
       for (final t in renumbered)
         if (before[t.id] != t.sortOrder || alsoPersist.contains(t.id)) t,
     ];
-    return _persist(() async {
-      for (final t in toWrite) {
-        await _repo.upsertDoc(DocKind.templates, t.id, t.toJson());
-      }
-    });
+    return _persist(
+      () => _repo.upsertDocs(DocKind.templates, {
+        for (final t in toWrite) t.id: t.toJson(),
+      }),
+    );
   }
 
   /// Adds a template with no validation (used by "undo delete" and demo data).
@@ -1005,10 +796,6 @@ class AppController extends Notifier<AppData> {
     return _persist(() => _repo.deleteDoc(DocKind.templates, id));
   }
 
-  /// Problems with a stored template (deleted account/category, ...). Empty = fine.
-  Map<TemplateField, String> issuesFor(TransactionTemplate t) =>
-      templateIssues(t, accounts: state.accounts, categories: state.categories);
-
   /// Logs a template as a real transaction dated now. The returned transaction
   /// carries its id, so callers can offer "Undo" with [deleteTransaction].
   Future<TemplateLogResult> logTemplate(String id) async {
@@ -1017,7 +804,11 @@ class AppController extends Notifier<AppData> {
       return const TemplateLogResult.failure('That template no longer exists.');
     }
     final t = state.templates[index];
-    final issues = issuesFor(t);
+    final issues = templateIssues(
+      t,
+      accounts: state.accounts,
+      categories: state.categories,
+    );
     if (issues.isNotEmpty) {
       return TemplateLogResult.failure(
         '"${t.name}" needs attention: ${issues.values.first}',
@@ -1033,7 +824,11 @@ class AppController extends Notifier<AppData> {
       date: DateTime.now(),
       notes: t.notes,
     );
-    await addTransaction(tx);
+    if (!await _insert([tx]).saved) {
+      return const TemplateLogResult.failure(
+        'Could not save this transaction, so nothing was logged.',
+      );
+    }
     return TemplateLogResult.success(tx);
   }
 

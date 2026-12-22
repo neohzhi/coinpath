@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/bill_split/domain/bill_split.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -18,11 +17,11 @@ import 'package:coinpath/core/widgets/primary_button.dart';
 class BillSplitterView extends ConsumerWidget {
   const BillSplitterView({super.key});
 
-  void _showNewBillDialog(BuildContext context, AppController state) {
+  void _showNewBillDialog(BuildContext context, WidgetRef ref) {
+    final commands = ref.commands;
+    final money = ref.read(moneyProvider);
     final titleController = TextEditingController();
-    final totalController = MoneyEditingController(
-      decimals: state.currencyDecimals,
-    );
+    final totalController = MoneyEditingController(decimals: money.decimals);
     final namesController = TextEditingController();
 
     showModalBottomSheet(
@@ -99,7 +98,7 @@ class BillSplitterView extends ConsumerWidget {
                     participants: participants,
                   );
 
-                  await state.addBillSplit(bill);
+                  await commands.addBillSplit(bill);
                   if (ctx.mounted) Navigator.pop(ctx);
                 },
                 child: const Text('Split Evenly & Create'),
@@ -113,7 +112,9 @@ class BillSplitterView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final billSplits = ref.watch(billSplitsProvider);
+    final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -123,24 +124,24 @@ class BillSplitterView extends ConsumerWidget {
           IconButton(
             tooltip: 'New Bill Split',
             icon: const Icon(Icons.add),
-            onPressed: () => _showNewBillDialog(context, state),
+            onPressed: () => _showNewBillDialog(context, ref),
           ),
         ],
       ),
-      body: state.billSplits.isEmpty
+      body: billSplits.isEmpty
           ? EmptyState(
               icon: Icons.pie_chart_outline,
               title: 'No Shared Bills',
               subtitle: 'Split restaurant checks, group trips, and groceries with friends.',
               buttonText: 'Split a Bill',
-              onButtonPressed: () => _showNewBillDialog(context, state),
+              onButtonPressed: () => _showNewBillDialog(context, ref),
             )
           : ListView.separated(
               padding: context.scrollPadding(fab: true),
-              itemCount: state.billSplits.length,
+              itemCount: billSplits.length,
               separatorBuilder: (_, _) => const SizedBox(height: 14),
               itemBuilder: (context, index) {
-                final bill = state.billSplits[index];
+                final bill = billSplits[index];
                 final progress = bill.totalAmount > 0
                     ? (bill.totalCollected / bill.totalAmount).clamp(0.0, 1.0)
                     : 0.0;
@@ -166,7 +167,7 @@ class BillSplitterView extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Total: ${state.formatAmount(bill.totalAmount)} • Collected: ${state.formatAmount(bill.totalCollected)}',
+                                  'Total: ${money.format(bill.totalAmount)} • Collected: ${money.format(bill.totalCollected)}',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: theme.textTheme.bodySmall?.color,
@@ -187,11 +188,11 @@ class BillSplitterView extends ConsumerWidget {
                                     '"${bill.title}" and its payment status will be removed.',
                               );
                               if (!ok) return;
-                              await state.deleteBillSplit(bill.id);
+                              await commands.deleteBillSplit(bill.id);
                               showUndoSnackBar(
                                 messenger,
                                 'Bill deleted',
-                                () => state.addBillSplit(bill),
+                                () => commands.addBillSplit(bill),
                               );
                             },
                           ),
@@ -229,8 +230,10 @@ class BillSplitterView extends ConsumerWidget {
                                   minWidth: kMinInteractiveDimension,
                                   minHeight: kMinInteractiveDimension,
                                 ),
-                                onPressed: () =>
-                                    state.toggleParticipantPaid(bill.id, p.id),
+                                onPressed: () => commands.toggleParticipantPaid(
+                                  bill.id,
+                                  p.id,
+                                ),
                                 icon: Icon(
                                   p.hasPaid
                                       ? Icons.check_circle
@@ -275,7 +278,7 @@ class BillSplitterView extends ConsumerWidget {
         heroTag: null,
         tooltip: 'Split a Bill',
         child: const Icon(Icons.add),
-        onPressed: () => _showNewBillDialog(context, state),
+        onPressed: () => _showNewBillDialog(context, ref),
       ),
     );
   }

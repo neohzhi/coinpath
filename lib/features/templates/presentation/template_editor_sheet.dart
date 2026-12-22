@@ -67,7 +67,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
     );
     _amount = MoneyEditingController(
       amount: source != null && source.amount > 0 ? source.amount : null,
-      decimals: ref.readApp().currencyDecimals,
+      decimals: ref.read(moneyProvider).decimals,
     );
     _notes = TextEditingController(text: source?.notes ?? '');
     _type = source == null || source.type == TransactionType.transfer
@@ -159,7 +159,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
       _saving = true;
       _formError = null;
     });
-    final error = await ref.readApp().saveTemplate(_draft());
+    final error = await ref.commands.saveTemplate(_draft());
     if (!mounted) return;
     if (error == null) {
       Navigator.pop(context, true);
@@ -174,13 +174,18 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final state = ref.watchApp();
-    final categories = state.categories
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final matching = categories
         .where((c) => c.isIncome == (_type == TransactionType.income))
         .toList();
     final issues = widget.template == null
         ? const <TemplateField, String>{}
-        : state.issuesFor(widget.template!);
+        : templateIssues(
+            widget.template!,
+            accounts: accounts,
+            categories: categories,
+          );
 
     String? err(TemplateField f) => _showErrors ? _errors[f] : null;
 
@@ -267,7 +272,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
               onSelectionChanged: (s) => setState(() {
                 _type = s.first;
                 // A category only fits one direction; clear it instead of keeping a mismatch.
-                final stillValid = state.categories.any(
+                final stillValid = categories.any(
                   (c) =>
                       c.id == _categoryId &&
                       c.isIncome == (_type == TransactionType.income),
@@ -312,11 +317,9 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
             key: ValueKey('account-$_accountId'),
             label: 'Account',
             errorText: err(TemplateField.account),
-            value: state.accounts.any((a) => a.id == _accountId)
-                ? _accountId
-                : null,
+            value: accounts.any((a) => a.id == _accountId) ? _accountId : null,
             items: [
-              for (final a in state.accounts)
+              for (final a in accounts)
                 AppDropdownItem(
                   value: a.id,
                   label: a.name,
@@ -335,11 +338,11 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
             key: ValueKey('category-$_categoryId-${_type.name}'),
             label: 'Category',
             errorText: err(TemplateField.category),
-            value: categories.any((c) => c.id == _categoryId)
+            value: matching.any((c) => c.id == _categoryId)
                 ? _categoryId
                 : null,
             items: [
-              for (final c in categories)
+              for (final c in matching)
                 AppDropdownItem(
                   value: c.id,
                   label: c.name,

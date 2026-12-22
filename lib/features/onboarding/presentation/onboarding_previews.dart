@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:coinpath/app/state/app_controller.dart';
+import 'package:coinpath/app/state/money_format.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/money.dart';
@@ -70,24 +70,19 @@ class OnboardingPreview extends StatelessWidget {
 /// 2-decimal currencies and scaled up for whole-unit ones (JPY, IDR...), where
 /// 12.50 would look unrealistic.
 class _SampleMoney {
-  const _SampleMoney(this._controller);
+  const _SampleMoney(this._format);
 
-  factory _SampleMoney.of(WidgetRef ref) {
-    // Rebuild if the currency ever changes while a preview is on screen.
-    ref.watch(
-      appControllerProvider.select((d) => (d.currency, d.currencySymbol)),
-    );
-    return _SampleMoney(ref.read(appControllerProvider.notifier));
-  }
+  /// Rebuilds if the currency ever changes while a preview is on screen.
+  factory _SampleMoney.of(WidgetRef ref) =>
+      _SampleMoney(ref.watch(moneyProvider));
 
-  final AppController _controller;
+  final MoneyFormat _format;
 
-  int get _decimals => _controller.currencyDecimals;
+  int get _decimals => _format.decimals;
   double _scaled(double v) => _decimals == 0 ? v * 100 : v;
 
   /// "$12.50", "RM3,200.00", "¥1,200" ...
-  String money(double v) =>
-      _controller.formatAmount(_scaled(v), hideInPrivacy: false);
+  String money(double v) => _format.format(_scaled(v), hideInPrivacy: false);
 
   /// Same without the symbol, for typed input such as "12.50 + 3.20".
   String number(double v) =>
