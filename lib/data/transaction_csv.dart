@@ -1,3 +1,4 @@
+import 'package:coinpath/data/import_rules.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
@@ -12,6 +13,7 @@ class CsvImportResult {
     required this.defaultedAccount,
     required this.defaultedCategory,
     this.duplicates = 0,
+    this.defaultedDate = 0,
     this.signInferred = 0,
     this.signInferenceUnavailable = false,
   });
@@ -26,6 +28,9 @@ class CsvImportResult {
 
   /// Rows whose category name was not recognised and fell back to a default.
   final int defaultedCategory;
+
+  /// Rows with no date (or no Date column), imported as today.
+  final int defaultedDate;
 
   /// Rows left out because the app already has an identical transaction
   /// (importing the same file twice must not double everything).
@@ -44,6 +49,7 @@ class CsvImportResult {
       defaultedAccount > 0 ||
       defaultedCategory > 0 ||
       duplicates > 0 ||
+      defaultedDate > 0 ||
       signInferred > 0;
 }
 
@@ -150,7 +156,18 @@ class TransactionCsv {
       defaultedCategory: 0,
     );
 
-    final rows = parseCsv(csvString);
+    // Binary files (a renamed photo or spreadsheet) contain NUL characters.
+    if (csvString.contains('\u0000')) {
+      return refuse(
+        'This is not a text CSV file. Export it as CSV (UTF-8) and try again.',
+      );
+    }
+    final List<List<String>> rows;
+    try {
+      rows = parseCsv(csvString);
+    } on FormatException catch (e) {
+      return refuse(e.message);
+    }
     if (rows.length < 2) {
       return const CsvImportResult(
         transactions: [],
@@ -226,13 +243,35 @@ class TransactionCsv {
     final parsed = <_Row>[];
     var hasPositive = false;
     var hasNegative = false;
+    var defaultedDate = 0;
     for (var i = 1; i < rows.length; i++) {
       final r = rows[i];
       final n =
           i + 1; // 1-based line number incl. header, for user-facing messages
 
+      // Extra values mean the columns have shifted (usually an unquoted comma),
+      // so every value after that point would be read from the wrong column.
+      if (r.skip(header.length).any((c) => c.trim().isNotEmpty)) {
+        skipped.add('Row $n: has more values than there are columns');
+        continue;
+      }
+      final overLong =
+          [
+            titleIdx,
+            personIdx,
+            placeIdx,
+          ].any((c) => cell(r, c).length > ImportRules.maxLabelLength) ||
+          r.any((c) => c.length > ImportRules.maxTextLength);
+      final tagList = _splitTags(cell(r, tagsIdx));
+      if (overLong ||
+          tagList.length > ImportRules.maxTags ||
+          tagList.any((t) => t.length > ImportRules.maxLabelLength)) {
+        skipped.add('Row $n: text is too long or there are too many tags');
+        continue;
+      }
+
       final amount = Money.parse(cell(r, amountIdx));
-      if (amount == null || amount == 0) {
+      if (amount == null || Money.toMinor(amount) == 0) {
         skipped.add('Row $n: amount is missing or not a number');
         continue;
       }
@@ -244,9 +283,12 @@ class TransactionCsv {
       final dateText = cell(r, dateIdx);
       var date = _parseDate(dateText);
       if (dateText.isNotEmpty && date == null) {
-        skipped.add('Row $n: unrecognised date "$dateText"');
+        skipped.add(
+          'Row $n: unrecognised or impossible date "${_clip(dateText)}"',
+        );
         continue;
       }
+      if (date == null) defaultedDate++;
       date ??= DateTime.now();
       final time = _parseTime(cell(r, timeIdx));
       if (time != null &&
@@ -343,7 +385,6 @@ class TransactionCsv {
         if (type != TransactionType.transfer) defaultedCategory++;
       }
 
-      final tagText = cell(r, tagsIdx);
       final title = _unguard(cell(r, titleIdx));
       final person = _unguard(cell(r, personIdx));
       final place = _unguard(cell(r, placeIdx));
@@ -381,13 +422,7 @@ class TransactionCsv {
           categoryId: categoryId,
           date: row.date,
           notes: _unguard(cell(r, notesIdx)),
-          tags: tagText.isEmpty
-              ? const []
-              : tagText
-                    .split(RegExp(r'[;,]'))
-                    .map((t) => _unguard(t.trim()))
-                    .where((t) => t.isNotEmpty)
-                    .toList(),
+          tags: _splitTags(cell(r, tagsIdx)),
           person: person.isEmpty ? null : person,
           place: place.isEmpty ? null : place,
         ),
@@ -400,6 +435,7 @@ class TransactionCsv {
       defaultedAccount: defaultedAccount,
       defaultedCategory: defaultedCategory,
       duplicates: duplicates,
+      defaultedDate: defaultedDate,
       signInferred: signInferred,
       signInferenceUnavailable: needsDefaultType,
     );
@@ -426,12 +462,20 @@ class TransactionCsv {
       .toLowerCase()
       .replaceAll(RegExp(r'[\s_\-]'), '');
 
+  static List<String> _splitTags(String text) => [
+    for (final part in text.split(RegExp(r'[;,]')))
+      if (part.trim().isNotEmpty) _unguard(part.trim()),
+  ];
+
+  static String _clip(String s) =>
+      s.length <= 30 ? s : '${s.substring(0, 30)}…';
+
   static DateTime? _parseDate(String raw) {
     final s = raw.trim();
     if (s.isEmpty) return null;
 
-    final iso = DateTime.tryParse(s);
-    if (iso != null) return iso.isUtc ? iso.toLocal() : iso;
+    final iso = ImportRules.parseIsoDate(s);
+    if (iso != null) return iso;
 
     // 31/12/2026, 12-31-2026, 31.12.2026 [HH:mm]
     final m = RegExp(
@@ -449,8 +493,10 @@ class TransactionCsv {
       month = a;
     }
     if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    if (year < ImportRules.minYear || year > ImportRules.maxYear) return null;
     final hour = int.tryParse(m.group(4) ?? '') ?? 0;
     final minute = int.tryParse(m.group(5) ?? '') ?? 0;
+    if (hour > 23 || minute > 59) return null;
     final result = DateTime(year, month, day, hour, minute);
     return result.month == month ? result : null; // rejects 31 Feb etc.
   }
@@ -504,6 +550,12 @@ class TransactionCsv {
       } else {
         cell.write(c);
       }
+    }
+    // An unclosed quote swallows every following row into one cell.
+    if (inQuotes) {
+      throw const FormatException(
+        'A quoted value is never closed, so the file is damaged. Nothing was imported.',
+      );
     }
     if (cell.isNotEmpty || row.isNotEmpty) {
       row.add(cell.toString());
