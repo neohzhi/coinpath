@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
 import 'package:coinpath/features/home_widget/domain/widget_action.dart';
@@ -115,6 +116,7 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
   @override
   Widget build(BuildContext context) {
     ref.listen(appControllerProvider, (_, _) => _schedule());
+    ref.listen(todayProvider, (_, _) => _schedule());
     return widget.child;
   }
 }

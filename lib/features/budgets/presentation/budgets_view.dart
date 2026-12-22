@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/budgets/domain/budget.dart';
@@ -17,6 +18,7 @@ class BudgetsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayProvider);
     final commands = ref.commands;
     final transactions = ref.watch(transactionsProvider);
     final budgets = ref.watch(budgetsProvider);
@@ -53,7 +55,11 @@ class BudgetsView extends ConsumerWidget {
               idOf: (budget) => budget.id,
               onReorder: commands.reorderBudgets,
               itemBuilder: (context, budget) {
-                final status = BudgetCalculator.status(budget, transactions);
+                final status = BudgetCalculator.status(
+                  budget,
+                  transactions,
+                  now: today,
+                );
                 final spent = status.spent;
                 final effectiveLimit = status.limit;
                 final remaining = status.remaining;

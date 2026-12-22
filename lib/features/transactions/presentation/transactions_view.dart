@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/core/utils/date_text.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
@@ -108,6 +109,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
     final categories = ref.watch(categoriesProvider);
     final transactions = ref.watch(transactionsProvider);
     final money = ref.watch(moneyProvider);
+    final today = ref.watch(todayProvider);
     final theme = Theme.of(context);
 
     final categoryNames = {for (final c in categories) c.id: c.name};
@@ -115,6 +117,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
     final f = _effective;
     final filtered = f.apply(
       transactions,
+      now: today,
       categoryNames: categoryNames,
       accountNames: accountNames,
     );

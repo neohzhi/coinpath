@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -31,6 +32,7 @@ class HomeView extends ConsumerWidget {
     final transactions = ref.watch(transactionsProvider);
     final budgets = ref.watch(budgetsProvider);
     final money = ref.watch(moneyProvider);
+    final today = ref.watch(todayProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -54,7 +56,7 @@ class HomeView extends ConsumerWidget {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    DateFormat.yMMMM().format(DateTime.now()),
+                    DateFormat.yMMMM().format(today),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -274,7 +276,11 @@ class HomeView extends ConsumerWidget {
     final transactions = ref.watch(transactionsProvider);
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
-    final status = BudgetCalculator.status(budget, transactions);
+    final status = BudgetCalculator.status(
+      budget,
+      transactions,
+      now: ref.watch(todayProvider),
+    );
     final spent = status.spent;
     final effectiveLimit = status.limit;
     final progress = status.progress;

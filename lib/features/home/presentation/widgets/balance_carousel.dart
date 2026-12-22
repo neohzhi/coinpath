@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart'; // CustomSemanticsAction
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/app/state/app_providers.dart';
@@ -360,7 +361,7 @@ class _TotalCard extends ConsumerWidget {
     final accounts = ref.watch(accountsProvider);
     final transactions = ref.watch(transactionsProvider);
     final totalBalance = ref.watch(totalBalanceProvider);
-    final now = DateTime.now();
+    final now = ref.watch(todayProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final n = accounts.length;
@@ -475,7 +476,7 @@ class _AccountCard extends ConsumerWidget {
     final summary = summarizeAccountMonth(
       account.id,
       transactions,
-      DateTime.now(),
+      ref.watch(todayProvider),
     );
     final negative = account.balance < 0;
 

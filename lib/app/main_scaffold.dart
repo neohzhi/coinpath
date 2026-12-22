@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/analytics/presentation/analytics_view.dart';
 import 'package:coinpath/features/budgets/presentation/budgets_view.dart';
@@ -142,60 +143,62 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     );
 
     // System back from any tab returns to Home before leaving the app.
-    return PopScope(
-      canPop: _currentIndex == 0,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onTabTapped(0);
-      },
-      child: isWide
-          ? Scaffold(
-              body: Row(
-                children: [
-                  SafeArea(
-                    right: false,
-                    child: NavigationRail(
-                      selectedIndex: _currentIndex,
-                      onDestinationSelected: _onTabTapped,
-                      labelType: NavigationRailLabelType.all,
-                      leading: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: FloatingActionButton.small(
-                          heroTag: null,
-                          tooltip: 'New Transaction',
-                          onPressed: _newTransaction,
-                          child: const Icon(Icons.add),
-                        ),
-                      ),
-                      destinations: [
-                        for (final d in _destinations)
-                          NavigationRailDestination(
-                            icon: Icon(d.icon),
-                            selectedIcon: Icon(d.selectedIcon),
-                            label: Text(d.label),
+    return DayWatcher(
+      child: PopScope(
+        canPop: _currentIndex == 0,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _onTabTapped(0);
+        },
+        child: isWide
+            ? Scaffold(
+                body: Row(
+                  children: [
+                    SafeArea(
+                      right: false,
+                      child: NavigationRail(
+                        selectedIndex: _currentIndex,
+                        onDestinationSelected: _onTabTapped,
+                        labelType: NavigationRailLabelType.all,
+                        leading: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: FloatingActionButton.small(
+                            heroTag: null,
+                            tooltip: 'New Transaction',
+                            onPressed: _newTransaction,
+                            child: const Icon(Icons.add),
                           ),
-                      ],
+                        ),
+                        destinations: [
+                          for (final d in _destinations)
+                            NavigationRailDestination(
+                              icon: Icon(d.icon),
+                              selectedIcon: Icon(d.selectedIcon),
+                              label: Text(d.label),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const VerticalDivider(thickness: 1, width: 1),
-                  Expanded(child: body),
-                ],
+                    const VerticalDivider(thickness: 1, width: 1),
+                    Expanded(child: body),
+                  ],
+                ),
+              )
+            : Scaffold(
+                body: body,
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _currentIndex,
+                  onDestinationSelected: _onTabTapped,
+                  destinations: [
+                    for (final d in _destinations)
+                      NavigationDestination(
+                        icon: Icon(d.icon),
+                        selectedIcon: Icon(d.selectedIcon),
+                        label: d.label,
+                      ),
+                  ],
+                ),
               ),
-            )
-          : Scaffold(
-              body: body,
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: _currentIndex,
-                onDestinationSelected: _onTabTapped,
-                destinations: [
-                  for (final d in _destinations)
-                    NavigationDestination(
-                      icon: Icon(d.icon),
-                      selectedIcon: Icon(d.selectedIcon),
-                      label: d.label,
-                    ),
-                ],
-              ),
-            ),
+      ),
     );
   }
 }

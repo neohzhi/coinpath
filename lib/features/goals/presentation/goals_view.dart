@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/goals/domain/goal.dart';
 import 'package:coinpath/core/widgets/empty_state.dart';
@@ -73,6 +74,7 @@ class GoalsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(todayProvider); // "days left" changes with the date
     final commands = ref.commands;
     final goals = ref.watch(goalsProvider);
     final theme = Theme.of(context);
