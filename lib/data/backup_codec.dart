@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:coinpath/data/import_rules.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/assets/domain/asset_item.dart';
 import 'package:coinpath/features/bill_split/domain/bill_split.dart';
@@ -256,6 +257,7 @@ class BackupCodec {
         final Map<String, dynamic> m;
         try {
           m = Map<String, dynamic>.from(raw[i] as Map);
+          _checkValues(m);
           check?.call(m);
           final id = m['id'];
           if (id is! String || id.isEmpty) {
@@ -356,6 +358,34 @@ class BackupCodec {
       version: version,
       exportedAt: exportedRaw is String ? DateTime.tryParse(exportedRaw) : null,
     );
+  }
+
+  /// Checks every value in a record, nested ones included: number range, text
+  /// length, and that dates exist. Date fields are `date`, `…Date` and `…At`.
+  static void _checkValues(Object? value, [String key = '']) {
+    if (value is Map) {
+      for (final e in value.entries) {
+        _checkValues(e.value, '${e.key}');
+      }
+    } else if (value is List) {
+      for (final v in value) {
+        _checkValues(v, key);
+      }
+    } else if (value is num) {
+      if (!value.isFinite || value.abs() > maxBalance) {
+        // Colour and icon numbers are far below this bound.
+        throw FormatException('$key is out of range');
+      }
+    } else if (value is String) {
+      if (value.length > ImportRules.maxTextLength) {
+        throw FormatException('$key is too long');
+      }
+      final isDate =
+          key == 'date' || key.endsWith('Date') || key.endsWith('At');
+      if (isDate && ImportRules.parseIsoDate(value) == null) {
+        throw FormatException('$key is not a real date');
+      }
+    }
   }
 
   static void _checkAccount(Map<String, dynamic> m) {

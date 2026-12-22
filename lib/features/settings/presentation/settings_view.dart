@@ -245,6 +245,8 @@ class SettingsView extends ConsumerWidget {
         '${result.defaultedAccount} row(s) used the first account (name not recognised).',
       if (result.defaultedCategory > 0)
         '${result.defaultedCategory} row(s) used a default category (name not recognised).',
+      if (result.defaultedDate > 0)
+        '${result.defaultedDate} row(s) had no date and will be dated today.',
       if (result.signInferred > 0)
         '${result.signInferred} row(s) had no Type; income/expense was taken from the +/- sign.',
       if (result.signInferenceUnavailable) 'Some rows have no Type and all amounts have the same sign, so they were added as expenses.',
@@ -272,6 +274,7 @@ class SettingsView extends ConsumerWidget {
           'They will be added to your accounts and change your balances. '
           '${result.skipped.isEmpty ? '' : '${result.skipped.length} row(s) will be skipped. '}'
           '${result.duplicates == 0 ? '' : '${result.duplicates} duplicate(s) were left out. '}'
+          '${result.defaultedDate == 0 ? '' : '${result.defaultedDate} row(s) have no date and will be dated today. '}'
           'You can undo right after.',
       confirmLabel: 'Import',
     );
