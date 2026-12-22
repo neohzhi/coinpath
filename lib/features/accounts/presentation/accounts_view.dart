@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:coinpath/app/state/app_controller.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/accounts/presentation/account_type_icon.dart';
@@ -24,16 +24,18 @@ class AccountsView extends ConsumerWidget {
 
   void _showAddEditAccountDialog(
     BuildContext context,
-    AppController state, [
+    WidgetRef ref, [
     Account? accountToEdit,
   ]) {
+    final commands = ref.commands;
+    final money = ref.read(moneyProvider);
     final nameController = TextEditingController(
       text: accountToEdit?.name ?? '',
     );
     // Negative balances are valid (credit cards, overdrafts): the field has a +/- button.
     final balanceController = MoneyEditingController(
       amount: accountToEdit?.balance,
-      decimals: state.currencyDecimals,
+      decimals: money.decimals,
       allowNegative: true,
     );
     AccountType selectedType = accountToEdit?.type ?? AccountType.bank;
@@ -109,7 +111,7 @@ class AccountsView extends ConsumerWidget {
             // An untouched field keeps the latest balance: it can change while
             // this sheet is open (for example, a home-screen widget tap).
             final latest = accountToEdit != null && bal == accountToEdit.balance
-                ? state.getAccountById(accountToEdit.id)?.balance
+                ? ref.read(accountsProvider).byId(accountToEdit.id)?.balance
                 : null;
 
             final acc = Account(
@@ -123,9 +125,9 @@ class AccountsView extends ConsumerWidget {
             );
 
             if (accountToEdit != null) {
-              await state.updateAccount(acc);
+              await commands.updateAccount(acc);
             } else {
-              await state.addAccount(acc);
+              await commands.addAccount(acc);
             }
             if (ctx.mounted) Navigator.pop(ctx);
           },
@@ -137,7 +139,8 @@ class AccountsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final accounts = ref.watch(accountsProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -147,15 +150,15 @@ class AccountsView extends ConsumerWidget {
           IconButton(
             tooltip: 'Add Account',
             icon: const Icon(Icons.add),
-            onPressed: () => _showAddEditAccountDialog(context, state),
+            onPressed: () => _showAddEditAccountDialog(context, ref),
           ),
         ],
       ),
       body: LongPressReorderList<Account>(
         padding: context.scrollPadding(fab: true),
-        items: state.accounts,
+        items: accounts,
         idOf: (acc) => acc.id,
-        onReorder: state.reorderAccounts,
+        onReorder: commands.reorderAccounts,
         itemBuilder: (context, acc) {
           final color = Color(acc.colorValue);
 
@@ -223,7 +226,7 @@ class AccountsView extends ConsumerWidget {
                           tooltip: 'Edit',
                           icon: Icons.edit_outlined,
                           onPressed: () =>
-                              _showAddEditAccountDialog(context, state, acc),
+                              _showAddEditAccountDialog(context, ref, acc),
                         ),
                         CompactIconButton(
                           tooltip: 'Delete',
@@ -237,10 +240,10 @@ class AccountsView extends ConsumerWidget {
                                   '"${acc.name}" will be removed. Accounts that still have transactions cannot be deleted.',
                             );
                             if (!ok) return;
-                            final position = state.accounts.indexWhere(
+                            final position = accounts.indexWhere(
                               (a) => a.id == acc.id,
                             );
-                            final error = await state.deleteAccount(acc.id);
+                            final error = await commands.deleteAccount(acc.id);
                             if (error != null) {
                               showNotice(
                                 messenger,
@@ -251,7 +254,7 @@ class AccountsView extends ConsumerWidget {
                               showUndoSnackBar(
                                 messenger,
                                 'Account deleted',
-                                () => state.addAccount(acc, index: position),
+                                () => commands.addAccount(acc, index: position),
                               );
                             }
                           },
@@ -269,7 +272,7 @@ class AccountsView extends ConsumerWidget {
         heroTag: null,
         tooltip: 'Add Account',
         child: const Icon(Icons.add),
-        onPressed: () => _showAddEditAccountDialog(context, state),
+        onPressed: () => _showAddEditAccountDialog(context, ref),
       ),
     );
   }

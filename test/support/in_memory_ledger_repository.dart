@@ -216,6 +216,15 @@ class InMemoryLedgerRepository implements LedgerRepository {
   ) async => _docs[kind]![id] = _copy(json);
 
   @override
+  Future<void> upsertDocs(
+    DocKind kind,
+    Map<String, Map<String, dynamic>> docs,
+  ) async {
+    final copies = {for (final e in docs.entries) e.key: _copy(e.value)};
+    _docs[kind]!.addAll(copies);
+  }
+
+  @override
   Future<void> deleteDoc(DocKind kind, String id) async =>
       _docs[kind]!.remove(id);
 

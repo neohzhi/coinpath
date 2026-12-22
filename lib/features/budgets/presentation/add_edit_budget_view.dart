@@ -32,7 +32,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
     super.initState();
     final b = widget.budgetToEdit;
     _nameController = TextEditingController(text: b?.name ?? '');
-    final decimals = ref.readApp().currencyDecimals;
+    final decimals = ref.read(moneyProvider).decimals;
     _limitController = MoneyEditingController(
       amount: b?.limitAmount,
       decimals: decimals,
@@ -78,7 +78,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
       return;
     }
 
-    final state = ref.readApp();
+    final commands = ref.commands;
     final isEditing = widget.budgetToEdit != null;
 
     final budget = Budget(
@@ -93,9 +93,9 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
     );
 
     if (isEditing) {
-      await state.updateBudget(budget);
+      await commands.updateBudget(budget);
     } else {
-      await state.addBudget(budget);
+      await commands.addBudget(budget);
     }
 
     if (mounted) Navigator.pop(context);
@@ -103,7 +103,9 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final categories = ref.watch(categoriesProvider);
+    final budgets = ref.watch(budgetsProvider);
     final theme = Theme.of(context);
     final isEditing = widget.budgetToEdit != null;
 
@@ -125,14 +127,12 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
                 );
                 if (!ok || !mounted) return;
                 final messenger = ScaffoldMessenger.of(context);
-                final position = state.budgets.indexWhere(
-                  (b) => b.id == budget.id,
-                );
-                await state.deleteBudget(budget.id);
+                final position = budgets.indexWhere((b) => b.id == budget.id);
+                await commands.deleteBudget(budget.id);
                 showUndoSnackBar(
                   messenger,
                   'Budget deleted',
-                  () => state.addBudget(budget, index: position),
+                  () => commands.addBudget(budget, index: position),
                 );
                 if (mounted) Navigator.pop(context);
               },
@@ -234,7 +234,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: state.categories.where((c) => !c.isIncome).map((cat) {
+              children: categories.where((c) => !c.isIncome).map((cat) {
                 final isSelected = _selectedCategoryIds.contains(cat.id);
                 final catColor = Color(cat.colorValue);
                 return FilterChip(

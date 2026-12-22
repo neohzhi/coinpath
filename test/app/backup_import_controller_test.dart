@@ -78,7 +78,7 @@ void main() {
         expect(prep.preview!.incoming['transactions'], 1);
         expect(prep.preview!.current['transactions'], 2);
         expect(h.data.transactions.length, 2);
-        expect(h.ctl.canUndoRestore, isFalse);
+        expect(h.data.hasUndoSnapshot, isFalse);
       },
     );
 
@@ -125,10 +125,10 @@ void main() {
       final h = await _boot();
       await h.ctl.addTransaction(tx('a', 5));
       await h.ctl.resetAll();
-      expect(h.ctl.canUndoRestore, isTrue);
+      expect(h.data.hasUndoSnapshot, isTrue);
       expect(await h.ctl.undoLastRestore(), isTrue);
       expect(h.data.transactions.length, 1);
-      expect(h.ctl.canUndoRestore, isFalse);
+      expect(h.data.hasUndoSnapshot, isFalse);
       expect(await h.ctl.undoLastRestore(), isFalse);
     });
   });

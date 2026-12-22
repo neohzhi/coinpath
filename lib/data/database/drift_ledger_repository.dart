@@ -369,6 +369,16 @@ class DriftLedgerRepository implements LedgerRepository {
   }
 
   @override
+  Future<void> upsertDocs(
+    DocKind kind,
+    Map<String, Map<String, dynamic>> docs,
+  ) => _db.transaction(() async {
+    for (final e in docs.entries) {
+      await upsertDoc(kind, e.key, e.value);
+    }
+  });
+
+  @override
   Future<void> deleteDoc(DocKind kind, String id) async {
     switch (kind) {
       case DocKind.goals:

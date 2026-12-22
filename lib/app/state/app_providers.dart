@@ -3,7 +3,11 @@ import 'package:uuid/uuid.dart';
 
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_data.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
+import 'package:coinpath/app/state/money_format.dart';
+import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/data/ledger_repository.dart';
+import 'package:coinpath/features/loans/domain/loan.dart';
 
 /// The persistence implementation. Overridden in `main()` (Drift) and in tests
 /// (in-memory), so nothing in the app constructs a database by itself.
@@ -26,8 +30,10 @@ final idGeneratorProvider = Provider<String Function()>((ref) {
   return uuid.v4;
 });
 
-/// The single source of truth. State is an immutable [AppData]; commands live
-/// on [AppController] (`ref.read(appControllerProvider.notifier)`).
+/// The single source of truth. State is an immutable [AppData].
+///
+/// Widgets READ through the slice providers below (each rebuilds only when its
+/// own slice changes) and WRITE through `ref.commands`.
 final appControllerProvider = NotifierProvider<AppController, AppData>(
   AppController.new,
 );
@@ -44,20 +50,61 @@ final saveFailureProvider = NotifierProvider<SaveFailures, int>(
   SaveFailures.new,
 );
 
-/// Granular, rebuild-friendly slice: widgets that only need the theme mode
-/// rebuild only when it changes (add more slices the same way when needed).
-final themeModeProvider = Provider(
-  (ref) => ref.watch(appControllerProvider.select((d) => d.themeMode)),
+// ------------------------------------------------------------------ slices
+
+Provider<T> _slice<T>(T Function(AppData data) pick) =>
+    Provider((ref) => ref.watch(appControllerProvider.select(pick)));
+
+final accountsProvider = _slice((d) => d.accounts);
+final categoriesProvider = _slice((d) => d.categories);
+final transactionsProvider = _slice((d) => d.transactions);
+final budgetsProvider = _slice((d) => d.budgets);
+final goalsProvider = _slice((d) => d.goals);
+final subscriptionsProvider = _slice((d) => d.subscriptions);
+final loansProvider = _slice((d) => d.loans);
+final billSplitsProvider = _slice((d) => d.billSplits);
+final assetsProvider = _slice((d) => d.assets);
+final templatesProvider = _slice((d) => d.templates);
+final themeModeProvider = _slice((d) => d.themeMode);
+final canUndoRestoreProvider = _slice((d) => d.hasUndoSnapshot);
+
+final moneyProvider = Provider((ref) {
+  final (code, symbol, hidden) = ref.watch(
+    appControllerProvider.select(
+      (d) => (d.currency, d.currencySymbol, d.isPrivacyMode),
+    ),
+  );
+  return MoneyFormat(code: code, symbol: symbol, hidden: hidden);
+});
+
+// ----------------------------------------------------------------- derived
+
+final totalBalanceProvider = Provider(
+  (ref) => ref.watch(accountsProvider).totalBalance,
 );
 
-/// Conveniences for widgets. `watchApp()` subscribes the widget to every change
-/// of [AppData] and returns the controller whose getters read the latest state
-/// (this keeps the existing screens' `state.accounts` / `state.addX()` calls).
-extension AppWidgetRef on WidgetRef {
-  AppController watchApp() {
-    watch(appControllerProvider);
-    return read(appControllerProvider.notifier);
-  }
+final netWorthProvider = Provider((ref) {
+  final loans = ref.watch(loansProvider);
+  return Money.round2(
+    ref.watch(totalBalanceProvider) +
+        ref.watch(assetsProvider).totalValue +
+        loans.outstanding(LoanType.lent) -
+        loans.outstanding(LoanType.borrowed),
+  );
+});
 
-  AppController readApp() => read(appControllerProvider.notifier);
+final labelStatsProvider = Provider(
+  (ref) => LabelStats.of(ref.watch(transactionsProvider)),
+);
+
+final frequentPayeesProvider = Provider(
+  (ref) => ref.watch(transactionsProvider).frequentPayees,
+);
+
+// ---------------------------------------------------------------- commands
+
+extension AppCommandsRef on WidgetRef {
+  /// The write side. Keep the returned object (not `ref`) in callbacks that can
+  /// run after the widget is gone, such as an Undo action.
+  AppController get commands => read(appControllerProvider.notifier);
 }

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/core/utils/date_text.dart';
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
 import 'package:coinpath/app/state/app_providers.dart';
@@ -65,7 +64,7 @@ class _AddEditTransactionViewState
     // Wallet-style: starts at 0.00 and digits enter from the right.
     _amountController = AmountExpressionController(
       amount: edit?.amount,
-      decimals: ref.readApp().currencyDecimals,
+      decimals: ref.read(moneyProvider).decimals,
     );
     _resolvedAmount = edit?.amount ?? 0.0;
     _notesController = TextEditingController(text: edit?.notes ?? '');
@@ -84,20 +83,21 @@ class _AddEditTransactionViewState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final state = ref.readApp();
-    if (_selectedAccountId == null && state.accounts.isNotEmpty) {
-      _selectedAccountId = state.accounts.first.id;
+    final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
+    if (_selectedAccountId == null && accounts.isNotEmpty) {
+      _selectedAccountId = accounts.first.id;
     }
-    if (_selectedToAccountId == null && state.accounts.length > 1) {
-      _selectedToAccountId = state.accounts[1].id;
+    if (_selectedToAccountId == null && accounts.length > 1) {
+      _selectedToAccountId = accounts[1].id;
     }
-    if (_selectedCategoryId == null && state.categories.isNotEmpty) {
-      final matching = state.categories.where(
+    if (_selectedCategoryId == null && categories.isNotEmpty) {
+      final matching = categories.where(
         (c) => c.isIncome == (_selectedType == TransactionType.income),
       );
       _selectedCategoryId = matching.isNotEmpty
           ? matching.first.id
-          : state.categories.first.id;
+          : categories.first.id;
     }
   }
 
@@ -198,7 +198,8 @@ class _AddEditTransactionViewState
       }
     }
 
-    final state = ref.readApp();
+    final commands = ref.commands;
+    final categories = ref.read(categoriesProvider);
     final edit = widget.transactionToEdit;
     final isEditing = edit != null;
 
@@ -213,7 +214,7 @@ class _AddEditTransactionViewState
           : null,
       categoryId:
           _selectedCategoryId ??
-          (state.categories.isNotEmpty ? state.categories.first.id : 'general'),
+          (categories.isNotEmpty ? categories.first.id : 'general'),
       date: _selectedDate,
       notes: _notesController.text.trim(),
       tags: List<String>.of(_tags), // copy: the form keeps editing its own list
@@ -231,10 +232,10 @@ class _AddEditTransactionViewState
     setState(() => _saving = true);
     try {
       if (isEditing) {
-        await state.updateTransaction(item);
+        await commands.updateTransaction(item);
         if (mounted) Navigator.pop(context);
       } else {
-        await state.addTransaction(item);
+        await commands.addTransaction(item);
         if (!mounted) return;
         if (_rapidMultiEntry) {
           // Clear specifics but preserve account, category, and date.
@@ -259,25 +260,34 @@ class _AddEditTransactionViewState
   }
 
   /// Accounts as dropdown choices, each with its icon and current balance.
-  List<AppDropdownItem<String>> _accountChoices(AppController state) => [
-    for (final acc in state.accounts)
-      AppDropdownItem(
-        value: acc.id,
-        label: acc.name,
-        icon: AppIcons.resolve(acc.iconCode),
-        color: Color(acc.colorValue),
-        detail: state.formatAmount(acc.balance),
-      ),
-  ];
+  List<AppDropdownItem<String>> _accountChoices(WidgetRef ref) {
+    final accounts = ref.watch(accountsProvider);
+    final money = ref.watch(moneyProvider);
+    return [
+      for (final acc in accounts)
+        AppDropdownItem(
+          value: acc.id,
+          label: acc.name,
+          icon: AppIcons.resolve(acc.iconCode),
+          color: Color(acc.colorValue),
+          detail: money.format(acc.balance),
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final templates = ref.watch(templatesProvider);
+    final money = ref.watch(moneyProvider);
+    final payeeSuggestions = ref.watch(frequentPayeesProvider);
     final theme = Theme.of(context);
     final isEditing = widget.transactionToEdit != null;
-    final frequentPayees = state.frequentPayeeSuggestions;
+    final frequentPayees = payeeSuggestions;
 
-    final eligibleCategories = state.categories.where((c) {
+    final eligibleCategories = categories.where((c) {
       if (_selectedType == TransactionType.income) return c.isIncome;
       if (_selectedType == TransactionType.expense) return !c.isIncome;
       return true;
@@ -292,7 +302,7 @@ class _AddEditTransactionViewState
         appBar: AppBar(
           title: Text(isEditing ? 'Edit Transaction' : 'New Transaction'),
           actions: [
-            if (!isEditing && state.templates.isNotEmpty)
+            if (!isEditing && templates.isNotEmpty)
               IconButton(
                 icon: const Icon(Icons.flash_on),
                 tooltip: 'Templates',
@@ -307,7 +317,7 @@ class _AddEditTransactionViewState
                       ),
                     ),
                     builder: (_) => TemplateSelectorSheet(
-                      templates: state.templates,
+                      templates: templates,
                       onSelected: _applyTemplate,
                     ),
                   );
@@ -343,11 +353,11 @@ class _AddEditTransactionViewState
                   if (confirm == true) {
                     final deleted = widget.transactionToEdit!;
                     final messenger = ScaffoldMessenger.of(context);
-                    await state.deleteTransaction(deleted.id);
+                    await commands.deleteTransaction(deleted.id);
                     showUndoSnackBar(
                       messenger,
                       'Transaction deleted',
-                      () => state.addTransaction(deleted),
+                      () => commands.addTransaction(deleted),
                     );
                     if (mounted) Navigator.pop(context);
                   }
@@ -392,7 +402,7 @@ class _AddEditTransactionViewState
               // Calculator Amount Input
               CalcAmountInput(
                 controller: _amountController,
-                currencySymbol: state.currencySymbol,
+                currencySymbol: money.symbol,
                 onAmountChanged: (val) {
                   setState(() => _resolvedAmount = val);
                 },
@@ -489,10 +499,10 @@ class _AddEditTransactionViewState
               const SizedBox(height: 8),
               AppDropdown<String>(
                 key: ValueKey('from-$_selectedAccountId'),
-                value: state.accounts.any((a) => a.id == _selectedAccountId)
+                value: accounts.any((a) => a.id == _selectedAccountId)
                     ? _selectedAccountId
                     : null,
-                items: _accountChoices(state),
+                items: _accountChoices(ref),
                 onChanged: (val) => setState(() => _selectedAccountId = val),
               ),
               const SizedBox(height: 16),
@@ -503,10 +513,10 @@ class _AddEditTransactionViewState
                 const SizedBox(height: 8),
                 AppDropdown<String>(
                   key: ValueKey('to-$_selectedToAccountId'),
-                  value: state.accounts.any((a) => a.id == _selectedToAccountId)
+                  value: accounts.any((a) => a.id == _selectedToAccountId)
                       ? _selectedToAccountId
                       : null,
-                  items: _accountChoices(state),
+                  items: _accountChoices(ref),
                   onChanged: (val) =>
                       setState(() => _selectedToAccountId = val),
                 ),
@@ -832,8 +842,8 @@ class _AddEditTransactionViewState
           onTap: () {
             setState(() {
               _selectedType = type;
-              final state = ref.readApp();
-              final eligible = state.categories
+              final eligible = ref
+                  .read(categoriesProvider)
                   .where(
                     (c) =>
                         c.isIncome == (_selectedType == TransactionType.income),

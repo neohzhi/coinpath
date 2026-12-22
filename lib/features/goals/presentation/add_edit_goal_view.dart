@@ -32,7 +32,7 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
     super.initState();
     final g = widget.goalToEdit;
     _nameController = TextEditingController(text: g?.name ?? '');
-    final decimals = ref.readApp().currencyDecimals;
+    final decimals = ref.read(moneyProvider).decimals;
     _targetController = MoneyEditingController(
       amount: g?.targetAmount,
       decimals: decimals,
@@ -77,7 +77,7 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
       return;
     }
 
-    final state = ref.readApp();
+    final commands = ref.commands;
     final isEditing = widget.goalToEdit != null;
 
     final goal = SavingsGoal(
@@ -93,9 +93,9 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
     );
 
     if (isEditing) {
-      await state.updateGoal(goal);
+      await commands.updateGoal(goal);
     } else {
-      await state.addGoal(goal);
+      await commands.addGoal(goal);
     }
 
     if (mounted) Navigator.pop(context);

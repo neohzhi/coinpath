@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/budgets/domain/budget.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -16,7 +17,10 @@ class BudgetsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final transactions = ref.watch(transactionsProvider);
+    final budgets = ref.watch(budgetsProvider);
+    final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -32,7 +36,7 @@ class BudgetsView extends ConsumerWidget {
           ),
         ],
       ),
-      body: state.budgets.isEmpty
+      body: budgets.isEmpty
           ? EmptyState(
               icon: Icons.pie_chart_outline,
               title: 'No Budgets Configured',
@@ -45,11 +49,11 @@ class BudgetsView extends ConsumerWidget {
           : LongPressReorderList<Budget>(
               padding: context.scrollPadding(fab: true),
               spacing: 14,
-              items: state.budgets,
+              items: budgets,
               idOf: (budget) => budget.id,
-              onReorder: state.reorderBudgets,
+              onReorder: commands.reorderBudgets,
               itemBuilder: (context, budget) {
-                final status = state.budgetStatus(budget);
+                final status = BudgetCalculator.status(budget, transactions);
                 final spent = status.spent;
                 final effectiveLimit = status.limit;
                 final remaining = status.remaining;
@@ -114,7 +118,7 @@ class BudgetsView extends ConsumerWidget {
                                     status.carriedOver != 0) ...[
                                   const SizedBox(height: 4),
                                   Text(
-                                    '${status.carriedOver > 0 ? 'Carried over: +' : 'Overspent last period: '}${state.formatAmount(status.carriedOver.abs())}',
+                                    '${status.carriedOver > 0 ? 'Carried over: +' : 'Overspent last period: '}${money.format(status.carriedOver.abs())}',
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -175,7 +179,7 @@ class BudgetsView extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                state.formatAmount(spent),
+                                money.format(spent),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
@@ -194,7 +198,7 @@ class BudgetsView extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                state.formatAmount(remaining),
+                                money.format(remaining),
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
@@ -216,7 +220,7 @@ class BudgetsView extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                state.formatAmount(effectiveLimit),
+                                money.format(effectiveLimit),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,

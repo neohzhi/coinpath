@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/core/utils/date_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,15 +28,17 @@ class TransactionTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
     final tx = transaction;
 
-    final category = state.getCategoryById(tx.categoryId);
-    final account = state.getAccountById(tx.accountId);
+    final category = categories.byId(tx.categoryId);
+    final account = accounts.byId(tx.accountId);
     final toAccount = tx.toAccountId == null
         ? null
-        : state.getAccountById(tx.toAccountId!);
+        : accounts.byId(tx.toAccountId!);
 
     final isExpense = tx.type == TransactionType.expense;
     final isIncome = tx.type == TransactionType.income;
@@ -61,7 +64,7 @@ class TransactionTile extends ConsumerWidget {
     final spoken = [
       tx.title,
       tx.type.displayName,
-      state.isPrivacyMode ? 'amount hidden' : state.formatAmount(tx.amount),
+      money.hidden ? 'amount hidden' : money.format(tx.amount),
       accountLabel.replaceAll('\u2192', 'to'),
       DateText.longDate(tx.date),
       if (tx.type != TransactionType.transfer && category != null)

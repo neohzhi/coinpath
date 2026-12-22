@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/core/utils/date_text.dart';
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/loans/domain/loan.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -41,13 +41,13 @@ class _LoansViewState extends ConsumerState<LoansView>
 
   void _showAddLoanDialog(
     BuildContext context,
-    AppController state,
+    WidgetRef ref,
     LoanType initialType,
   ) {
+    final commands = ref.commands;
+    final money = ref.read(moneyProvider);
     final nameController = TextEditingController();
-    final amountController = MoneyEditingController(
-      decimals: state.currencyDecimals,
-    );
+    final amountController = MoneyEditingController(decimals: money.decimals);
     final noteController = TextEditingController();
     DateTime? dueDate = DateTime.now().add(const Duration(days: 30));
     LoanType type = initialType;
@@ -141,7 +141,7 @@ class _LoansViewState extends ConsumerState<LoansView>
               dueDate: dueDate,
               note: noteController.text.trim(),
             );
-            await state.addLoan(loan);
+            await commands.addLoan(loan);
             if (ctx.mounted) Navigator.pop(ctx);
           },
           child: const Text('Add Loan'),
@@ -152,12 +152,14 @@ class _LoansViewState extends ConsumerState<LoansView>
 
   void _showRecordPaymentDialog(
     BuildContext context,
-    AppController state,
+    WidgetRef ref,
     LoanItem loan,
   ) {
+    final commands = ref.commands;
+    final money = ref.read(moneyProvider);
     final amountController = MoneyEditingController(
       amount: loan.remainingAmount,
-      decimals: state.currencyDecimals,
+      decimals: money.decimals,
     );
     final noteController = TextEditingController();
 
@@ -187,7 +189,7 @@ class _LoansViewState extends ConsumerState<LoansView>
             onPressed: () {
               final amt = amountController.amount ?? 0.0;
               if (amt > 0) {
-                state.recordLoanPayment(
+                commands.recordLoanPayment(
                   loan.id,
                   amt,
                   noteController.text.trim(),
@@ -196,7 +198,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                 if (amt > loan.remainingAmount) {
                   showNotice(
                     ScaffoldMessenger.of(context),
-                    'Recorded ${state.formatAmount(loan.remainingAmount)}, the amount still owed.',
+                    'Recorded ${money.format(loan.remainingAmount)}, the amount still owed.',
                     kind: NoticeKind.info,
                   );
                 }
@@ -211,11 +213,11 @@ class _LoansViewState extends ConsumerState<LoansView>
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watchApp();
+    final loans = ref.watch(loansProvider);
     final theme = Theme.of(context);
 
-    final lentList = state.loans.where((l) => l.type == LoanType.lent).toList();
-    final borrowedList = state.loans
+    final lentList = loans.where((l) => l.type == LoanType.lent).toList();
+    final borrowedList = loans
         .where((l) => l.type == LoanType.borrowed)
         .toList();
 
@@ -238,7 +240,7 @@ class _LoansViewState extends ConsumerState<LoansView>
             icon: const Icon(Icons.add),
             onPressed: () => _showAddLoanDialog(
               context,
-              state,
+              ref,
               _tabController.index == 0 ? LoanType.lent : LoanType.borrowed,
             ),
           ),
@@ -258,7 +260,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                       const Text('They Owe Me', style: TextStyle(fontSize: 11)),
                       const SizedBox(height: 4),
                       CurrencyText(
-                        amount: state.totalReceivableLoans,
+                        amount: loans.outstanding(LoanType.lent),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -279,7 +281,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                       const Text('I Owe Them', style: TextStyle(fontSize: 11)),
                       const SizedBox(height: 4),
                       CurrencyText(
-                        amount: state.totalPayableLoans,
+                        amount: loans.outstanding(LoanType.borrowed),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -297,8 +299,8 @@ class _LoansViewState extends ConsumerState<LoansView>
             child: TabBarView(
               controller: _tabController,
               children: [
-                _buildLoansList(context, state, lentList, isLent: true),
-                _buildLoansList(context, state, borrowedList, isLent: false),
+                _buildLoansList(context, ref, lentList, isLent: true),
+                _buildLoansList(context, ref, borrowedList, isLent: false),
               ],
             ),
           ),
@@ -310,7 +312,7 @@ class _LoansViewState extends ConsumerState<LoansView>
         child: const Icon(Icons.add),
         onPressed: () => _showAddLoanDialog(
           context,
-          state,
+          ref,
           _tabController.index == 0 ? LoanType.lent : LoanType.borrowed,
         ),
       ),
@@ -319,10 +321,12 @@ class _LoansViewState extends ConsumerState<LoansView>
 
   Widget _buildLoansList(
     BuildContext context,
-    AppController state,
+    WidgetRef ref,
     List<LoanItem> list, {
     required bool isLent,
   }) {
+    final commands = ref.commands;
+    final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
 
     if (list.isEmpty) {
@@ -335,7 +339,7 @@ class _LoansViewState extends ConsumerState<LoansView>
         buttonText: isLent ? 'Log Lent Money' : 'Log Borrowed Money',
         onButtonPressed: () => _showAddLoanDialog(
           context,
-          state,
+          ref,
           isLent ? LoanType.lent : LoanType.borrowed,
         ),
       );
@@ -424,7 +428,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                       Text(
                         isSettled
                             ? 'Settled'
-                            : 'Remaining of ${state.formatAmount(loan.amount)}',
+                            : 'Remaining of ${money.format(loan.amount)}',
                         style: TextStyle(
                           fontSize: 11,
                           color: theme.textTheme.bodySmall?.color,
@@ -459,11 +463,11 @@ class _LoansViewState extends ConsumerState<LoansView>
                             'The loan with ${loan.contactName} and its payment history will be removed.',
                       );
                       if (!ok) return;
-                      await state.deleteLoan(loan.id);
+                      await commands.deleteLoan(loan.id);
                       showUndoSnackBar(
                         messenger,
                         'Loan deleted',
-                        () => state.addLoan(loan),
+                        () => commands.addLoan(loan),
                       );
                     },
                   ),
@@ -471,7 +475,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                     const SizedBox(width: 8),
                     FilledButton.tonal(
                       onPressed: () =>
-                          _showRecordPaymentDialog(context, state, loan),
+                          _showRecordPaymentDialog(context, ref, loan),
                       child: const Text('Record Payment'),
                     ),
                   ],

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/core/utils/date_text.dart';
 
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/services/file_share_service.dart';
@@ -78,7 +77,9 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
     context.pushPage(const AddEditTransactionView());
   }
 
-  void _exportFilteredCsv(AppController state, List<TransactionItem> filtered) {
+  void _exportFilteredCsv(WidgetRef ref, List<TransactionItem> filtered) {
+    final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
     if (filtered.isEmpty) {
       showNotice(
         ScaffoldMessenger.of(context),
@@ -89,8 +90,8 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
     }
     final csvData = TransactionCsv.exportTransactionsToCsv(
       transactions: filtered,
-      accounts: state.accounts,
-      categories: state.categories,
+      accounts: accounts,
+      categories: categories,
     );
     FileShareService.exportTextFile(
       context,
@@ -103,21 +104,24 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watchApp();
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final transactions = ref.watch(transactionsProvider);
+    final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
 
-    final categoryNames = {for (final c in state.categories) c.id: c.name};
-    final accountNames = {for (final a in state.accounts) a.id: a.name};
+    final categoryNames = {for (final c in categories) c.id: c.name};
+    final accountNames = {for (final a in accounts) a.id: a.name};
     final f = _effective;
     final filtered = f.apply(
-      state.transactions,
+      transactions,
       categoryNames: categoryNames,
       accountNames: accountNames,
     );
     final chips = f.describe(
       categoryNames: categoryNames,
       accountNames: accountNames,
-      formatAmount: (v) => state.formatAmount(v, hideInPrivacy: false),
+      formatAmount: (v) => money.format(v, hideInPrivacy: false),
       formatDay: DateText.date,
     );
     final activeCount = f.activeCount;
@@ -142,7 +146,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
           IconButton(
             tooltip: 'Export filtered transactions to a spreadsheet',
             icon: const Icon(Icons.file_download_outlined),
-            onPressed: () => _exportFilteredCsv(state, filtered),
+            onPressed: () => _exportFilteredCsv(ref, filtered),
           ),
         ],
       ),

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:coinpath/features/templates/domain/template_rules.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
@@ -22,7 +24,10 @@ class TemplateSelectorSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final state = ref.watchApp();
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final templates = ref.watch(templatesProvider);
+    final money = ref.watch(moneyProvider);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 16, 20, context.sheetBottomPadding()),
       child: Column(
@@ -75,10 +80,14 @@ class TemplateSelectorSheet extends ConsumerWidget {
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   final tmpl = templates[index];
-                  final broken = state.issuesFor(tmpl).isNotEmpty;
+                  final broken = templateIssues(
+                    tmpl,
+                    accounts: accounts,
+                    categories: categories,
+                  ).isNotEmpty;
                   // Same icon and colour as the template's category (food,
                   // transport, ...), like the Templates screen.
-                  final category = state.getCategoryById(tmpl.categoryId);
+                  final category = categories.byId(tmpl.categoryId);
                   final tint = broken
                       ? context.warningColor
                       : (category != null
@@ -112,7 +121,7 @@ class TemplateSelectorSheet extends ConsumerWidget {
                     subtitle: Text(
                       broken
                           ? 'Needs attention. Open Manage to fix it.'
-                          : '${tmpl.title} • ${state.formatAmount(tmpl.amount)}',
+                          : '${tmpl.title} • ${money.format(tmpl.amount)}',
                     ),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                     onTap: () {

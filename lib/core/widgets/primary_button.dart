@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Full-width main action of a form or sheet ("Add Account", "Save"). One place
-/// that decides its size, so every screen's main button matches.
-class PrimaryButton extends StatelessWidget {
+/// that decides its size and ignores repeat taps while an async action runs, so
+/// a double tap cannot save twice.
+class PrimaryButton extends StatefulWidget {
   const PrimaryButton({
     super.key,
     required this.onPressed,
@@ -11,16 +14,36 @@ class PrimaryButton extends StatelessWidget {
   });
 
   /// Null disables the button.
-  final VoidCallback? onPressed;
+  final FutureOr<void> Function()? onPressed;
   final Widget child;
   final double height;
+
+  @override
+  State<PrimaryButton> createState() => _PrimaryButtonState();
+}
+
+class _PrimaryButtonState extends State<PrimaryButton> {
+  bool _running = false;
+
+  Future<void> _press() async {
+    if (_running) return;
+    _running = true;
+    try {
+      await widget.onPressed?.call();
+    } finally {
+      _running = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: height,
-      child: ElevatedButton(onPressed: onPressed, child: child),
+      height: widget.height,
+      child: ElevatedButton(
+        onPressed: widget.onPressed == null ? null : _press,
+        child: widget.child,
+      ),
     );
   }
 }

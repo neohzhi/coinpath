@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:coinpath/features/templates/domain/template_rules.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
@@ -20,9 +22,19 @@ class TemplatesView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
-    final templates = state.templates;
-    final broken = templates.where((t) => state.issuesFor(t).isNotEmpty).length;
+    final commands = ref.commands;
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final templates = ref.watch(templatesProvider);
+    final broken = templates
+        .where(
+          (t) => templateIssues(
+            t,
+            accounts: accounts,
+            categories: categories,
+          ).isNotEmpty,
+        )
+        .length;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Templates')),
@@ -55,7 +67,7 @@ class TemplatesView extends ConsumerWidget {
                     cornerRadius: 16,
                     items: templates,
                     idOf: (t) => t.id,
-                    onReorder: state.reorderTemplates,
+                    onReorder: commands.reorderTemplates,
                     itemBuilder: (context, t) => _TemplateCard(template: t),
                   ),
                 ),
@@ -107,13 +119,20 @@ class _TemplateCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final commands = ref.commands;
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
     final t = template;
 
-    final account = state.getAccountById(t.accountId);
-    final category = state.getCategoryById(t.categoryId);
-    final issues = state.issuesFor(t);
+    final account = accounts.byId(t.accountId);
+    final category = categories.byId(t.categoryId);
+    final issues = templateIssues(
+      t,
+      accounts: accounts,
+      categories: categories,
+    );
     final hasIssues = issues.isNotEmpty;
     final tint = hasIssues
         ? context.warningColor
@@ -127,12 +146,12 @@ class _TemplateCard extends ConsumerWidget {
 
     Future<void> use() async {
       final messenger = ScaffoldMessenger.of(context);
-      final result = await state.logTemplate(t.id);
+      final result = await commands.logTemplate(t.id);
       if (result.ok) {
         showUndoSnackBar(
           messenger,
           'Logged "${t.name}"',
-          () => state.deleteTransaction(result.transaction!.id),
+          () => commands.deleteTransaction(result.transaction!.id),
         );
       } else {
         showNotice(
@@ -147,7 +166,7 @@ class _TemplateCard extends ConsumerWidget {
 
     Future<void> duplicate() async {
       final messenger = ScaffoldMessenger.of(context);
-      final error = await state.duplicateTemplate(t.id);
+      final error = await commands.duplicateTemplate(t.id);
       showNotice(
         messenger,
         error ?? 'Duplicated "${t.name}"',
@@ -164,11 +183,11 @@ class _TemplateCard extends ConsumerWidget {
             '"${t.name}" will be removed. Transactions you already logged with it are not affected.',
       );
       if (!ok) return;
-      await state.deleteTemplate(t.id);
+      await commands.deleteTemplate(t.id);
       showUndoSnackBar(
         messenger,
         'Template deleted',
-        () => state.addTemplate(t),
+        () => commands.addTemplate(t),
       );
     }
 
@@ -220,7 +239,7 @@ class _TemplateCard extends ConsumerWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${isIncome ? '+' : '-'}${state.formatAmount(t.amount)}',
+                                '${isIncome ? '+' : '-'}${money.format(t.amount)}',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: amountColor,

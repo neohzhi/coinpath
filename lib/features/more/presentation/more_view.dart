@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/features/templates/domain/template_rules.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/features/accounts/presentation/accounts_view.dart';
@@ -13,7 +14,6 @@ import 'package:coinpath/features/tags/presentation/tags_view.dart';
 import 'package:coinpath/features/settings/presentation/settings_view.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
@@ -24,7 +24,14 @@ class MoreView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watchApp();
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final goals = ref.watch(goalsProvider);
+    final subscriptions = ref.watch(subscriptionsProvider);
+    final loans = ref.watch(loansProvider);
+    final billSplits = ref.watch(billSplitsProvider);
+    final assets = ref.watch(assetsProvider);
+    final labels = ref.watch(labelStatsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('More Features')),
@@ -38,35 +45,35 @@ class MoreView extends ConsumerWidget {
                 icon: Icons.account_balance,
                 color: Theme.of(context).colorScheme.primary,
                 title: 'Accounts',
-                subtitle: '${state.accounts.length} bank, cash & cards',
+                subtitle: '${accounts.length} bank, cash & cards',
                 onTap: () => context.pushPage(const AccountsView()),
               ),
               _HubItem(
                 icon: Icons.category,
                 color: AppColors.secondary,
                 title: 'Categories',
-                subtitle: '${state.categories.length} custom categories',
+                subtitle: '${categories.length} custom categories',
                 onTap: () => context.pushPage(const CategoriesView()),
               ),
               _HubItem(
                 icon: Icons.flag,
                 color: Colors.amber[800]!,
                 title: 'Savings Goals',
-                subtitle: '${state.goals.length} target milestones',
+                subtitle: '${goals.length} target milestones',
                 onTap: () => context.pushPage(const GoalsView()),
               ),
               _HubItem(
                 icon: Icons.repeat,
                 color: Colors.indigo,
                 title: 'Subscriptions & Bills',
-                subtitle: '${state.subscriptions.length} recurring services',
+                subtitle: '${subscriptions.length} recurring services',
                 onTap: () => context.pushPage(const SubscriptionsView()),
               ),
               _HubItem(
                 icon: Icons.flash_on,
                 color: Colors.orange[900]!,
                 title: 'Templates',
-                subtitle: _templateSubtitle(state),
+                subtitle: _templateSubtitle(ref),
                 onTap: () => context.pushPage(const TemplatesView()),
               ),
             ],
@@ -81,21 +88,21 @@ class MoreView extends ConsumerWidget {
                 color: Colors.teal[700]!,
                 title: 'Loans & Debts',
                 subtitle:
-                    '${state.loans.where((l) => !l.isSettled).length} active balances',
+                    '${loans.where((l) => !l.isSettled).length} active balances',
                 onTap: () => context.pushPage(const LoansView()),
               ),
               _HubItem(
                 icon: Icons.pie_chart,
                 color: Colors.deepOrange,
                 title: 'Bill Splitter',
-                subtitle: '${state.billSplits.length} group expenses',
+                subtitle: '${billSplits.length} group expenses',
                 onTap: () => context.pushPage(const BillSplitterView()),
               ),
               _HubItem(
                 icon: Icons.trending_up,
                 color: Colors.green[700]!,
                 title: 'Assets & Net Worth',
-                subtitle: '${state.assets.length} portfolio assets',
+                subtitle: '${assets.length} portfolio assets',
                 onTap: () => context.pushPage(const AssetsView()),
               ),
               _HubItem(
@@ -103,7 +110,7 @@ class MoreView extends ConsumerWidget {
                 color: Colors.blueGrey,
                 title: 'Labels, People & Places',
                 subtitle:
-                    '${state.allTags.length} tags • ${state.allPeople.length} people',
+                    '${labels.tags.keys.toList().length} tags • ${labels.people.keys.toList().length} people',
                 onTap: () => context.pushPage(const TagsView()),
               ),
             ],
@@ -134,11 +141,20 @@ class MoreView extends ConsumerWidget {
     );
   }
 
-  String _templateSubtitle(AppController state) {
-    final total = state.templates.length;
+  String _templateSubtitle(WidgetRef ref) {
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final templates = ref.watch(templatesProvider);
+    final total = templates.length;
     if (total == 0) return 'Log repeat items in one tap';
-    final broken = state.templates
-        .where((t) => state.issuesFor(t).isNotEmpty)
+    final broken = templates
+        .where(
+          (t) => templateIssues(
+            t,
+            accounts: accounts,
+            categories: categories,
+          ).isNotEmpty,
+        )
         .length;
     return broken == 0
         ? '$total quick-add shortcuts'

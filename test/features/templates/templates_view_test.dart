@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:coinpath/app/state/app_data.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/app_bootstrap.dart';
 import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
@@ -17,6 +19,7 @@ import 'package:coinpath/features/templates/presentation/templates_view.dart';
 class _Env {
   _Env(this.container);
   final ProviderContainer container;
+  AppData get data => container.read(appControllerProvider);
   AppController get ctl => container.read(appControllerProvider.notifier);
 }
 
@@ -81,7 +84,7 @@ void main() {
     await tester.tap(find.text('Save template'));
     await tester.pumpAndSettle();
     expect(find.text('Give the template a name'), findsOneWidget);
-    expect(env.ctl.templates, isEmpty);
+    expect(env.data.templates, isEmpty);
 
     await tester.enterText(
       find.widgetWithText(TextField, 'Template name'),
@@ -98,8 +101,8 @@ void main() {
     await tester.tap(find.text('Save template'));
     await tester.pumpAndSettle();
 
-    expect(env.ctl.templates.single.name, 'Coffee');
-    expect(env.ctl.templates.single.amount, 4.5);
+    expect(env.data.templates.single.name, 'Coffee');
+    expect(env.data.templates.single.amount, 4.5);
     expect(find.text('Coffee'), findsOneWidget);
   });
 
@@ -112,13 +115,13 @@ void main() {
 
     await tester.tap(find.textContaining('Log "Coffee" now'));
     await tester.pumpAndSettle();
-    expect(env.ctl.transactions.length, 1);
-    expect(env.ctl.getAccountById('acc_cash')!.balance, -5.0);
+    expect(env.data.transactions.length, 1);
+    expect(env.data.accounts.byId('acc_cash')!.balance, -5.0);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(env.ctl.transactions, isEmpty);
-    expect(env.ctl.getAccountById('acc_cash')!.balance, 0.0);
+    expect(env.data.transactions, isEmpty);
+    expect(env.data.accounts.byId('acc_cash')!.balance, 0.0);
   });
 
   testWidgets('delete asks first, and Undo brings the template back', (
@@ -133,15 +136,15 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Delete template?'), findsOneWidget);
-    expect(env.ctl.templates.length, 2); // nothing happens until confirmed
+    expect(env.data.templates.length, 2); // nothing happens until confirmed
 
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
-    expect(env.ctl.templates.map((t) => t.name), ['Lunch']);
+    expect(env.data.templates.map((t) => t.name), ['Lunch']);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(env.ctl.templates.map((t) => t.name), ['Coffee', 'Lunch']);
+    expect(env.data.templates.map((t) => t.name), ['Coffee', 'Lunch']);
   });
 
   testWidgets(
@@ -174,6 +177,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Duplicate'));
     await tester.pumpAndSettle();
-    expect(env.ctl.templates.map((t) => t.name), ['Coffee', 'Coffee copy']);
+    expect(env.data.templates.map((t) => t.name), ['Coffee', 'Coffee copy']);
   });
 }

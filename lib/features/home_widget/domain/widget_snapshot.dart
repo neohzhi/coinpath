@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import 'package:coinpath/app/state/app_controller.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
+import 'package:coinpath/app/state/money_format.dart';
 import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
@@ -12,7 +13,7 @@ import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 /// Design rules (see WIDGET_PLAN.md):
 ///  * **One key, one document.** The widget never sees half-updated data.
 ///  * **Pre-formatted money.** Text is formatted here with the same rules as
-///    `AppController.formatAmount`, so the widget can never disagree with the
+///    [MoneyFormat], so the widget can never disagree with the
 ///    app (currency symbol, decimals, grouping, minus sign).
 ///  * **Privacy by construction.** With Privacy Mode on, real amounts are never
 ///    written to widget storage at all; only masked text is.
@@ -59,31 +60,18 @@ class WidgetSnapshotBuilder {
 
   static Map<String, Object?> buildMap(AppData data, {required DateTime now}) {
     final privacy = data.isPrivacyMode;
-    final decimals = AppController.decimalsFor(data.currency);
-
-    String fmt(double amount) {
-      if (privacy) return hiddenAmount;
-      final body = Money.formatGrouped(amount, decimals: decimals);
-      final sign = amount < 0 && amount.abs() >= 0.005 ? '-' : '';
-      return '$sign${data.currencySymbol}$body';
-    }
-
-    // ---- balance + this month (same rules as AppController)
-    final balance = Money.round2(
-      data.accounts
-          .where((a) => !a.isExcludedFromTotal)
-          .fold(0.0, (s, a) => s + a.balance),
+    final money = MoneyFormat(
+      code: data.currency,
+      symbol: data.currencySymbol,
+      hidden: privacy,
     );
-    double monthSum(TransactionType type) => Money.round2(
-      data.transactions
-          .where(
-            (t) =>
-                t.type == type &&
-                t.date.year == now.year &&
-                t.date.month == now.month,
-          )
-          .fold(0.0, (s, t) => s + t.amount),
-    );
+    String fmt(double amount) =>
+        money.hidden ? hiddenAmount : money.format(amount);
+
+    // ---- balance + this month (same rules as the app)
+    final balance = data.accounts.totalBalance;
+    double monthSum(TransactionType type) =>
+        data.transactions.monthTotal(type, now);
 
     // ---- budgets, worst first
     final rated = <_RatedBudget>[];

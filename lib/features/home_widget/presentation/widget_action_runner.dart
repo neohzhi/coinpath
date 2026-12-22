@@ -7,6 +7,7 @@ import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/features/home_widget/domain/widget_action.dart';
+import 'package:coinpath/features/templates/domain/transaction_template.dart';
 import 'package:coinpath/features/templates/presentation/template_editor_sheet.dart';
 import 'package:coinpath/features/templates/presentation/template_selector.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
@@ -36,8 +37,9 @@ Future<void> runWidgetAction({
       openTab(tab);
 
     case OpenTemplatesAction():
-      final ctl = ref.read(appControllerProvider.notifier);
-      if (ctl.templates.isEmpty) {
+      final commands = ref.commands;
+      final templates = ref.read(templatesProvider);
+      if (templates.isEmpty) {
         context.pushPage(const TemplatesView());
         return;
       }
@@ -49,35 +51,37 @@ Future<void> runWidgetAction({
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         builder: (_) => TemplateSelectorSheet(
-          templates: ctl.templates,
-          onSelected: (tmpl) => _logTemplate(context, ctl, tmpl.id),
+          templates: templates,
+          onSelected: (tmpl) => _logTemplate(context, commands, tmpl),
         ),
       );
 
     case LogTemplateAction(:final templateId):
+      final matches = ref
+          .read(templatesProvider)
+          .where((t) => t.id == templateId);
       await _logTemplate(
         context,
-        ref.read(appControllerProvider.notifier),
-        templateId,
+        ref.commands,
+        matches.isEmpty ? null : matches.first,
+        id: templateId,
       );
   }
 }
 
 Future<void> _logTemplate(
   BuildContext context,
-  AppController ctl,
-  String templateId,
-) async {
+  AppController commands,
+  TransactionTemplate? tmpl, {
+  String? id,
+}) async {
   final messenger = ScaffoldMessenger.of(context);
-  final matches = ctl.templates.where((t) => t.id == templateId);
-  final tmpl = matches.isEmpty ? null : matches.first;
-
-  final result = await ctl.logTemplate(templateId);
+  final result = await commands.logTemplate(id ?? tmpl!.id);
   if (result.ok) {
     showUndoSnackBar(
       messenger,
       'Logged "${tmpl?.name ?? 'template'}"',
-      () => ctl.deleteTransaction(result.transaction!.id),
+      () => commands.deleteTransaction(result.transaction!.id),
     );
     return;
   }

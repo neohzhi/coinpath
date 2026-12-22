@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -43,10 +42,11 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
 
   void _showAddEditCategoryDialog(
     BuildContext context,
-    AppController state,
+    WidgetRef ref,
     bool isIncomeTab, [
     Category? catToEdit,
   ]) {
+    final commands = ref.commands;
     final nameController = TextEditingController(text: catToEdit?.name ?? '');
     int selectedIcon = catToEdit?.iconCode ?? AppIcons.pickable.first.codePoint;
     int selectedColor = catToEdit?.colorValue ?? 0xFF00897B;
@@ -141,9 +141,9 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
                   );
 
             if (catToEdit != null) {
-              await state.updateCategory(cat);
+              await commands.updateCategory(cat);
             } else {
-              await state.addCategory(cat);
+              await commands.addCategory(cat);
             }
             if (ctx.mounted) Navigator.pop(ctx);
           },
@@ -169,7 +169,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
                         'Transactions, budgets and templates using "${catToEdit.name}" will be moved to "${catToEdit.isIncome ? 'Other Income' : 'Other'}".',
                   );
                   if (!ok) return;
-                  final error = await state.deleteCategory(catToEdit.id);
+                  final error = await commands.deleteCategory(catToEdit.id);
                   if (ctx.mounted) Navigator.pop(ctx);
                   if (error != null) {
                     showNotice(messenger, error, kind: NoticeKind.error);
@@ -184,12 +184,10 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watchApp();
+    final categories = ref.watch(categoriesProvider);
 
-    final expenseCategories = state.categories
-        .where((c) => !c.isIncome)
-        .toList();
-    final incomeCategories = state.categories.where((c) => c.isIncome).toList();
+    final expenseCategories = categories.where((c) => !c.isIncome).toList();
+    final incomeCategories = categories.where((c) => c.isIncome).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -205,34 +203,27 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
       body: TabBarView(
         controller: _tabController,
         children: [
-          _buildCategoryGrid(
-            context,
-            state,
-            expenseCategories,
-            isIncome: false,
-          ),
-          _buildCategoryGrid(context, state, incomeCategories, isIncome: true),
+          _buildCategoryGrid(context, ref, expenseCategories, isIncome: false),
+          _buildCategoryGrid(context, ref, incomeCategories, isIncome: true),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
         tooltip: 'Add Category',
         child: const Icon(Icons.add),
-        onPressed: () => _showAddEditCategoryDialog(
-          context,
-          state,
-          _tabController.index == 1,
-        ),
+        onPressed: () =>
+            _showAddEditCategoryDialog(context, ref, _tabController.index == 1),
       ),
     );
   }
 
   Widget _buildCategoryGrid(
     BuildContext context,
-    AppController state,
+    WidgetRef ref,
     List<Category> list, {
     required bool isIncome,
   }) {
+    final commands = ref.commands;
     return LongPressReorderGrid<Category>(
       padding: context.scrollPadding(top: 20, bottom: 20, fab: true),
       items: list,
@@ -240,7 +231,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
       crossAxisCount: 2,
       spacing: 12,
       childAspectRatio: 2.2,
-      onReorder: (oldIndex, newIndex) => state.reorderCategories(
+      onReorder: (oldIndex, newIndex) => commands.reorderCategories(
         isIncome: isIncome,
         oldIndex: oldIndex,
         newIndex: newIndex,
@@ -249,8 +240,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
         final col = Color(cat.colorValue);
 
         return AppCard(
-          onTap: () =>
-              _showAddEditCategoryDialog(context, state, isIncome, cat),
+          onTap: () => _showAddEditCategoryDialog(context, ref, isIncome, cat),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           radius: 16,
           child: Row(
