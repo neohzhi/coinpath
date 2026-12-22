@@ -354,18 +354,27 @@ class SettingsView extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.cloud_upload_outlined),
                   title: const Text('Back Up My Data'),
+                  subtitle: const Text(
+                    'Full backup (JSON). Use this to restore your data.',
+                  ),
                   onTap: () => _exportFullBackup(context, ref),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.cloud_download_outlined),
                   title: const Text('Restore From Backup'),
+                  subtitle: const Text(
+                    'A JSON backup replaces your data. A CSV file adds transactions.',
+                  ),
                   onTap: () => _importBackupFile(context, ref),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.table_chart_outlined),
                   title: const Text('Export to Spreadsheet'),
+                  subtitle: const Text(
+                    'Transactions only (CSV). Not a full backup.',
+                  ),
                   onTap: () => _exportLedgerCsv(context, ref),
                 ),
                 if (canUndoRestore) ...[
