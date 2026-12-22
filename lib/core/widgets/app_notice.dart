@@ -28,6 +28,12 @@ void showNotice(
     NoticeKind.error => (Icons.error_rounded, AppColors.expenseDark),
   };
 
+  // A snackbar with an action stays up by default. Ours times out, except for
+  // screen reader users, who need time to reach the action.
+  final persist =
+      actionLabel != null &&
+      MediaQuery.accessibleNavigationOf(messenger.context);
+
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -37,7 +43,8 @@ void showNotice(
             (actionLabel != null || kind == NoticeKind.error
                 ? const Duration(seconds: 6)
                 : const Duration(seconds: 4)),
-        showCloseIcon: showCloseIcon,
+        persist: persist,
+        showCloseIcon: showCloseIcon || persist,
         action: actionLabel == null
             ? null
             : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
