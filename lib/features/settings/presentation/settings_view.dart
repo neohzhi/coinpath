@@ -123,6 +123,12 @@ class SettingsView extends ConsumerWidget {
   /// Largest file we will read into memory (a backup of ~100k transactions is ~25 MB).
   static const _maxImportBytes = 30 * 1024 * 1024;
 
+  void _showTooLarge(ScaffoldMessengerState messenger) => showNotice(
+    messenger,
+    'That file is too large to import (over 30 MB).',
+    kind: NoticeKind.error,
+  );
+
   Future<void> _importBackupFile(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -133,13 +139,15 @@ class SettingsView extends ConsumerWidget {
       if (pickedFiles.isEmpty) return; // cancelled
 
       final file = pickedFiles.first;
+      // Checked before reading, so a huge file never reaches memory. The size
+      // can be unknown, so what was actually read is checked too.
+      if ((await file.length() ?? 0) > _maxImportBytes) {
+        _showTooLarge(messenger);
+        return;
+      }
       final bytes = await file.readAsBytes();
       if (bytes.length > _maxImportBytes) {
-        showNotice(
-          messenger,
-          'That file is too large to import (over 30 MB).',
-          kind: NoticeKind.error,
-        );
+        _showTooLarge(messenger);
         return;
       }
       // allowMalformed: a stray byte in a Windows-edited CSV must not abort the import.
