@@ -46,8 +46,16 @@ void main() {
     expect(result.skipped.length, 1);
   });
 
-  test('rows without a date are imported as today and counted', () {
-    final result = csv('Amount\n5');
+  test('a file without both Date and Amount columns is refused', () {
+    for (final text in ['Amount\n5', 'id,name,amount\n1,User 1,99.95']) {
+      final result = csv(text);
+      expect(result.transactions, isEmpty, reason: text);
+      expect(result.skipped.single, contains('No Date column'));
+    }
+  });
+
+  test('rows with an empty date are imported as today and counted', () {
+    final result = csv('Date,Amount\n,5');
     expect(result.transactions.length, 1);
     expect(result.defaultedDate, 1);
   });

@@ -29,7 +29,7 @@ class CsvImportResult {
   /// Rows whose category name was not recognised and fell back to a default.
   final int defaultedCategory;
 
-  /// Rows with no date (or no Date column), imported as today.
+  /// Rows with an empty date, imported as today.
   final int defaultedDate;
 
   /// Rows left out because the app already has an identical transaction
@@ -208,9 +208,11 @@ class TransactionCsv {
     String cell(List<String> r, int idx) =>
         idx >= 0 && idx < r.length ? r[idx].trim() : '';
 
-    if (amountIdx == -1) {
+    // Both are required: a list with only an amount column (customers, prices)
+    // is not a list of transactions.
+    if (dateIdx == -1 || amountIdx == -1) {
       return refuse(
-        'No Amount column found. The first row must contain column names such as Date, Title, Amount.',
+        'No ${dateIdx == -1 ? 'Date' : 'Amount'} column found. The first row must contain column names such as Date, Title, Amount.',
       );
     }
 
