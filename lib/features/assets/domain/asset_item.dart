@@ -89,7 +89,7 @@ class AssetItem {
         (e) => e.name == json['type'],
         orElse: () => AssetType.other,
       ),
-      iconCode: json['iconCode'] as int? ?? 0xe5d0, // default asset icon
+      iconCode: json['iconCode'] as int? ?? 0xe67f, // Icons.trending_up
       colorValue: json['colorValue'] as int? ?? 0xFF00897B,
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );

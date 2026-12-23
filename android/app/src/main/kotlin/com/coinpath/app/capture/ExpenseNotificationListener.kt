@@ -6,6 +6,7 @@ import android.os.Build
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import java.lang.ref.WeakReference
 
 /**
  * Optional, off until the user agrees in the app. Messaging, SMS and email apps are always ignored,
@@ -31,10 +32,23 @@ class ExpenseNotificationListener : NotificationListenerService() {
         }
     }
 
+    override fun onListenerConnected() {
+        active = WeakReference(this)
+        if (!CaptureStore(this).enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            requestUnbind()
+        }
+    }
+
     override fun onListenerDisconnected() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        active = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && CaptureStore(this).enabled) {
             requestRebind(ComponentName(this, ExpenseNotificationListener::class.java))
         }
+    }
+
+    override fun onDestroy() {
+        if (active?.get() === this) active = null
+        super.onDestroy()
     }
 
     private fun isExcluded(sbn: StatusBarNotification): Boolean {
@@ -55,8 +69,17 @@ class ExpenseNotificationListener : NotificationListenerService() {
         return info?.let { packageManager.getApplicationLabel(it).toString() } ?: sbn.packageName
     }
 
-    private companion object {
-        const val DAY_MS = 24L * 60 * 60 * 1000
+    companion object {
+        @Volatile
+        private var active: WeakReference<ExpenseNotificationListener>? = null
+
+        fun requestUnbindIfConnected() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                active?.get()?.requestUnbind()
+            }
+        }
+
+        private const val DAY_MS = 24L * 60 * 60 * 1000
         val MESSAGE_CATEGORIES = setOf(
             Notification.CATEGORY_MESSAGE,
             Notification.CATEGORY_EMAIL,

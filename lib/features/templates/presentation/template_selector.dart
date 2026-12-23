@@ -8,18 +8,14 @@ import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
+import 'package:coinpath/features/templates/presentation/template_editor_sheet.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
 
 /// Quick picker shown from the Home screen and the transaction form.
 class TemplateSelectorSheet extends ConsumerWidget {
-  final List<TransactionTemplate> templates;
   final ValueChanged<TransactionTemplate> onSelected;
 
-  const TemplateSelectorSheet({
-    super.key,
-    required this.templates,
-    required this.onSelected,
-  });
+  const TemplateSelectorSheet({super.key, required this.onSelected});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -125,6 +121,10 @@ class TemplateSelectorSheet extends ConsumerWidget {
                     ),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                     onTap: () {
+                      if (broken) {
+                        showTemplateEditor(context, template: tmpl);
+                        return;
+                      }
                       onSelected(tmpl);
                       Navigator.pop(context);
                     },

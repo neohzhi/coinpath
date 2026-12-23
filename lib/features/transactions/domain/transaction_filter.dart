@@ -297,6 +297,7 @@ class TransactionFilter {
       return q.isEmpty ||
           namedCategories.contains(tx.categoryId) ||
           namedAccounts.contains(tx.accountId) ||
+          (tx.toAccountId != null && namedAccounts.contains(tx.toAccountId)) ||
           _textOf(tx).contains(q);
     };
   }

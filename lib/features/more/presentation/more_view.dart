@@ -32,6 +32,7 @@ class MoreView extends ConsumerWidget {
     final billSplits = ref.watch(billSplitsProvider);
     final assets = ref.watch(assetsProvider);
     final labels = ref.watch(labelStatsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(title: const Text('More Features')),
@@ -64,7 +65,7 @@ class MoreView extends ConsumerWidget {
               ),
               _HubItem(
                 icon: Icons.repeat,
-                color: Colors.indigo,
+                color: isDark ? Colors.indigo.shade300 : Colors.indigo,
                 title: 'Subscriptions & Bills',
                 subtitle: '${subscriptions.length} recurring services',
                 onTap: () => context.pushPage(const SubscriptionsView()),
@@ -85,7 +86,7 @@ class MoreView extends ConsumerWidget {
             items: [
               _HubItem(
                 icon: Icons.handshake,
-                color: Colors.teal[700]!,
+                color: isDark ? Colors.teal.shade300 : Colors.teal[700]!,
                 title: 'Loans & Debts',
                 subtitle:
                     '${loans.where((l) => !l.isSettled).length} active balances',
@@ -129,7 +130,7 @@ class MoreView extends ConsumerWidget {
                 ),
               _HubItem(
                 icon: Icons.settings,
-                color: Colors.grey[700]!,
+                color: isDark ? Colors.grey.shade400 : Colors.grey[700]!,
                 title: 'Settings',
                 onTap: () => context.pushPage(const SettingsView()),
               ),

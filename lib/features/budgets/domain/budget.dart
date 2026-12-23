@@ -59,10 +59,6 @@ class Budget {
     );
   }
 
-  // Effective budget limit accounting for rollover
-  double get effectiveLimit =>
-      limitAmount + (rolloverEnabled ? rolloverAmount : 0.0);
-
   Map<String, dynamic> toJson() {
     return {
       'id': id,

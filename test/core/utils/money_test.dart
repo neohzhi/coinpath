@@ -36,6 +36,10 @@ void main() {
       expect(Money.parse('-3.2'), -3.2);
       expect(Money.parse('\u22123.2'), -3.2);
       expect(Money.parse('(45.00)'), -45.0);
+      expect(Money.parse(r'$-45.00'), -45.0);
+      expect(Money.parse('RM -12.50'), -12.5);
+      expect(Money.parse('USD -100.00'), -100.0);
+      expect(Money.parse('45.00-'), -45.0);
     });
 
     test('rejects garbage instead of guessing', () {
@@ -48,6 +52,9 @@ void main() {
       expect(Money.parse('1,2,3'), isNull);
       expect(Money.parse('12-3'), isNull);
       expect(Money.parse('--5'), isNull);
+      expect(Money.parse('(-45.00)'), isNull);
+      expect(Money.parse('Order 99'), isNull);
+      expect(Money.parse('Room 101'), isNull);
     });
   });
 
@@ -56,9 +63,15 @@ void main() {
       expect(Money.round2(0.1 + 0.2), 0.3);
       expect(Money.round2(100.0 - 33.33 - 33.33 - 33.34), 0.0);
     });
-    test('non-finite becomes 0', () {
+    test('non-finite becomes 0 and never -0.0', () {
       expect(Money.round2(double.nan), 0.0);
       expect(Money.round2(double.infinity), 0.0);
+      expect(Money.round2(1e308), 0.0);
+      expect(Money.round2(-0.001).isNegative, isFalse);
+      expect(Money.toMinor(1e308), 0);
+      expect(Money.formatGrouped(double.nan), '0.00');
+      expect(Money.formatGrouped(double.infinity, decimals: 0), '0');
+      expect(Money.formatGrouped(1e22), isNotEmpty);
     });
   });
 
@@ -75,8 +88,10 @@ void main() {
       final shares = Money.splitEvenly(0.01, 3);
       expect(shares, [0.01, 0.0, 0.0]);
     });
-    test('zero or negative participants', () {
+    test('zero or negative participants and zero-decimal currencies', () {
       expect(Money.splitEvenly(10, 0), isEmpty);
+      expect(Money.splitEvenly(double.infinity, 3), isEmpty);
+      expect(Money.splitEvenly(100, 3, decimals: 0), [34.0, 33.0, 33.0]);
     });
   });
 }

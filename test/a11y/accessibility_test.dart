@@ -225,4 +225,40 @@ void main() {
       },
     );
   }
+
+  for (final size in [const Size(844, 390), const Size(800, 490)]) {
+    testWidgets(
+      'MainScaffold has no overflow at ${size.width.toInt()}x${size.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        final repo = InMemoryLedgerRepository();
+        final data = await AppBootstrap.load(repo, firstRunSeed: true);
+        final container = ProviderContainer(
+          overrides: [
+            ledgerRepositoryProvider.overrideWithValue(repo),
+            initialAppDataProvider.overrideWithValue(data),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.lightTheme(),
+              home: const MainScaffold(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('More').last);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }

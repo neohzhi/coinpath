@@ -45,6 +45,7 @@
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/cp_widget_text"
+                android:textSize="22sp"
                 android:textStyle="bold" />
             <TextView
                 android:id="@+id/cp_ov_balance_neg"
@@ -59,6 +60,7 @@
                 android:maxLines="1"
                 android:text="—"
                 android:textColor="@color/cp_widget_expense"
+                android:textSize="22sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
         </FrameLayout>

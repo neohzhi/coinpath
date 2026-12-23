@@ -27,21 +27,27 @@ class _PrimaryButtonState extends State<PrimaryButton> {
 
   Future<void> _press() async {
     if (_running) return;
-    _running = true;
+    setState(() => _running = true);
     try {
       await widget.onPressed?.call();
     } finally {
-      _running = false;
+      if (mounted) {
+        setState(() => _running = false);
+      } else {
+        _running = false;
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: widget.height,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: widget.height,
+      ),
       child: ElevatedButton(
-        onPressed: widget.onPressed == null ? null : _press,
+        onPressed: (widget.onPressed == null || _running) ? null : _press,
         child: widget.child,
       ),
     );

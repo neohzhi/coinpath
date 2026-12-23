@@ -32,7 +32,7 @@ object ExpenseParser {
     fun parse(title: String, body: String): ParsedExpense? {
         val all = "$title\n$body"
         if (SECRET.containsMatchIn(all) || FAILED.containsMatchIn(all)) return null
-        if (PROMO.containsMatchIn(title) || NOT_SPENT.containsMatchIn(title)) return null
+        if (PROMO.containsMatchIn(title) || NOT_SPENT.containsMatchIn(title) || FUTURE.containsMatchIn(title)) return null
 
         for (sentence in (body.split(SENTENCE) + title)) {
             if (NOT_SPENT.containsMatchIn(sentence) || FUTURE.containsMatchIn(sentence) || PROMO.containsMatchIn(sentence)) continue

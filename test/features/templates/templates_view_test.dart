@@ -14,6 +14,7 @@ import '../../support/in_memory_ledger_repository.dart';
 
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
+import 'package:coinpath/features/templates/presentation/template_selector.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
 
 class _Env {
@@ -179,4 +180,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(env.data.templates.map((t) => t.name), ['Coffee', 'Coffee copy']);
   });
+
+  testWidgets(
+    'tapping a broken template in TemplateSelectorSheet opens editor, not onSelected',
+    (tester) async {
+      final repo = InMemoryLedgerRepository();
+      final data = await AppBootstrap.load(repo, firstRunSeed: true);
+      final container = ProviderContainer(
+        overrides: [
+          ledgerRepositoryProvider.overrideWithValue(repo),
+          initialAppDataProvider.overrideWithValue(data),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container
+          .read(appControllerProvider.notifier)
+          .addTemplate(
+            const TransactionTemplate(
+              id: 'broken_1',
+              name: 'Broken Coffee',
+              title: 'Coffee',
+              amount: 5,
+              type: TransactionType.expense,
+              accountId: 'deleted_acc',
+              categoryId: 'cat_food',
+            ),
+          );
+      var selectedCalled = false;
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme(),
+            home: Scaffold(
+              body: TemplateSelectorSheet(
+                onSelected: (_) => selectedCalled = true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Broken Coffee'));
+      await tester.pumpAndSettle();
+      expect(selectedCalled, isFalse);
+      expect(find.text('Edit template'), findsOneWidget);
+    },
+  );
 }

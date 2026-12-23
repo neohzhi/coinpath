@@ -132,7 +132,8 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
         );
       });
     });
-    final isWide = MediaQuery.sizeOf(context).width >= 720;
+    final size = MediaQuery.sizeOf(context);
+    final isWide = size.width >= 720 && size.height >= 480;
 
     final body = IndexedStack(
       index: _currentIndex,
@@ -155,27 +156,41 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                   children: [
                     SafeArea(
                       right: false,
-                      child: NavigationRail(
-                        selectedIndex: _currentIndex,
-                        onDestinationSelected: _onTabTapped,
-                        labelType: NavigationRailLabelType.all,
-                        leading: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: FloatingActionButton.small(
-                            heroTag: null,
-                            tooltip: 'New Transaction',
-                            onPressed: _newTransaction,
-                            child: const Icon(Icons.add),
-                          ),
-                        ),
-                        destinations: [
-                          for (final d in _destinations)
-                            NavigationRailDestination(
-                              icon: Icon(d.icon),
-                              selectedIcon: Icon(d.selectedIcon),
-                              label: Text(d.label),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) =>
+                            SingleChildScrollView(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: IntrinsicHeight(
+                                  child: NavigationRail(
+                                    selectedIndex: _currentIndex,
+                                    onDestinationSelected: _onTabTapped,
+                                    labelType: NavigationRailLabelType.all,
+                                    leading: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 16,
+                                      ),
+                                      child: FloatingActionButton.small(
+                                        heroTag: null,
+                                        tooltip: 'New Transaction',
+                                        onPressed: _newTransaction,
+                                        child: const Icon(Icons.add),
+                                      ),
+                                    ),
+                                    destinations: [
+                                      for (final d in _destinations)
+                                        NavigationRailDestination(
+                                          icon: Icon(d.icon),
+                                          selectedIcon: Icon(d.selectedIcon),
+                                          label: Text(d.label),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                        ],
                       ),
                     ),
                     const VerticalDivider(thickness: 1, width: 1),

@@ -39,6 +39,7 @@
             android:maxLines="1"
             android:text="RM4,820.50"
             android:textColor="@color/cp_widget_text"
+            android:textSize="28sp"
             android:textStyle="bold" />
         <LinearLayout
             android:layout_width="wrap_content"

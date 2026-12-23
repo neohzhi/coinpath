@@ -67,7 +67,7 @@ class BudgetsView extends ConsumerWidget {
                 final isOver = status.isOver;
                 final isNear = status.isNear;
 
-                Color progressColor = AppColors.primary;
+                Color progressColor = theme.colorScheme.primary;
                 if (isOver) {
                   progressColor = context.expenseColor;
                 } else if (isNear) {
@@ -91,11 +91,15 @@ class BudgetsView extends ConsumerWidget {
                               children: [
                                 Row(
                                   children: [
-                                    Text(
-                                      budget.name,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
+                                    Flexible(
+                                      child: Text(
+                                        budget.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -172,67 +176,91 @@ class BudgetsView extends ConsumerWidget {
 
                       // Numbers row
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Spent',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.textTheme.bodySmall?.color,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Spent',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: theme.textTheme.bodySmall?.color,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                money.format(spent),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    money.format(spent),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                'Remaining',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.textTheme.bodySmall?.color,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Remaining',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: theme.textTheme.bodySmall?.color,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                money.format(remaining),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
-                                  color: remaining >= 0
-                                      ? context.incomeColor
-                                      : context.expenseColor,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    money.format(remaining),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: remaining >= 0
+                                          ? context.incomeColor
+                                          : context.expenseColor,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                'Effective Limit',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.textTheme.bodySmall?.color,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  'Effective Limit',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: theme.textTheme.bodySmall?.color,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                money.format(effectiveLimit),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    money.format(effectiveLimit),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),

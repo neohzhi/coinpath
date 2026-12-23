@@ -34,7 +34,7 @@ class BudgetStatus {
   bool get isOver => spent > limit;
   bool get isNear => !isOver && limit > 0 && spent >= limit * 0.8;
   double get progress =>
-      limit > 0 ? (spent / limit).clamp(0.0, 1.0) : (spent > 0 ? 1.0 : 0.0);
+      isOver ? 1.0 : (limit > 0 ? (spent / limit).clamp(0.0, 1.0) : 0.0);
 }
 
 /// Pure budget maths (no Flutter) so it can be unit-tested.

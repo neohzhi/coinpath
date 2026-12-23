@@ -6,7 +6,7 @@
     android:minResizeHeight="60dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="86400000"
     android:initialLayout="@layout/cp_widget_budgets"
     android:previewImage="@drawable/cp_preview_budgets"
     android:previewLayout="@layout/cp_widget_budgets_preview"

@@ -41,6 +41,10 @@ void main() {
     });
     test('currencies without cents still evaluate', () {
       expect(expr([(1000, CalcOp.add)]).evaluate(250, decimals: 0), 1250.0);
+      expect(expr([(100, CalcOp.divide)]).evaluate(3, decimals: 0), 33.0);
+    });
+    test('overflowing result returns null instead of locking the field', () {
+      expect(expr([(100000000, CalcOp.multiply)]).evaluate(1000000), isNull);
     });
     test('a pending operator with 0 typed yet leaves the total unchanged', () {
       expect(expr([(12.5, CalcOp.add)]).evaluate(0), 12.5);

@@ -169,12 +169,14 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                           )
                         else if (canPin)
                           Semantics(
+                            container: true,
                             label: _awaiting.contains(w)
                                 ? 'Confirming ${w.title} widget'
                                 : 'Add ${w.title} widget to home screen',
                             button: true,
                             enabled: !_awaiting.contains(w),
                             excludeSemantics: true,
+                            onTap: _awaiting.contains(w) ? null : () => _add(w),
                             child: FilledButton.tonal(
                               onPressed: _awaiting.contains(w)
                                   ? null

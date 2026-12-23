@@ -87,7 +87,7 @@ class TransactionCsv {
     for (final tx in transactions) {
       final d = tx.date;
       final row = [
-        _plain(tx.id),
+        _text(tx.id),
         '${d.year.toString().padLeft(4, '0')}-${_two(d.month)}-${_two(d.day)}',
         '${_two(d.hour)}:${_two(d.minute)}',
         tx.type.name,
@@ -114,11 +114,15 @@ class TransactionCsv {
 
   static String _two(int n) => n.toString().padLeft(2, '0');
 
-  static String _plain(String v) => _quote(v);
-
   static String _text(String v) {
     var s = v;
-    if (s.isNotEmpty && '=+-@\t\r'.contains(s[0])) s = "'$s";
+    if (s.isNotEmpty) {
+      final trimmed = s.trimLeft();
+      if ('\t\r\n'.contains(s[0]) ||
+          (trimmed.isNotEmpty && '=+-@'.contains(trimmed[0]))) {
+        s = "'$s";
+      }
+    }
     return _quote(s);
   }
 
@@ -133,8 +137,13 @@ class TransactionCsv {
   }
 
   static String _unguard(String s) {
-    if (s.length > 1 && s[0] == "'" && '=+-@'.contains(s[1])) {
-      return s.substring(1);
+    if (s.length > 1 && s[0] == "'") {
+      final rest = s.substring(1);
+      final trimmed = rest.trimLeft();
+      if ('\t\r\n'.contains(rest[0]) ||
+          (trimmed.isNotEmpty && '=+-@'.contains(trimmed[0]))) {
+        return rest;
+      }
     }
     return s;
   }
@@ -168,7 +177,7 @@ class TransactionCsv {
     }
     final List<List<String>> rows;
     try {
-      rows = parseCsv(csvString);
+      rows = parseCsv(csvString, maxRows: maxRows + 1);
     } on FormatException catch (e) {
       return refuse(e.message);
     }
@@ -231,6 +240,10 @@ class TransactionCsv {
       categoryByKey[c.id.toLowerCase()] = c.id;
     }
     String? defaultCategory(bool income) {
+      final preferredId = income ? 'cat_other_income' : 'cat_other';
+      for (final c in categories) {
+        if (c.id == preferredId) return c.id;
+      }
       for (final c in categories) {
         if (c.isIncome == income) return c.id;
       }
@@ -243,6 +256,20 @@ class TransactionCsv {
         'There are no accounts to import into. Create an account first.',
       );
     }
+
+    // Infer file-wide DD/MM vs MM/DD order before parsing individual rows.
+    final slashDate = RegExp(r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})');
+    var sawDayFirst = false;
+    var sawMonthFirst = false;
+    for (var i = 1; i < rows.length; i++) {
+      final m = slashDate.firstMatch(cell(rows[i], dateIdx));
+      if (m == null) continue;
+      final a = int.parse(m.group(1)!);
+      final b = int.parse(m.group(2)!);
+      if (a > 12 && b <= 12) sawDayFirst = true;
+      if (b > 12 && a <= 12) sawMonthFirst = true;
+    }
+    final monthFirst = sawMonthFirst && !sawDayFirst;
 
     // ---- pass 1: understand every row (signed amount kept for type inference)
     final skipped = <String>[];
@@ -287,7 +314,7 @@ class TransactionCsv {
       }
 
       final dateText = cell(r, dateIdx);
-      var date = _parseDate(dateText);
+      var date = _parseDate(dateText, monthFirst: monthFirst);
       if (dateText.isNotEmpty && date == null) {
         skipped.add(
           'Row $n: unrecognised or impossible date "${_clip(dateText)}"',
@@ -328,7 +355,7 @@ class TransactionCsv {
     var needsDefaultType = false;
 
     // ---- existing transactions, counted, so re-importing a file adds nothing twice
-    final existingIds = {for (final t in existing) t.id};
+    final existingFpById = <String, String>{};
     final existingCounts = <String, int>{};
     for (final t in existing) {
       final k = _fingerprint(
@@ -339,8 +366,10 @@ class TransactionCsv {
         t.date,
         t.title,
       );
+      existingFpById[t.id] = k;
       existingCounts[k] = (existingCounts[k] ?? 0) + 1;
     }
+    final matchedExistingIds = <String>{};
 
     // ---- pass 2: build transactions
     final imported = <TransactionItem>[];
@@ -365,7 +394,7 @@ class TransactionCsv {
         }
       }
 
-      var accountId = accountByKey[cell(r, accountIdx).toLowerCase()];
+      var accountId = accountByKey[_unguard(cell(r, accountIdx)).toLowerCase()];
       if (accountId == null) {
         accountId = defaultAccountId;
         defaultedAccount++;
@@ -373,7 +402,8 @@ class TransactionCsv {
 
       String? toAccountId;
       if (type == TransactionType.transfer) {
-        toAccountId = accountByKey[cell(r, toAccountIdx).toLowerCase()];
+        toAccountId =
+            accountByKey[_unguard(cell(r, toAccountIdx)).toLowerCase()];
         if (toAccountId == null || toAccountId == accountId) {
           // A transfer without a distinct destination would debit one account
           // and credit nothing, silently corrupting balances.
@@ -384,7 +414,8 @@ class TransactionCsv {
         }
       }
 
-      var categoryId = categoryByKey[cell(r, categoryIdx).toLowerCase()];
+      var categoryId =
+          categoryByKey[_unguard(cell(r, categoryIdx)).toLowerCase()];
       if (categoryId == null) {
         categoryId =
             defaultCategory(type == TransactionType.income) ?? 'general';
@@ -397,8 +428,13 @@ class TransactionCsv {
       final amount = Money.round2(row.amount.abs());
 
       // Already in the app? (same id, or an identical transaction we still have an unmatched copy of)
-      final fileId = cell(r, idIdx);
-      if (fileId.isNotEmpty && existingIds.contains(fileId)) {
+      final fileId = _unguard(cell(r, idIdx));
+      if (fileId.isNotEmpty && existingFpById.containsKey(fileId)) {
+        if (matchedExistingIds.add(fileId)) {
+          final existingFp = existingFpById[fileId]!;
+          final leftForId = existingCounts[existingFp] ?? 0;
+          if (leftForId > 0) existingCounts[existingFp] = leftForId - 1;
+        }
         duplicates++;
         continue;
       }
@@ -477,7 +513,7 @@ class TransactionCsv {
   static String _clip(String s) =>
       s.length <= 30 ? s : '${s.substring(0, 30)}…';
 
-  static DateTime? _parseDate(String raw) {
+  static DateTime? _parseDate(String raw, {bool monthFirst = false}) {
     final s = raw.trim();
     if (s.isEmpty) return null;
 
@@ -492,12 +528,14 @@ class TransactionCsv {
     final a = int.parse(m.group(1)!);
     final b = int.parse(m.group(2)!);
     final year = int.parse(m.group(3)!);
-    // Day-first unless the second number can only be a day (e.g. 12/31/2026).
-    var day = a;
-    var month = b;
-    if (b > 12 && a <= 12) {
+    var day = monthFirst ? b : a;
+    var month = monthFirst ? a : b;
+    if (!monthFirst && b > 12 && a <= 12) {
       day = b;
       month = a;
+    } else if (monthFirst && a > 12 && b <= 12) {
+      day = a;
+      month = b;
     }
     if (month < 1 || month > 12 || day < 1 || day > 31) return null;
     if (year < ImportRules.minYear || year > ImportRules.maxYear) return null;
@@ -521,7 +559,7 @@ class TransactionCsv {
 
   /// RFC 4180 parser: quoted fields, escaped quotes (`""`), embedded newlines,
   /// CRLF/LF/CR line endings, UTF-8 BOM, and `,` / `;` / tab delimiters.
-  static List<List<String>> parseCsv(String text) {
+  static List<List<String>> parseCsv(String text, {int? maxRows}) {
     final t = text.startsWith('\uFEFF') ? text.substring(1) : text;
     final delimiter = _detectDelimiter(t);
 
@@ -529,6 +567,19 @@ class TransactionCsv {
     var row = <String>[];
     final cell = StringBuffer();
     var inQuotes = false;
+
+    void flushRow() {
+      if (!(row.length == 1 && row.first.trim().isEmpty)) {
+        rows.add(row);
+        if (maxRows != null && rows.length > maxRows) {
+          final dataLimit = maxRows > 1 ? maxRows - 1 : maxRows;
+          throw FormatException(
+            'This file has more than $dataLimit rows; the limit is $dataLimit per import. Split it and import the parts.',
+          );
+        }
+      }
+      row = <String>[];
+    }
 
     for (var i = 0; i < t.length; i++) {
       final c = t[i];
@@ -543,7 +594,8 @@ class TransactionCsv {
         } else {
           cell.write(c);
         }
-      } else if (c == '"' && cell.isEmpty) {
+      } else if (c == '"' && cell.toString().trim().isEmpty) {
+        cell.clear();
         inQuotes = true;
       } else if (c == delimiter) {
         row.add(cell.toString());
@@ -552,8 +604,7 @@ class TransactionCsv {
         if (c == '\r' && i + 1 < t.length && t[i + 1] == '\n') i++;
         row.add(cell.toString());
         cell.clear();
-        rows.add(row);
-        row = <String>[];
+        flushRow();
       } else {
         cell.write(c);
       }
@@ -566,11 +617,9 @@ class TransactionCsv {
     }
     if (cell.isNotEmpty || row.isNotEmpty) {
       row.add(cell.toString());
-      rows.add(row);
+      flushRow();
     }
-    return rows
-        .where((r) => !(r.length == 1 && r.first.trim().isEmpty))
-        .toList();
+    return rows;
   }
 
   static String _detectDelimiter(String t) {

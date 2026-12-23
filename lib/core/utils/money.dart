@@ -4,24 +4,42 @@
 class Money {
   Money._();
 
+  /// Rounds to [decimals] decimal places (half away from zero), normalizing
+  /// `-0.0` to `0.0` and guarding non-finite/overflowing inputs.
+  static double roundTo(double value, int decimals) {
+    if (!value.isFinite) return 0.0;
+    var scale = 1;
+    for (var i = 0; i < decimals; i++) {
+      scale *= 10;
+    }
+    final scaled = value * scale;
+    if (!scaled.isFinite) return 0.0;
+    final r = scaled.roundToDouble() / scale;
+    return r == 0 ? 0.0 : r;
+  }
+
   /// Rounds to 2 decimals (half away from zero). Applied wherever balances are
   /// mutated so binary floating-point noise (0.1 + 0.2) never accumulates.
-  static double round2(double value) {
-    if (value.isNaN || value.isInfinite) return 0.0;
-    return (value * 100).roundToDouble() / 100;
-  }
+  static double round2(double value) => roundTo(value, 2);
 
   /// Integer minor units (cents). All persisted money is stored this way so SQL
   /// `SUM` / `+` are exact and there is no floating-point drift on disk.
-  static int toMinor(double value) =>
-      value.isFinite ? (value * 100).round() : 0;
+  static int toMinor(double value) {
+    final scaled = value * 100;
+    if (!scaled.isFinite || scaled.abs() > 9e18) return 0;
+    return scaled.round();
+  }
 
   static double fromMinor(int minor) => minor / 100;
 
   /// "1,234,567.89" (or "1,234,568" with 0 decimals). Pure Dart, no `intl`, so
   /// state logic can be tested without Flutter. Sign is NOT included.
   static String formatGrouped(double value, {int decimals = 2}) {
+    if (!value.isFinite) {
+      return decimals > 0 ? '0.${'0' * decimals}' : '0';
+    }
     final fixed = value.abs().toStringAsFixed(decimals);
+    if (fixed.contains('e') || fixed.contains('E')) return fixed;
     final parts = fixed.split('.');
     final digits = parts[0];
     final out = StringBuffer();
@@ -29,8 +47,17 @@ class Money {
       if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
       out.write(digits[i]);
     }
-    return decimals > 0 ? '$out.${parts[1]}' : out.toString();
+    if (decimals <= 0) return out.toString();
+    final frac = parts.length > 1 ? parts[1] : ''.padRight(decimals, '0');
+    return '$out.$frac';
   }
+
+  // Matches a currency symbol (e.g. $, €, ¥, £, ₫) or short 1–3 letter code
+  // (e.g. RM, USD, EUR, CA$, R$, Fr., zł), never prose like "Order" or "Room".
+  static final _currencyAffix = RegExp(
+    r'^(?:(?:\p{Sc}|[A-Za-z]{1,3}\$|[A-Za-z]{1,2}\.|\p{L}{1,3}))?$',
+    unicode: true,
+  );
 
   /// Parses user-typed money, tolerating both decimal conventions.
   ///
@@ -38,7 +65,7 @@ class Money {
   /// show a validation message instead of silently treating it as 0.
   ///
   /// Accepted: `1250.50`, `1250,50`, `1,250.50`, `1.250,50`, `1 250,50`,
-  /// `$5`, `RM 12`, `-3.2`, `(45.00)` (accounting negative).
+  /// `$5`, `RM 12`, `-3.2`, `$-45.00`, `RM -12.50`, `45.00-`, `(45.00)`.
   ///
   /// Rule for a single separator: `.` is always a decimal point; `,` is a
   /// thousands separator only when followed by exactly three digits after
@@ -48,24 +75,49 @@ class Money {
     var s = input.trim().replaceAll('\u2212', '-');
     if (s.isEmpty) return null;
 
-    var negative = false;
+    var parenNeg = false;
     if (s.startsWith('(') && s.endsWith(')')) {
-      negative = true;
+      parenNeg = true;
       s = s.substring(1, s.length - 1);
     }
     s = s.replaceAll(RegExp(r'[\s\u00A0\u202F]'), '');
-    if (s.startsWith('-')) {
-      negative = !negative;
+    if (s.isEmpty) return null;
+
+    var negative = parenNeg;
+    var sawSign = parenNeg;
+
+    if (!sawSign && (s.startsWith('-') || s.startsWith('+'))) {
+      negative = s.startsWith('-');
+      sawSign = true;
       s = s.substring(1);
-    } else if (s.startsWith('+')) {
-      s = s.substring(1);
+    } else if (!sawSign && s.endsWith('-')) {
+      negative = true;
+      sawSign = true;
+      s = s.substring(0, s.length - 1);
     }
 
-    // Allow a currency symbol / code before or after the digits, nothing else.
-    final match = RegExp(r'^[^\d.,\-+]*([\d.,]+)[^\d.,\-+]*$').firstMatch(s);
+    // Separate optional currency prefix/suffix around the numeric core,
+    // allowing a single infix sign after a currency prefix (e.g. "RM-12.50").
+    final match = RegExp(r'^([^\d.,\-+]*)([\-+])?([\d.,]+)([^\d.,\-+]*)$')
+        .firstMatch(s);
     if (match == null) return null;
-    final value = parseUnsigned(match.group(1)!);
+
+    final prefix = match.group(1)!;
+    final infixSign = match.group(2);
+    final digits = match.group(3)!;
+    final suffix = match.group(4)!;
+
+    if (infixSign != null) {
+      if (sawSign) return null; // reject "--5", "(-45.00)", "+RM-5"
+      negative = infixSign == '-';
+    }
+    if (!_currencyAffix.hasMatch(prefix) || !_currencyAffix.hasMatch(suffix)) {
+      return null;
+    }
+
+    final value = parseUnsigned(digits);
     if (value == null) return null;
+    if (value == 0) return 0.0; // never -0.0
     return negative ? -value : value;
   }
 
@@ -126,17 +178,24 @@ class Money {
     return RegExp('^\\d{1,3}(${RegExp.escape(sep)}\\d{3})+\$').hasMatch(s);
   }
 
-  /// Splits [total] into [parts] shares that add up to exactly [total].
-  /// Leftover cents go to the first shares (100 / 3 -> 33.34, 33.33, 33.33).
-  static List<double> splitEvenly(double total, int parts) {
-    if (parts <= 0) return const [];
-    final cents = (total.abs() * 100).round();
-    final base = cents ~/ parts;
-    final remainder = cents - base * parts;
+  /// Splits [total] into [parts] shares that add up to exactly [total] at
+  /// [decimals] precision. Leftover minor units go to the first shares
+  /// (100 / 3 -> 33.34, 33.33, 33.33 at 2 decimals; 34, 33, 33 at 0 decimals).
+  static List<double> splitEvenly(double total, int parts, {int decimals = 2}) {
+    if (parts <= 0 || !total.isFinite) return const [];
+    var scale = 1;
+    for (var i = 0; i < decimals; i++) {
+      scale *= 10;
+    }
+    final scaled = total.abs() * scale;
+    if (!scaled.isFinite || scaled > 9e18) return const [];
+    final units = scaled.round();
+    final base = units ~/ parts;
+    final remainder = units - base * parts;
     final sign = total < 0 ? -1 : 1;
-    return List<double>.generate(
-      parts,
-      (i) => sign * (base + (i < remainder ? 1 : 0)) / 100,
-    );
+    return List<double>.generate(parts, (i) {
+      final v = sign * (base + (i < remainder ? 1 : 0)) / scale;
+      return v == 0 ? 0.0 : v;
+    });
   }
 }

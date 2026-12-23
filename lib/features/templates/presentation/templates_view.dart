@@ -112,19 +112,26 @@ class _AttentionBanner extends StatelessWidget {
   }
 }
 
-class _TemplateCard extends ConsumerWidget {
+class _TemplateCard extends ConsumerStatefulWidget {
   const _TemplateCard({required this.template});
 
   final TransactionTemplate template;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TemplateCard> createState() => _TemplateCardState();
+}
+
+class _TemplateCardState extends ConsumerState<_TemplateCard> {
+  bool _logging = false;
+
+  @override
+  Widget build(BuildContext context) {
     final commands = ref.commands;
     final accounts = ref.watch(accountsProvider);
     final categories = ref.watch(categoriesProvider);
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
-    final t = template;
+    final t = widget.template;
 
     final account = accounts.byId(t.accountId);
     final category = categories.byId(t.categoryId);
@@ -145,22 +152,30 @@ class _TemplateCard extends ConsumerWidget {
     Future<void> edit() => showTemplateEditor(context, template: t);
 
     Future<void> use() async {
+      if (_logging) return;
       final messenger = ScaffoldMessenger.of(context);
-      final result = await commands.logTemplate(t.id);
-      if (result.ok) {
-        showUndoSnackBar(
-          messenger,
-          'Logged "${t.name}"',
-          () => commands.deleteTransaction(result.transaction!.id),
-        );
-      } else {
-        showNotice(
-          messenger,
-          result.error ?? 'Could not log this template.',
-          kind: NoticeKind.error,
-          actionLabel: 'Fix',
-          onAction: edit,
-        );
+      setState(() => _logging = true);
+      try {
+        final result = await commands.logTemplate(t.id);
+        if (result.ok) {
+          showUndoSnackBar(
+            messenger,
+            'Logged "${t.name}"',
+            () => commands.deleteTransaction(result.transaction!.id),
+          );
+        } else {
+          showNotice(
+            messenger,
+            result.error ?? 'Could not log this template.',
+            kind: NoticeKind.error,
+            actionLabel: 'Fix',
+            onAction: () {
+              if (mounted) edit();
+            },
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _logging = false);
       }
     }
 
@@ -325,7 +340,7 @@ class _TemplateCard extends ConsumerWidget {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 48),
                     ),
-                    onPressed: use,
+                    onPressed: _logging ? null : use,
                     icon: const Icon(Icons.flash_on),
                     label: Text('Log "${t.name}" now'),
                   ),

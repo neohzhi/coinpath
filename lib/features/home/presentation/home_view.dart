@@ -159,7 +159,10 @@ class HomeView extends ConsumerWidget {
               const AppCard(
                 padding: EdgeInsets.all(24),
                 child: Center(
-                  child: Text('No transactions yet. Tap + to log one!'),
+                  child: Text(
+                    'No transactions yet. Use the quick actions above to log one!',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               )
             else
@@ -241,7 +244,6 @@ class HomeView extends ConsumerWidget {
                   borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 ),
                 builder: (_) => TemplateSelectorSheet(
-                  templates: templates,
                   onSelected: (tmpl) async {
                     final messenger = ScaffoldMessenger.of(context);
                     final result = await commands.logTemplate(tmpl.id);
@@ -290,7 +292,7 @@ class HomeView extends ConsumerWidget {
     final isOver = status.isOver;
     final isNear = status.isNear;
 
-    Color barColor = AppColors.primary;
+    Color barColor = theme.colorScheme.primary;
     if (isOver) {
       barColor = context.expenseColor;
     } else if (isNear) {
@@ -307,21 +309,21 @@ class HomeView extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Row(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
-                    Flexible(
-                      child: Text(
-                        budget.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
+                    Text(
+                      budget.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
                       ),
                     ),
-                    if (budget.rolloverEnabled && status.carriedOver != 0) ...[
-                      const SizedBox(width: 8),
+                    if (budget.rolloverEnabled && status.carriedOver != 0)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 6,
@@ -337,6 +339,8 @@ class HomeView extends ConsumerWidget {
                         ),
                         child: Text(
                           'Rollover: ${status.carriedOver > 0 ? '+' : ''}${money.format(status.carriedOver)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -346,10 +350,10 @@ class HomeView extends ConsumerWidget {
                           ),
                         ),
                       ),
-                    ],
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '${(progress * 100).toInt()}%',
                 style: TextStyle(fontWeight: FontWeight.bold, color: barColor),
@@ -366,18 +370,28 @@ class HomeView extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Spent: ${money.format(spent)}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: theme.textTheme.bodySmall?.color,
+              Flexible(
+                child: Text(
+                  'Spent: ${money.format(spent)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.textTheme.bodySmall?.color,
+                  ),
                 ),
               ),
-              Text(
-                'Limit: ${money.format(effectiveLimit)}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Limit: ${money.format(effectiveLimit)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

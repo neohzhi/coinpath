@@ -60,24 +60,33 @@ extension TransactionsX on List<TransactionItem> {
 
   /// Income and expense for the last [months] calendar months, oldest first.
   List<MonthlyTotals> monthlyTotals({int months = 6, required DateTime now}) {
-    final result = [
+    final starts = [
       for (var i = months - 1; i >= 0; i--)
-        MonthlyTotals(DateTime(now.year, now.month - i, 1), 0, 0),
+        DateTime(now.year, now.month - i, 1),
     ];
+    final incomeMinor = List<int>.filled(months, 0);
+    final expenseMinor = List<int>.filled(months, 0);
     final index = {
-      for (var i = 0; i < result.length; i++)
-        result[i].month.year * 12 + result[i].month.month: i,
+      for (var i = 0; i < starts.length; i++)
+        starts[i].year * 12 + starts[i].month: i,
     };
     for (final t in this) {
       final slot = index[t.date.year * 12 + t.date.month];
       if (slot == null) continue;
       if (t.type == TransactionType.income) {
-        result[slot] = result[slot].add(income: t.amount);
+        incomeMinor[slot] += Money.toMinor(t.amount);
       } else if (t.type == TransactionType.expense) {
-        result[slot] = result[slot].add(expense: t.amount);
+        expenseMinor[slot] += Money.toMinor(t.amount);
       }
     }
-    return result;
+    return [
+      for (var i = 0; i < starts.length; i++)
+        MonthlyTotals(
+          starts[i],
+          Money.fromMinor(incomeMinor[i]),
+          Money.fromMinor(expenseMinor[i]),
+        ),
+    ];
   }
 
   /// The most used titles (case-insensitive), most frequent first.

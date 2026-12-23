@@ -56,6 +56,13 @@ class SavingsGoal {
     return pct.clamp(0.0, 1.0);
   }
 
+  /// Calendar days remaining from [now] (UTC date subtraction avoids DST/time skew).
+  int daysLeftFrom(DateTime now) => DateTime.utc(
+    targetDate.year,
+    targetDate.month,
+    targetDate.day,
+  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+
   SavingsGoal copyWith({
     String? id,
     String? name,
@@ -102,7 +109,7 @@ class SavingsGoal {
       currentAmount: (json['currentAmount'] as num).toDouble(),
       targetDate: DateTime.parse(json['targetDate'] as String),
       colorValue: json['colorValue'] as int? ?? 0xFF00897B,
-      iconCode: json['iconCode'] as int? ?? 0xe58b, // savings/flag icon
+      iconCode: json['iconCode'] as int? ?? 0xe553, // Icons.savings
       notes: json['notes'] as String? ?? '',
       contributions:
           (json['contributions'] as List<dynamic>?)

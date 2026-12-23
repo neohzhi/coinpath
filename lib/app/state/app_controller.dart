@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer' as developer;
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/restore_preview.dart';
 import 'package:coinpath/app/state/saved_order.dart';
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/data/backup_codec.dart';
 import 'package:coinpath/data/ledger_repository.dart';
@@ -34,6 +36,7 @@ import 'package:coinpath/features/templates/domain/transaction_template.dart';
 class AppController extends Notifier<AppData> {
   late final LedgerRepository _repo = ref.read(ledgerRepositoryProvider);
   late final String Function() _newId = ref.read(idGeneratorProvider);
+  DateTime _now() => ref.read(clockProvider)();
 
   @override
   AppData build() => ref.read(initialAppDataProvider);
@@ -50,6 +53,11 @@ class AppController extends Notifier<AppData> {
 
   /// A failed write that the user has not been told about yet.
   bool _unreported = false;
+
+  /// Epoch tracking so writes enqueued during a restore/reset are dropped once
+  /// the database is replaced, while writes queued before it still run first.
+  int _writeGate = 0;
+  int _blockedThrough = -1;
 
   /// The single serial queue every write goes through. [job] must not throw.
   Future<void> _enqueue(Future<void> Function() job) {
@@ -83,11 +91,17 @@ class AppController extends Notifier<AppData> {
   /// Runs [op] after every write queued so far, and holds back writes queued
   /// meanwhile, so a restore can never interleave with ordinary edits. Unlike
   /// [_persist], errors are delivered to the caller.
-  Future<T> _exclusive<T>(Future<T> Function() op) {
+  Future<T> _exclusive<T>(Future<T> Function(void Function() markReplaced) op) {
+    final gate = _writeGate;
     final done = Completer<T>();
     _enqueue(() async {
       try {
-        done.complete(await op());
+        done.complete(
+          await op(() {
+            if (gate > _blockedThrough) _blockedThrough = gate;
+            if (_writeGate <= gate) _writeGate = gate + 1;
+          }),
+        );
       } catch (e, st) {
         done.completeError(e, st);
       }
@@ -98,8 +112,15 @@ class AppController extends Notifier<AppData> {
   /// Queues a write and completes with whether it reached the database. If it
   /// failed, memory is re-synced so the UI never shows unsaved data.
   Future<bool> _persist(Future<void> Function() op) async {
+    final jobGate = _writeGate;
     var saved = true;
     await _enqueue(() async {
+      if (jobGate <= _blockedThrough) {
+        // Enqueued before a restore/reset replaced the database: drop it.
+        saved = false;
+        _stale = true;
+        return;
+      }
       try {
         await op();
       } catch (e) {
@@ -116,7 +137,10 @@ class AppController extends Notifier<AppData> {
 
   /// Loads the data a restore or reset has just written.
   Future<void> _reload() async {
-    state = await AppBootstrap.load(_repo);
+    _stale = true;
+    final data = await AppBootstrap.load(_repo);
+    if (!ref.mounted) return;
+    state = data;
     // Reload again for edits queued behind this one, or an unreported failure.
     _stale = _unreported || _queued > 1;
   }
@@ -131,8 +155,12 @@ class AppController extends Notifier<AppData> {
 
   void setCurrency(String code, String symbol) {
     state = state.copyWith(currency: code, currencySymbol: symbol);
-    _setting(SettingKeys.currency, code);
-    _setting(SettingKeys.currencySymbol, symbol);
+    _persist(
+      () => _repo.setSettings({
+        SettingKeys.currency: code,
+        SettingKeys.currencySymbol: symbol,
+      }),
+    );
   }
 
   void setThemeMode(AppThemeMode mode) {
@@ -161,6 +189,24 @@ class AppController extends Notifier<AppData> {
   List<TransactionItem> _sorted(List<TransactionItem> list) =>
       list..sort((a, b) => b.date.compareTo(a.date));
 
+  /// Inserts [item] into a list already sorted descending by `date`.
+  List<TransactionItem> _insertSorted(
+    List<TransactionItem> sorted,
+    TransactionItem item,
+  ) {
+    var low = 0;
+    var high = sorted.length;
+    while (low < high) {
+      final mid = (low + high) >> 1;
+      if (item.date.compareTo(sorted[mid].date) >= 0) {
+        high = mid;
+      } else {
+        low = mid + 1;
+      }
+    }
+    return List<TransactionItem>.of(sorted)..insert(low, item);
+  }
+
   Future<void> addTransaction(TransactionItem item) => _insert([item]).saved;
 
   /// Adds many transactions in ONE database transaction.
@@ -179,11 +225,18 @@ class AppController extends Notifier<AppData> {
     List<TransactionItem> items,
   ) {
     if (items.isEmpty) return (ids: const [], saved: Future.value(true));
-    final stamped = [
-      for (final i in items) i.id.isEmpty ? i.copyWith(id: _newId()) : i,
-    ];
+    final seen = {for (final t in state.transactions) t.id};
+    final stamped = <TransactionItem>[];
+    for (final i in items) {
+      final t = i.id.isEmpty ? i.copyWith(id: _newId()) : i;
+      if (seen.add(t.id)) stamped.add(t);
+    }
+    if (stamped.isEmpty) return (ids: const [], saved: Future.value(true));
+    final nextTransactions = stamped.length == 1
+        ? _insertSorted(state.transactions, stamped.first)
+        : _sorted([...state.transactions, ...stamped]);
     state = state.copyWith(
-      transactions: _sorted([...state.transactions, ...stamped]),
+      transactions: nextTransactions,
       accounts: _withDeltas(
         state.accounts,
         combineDeltas(stamped.map(balanceDeltasMinor)),
@@ -216,9 +269,11 @@ class AppController extends Notifier<AppData> {
     final index = state.transactions.indexWhere((t) => t.id == item.id);
     if (index == -1) return Future.value();
     final previous = state.transactions[index];
-    final list = List.of(state.transactions)..[index] = item;
+    final nextTransactions = previous.date == item.date
+        ? (List.of(state.transactions)..[index] = item)
+        : _insertSorted(List.of(state.transactions)..removeAt(index), item);
     state = state.copyWith(
-      transactions: _sorted(list),
+      transactions: nextTransactions,
       accounts: _withDeltas(
         state.accounts,
         combineDeltas([
@@ -264,11 +319,8 @@ class AppController extends Notifier<AppData> {
   /// Adds an account at the end, or at [index] (used by "Undo delete" to put it back where it was).
   Future<void> addAccount(Account account, {int? index}) {
     final a = account.id.isEmpty ? account.copyWith(id: _newId()) : account;
-    final list = [...state.accounts]
-      ..insert(
-        (index ?? state.accounts.length).clamp(0, state.accounts.length),
-        a,
-      );
+    final base = state.accounts.where((x) => x.id != a.id).toList();
+    final list = base..insert((index ?? base.length).clamp(0, base.length), a);
     state = state.copyWith(accounts: list);
     final saved = _persist(() => _repo.upsertAccount(a));
     return index == null ? saved : _saveAccountOrder(list);
@@ -321,7 +373,9 @@ class AppController extends Notifier<AppData> {
 
   Future<void> addCategory(Category category) {
     final c = category.id.isEmpty ? category.copyWith(id: _newId()) : category;
-    state = state.copyWith(categories: [...state.categories, c]);
+    state = state.copyWith(
+      categories: [...state.categories.where((x) => x.id != c.id), c],
+    );
     return _persist(() => _repo.upsertCategory(c));
   }
 
@@ -417,11 +471,8 @@ class AppController extends Notifier<AppData> {
   /// Adds a budget at the end, or at [index] (used by "Undo delete" to put it back where it was).
   Future<void> addBudget(Budget budget, {int? index}) {
     final b = budget.id.isEmpty ? budget.copyWith(id: _newId()) : budget;
-    final list = [...state.budgets]
-      ..insert(
-        (index ?? state.budgets.length).clamp(0, state.budgets.length),
-        b,
-      );
+    final base = state.budgets.where((x) => x.id != b.id).toList();
+    final list = base..insert((index ?? base.length).clamp(0, base.length), b);
     state = state.copyWith(budgets: list);
     final saved = _persist(() => _repo.upsertBudget(b));
     return index == null ? saved : _saveBudgetOrder(list);
@@ -456,10 +507,27 @@ class AppController extends Notifier<AppData> {
 
   // ----------------------------------------------------------------- goals
 
-  Future<void> addGoal(SavingsGoal goal) {
+  Future<void> addGoal(SavingsGoal goal, {int? index}) {
     final g = goal.id.isEmpty ? goal.copyWith(id: _newId()) : goal;
-    state = state.copyWith(goals: [...state.goals, g]);
-    return _persist(() => _repo.upsertDoc(DocKind.goals, g.id, g.toJson()));
+    final base = state.goals.where((x) => x.id != g.id).toList();
+    final list = base..insert((index ?? base.length).clamp(0, base.length), g);
+    state = state.copyWith(goals: list);
+    final saved = _persist(
+      () => _repo.upsertDoc(DocKind.goals, g.id, g.toJson()),
+    );
+    return index == null
+        ? saved
+        : _setting(
+            SettingKeys.goalOrder,
+            SavedOrder.encode(list.map((x) => x.id)),
+          );
+  }
+
+  Future<void> deleteGoal(String id) {
+    state = state.copyWith(
+      goals: state.goals.where((g) => g.id != id).toList(),
+    );
+    return _persist(() => _repo.deleteDoc(DocKind.goals, id));
   }
 
   /// Moves a goal to [newIndex], its FINAL position in the list (top = highest priority).
@@ -489,7 +557,7 @@ class AppController extends Notifier<AppData> {
     final contribution = GoalContribution(
       id: _newId(),
       amount: Money.round2(amount),
-      date: DateTime.now(),
+      date: _now(),
       note: note,
     );
     final updated = goal.copyWith(
@@ -506,7 +574,9 @@ class AppController extends Notifier<AppData> {
 
   Future<void> addSubscription(Subscription sub) {
     final s = sub.id.isEmpty ? sub.copyWith(id: _newId()) : sub;
-    state = state.copyWith(subscriptions: [...state.subscriptions, s]);
+    state = state.copyWith(
+      subscriptions: [...state.subscriptions.where((x) => x.id != s.id), s],
+    );
     return _persist(
       () => _repo.upsertDoc(DocKind.subscriptions, s.id, s.toJson()),
     );
@@ -543,29 +613,31 @@ class AppController extends Notifier<AppData> {
   }
 
   /// Records a subscription's charge as an expense (flagged recurring).
-  Future<void> logSubscriptionPayment(Subscription sub) {
+  Future<TransactionItem> logSubscriptionPayment(Subscription sub) async {
     final accountId = state.accounts.byId(sub.accountId) != null
         ? sub.accountId
         : state.accounts.first.id;
-    return addTransaction(
-      TransactionItem(
-        id: '',
-        title: sub.name,
-        amount: sub.amount,
-        type: TransactionType.expense,
-        accountId: accountId,
-        categoryId: sub.categoryId,
-        date: DateTime.now(),
-        isRecurring: true,
-      ),
+    final tx = TransactionItem(
+      id: _newId(),
+      title: sub.name,
+      amount: sub.amount,
+      type: TransactionType.expense,
+      accountId: accountId,
+      categoryId: sub.categoryId,
+      date: _now(),
+      isRecurring: true,
     );
+    await addTransaction(tx);
+    return tx;
   }
 
   // ----------------------------------------------------------------- loans
 
   Future<void> addLoan(LoanItem loan) {
     final l = loan.id.isEmpty ? loan.copyWith(id: _newId()) : loan;
-    state = state.copyWith(loans: [...state.loans, l]);
+    state = state.copyWith(
+      loans: [...state.loans.where((x) => x.id != l.id), l],
+    );
     return _persist(() => _repo.upsertDoc(DocKind.loans, l.id, l.toJson()));
   }
 
@@ -589,7 +661,7 @@ class AppController extends Notifier<AppData> {
         LoanPayment(
           id: _newId(),
           amount: Money.round2(applied),
-          date: DateTime.now(),
+          date: _now(),
           notes: note,
         ),
         ...loan.payments,
@@ -612,7 +684,9 @@ class AppController extends Notifier<AppData> {
 
   Future<void> addBillSplit(BillSplit split) {
     final s = split.id.isEmpty ? split.copyWith(id: _newId()) : split;
-    state = state.copyWith(billSplits: [s, ...state.billSplits]);
+    state = state.copyWith(
+      billSplits: [s, ...state.billSplits.where((x) => x.id != s.id)],
+    );
     return _persist(
       () => _repo.upsertDoc(DocKind.billSplits, s.id, s.toJson()),
     );
@@ -647,14 +721,16 @@ class AppController extends Notifier<AppData> {
 
   Future<void> addAsset(AssetItem asset) {
     final a = asset.id.isEmpty ? asset.copyWith(id: _newId()) : asset;
-    state = state.copyWith(assets: [...state.assets, a]);
+    state = state.copyWith(
+      assets: [...state.assets.where((x) => x.id != a.id), a],
+    );
     return _persist(() => _repo.upsertDoc(DocKind.assets, a.id, a.toJson()));
   }
 
   Future<void> updateAsset(AssetItem asset) {
     final i = state.assets.indexWhere((a) => a.id == asset.id);
     if (i == -1) return Future.value();
-    final updated = asset.copyWith(updatedAt: DateTime.now());
+    final updated = asset.copyWith(updatedAt: _now());
     state = state.copyWith(assets: [...state.assets]..[i] = updated);
     return _persist(
       () => _repo.upsertDoc(DocKind.assets, updated.id, updated.toJson()),
@@ -821,7 +897,7 @@ class AppController extends Notifier<AppData> {
       type: t.type,
       accountId: t.accountId,
       categoryId: t.categoryId,
-      date: DateTime.now(),
+      date: _now(),
       notes: t.notes,
     );
     if (!await _insert([tx]).saved) {
@@ -849,14 +925,40 @@ class AppController extends Notifier<AppData> {
     currencySymbol: state.currencySymbol,
   );
 
-  String exportBackup() => BackupCodec.encode(_snapshot());
+  BackupData _withEffectiveCurrency(BackupData d) => BackupData(
+    accounts: d.accounts,
+    categories: d.categories,
+    transactions: d.transactions,
+    budgets: d.budgets,
+    goals: d.goals,
+    subscriptions: d.subscriptions,
+    loans: d.loans,
+    billSplits: d.billSplits,
+    assets: d.assets,
+    templates: d.templates,
+    currency: d.currency ?? 'USD',
+    currencySymbol: d.currencySymbol ?? '\$',
+  );
+
+  static Future<String> _encodeInIsolate(
+    BackupData data,
+    DateTime now, {
+    bool compact = false,
+  }) => Isolate.run(() => BackupCodec.encode(data, now: now, compact: compact));
+
+  static Future<BackupParseResult> _decodeInIsolate(String jsonText) =>
+      Isolate.run(() => BackupCodec.decode(jsonText));
+
+  String exportBackup() => BackupCodec.encode(_snapshot(), now: _now());
+
+  Future<String> exportBackupAsync() => _encodeInIsolate(_snapshot(), _now());
 
   /// Step 1 of a restore: read and fully validate [jsonText] without touching
   /// any data. Returns a preview to show the user, or an error message.
   Future<RestorePrep> prepareRestore(String jsonText) async {
     final BackupParseResult parsed;
     try {
-      parsed = BackupCodec.decode(jsonText);
+      parsed = await _decodeInIsolate(jsonText);
     } on FormatException catch (e) {
       return RestorePrep.error(e.message);
     }
@@ -875,7 +977,7 @@ class AppController extends Notifier<AppData> {
     RestorePreview preview, {
     List<String>? warningsOut,
   }) {
-    return _exclusive<String?>(() async {
+    return _exclusive<String?>((markReplaced) async {
       try {
         final current = await _repo.loadData();
         // An older backup that predates a collection must not erase it.
@@ -883,7 +985,14 @@ class AppController extends Notifier<AppData> {
           current,
           preview.result.carriedOver,
         );
-        await _repo.replaceAll(data, undoSnapshot: BackupCodec.encode(current));
+        final snapToSave = _withEffectiveCurrency(current);
+        final encoded = await _encodeInIsolate(
+          snapToSave,
+          _now(),
+          compact: true,
+        );
+        await _repo.replaceAll(data, undoSnapshot: encoded);
+        markReplaced();
       } on StateError catch (e) {
         return 'This backup is inconsistent: ${e.message}. Nothing was changed.';
       } catch (e) {
@@ -912,35 +1021,73 @@ class AppController extends Notifier<AppData> {
   /// is consumed (a second tap does nothing). Returns false if there is nothing
   /// to undo or the saved copy is unreadable.
   Future<bool> undoLastRestore() {
-    return _exclusive<bool>(() async {
-      final snapshot = (await _repo
-          .loadSettings())[SettingKeys.preRestoreSnapshot];
-      if (snapshot == null || snapshot.isEmpty) return false;
+    return _exclusive<bool>((markReplaced) async {
       try {
-        final restored = BackupCodec.decode(snapshot);
-        final current = await _repo.loadData();
-        await _repo.replaceAll(
-          restored.data.carryOver(current, restored.carriedOver),
-          undoSnapshot: '',
-        );
-      } on FormatException {
-        return false;
-      } on StateError {
+        final snapshot = await _repo.getSetting(SettingKeys.preRestoreSnapshot);
+        if (snapshot == null || snapshot.isEmpty) return false;
+        final BackupParseResult restored;
+        try {
+          restored = await _decodeInIsolate(snapshot);
+        } on FormatException {
+          await _clearCorruptUndoSnapshot(markReplaced);
+          return false;
+        }
+        try {
+          final current = await _repo.loadData();
+          await _repo.replaceAll(
+            restored.data.carryOver(current, restored.carriedOver),
+            undoSnapshot: '',
+          );
+          markReplaced();
+        } on StateError {
+          await _clearCorruptUndoSnapshot(markReplaced);
+          return false;
+        }
+        await _reload();
+        return true;
+      } catch (e) {
+        developer.log('Coinpath: undoLastRestore failed: $e', name: 'coinpath');
         return false;
       }
-      await _reload();
-      return true;
     });
+  }
+
+  Future<void> _clearCorruptUndoSnapshot(void Function() markReplaced) async {
+    try {
+      await _repo.setSetting(SettingKeys.preRestoreSnapshot, '');
+      markReplaced();
+      await _reload();
+    } catch (e) {
+      developer.log(
+        'Coinpath: failed to clear corrupt undo snapshot: $e',
+        name: 'coinpath',
+      );
+    }
   }
 
   /// Clears financial data (preferences are kept). The undo copy is saved in the
   /// same transaction as the wipe.
   Future<void> resetAll() {
-    return _exclusive<void>(() async {
-      await _repo.clearData(
-        undoSnapshot: BackupCodec.encode(await _repo.loadData()),
-      );
-      await _reload(); // re-creates the essential account + categories
+    return _exclusive<void>((markReplaced) async {
+      try {
+        final snapToSave = _withEffectiveCurrency(await _repo.loadData());
+        final encoded = await _encodeInIsolate(
+          snapToSave,
+          _now(),
+          compact: true,
+        );
+        await _repo.clearData(undoSnapshot: encoded);
+        markReplaced();
+        await _reload(); // re-creates the essential account + categories
+      } catch (e) {
+        developer.log('Coinpath: resetAll failed: $e', name: 'coinpath');
+        if (ref.mounted) {
+          ref.read(saveFailureProvider.notifier).report();
+        }
+        try {
+          await _reload();
+        } catch (_) {}
+      }
     });
   }
 }

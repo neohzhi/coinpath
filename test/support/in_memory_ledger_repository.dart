@@ -63,11 +63,39 @@ class InMemoryLedgerRepository implements LedgerRepository {
   }
 
   @override
-  Future<Map<String, String>> loadSettings() async => Map.of(_settings);
+  Future<Map<String, String>> loadSettings({
+    bool includeSnapshot = true,
+  }) async {
+    final copy = Map.of(_settings);
+    if (!includeSnapshot) copy.remove(SettingKeys.preRestoreSnapshot);
+    return copy;
+  }
+
+  @override
+  Future<String?> getSetting(String key) async => _settings[key];
+
+  @override
+  Future<bool> hasSetting(String key) async =>
+      (_settings[key] ?? '').isNotEmpty;
 
   @override
   Future<void> setSetting(String key, String value) async =>
       _settings[key] = value;
+
+  @override
+  Future<void> setSettings(Map<String, String> entries) async {
+    final backup = Map.of(_settings);
+    try {
+      for (final e in entries.entries) {
+        await setSetting(e.key, e.value);
+      }
+    } catch (_) {
+      _settings
+        ..clear()
+        ..addAll(backup);
+      rethrow;
+    }
+  }
 
   // ----------------------------------------------------------- transactions
 
@@ -109,10 +137,15 @@ class InMemoryLedgerRepository implements LedgerRepository {
     TransactionItem previous,
     TransactionItem updated,
   ) async {
+    final existingJson = _transactions[updated.id];
+    if (existingJson == null) {
+      throw StateError('Transaction "${updated.id}" does not exist');
+    }
+    final storedPrevious = TransactionItem.fromJson(_copy(existingJson));
     _checkAccounts(updated);
     final accounts = _withDeltas(
       combineDeltas([
-        balanceDeltasMinor(previous, reverse: true),
+        balanceDeltasMinor(storedPrevious, reverse: true),
         balanceDeltasMinor(updated),
       ]),
     );
@@ -124,20 +157,30 @@ class InMemoryLedgerRepository implements LedgerRepository {
 
   @override
   Future<void> removeTransactions(List<TransactionItem> items) async {
+    final ids = {for (final t in items) t.id};
+    final stored = <TransactionItem>[];
+    for (final id in ids) {
+      final json = _transactions[id];
+      if (json != null) stored.add(TransactionItem.fromJson(_copy(json)));
+    }
+    if (stored.isEmpty) return;
     final accounts = _withDeltas(
-      combineDeltas(items.map((t) => balanceDeltasMinor(t, reverse: true))),
+      combineDeltas(stored.map((t) => balanceDeltasMinor(t, reverse: true))),
     );
     _accounts
       ..clear()
       ..addAll(accounts);
-    for (final t in items) {
+    for (final t in stored) {
       _transactions.remove(t.id);
     }
   }
 
   @override
   Future<void> removeTransaction(TransactionItem tx) async {
-    final accounts = _withDeltas(balanceDeltasMinor(tx, reverse: true));
+    final existingJson = _transactions[tx.id];
+    if (existingJson == null) return;
+    final stored = TransactionItem.fromJson(_copy(existingJson));
+    final accounts = _withDeltas(balanceDeltasMinor(stored, reverse: true));
     _accounts
       ..clear()
       ..addAll(accounts);

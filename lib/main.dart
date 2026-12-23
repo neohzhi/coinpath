@@ -28,13 +28,16 @@ Future<void> main() async {
   final initialData = await AppBootstrap.load(repository, firstRunSeed: true);
   // Read before the first frame so the right screen (intro or app) is shown at once.
   final consent = ConsentRecord.parse(
-    (await repository.loadSettings())[SettingKeys.legalConsent],
+    await repository.getSetting(SettingKeys.legalConsent),
   );
 
   runApp(
     ProviderScope(
       overrides: [
-        ledgerRepositoryProvider.overrideWithValue(repository),
+        ledgerRepositoryProvider.overrideWith((ref) {
+          ref.onDispose(repository.close);
+          return repository;
+        }),
         initialAppDataProvider.overrideWithValue(initialData),
         initialConsentProvider.overrideWithValue(consent),
         // Home-screen widgets (Android / iOS). Tests keep the no-op default.

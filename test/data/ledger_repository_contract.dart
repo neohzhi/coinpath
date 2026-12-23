@@ -119,6 +119,35 @@ void runLedgerRepositoryContract(
       expect((await r.loadData()).transactions, isEmpty);
     });
 
+    test('removeTransaction on missing row does not alter balance', () async {
+      final r = await seeded();
+      await r.removeTransaction(tx('ghost', 40));
+      expect(await balance(r, 'a'), 100.0);
+    });
+
+    test(
+      'replaceTransaction on missing row throws and leaves DB untouched',
+      () async {
+        final r = await seeded();
+        await expectFails(
+          () => r.replaceTransaction(tx('missing', 10), tx('missing', 20)),
+        );
+        expect((await r.loadData()).transactions, isEmpty);
+        expect(await balance(r, 'a'), 100.0);
+      },
+    );
+
+    test(
+      'replaceTransaction computes delta from stored row, not stale previous',
+      () async {
+        final r = await seeded();
+        await r.insertTransactions([tx('t', 30)]); // stored: -30 -> bal 70
+        // Pass a stale previous claiming amount 50 instead of 30.
+        await r.replaceTransaction(tx('t', 50), tx('t', 10));
+        expect(await balance(r, 'a'), 90.0); // 100 - 10, not 100 - 30 + 50 - 10
+      },
+    );
+
     test('inserting for a missing account fails and changes nothing', () async {
       final r = await seeded();
       await expectFails(

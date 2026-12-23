@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:drift/drift.dart';
 
@@ -65,13 +66,41 @@ class DriftLedgerRepository implements LedgerRepository {
       label,
     );
 
-    final accounts = await _db.select(_db.accounts).get();
-    final categories = await _db.select(_db.categories).get();
-    final txs = await (_db.select(
-      _db.transactions,
-    )..orderBy([(t) => OrderingTerm.desc(t.date)])).get();
-    final budgets = await _db.select(_db.budgets).get();
-    final settings = await loadSettings();
+    final results = await Future.wait<Object>([
+      _db.select(_db.accounts).get(),
+      _db.select(_db.categories).get(),
+      (_db.select(
+        _db.transactions,
+      )..orderBy([(t) => OrderingTerm.desc(t.date)])).get(),
+      _db.select(_db.budgets).get(),
+      _db.select(_db.goals).get(),
+      _db.select(_db.subscriptions).get(),
+      _db.select(_db.loans).get(),
+      _db.select(_db.billSplits).get(),
+      _db.select(_db.assets).get(),
+      _db.select(_db.templates).get(),
+      (_db.select(_db.appSettings)..where(
+            (s) => s.settingKey.isIn([
+              SettingKeys.currency,
+              SettingKeys.currencySymbol,
+            ]),
+          ))
+          .get(),
+    ]);
+    final accounts = results[0] as List<AccountRow>;
+    final categories = results[1] as List<CategoryRow>;
+    final txs = results[2] as List<TransactionRow>;
+    final budgets = results[3] as List<BudgetRow>;
+    final goalRows = results[4] as List<GoalRow>;
+    final subRows = results[5] as List<SubscriptionRow>;
+    final loanRows = results[6] as List<LoanRow>;
+    final splitRows = results[7] as List<BillSplitRow>;
+    final assetRows = results[8] as List<AssetRow>;
+    final templateRows = results[9] as List<TemplateRow>;
+    final settingRows = results[10] as List<SettingRow>;
+    final settings = {
+      for (final r in settingRows) r.settingKey: r.settingValue,
+    };
 
     return BackupData(
       accounts: rows(accounts, _toAccount, 'account'),
@@ -79,32 +108,32 @@ class DriftLedgerRepository implements LedgerRepository {
       transactions: rows(txs, _toTransaction, 'transaction'),
       budgets: rows(budgets, _toBudget, 'budget'),
       goals: docs(
-        (await _db.select(_db.goals).get()).map((r) => r.data).toList(),
+        goalRows.map((r) => r.data).toList(),
         SavingsGoal.fromJson,
         'goal',
       ),
       subscriptions: docs(
-        (await _db.select(_db.subscriptions).get()).map((r) => r.data).toList(),
+        subRows.map((r) => r.data).toList(),
         Subscription.fromJson,
         'subscription',
       ),
       loans: docs(
-        (await _db.select(_db.loans).get()).map((r) => r.data).toList(),
+        loanRows.map((r) => r.data).toList(),
         LoanItem.fromJson,
         'loan',
       ),
       billSplits: docs(
-        (await _db.select(_db.billSplits).get()).map((r) => r.data).toList(),
+        splitRows.map((r) => r.data).toList(),
         BillSplit.fromJson,
         'bill split',
       ),
       assets: docs(
-        (await _db.select(_db.assets).get()).map((r) => r.data).toList(),
+        assetRows.map((r) => r.data).toList(),
         AssetItem.fromJson,
         'asset',
       ),
       templates: docs(
-        (await _db.select(_db.templates).get()).map((r) => r.data).toList(),
+        templateRows.map((r) => r.data).toList(),
         TransactionTemplate.fromJson,
         'template',
       ),
@@ -114,9 +143,37 @@ class DriftLedgerRepository implements LedgerRepository {
   }
 
   @override
-  Future<Map<String, String>> loadSettings() async {
-    final rows = await _db.select(_db.appSettings).get();
+  Future<Map<String, String>> loadSettings({
+    bool includeSnapshot = true,
+  }) async {
+    final query = _db.select(_db.appSettings);
+    if (!includeSnapshot) {
+      query.where(
+        (s) => s.settingKey.isNotValue(SettingKeys.preRestoreSnapshot),
+      );
+    }
+    final rows = await query.get();
     return {for (final r in rows) r.settingKey: r.settingValue};
+  }
+
+  @override
+  Future<String?> getSetting(String key) async {
+    final row = await (_db.select(
+      _db.appSettings,
+    )..where((s) => s.settingKey.equals(key))).getSingleOrNull();
+    return row?.settingValue;
+  }
+
+  @override
+  Future<bool> hasSetting(String key) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT 1 FROM app_settings WHERE setting_key = ? AND length(setting_value) > 0 LIMIT 1',
+          variables: [Variable.withString(key)],
+          readsFrom: {_db.appSettings},
+        )
+        .get();
+    return rows.isNotEmpty;
   }
 
   @override
@@ -126,6 +183,22 @@ class DriftLedgerRepository implements LedgerRepository {
         .insertOnConflictUpdate(
           AppSettingsCompanion.insert(settingKey: key, settingValue: value),
         );
+  }
+
+  @override
+  Future<void> setSettings(Map<String, String> entries) {
+    if (entries.isEmpty) return Future.value();
+    return _db.transaction(() async {
+      await _db.batch((b) {
+        b.insertAllOnConflictUpdate(_db.appSettings, [
+          for (final e in entries.entries)
+            AppSettingsCompanion.insert(
+              settingKey: e.key,
+              settingValue: e.value,
+            ),
+        ]);
+      });
+    });
   }
 
   // ----------------------------------------------------------- transactions
@@ -158,12 +231,19 @@ class DriftLedgerRepository implements LedgerRepository {
     TransactionItem updated,
   ) {
     return _db.transaction(() async {
-      await _db
-          .into(_db.transactions)
-          .insertOnConflictUpdate(_txCompanion(updated));
+      final existing = await (_db.select(
+        _db.transactions,
+      )..where((t) => t.id.equals(updated.id))).getSingleOrNull();
+      if (existing == null) {
+        throw StateError('Transaction "${updated.id}" does not exist');
+      }
+      final storedPrevious = _toTransaction(existing);
+      await (_db.update(
+        _db.transactions,
+      )..where((t) => t.id.equals(updated.id))).write(_txCompanion(updated));
       await _applyDeltas(
         combineDeltas([
-          balanceDeltasMinor(previous, reverse: true),
+          balanceDeltasMinor(storedPrevious, reverse: true),
           balanceDeltasMinor(updated),
         ]),
       );
@@ -173,18 +253,42 @@ class DriftLedgerRepository implements LedgerRepository {
   @override
   Future<void> removeTransaction(TransactionItem tx) {
     return _db.transaction(() async {
+      final existing = await (_db.select(
+        _db.transactions,
+      )..where((t) => t.id.equals(tx.id))).getSingleOrNull();
+      if (existing == null) return;
+      final stored = _toTransaction(existing);
       await (_db.delete(
         _db.transactions,
       )..where((t) => t.id.equals(tx.id))).go();
-      await _applyDeltas(balanceDeltasMinor(tx, reverse: true));
+      await _applyDeltas(balanceDeltasMinor(stored, reverse: true));
     });
   }
 
   @override
   Future<void> removeTransactions(List<TransactionItem> items) {
+    if (items.isEmpty) return Future.value();
+    final ids = {for (final t in items) t.id}.toList();
     return _db.transaction(() async {
-      for (final t in items) {
-        await removeTransaction(t);
+      final deltas = <Map<String, int>>[];
+      const chunkSize = 500;
+      for (var i = 0; i < ids.length; i += chunkSize) {
+        final end = (i + chunkSize < ids.length) ? i + chunkSize : ids.length;
+        final chunk = ids.sublist(i, end);
+        final existing = await (_db.select(
+          _db.transactions,
+        )..where((t) => t.id.isIn(chunk))).get();
+        if (existing.isEmpty) continue;
+        final deleteIds = existing.map((r) => r.id).toList();
+        await (_db.delete(
+          _db.transactions,
+        )..where((t) => t.id.isIn(deleteIds))).go();
+        for (final row in existing) {
+          deltas.add(balanceDeltasMinor(_toTransaction(row), reverse: true));
+        }
+      }
+      if (deltas.isNotEmpty) {
+        await _applyDeltas(combineDeltas(deltas));
       }
     });
   }
@@ -264,33 +368,55 @@ class DriftLedgerRepository implements LedgerRepository {
           .write(TransactionsCompanion(categoryId: Value(intoId)));
 
       for (final r in await _db.select(_db.subscriptions).get()) {
-        final j = jsonDecode(r.data) as Map<String, dynamic>;
-        if (j['categoryId'] == fromId) {
-          j['categoryId'] = intoId;
-          await (_db.update(_db.subscriptions)..where((x) => x.id.equals(r.id)))
-              .write(SubscriptionsCompanion(data: Value(jsonEncode(j))));
+        try {
+          final j = jsonDecode(r.data) as Map<String, dynamic>;
+          if (j['categoryId'] == fromId) {
+            j['categoryId'] = intoId;
+            await (_db.update(_db.subscriptions)
+                  ..where((x) => x.id.equals(r.id)))
+                .write(SubscriptionsCompanion(data: Value(jsonEncode(j))));
+          }
+        } catch (e) {
+          developer.log(
+            'Skipping unreadable subscription "${r.id}" during mergeCategory: $e',
+            name: 'coinpath',
+          );
         }
       }
       for (final r in await _db.select(_db.templates).get()) {
-        final j = jsonDecode(r.data) as Map<String, dynamic>;
-        if (j['categoryId'] == fromId) {
-          j['categoryId'] = intoId;
-          await (_db.update(_db.templates)..where((x) => x.id.equals(r.id)))
-              .write(TemplatesCompanion(data: Value(jsonEncode(j))));
+        try {
+          final j = jsonDecode(r.data) as Map<String, dynamic>;
+          if (j['categoryId'] == fromId) {
+            j['categoryId'] = intoId;
+            await (_db.update(_db.templates)..where((x) => x.id.equals(r.id)))
+                .write(TemplatesCompanion(data: Value(jsonEncode(j))));
+          }
+        } catch (e) {
+          developer.log(
+            'Skipping unreadable template "${r.id}" during mergeCategory: $e',
+            name: 'coinpath',
+          );
         }
       }
       for (final b in await _db.select(_db.budgets).get()) {
-        final ids = (jsonDecode(b.categoryIdsJson) as List).cast<String>();
-        if (ids.contains(fromId)) {
-          // De-duplicate; never leave it empty (empty would mean "all categories").
-          final merged = ids
-              .map((c) => c == fromId ? intoId : c)
-              .toSet()
-              .toList();
-          await (_db.update(
-            _db.budgets,
-          )..where((x) => x.id.equals(b.id))).write(
-            BudgetsCompanion(categoryIdsJson: Value(jsonEncode(merged))),
+        try {
+          final ids = (jsonDecode(b.categoryIdsJson) as List).cast<String>();
+          if (ids.contains(fromId)) {
+            // De-duplicate; never leave it empty (empty would mean "all categories").
+            final merged = ids
+                .map((c) => c == fromId ? intoId : c)
+                .toSet()
+                .toList();
+            await (_db.update(
+              _db.budgets,
+            )..where((x) => x.id.equals(b.id))).write(
+              BudgetsCompanion(categoryIdsJson: Value(jsonEncode(merged))),
+            );
+          }
+        } catch (e) {
+          developer.log(
+            'Skipping unreadable budget "${b.id}" during mergeCategory: $e',
+            name: 'coinpath',
           );
         }
       }
@@ -372,11 +498,46 @@ class DriftLedgerRepository implements LedgerRepository {
   Future<void> upsertDocs(
     DocKind kind,
     Map<String, Map<String, dynamic>> docs,
-  ) => _db.transaction(() async {
-    for (final e in docs.entries) {
-      await upsertDoc(kind, e.key, e.value);
-    }
-  });
+  ) {
+    if (docs.isEmpty) return Future.value();
+    return _db.batch((b) {
+      switch (kind) {
+        case DocKind.goals:
+          b.insertAllOnConflictUpdate(_db.goals, [
+            for (final e in docs.entries)
+              GoalsCompanion.insert(id: e.key, data: jsonEncode(e.value)),
+          ]);
+        case DocKind.subscriptions:
+          b.insertAllOnConflictUpdate(_db.subscriptions, [
+            for (final e in docs.entries)
+              SubscriptionsCompanion.insert(
+                id: e.key,
+                data: jsonEncode(e.value),
+              ),
+          ]);
+        case DocKind.loans:
+          b.insertAllOnConflictUpdate(_db.loans, [
+            for (final e in docs.entries)
+              LoansCompanion.insert(id: e.key, data: jsonEncode(e.value)),
+          ]);
+        case DocKind.billSplits:
+          b.insertAllOnConflictUpdate(_db.billSplits, [
+            for (final e in docs.entries)
+              BillSplitsCompanion.insert(id: e.key, data: jsonEncode(e.value)),
+          ]);
+        case DocKind.assets:
+          b.insertAllOnConflictUpdate(_db.assets, [
+            for (final e in docs.entries)
+              AssetsCompanion.insert(id: e.key, data: jsonEncode(e.value)),
+          ]);
+        case DocKind.templates:
+          b.insertAllOnConflictUpdate(_db.templates, [
+            for (final e in docs.entries)
+              TemplatesCompanion.insert(id: e.key, data: jsonEncode(e.value)),
+          ]);
+      }
+    });
+  }
 
   @override
   Future<void> deleteDoc(DocKind kind, String id) async {
@@ -435,39 +596,75 @@ class DriftLedgerRepository implements LedgerRepository {
         }
       }
       await _deleteAllData();
-      for (final a in d.accounts) {
-        await upsertAccount(a);
-      }
-      for (final c in d.categories) {
-        await _upsertCategory(c);
-      }
-      await _db.batch(
-        (b) => b.insertAll(
+      await _db.batch((batch) {
+        batch.insertAllOnConflictUpdate(_db.accounts, [
+          for (final a in d.accounts)
+            AccountsCompanion.insert(
+              id: a.id,
+              name: a.name,
+              type: a.type.name,
+              colorValue: a.colorValue,
+              iconCode: a.iconCode,
+              balanceMinor: Value(Money.toMinor(a.balance)),
+              isExcludedFromTotal: Value(a.isExcludedFromTotal),
+            ),
+        ]);
+        batch.insertAllOnConflictUpdate(_db.categories, [
+          for (final c in d.categories)
+            CategoriesCompanion.insert(
+              id: c.id,
+              name: c.name,
+              iconCode: c.iconCode,
+              colorValue: c.colorValue,
+              isIncome: Value(c.isIncome),
+              isDefault: Value(c.isDefault),
+            ),
+        ]);
+        batch.insertAll(
           _db.transactions,
           d.transactions.map(_txCompanion).toList(),
-        ),
-      );
-      for (final b in d.budgets) {
-        await upsertBudget(b);
-      }
-      for (final e in d.goals) {
-        await upsertDoc(DocKind.goals, e.id, e.toJson());
-      }
-      for (final e in d.subscriptions) {
-        await upsertDoc(DocKind.subscriptions, e.id, e.toJson());
-      }
-      for (final e in d.loans) {
-        await upsertDoc(DocKind.loans, e.id, e.toJson());
-      }
-      for (final e in d.billSplits) {
-        await upsertDoc(DocKind.billSplits, e.id, e.toJson());
-      }
-      for (final e in d.assets) {
-        await upsertDoc(DocKind.assets, e.id, e.toJson());
-      }
-      for (final e in d.templates) {
-        await upsertDoc(DocKind.templates, e.id, e.toJson());
-      }
+        );
+        batch.insertAllOnConflictUpdate(_db.budgets, [
+          for (final b in d.budgets)
+            BudgetsCompanion.insert(
+              id: b.id,
+              name: b.name,
+              limitMinor: Money.toMinor(b.limitAmount),
+              period: b.period.name,
+              createdAt: b.createdAt,
+              categoryIdsJson: Value(jsonEncode(b.categoryIds)),
+              rolloverEnabled: Value(b.rolloverEnabled),
+              rolloverMinor: Value(Money.toMinor(b.rolloverAmount)),
+            ),
+        ]);
+        batch.insertAllOnConflictUpdate(_db.goals, [
+          for (final e in d.goals)
+            GoalsCompanion.insert(id: e.id, data: jsonEncode(e.toJson())),
+        ]);
+        batch.insertAllOnConflictUpdate(_db.subscriptions, [
+          for (final e in d.subscriptions)
+            SubscriptionsCompanion.insert(
+              id: e.id,
+              data: jsonEncode(e.toJson()),
+            ),
+        ]);
+        batch.insertAllOnConflictUpdate(_db.loans, [
+          for (final e in d.loans)
+            LoansCompanion.insert(id: e.id, data: jsonEncode(e.toJson())),
+        ]);
+        batch.insertAllOnConflictUpdate(_db.billSplits, [
+          for (final e in d.billSplits)
+            BillSplitsCompanion.insert(id: e.id, data: jsonEncode(e.toJson())),
+        ]);
+        batch.insertAllOnConflictUpdate(_db.assets, [
+          for (final e in d.assets)
+            AssetsCompanion.insert(id: e.id, data: jsonEncode(e.toJson())),
+        ]);
+        batch.insertAllOnConflictUpdate(_db.templates, [
+          for (final e in d.templates)
+            TemplatesCompanion.insert(id: e.id, data: jsonEncode(e.toJson())),
+        ]);
+      });
       if (d.currency != null) {
         await setSetting(SettingKeys.currency, d.currency!);
       }

@@ -64,6 +64,7 @@ void main() {
     expect(ImportRules.parseIsoDate('2028-02-29'), DateTime(2028, 2, 29));
     expect(ImportRules.parseIsoDate('2027-02-29'), isNull);
     expect(ImportRules.parseIsoDate('2026-01-01T25:00'), isNull);
+    expect(ImportRules.parseIsoDate('2026-01-01T12:00:99'), isNull);
   });
 
   test('a backup with an impossible value is refused', () {

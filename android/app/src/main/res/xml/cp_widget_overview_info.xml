@@ -6,7 +6,7 @@
     android:minResizeHeight="60dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="86400000"
     android:initialLayout="@layout/cp_widget_overview_mini"
     android:previewImage="@drawable/cp_preview_overview"
     android:previewLayout="@layout/cp_widget_overview_preview"

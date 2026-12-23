@@ -64,6 +64,27 @@ void main() {
       (j['transactions'] as List).removeLast();
       expectRejected(asText(j), mentioning: 'cut off or edited');
     });
+
+    test('non-int record counts and invalid transfers are rejected', () {
+      final badCounts = sampleJson();
+      (badCounts['counts'] as Map)['accounts'] = '2';
+      expectRejected(asText(badCounts), mentioning: 'counts');
+
+      final selfTransfer = sampleJson();
+      (selfTransfer['transactions'] as List).add({
+        'id': 'bad_tr',
+        'title': 'Self',
+        'amount': 10,
+        'type': 'transfer',
+        'accountId': 'a1',
+        'toAccountId': 'a1',
+        'categoryId': 'c1',
+        'date': '2026-01-01T00:00:00.000',
+      });
+      (selfTransfer['counts'] as Map)['transactions'] =
+          (selfTransfer['transactions'] as List).length;
+      expectRejected(asText(selfTransfer), mentioning: 'transfer');
+    });
   });
 
   group('malformed or hostile values', () {

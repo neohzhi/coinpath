@@ -22,8 +22,11 @@ abstract class LedgerRepository {
 
   Future<BackupData> loadData();
 
-  Future<Map<String, String>> loadSettings();
+  Future<Map<String, String>> loadSettings({bool includeSnapshot = true});
+  Future<String?> getSetting(String key);
+  Future<bool> hasSetting(String key);
   Future<void> setSetting(String key, String value);
+  Future<void> setSettings(Map<String, String> entries);
 
   /// Inserts and applies each transaction's balance effect, atomically.
   Future<void> insertTransactions(List<TransactionItem> items);

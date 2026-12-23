@@ -10,6 +10,9 @@ class MoneyEntry {
   /// Most significant digits accepted (with 2 decimals: 9,999,999,999.99).
   static const int maxDigits = 12;
 
+  /// Largest magnitude in minor units accepted for entry / calculator results.
+  static const int maxMinor = 999999999999;
+
   /// 10^[decimals] (0 decimals -> 1, 2 -> 100).
   static int scale(int decimals) {
     var s = 1;
@@ -31,18 +34,27 @@ class MoneyEntry {
 
   static bool _isMinus(int c) => c == 0x2D || c == 0x2212 || c == 0xFF0D;
 
-  /// Every digit in [text] as minor units, or `null` when there are more than
-  /// [maxDigits] significant digits.
-  static int? minorOf(String text) {
+  static String _significantDigits(String text) {
     final buf = StringBuffer();
     for (final c in text.codeUnits) {
       final d = _digit(c);
       if (d >= 0) buf.write(d);
     }
-    final digits = buf.toString().replaceFirst(RegExp(r'^0+'), '');
-    if (digits.length > maxDigits) return null;
+    return buf.toString().replaceFirst(RegExp(r'^0+'), '');
+  }
+
+  /// Number of significant digits in [text] (leading zeros ignored).
+  static int digitCount(String text) => _significantDigits(text).length;
+
+  static int? _digitsAsMinor(String text, {int maxLen = 18}) {
+    final digits = _significantDigits(text);
+    if (digits.length > maxLen) return null;
     return digits.isEmpty ? 0 : int.parse(digits);
   }
+
+  /// Every digit in [text] as minor units, or `null` when there are more than
+  /// [maxDigits] significant digits.
+  static int? minorOf(String text) => _digitsAsMinor(text, maxLen: maxDigits);
 
   /// Odd number of minus signs = negative. Typing "-" again flips it back.
   static bool isNegative(String text) {
@@ -108,11 +120,12 @@ class MoneyEntry {
   }
 
   /// The amount a shown text represents (e.g. "-1,234.56" -> -1234.56), or
-  /// `null` when the text is empty.
+  /// `null` when the text is empty. Reads up to 18 digits so imported >12-digit
+  /// balances are not silently zeroed out when opened for editing.
   static double? toAmount(String text, {int decimals = 2}) {
     if (text.trim().isEmpty) return null;
-    final minor = minorOf(text) ?? 0;
-    if (minor == 0) return 0.0; // never -0.0
+    final minor = _digitsAsMinor(text, maxLen: 18);
+    if (minor == null || minor == 0) return 0.0; // never -0.0
     final v = minor / scale(decimals);
     return isNegative(text) ? -v : v;
   }
@@ -124,10 +137,14 @@ class MoneyEntry {
     bool optional = false,
     bool grouping = true,
   }) {
-    if (amount == null) {
+    if (amount == null || !amount.isFinite) {
       return optional ? '' : format(0, decimals: decimals, grouping: grouping);
     }
-    final minor = (amount.abs() * scale(decimals)).round();
+    final scaled = amount.abs() * scale(decimals);
+    if (!scaled.isFinite) {
+      return optional ? '' : format(0, decimals: decimals, grouping: grouping);
+    }
+    final minor = scaled.round();
     if (optional && minor == 0) return '';
     return format(
       minor,

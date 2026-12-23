@@ -52,9 +52,22 @@ class AppBootstrap {
     }
     if (repaired) data = await repo.loadData();
 
-    final settings = await repo.loadSettings();
-    final txs = List.of(data.transactions)
-      ..sort((a, b) => b.date.compareTo(a.date));
+    final settings = await repo.loadSettings(includeSnapshot: false);
+    final hasUndoSnapshot = await repo.hasSetting(
+      SettingKeys.preRestoreSnapshot,
+    );
+    var sorted = true;
+    for (var i = 1; i < data.transactions.length; i++) {
+      if (data.transactions[i - 1].date.compareTo(data.transactions[i].date) <
+          0) {
+        sorted = false;
+        break;
+      }
+    }
+    final txs = sorted
+        ? data.transactions
+        : (List.of(data.transactions)
+            ..sort((a, b) => b.date.compareTo(a.date)));
 
     return AppData(
       accounts: SavedOrder.apply(
@@ -91,8 +104,7 @@ class AppBootstrap {
         'dark' => AppThemeMode.dark,
         _ => AppThemeMode.system,
       },
-      hasUndoSnapshot:
-          (settings[SettingKeys.preRestoreSnapshot] ?? '').isNotEmpty,
+      hasUndoSnapshot: hasUndoSnapshot,
       startupWarnings: List.unmodifiable(repo.loadWarnings),
     );
   }
