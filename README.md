@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icons/coinpath_rounded_1024.png" width="96" height="96" alt="Coinpath app icon" />
+  <img src="assets/icons/coinpath_rounded_256.png" width="96" height="96" alt="Coinpath app icon" />
   <h1>Coinpath</h1>
   <p>A private, offline-first personal finance tracker built with Flutter. Manage accounts, transactions, budgets, goals, loans, subscriptions, and analytics locally with full JSON backup/restore and CSV/PDF export.</p>
 </div>

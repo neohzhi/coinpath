@@ -7,14 +7,14 @@ import 'package:coinpath/core/theme/app_colors.dart';
 /// Needs this in pubspec.yaml:
 ///   flutter:
 ///     assets:
-///       - assets/icons/coinpath_rounded_1024.png
+///       - assets/icons/coinpath_rounded_256.png
 ///
 /// If the asset is not registered (or missing) a wallet tile is shown instead,
 /// so a pubspec slip can never break the screen.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 40});
 
-  static const String assetPath = 'assets/icons/coinpath_rounded_1024.png';
+  static const String assetPath = 'assets/icons/coinpath_rounded_256.png';
 
   final double size;
 
