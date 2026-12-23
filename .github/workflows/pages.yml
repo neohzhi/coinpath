@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   deploy:
-    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-legal-pages.yml@main
+    uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-legal-pages.yml@v1
     with:
       site-title: "Coinpath — Legal"
       check-command: "python3 tools/generate_legal_docs.py --check"
