@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:coinpath/features/capture/presentation/capture_view.dart';
 import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/app/state/app_providers.dart';
@@ -91,6 +92,8 @@ class HomeView extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const CaptureReviewCard(),
+
             // 1. Total Balance Hero Card
             const BalanceCarousel(),
             const SizedBox(height: 8),

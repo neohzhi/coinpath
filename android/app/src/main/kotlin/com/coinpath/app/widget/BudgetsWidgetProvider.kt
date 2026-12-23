@@ -28,6 +28,7 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
+        WidgetRefreshReceiver.schedule(context)
         appWidgetIds.forEach {
             render(context, appWidgetManager, it, widgetData, appWidgetManager.getAppWidgetOptions(it))
         }

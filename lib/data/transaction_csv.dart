@@ -16,6 +16,7 @@ class CsvImportResult {
     this.defaultedDate = 0,
     this.signInferred = 0,
     this.signInferenceUnavailable = false,
+    this.headers = const [],
   });
 
   final List<TransactionItem> transactions;
@@ -43,6 +44,9 @@ class CsvImportResult {
   /// Rows had no usable Type and all amounts share one sign, so they were
   /// imported as expenses; the caller should tell the user.
   final bool signInferenceUnavailable;
+
+  /// Normalised column names found in the file.
+  final List<String> headers;
 
   bool get hasIssues =>
       skipped.isNotEmpty ||
@@ -440,6 +444,7 @@ class TransactionCsv {
       defaultedDate: defaultedDate,
       signInferred: signInferred,
       signInferenceUnavailable: needsDefaultType,
+      headers: header,
     );
   }
 

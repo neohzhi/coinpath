@@ -10,7 +10,7 @@ library;
 /// Users whose stored consent is older see the re-consent screen once.
 const int kLegalPolicyVersion = 1;
 
-const String kLegalLastUpdated = '14 November 2026';
+const String kLegalLastUpdated = '23 December 2026';
 const String kSupportEmail = 'neohkaizhi.dev@gmail.com';
 
 class LegalSection {
@@ -62,7 +62,15 @@ class LegalDocuments {
           'Accounts, balances, transactions, categories, tags, people and places you attach to transactions, and notes.',
           'Budgets, savings goals, subscriptions and bills, loans and debts, bill splits, assets and quick-add templates.',
           'Your preferences: currency, theme and Privacy Mode.',
+          'Payments captured from notifications, if you turn that on: amount, currency, merchant, app name and time, plus the names of apps that send payment notifications.',
           'A record that you accepted these documents: the version, the date and time, and that onboarding was completed.',
+        ],
+      ),
+      LegalSection(
+        heading: 'Reading notifications (optional, Android)',
+        paragraphs: [
+          'Expense capture is off until you turn it on, agree to the on-screen explanation and allow notification access in your phone’s settings. Coinpath then reads new notifications on your device, including while the app is closed, to find payments. It ignores messaging, SMS and email apps.',
+          'For apps you switch on, it keeps the fields listed above so you can review them; for other apps it keeps only the name of one that sends payment notifications. Notification text is never saved, and nothing is sent off your device. Captured items are left out of device backups, are removed after you review them or after 30 days, and are all deleted when you turn the feature off (a coded duplicate check without readable details can remain for about a day while it is on). You can also remove access in your phone’s settings.',
         ],
       ),
       LegalSection(
@@ -75,7 +83,7 @@ class LegalDocuments {
       LegalSection(
         heading: 'Permissions',
         paragraphs: [
-          'Coinpath does not ask for any special device permission. When you choose to back up, restore, export or share a report, your phone’s own file picker, save screen, share sheet or print dialog opens. Coinpath only reads the file you pick or writes to the place you choose, and only when you ask it to.',
+          'The only special access Coinpath can ask for is notification access, for the optional expense capture described above. When you choose to back up, restore, export or share a report, your phone’s own file picker, save screen, share sheet or print dialog opens. Coinpath only reads the file you pick or writes to the place you choose, and only when you ask it to.',
         ],
       ),
       LegalSection(

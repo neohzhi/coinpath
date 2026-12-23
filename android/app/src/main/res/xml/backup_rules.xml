@@ -3,4 +3,5 @@
      keep the ledger and settings, leave out the regenerated widget snapshot. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="HomeWidgetPreferences.xml"/>
+    <exclude domain="sharedpref" path="coinpath_capture.xml"/>
 </full-backup-content>
