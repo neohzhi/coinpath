@@ -27,4 +27,5 @@
     <string name="cp_tomorrow">tomorrow</string>
     <string name="cp_in_days">in %1$d days</string>
     <string name="cp_add_expense_desc">Add expense</string>
+    <string name="cp_capture_label">Coinpath expense capture</string>
 </resources>

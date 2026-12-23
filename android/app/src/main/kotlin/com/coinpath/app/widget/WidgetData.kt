@@ -44,9 +44,20 @@ internal object WidgetData {
     fun read(prefs: SharedPreferences): JSONObject? = try {
         val raw = prefs.getString(KEY, null)
         val json = if (raw.isNullOrEmpty()) null else JSONObject(raw)
-        if (json != null && json.optInt("v", 0) == SCHEMA) json else null
+        if (json != null && json.optInt("v", 0) == SCHEMA) effective(json, todayEpochDay()) else null
     } catch (e: Exception) {
         null
+    }
+
+    /** The latest precomputed state that has started by [today]; see `future` in the Dart builder. */
+    private fun effective(json: JSONObject, today: Long): JSONObject {
+        val future = json.optJSONArray("future") ?: return json
+        var current = json
+        for (i in 0 until future.length()) {
+            val entry = future.optJSONObject(i) ?: continue
+            if (entry.optLong("from", Long.MAX_VALUE) <= today) current = entry.optJSONObject("snapshot") ?: current
+        }
+        return current
     }
 
     /**

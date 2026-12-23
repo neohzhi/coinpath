@@ -20,6 +20,19 @@ import 'package:coinpath/core/widgets/app_dropdown.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 
+/// Values to prefill a new transaction with.
+class TransactionDraft {
+  const TransactionDraft({
+    required this.title,
+    required this.date,
+    this.amount,
+  });
+
+  final String title;
+  final DateTime date;
+  final double? amount;
+}
+
 class AddEditTransactionView extends ConsumerStatefulWidget {
   final TransactionItem? transactionToEdit;
   final TransactionType? initialType;
@@ -28,7 +41,14 @@ class AddEditTransactionView extends ConsumerStatefulWidget {
     super.key,
     this.transactionToEdit,
     this.initialType,
+    this.draft,
+    this.onSaved,
   });
+
+  final TransactionDraft? draft;
+
+  /// Called once, after the first successful save of a new transaction.
+  final VoidCallback? onSaved;
 
   @override
   ConsumerState<AddEditTransactionView> createState() =>
@@ -54,19 +74,22 @@ class _AddEditTransactionViewState
   bool _rapidMultiEntry = false;
   double _resolvedAmount = 0.0;
   bool _saving = false; // guards against double-tap creating duplicates
+  bool _reportedSave = false;
 
   @override
   void initState() {
     super.initState();
     final edit = widget.transactionToEdit;
     _selectedType = edit?.type ?? widget.initialType ?? TransactionType.expense;
-    _titleController = TextEditingController(text: edit?.title ?? '');
+    _titleController = TextEditingController(
+      text: edit?.title ?? widget.draft?.title ?? '',
+    );
     // Wallet-style: starts at 0.00 and digits enter from the right.
     _amountController = AmountExpressionController(
-      amount: edit?.amount,
+      amount: edit?.amount ?? widget.draft?.amount,
       decimals: ref.read(moneyProvider).decimals,
     );
-    _resolvedAmount = edit?.amount ?? 0.0;
+    _resolvedAmount = edit?.amount ?? widget.draft?.amount ?? 0.0;
     _notesController = TextEditingController(text: edit?.notes ?? '');
     _personController = TextEditingController(text: edit?.person ?? '');
     _placeController = TextEditingController(text: edit?.place ?? '');
@@ -75,7 +98,7 @@ class _AddEditTransactionViewState
     _selectedAccountId = edit?.accountId;
     _selectedToAccountId = edit?.toAccountId;
     _selectedCategoryId = edit?.categoryId;
-    _selectedDate = edit?.date ?? DateTime.now();
+    _selectedDate = edit?.date ?? widget.draft?.date ?? DateTime.now();
     _tags = edit != null ? List.from(edit.tags) : [];
     _hasAttachment = edit?.hasAttachment ?? false;
   }
@@ -145,8 +168,8 @@ class _AddEditTransactionViewState
     final person = _personController.text.trim();
     final place = _placeController.text.trim();
     if (edit == null) {
-      return title.isNotEmpty ||
-          _resolvedAmount > 0 ||
+      return title != (widget.draft?.title ?? '') ||
+          _resolvedAmount != (widget.draft?.amount ?? 0) ||
           notes.isNotEmpty ||
           person.isNotEmpty ||
           place.isNotEmpty ||
@@ -236,6 +259,10 @@ class _AddEditTransactionViewState
         if (mounted) Navigator.pop(context);
       } else {
         await commands.addTransaction(item);
+        if (!_reportedSave) {
+          _reportedSave = true;
+          widget.onSaved?.call();
+        }
         if (!mounted) return;
         if (_rapidMultiEntry) {
           // Clear specifics but preserve account, category, and date.

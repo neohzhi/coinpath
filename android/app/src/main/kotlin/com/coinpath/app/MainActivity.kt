@@ -2,9 +2,16 @@ package com.coinpath.app
 
 import android.content.Intent
 import android.os.Bundle
+import com.coinpath.app.capture.CaptureChannel
+import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterActivity
 
 class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        CaptureChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // A home-screen widget tap is a one-shot request (for example "log this
         // template"). When Android re-creates the activity from Recents or after

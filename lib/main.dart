@@ -9,6 +9,8 @@ import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/data/database/app_database.dart';
 import 'package:coinpath/data/database/drift_ledger_repository.dart';
 import 'package:coinpath/data/ledger_repository.dart';
+import 'package:coinpath/features/capture/data/capture_gateway.dart';
+import 'package:coinpath/features/capture/state/capture_providers.dart';
 import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
 import 'package:coinpath/features/home_widget/state/widget_providers.dart';
 import 'package:coinpath/features/legal/state/consent_state.dart';
@@ -39,6 +41,7 @@ Future<void> main() async {
         homeWidgetGatewayProvider.overrideWithValue(
           const PluginHomeWidgetGateway(),
         ),
+        captureGatewayProvider.overrideWithValue(const ChannelCaptureGateway()),
       ],
       child: const CoinpathApp(),
     ),

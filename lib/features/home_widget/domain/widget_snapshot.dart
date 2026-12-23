@@ -36,6 +36,10 @@ class WidgetSnapshotBuilder {
   /// Only bills renewing within this many days appear on the Overview widget.
   static const int billLookaheadDays = 7;
 
+  /// How far ahead later states are precomputed, so the widgets roll over to a
+  /// new day, month or budget period while the app stays closed.
+  static const int horizonDays = 35;
+
   /// Shown instead of any amount while Privacy Mode is on.
   static const String hiddenAmount = '••••••';
 
@@ -56,7 +60,55 @@ class WidgetSnapshotBuilder {
 
   /// The JSON string handed to the platform layer.
   static String build(AppData data, {DateTime? now}) =>
-      jsonEncode(buildMap(data, now: now ?? DateTime.now()));
+      jsonEncode(buildSchedule(data, now: now ?? DateTime.now()));
+
+  /// Today's state plus `future`: each later state and the day it starts.
+  static Map<String, Object?> buildSchedule(
+    AppData data, {
+    required DateTime now,
+  }) {
+    final root = buildMap(data, now: now);
+    final future = <Map<String, Object?>>[];
+    var previous = jsonEncode(root);
+    for (final day in _changeDays(data, now)) {
+      final snapshot = buildMap(data, now: day);
+      final encoded = jsonEncode(snapshot);
+      if (encoded == previous) continue;
+      previous = encoded;
+      future.add({'from': epochDay(day), 'snapshot': snapshot});
+    }
+    return {...root, 'future': future};
+  }
+
+  /// Days within the horizon on which something shown can change, in order.
+  static List<DateTime> _changeDays(AppData data, DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    final end = DateTime(today.year, today.month, today.day + horizonDays);
+    final days = <DateTime>{};
+    void add(DateTime d) {
+      if (d.isAfter(today) && !d.isAfter(end)) days.add(d);
+    }
+
+    add(DateTime(today.year, today.month + 1));
+    add(DateTime(today.year, today.month + 2));
+    for (final b in data.budgets) {
+      var start = BudgetCalculator.periodStart(b.period, today);
+      while (!start.isAfter(end)) {
+        add(start);
+        start = BudgetCalculator.nextPeriodStart(b.period, start);
+      }
+    }
+    for (final s in data.subscriptions.where((s) => s.isActive)) {
+      var from = today;
+      while (!from.isAfter(end)) {
+        final due = s.nextBillingDateFrom(from);
+        add(DateTime(due.year, due.month, due.day - billLookaheadDays));
+        from = DateTime(due.year, due.month, due.day + 1);
+        add(from);
+      }
+    }
+    return days.toList()..sort();
+  }
 
   static Map<String, Object?> buildMap(AppData data, {required DateTime now}) {
     final privacy = data.isPrivacyMode;

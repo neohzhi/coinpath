@@ -81,7 +81,15 @@ private func loadSnap() -> Snap? {
           let data = raw.data(using: .utf8),
           let snap = try? JSONDecoder().decode(Snap.self, from: data),
           snap.v == 1 else { return nil }
-    return snap
+    // The latest precomputed state that has started; see `future` in the Dart builder.
+    let schedule = try? JSONDecoder().decode(Schedule.self, from: data)
+    let today = epochDay(Date())
+    return schedule?.future?.last(where: { $0.from <= today })?.snapshot ?? snap
+}
+
+private struct Schedule: Decodable {
+    struct State: Decodable { let from: Int; let snapshot: Snap }
+    let future: [State]?
 }
 
 /// Days since 1970-01-01 of the local calendar date (same rule as Dart and Kotlin).

@@ -14,6 +14,9 @@ import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/features/settings/presentation/about_legal_screen.dart';
 import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/features/capture/presentation/capture_view.dart';
+import 'package:coinpath/features/capture/state/capture_providers.dart';
+import 'package:coinpath/features/settings/presentation/csv_import_sheet.dart';
 
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
@@ -267,17 +270,7 @@ class SettingsView extends ConsumerWidget {
 
     if (!context.mounted) return;
     final n = result.transactions.length;
-    final ok = await confirmAction(
-      context,
-      title: 'Import $n transaction${n == 1 ? '' : 's'}?',
-      message:
-          'They will be added to your accounts and change your balances. '
-          '${result.skipped.isEmpty ? '' : '${result.skipped.length} row(s) will be skipped. '}'
-          '${result.duplicates == 0 ? '' : '${result.duplicates} duplicate(s) were left out. '}'
-          '${result.defaultedDate == 0 ? '' : '${result.defaultedDate} row(s) have no date and will be dated today. '}'
-          'You can undo right after.',
-      confirmLabel: 'Import',
-    );
+    final ok = await showCsvImportPreview(context, result);
     if (!ok || !context.mounted) return;
 
     final outcome = await runWithProgress(
@@ -341,6 +334,18 @@ class SettingsView extends ConsumerWidget {
                   value: money.hidden,
                   onChanged: (_) => commands.togglePrivacyMode(),
                 ),
+                if (ref.watch(captureProvider.select((s) => s.supported))) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.notifications_active_outlined),
+                    title: const Text('Expense capture'),
+                    subtitle: const Text(
+                      'Suggest expenses from payment notifications',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                    onTap: () => context.pushPage(const CaptureView()),
+                  ),
+                ],
               ],
             ),
           ),
@@ -442,6 +447,7 @@ class SettingsView extends ConsumerWidget {
                 );
                 if (confirm) {
                   await commands.resetAll();
+                  await ref.read(captureProvider.notifier).clearPending();
                   showUndoSnackBar(
                     messenger,
                     'All data has been reset.',
