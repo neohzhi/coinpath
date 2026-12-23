@@ -1,6 +1,6 @@
 # Coinpath Privacy Policy
 
-Last updated: 23 December 2026 (version 2)
+Last updated: 23 December 2026 (version 1)
 
 Coinpath is a personal finance tracker that works entirely on your device. I do not run servers for it, I do not collect your data, and there are no accounts, ads or analytics.
 
