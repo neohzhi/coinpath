@@ -5,8 +5,8 @@ Reads lib/features/legal/domain/legal_documents.dart (the same file the in-app
 viewer renders) and writes docs/legal/{privacy-policy,terms-of-service}.{md,html}
 and docs/legal/index.html.
 
-    python3 tools/generate_legal_docs.py          # regenerate
-    python3 tools/generate_legal_docs.py --check  # exit 1 if the files are stale
+    python3 tool/generate_legal_docs.py          # regenerate
+    python3 tool/generate_legal_docs.py --check  # exit 1 if the files are stale
 """
 import html
 import re
