@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/app/state/ledger_math.dart';
+import 'package:coinpath/app/state/today.dart';
+import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/features/subscriptions/domain/subscription.dart';
@@ -11,152 +13,40 @@ import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
-import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/app_dropdown.dart';
-import 'package:coinpath/core/widgets/form_sheet.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
 import 'package:coinpath/core/widgets/compact_icon_button.dart';
 
-class SubscriptionsView extends ConsumerWidget {
+class SubscriptionsView extends ConsumerStatefulWidget {
   const SubscriptionsView({super.key});
 
+  @override
+  ConsumerState<SubscriptionsView> createState() => _SubscriptionsViewState();
+}
+
+class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
+  final Set<String> _loggingIds = {};
+
   void _showAddEditSubscriptionDialog(
-    BuildContext context,
-    WidgetRef ref, [
+    BuildContext context, [
     Subscription? subToEdit,
   ]) {
-    final commands = ref.commands;
-    final accounts = ref.read(accountsProvider);
-    final categories = ref.read(categoriesProvider);
-    final money = ref.read(moneyProvider);
-    final nameController = TextEditingController(text: subToEdit?.name ?? '');
-    final amountController = MoneyEditingController(
-      amount: subToEdit?.amount,
-      decimals: money.decimals,
-    );
-    BillingCycle selectedCycle = subToEdit?.cycle ?? BillingCycle.monthly;
-    int billingDay = subToEdit?.billingDay ?? 1;
-    int billingMonth = subToEdit?.billingMonth ?? DateTime.now().month;
-
-    showFormSheet(
-      context,
-      builder: (ctx, setModalState) => [
-        Text(
-          subToEdit != null ? 'Edit Subscription' : 'New Subscription',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: nameController,
-          decoration: const InputDecoration(
-            labelText: 'Service Name',
-            hintText: 'e.g. Netflix, Spotify, Gym, iCloud',
-          ),
-        ),
-        const SizedBox(height: 12),
-        MoneyField(controller: amountController, label: 'Amount'),
-        const SizedBox(height: 16),
-        const Text(
-          'Billing Cycle',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        ),
-        const SizedBox(height: 8),
-        SegmentedButton<BillingCycle>(
-          showSelectedIcon:
-              false, // no checkmark: the selected segment is shown by its fill
-          style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
-          segments: BillingCycle.values
-              .map((c) => ButtonSegment(value: c, label: Text(c.displayName)))
-              .toList(),
-          selected: {selectedCycle},
-          onSelectionChanged: (set) =>
-              setModalState(() => selectedCycle = set.first),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'Billing Day of Month: $billingDay',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        ),
-        Slider(
-          value: billingDay.toDouble(),
-          min: 1,
-          max: 31,
-          divisions: 30,
-          label: '$billingDay',
-          semanticFormatterCallback: (v) =>
-              'Billing day ${v.round()} of the month',
-          onChanged: (val) => setModalState(() => billingDay = val.round()),
-        ),
-        if (selectedCycle == BillingCycle.yearly) ...[
-          const SizedBox(height: 8),
-          const Text(
-            'Billing Month',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-          ),
-          AppDropdown<int>(
-            semanticLabel: 'Billing month',
-            value: billingMonth,
-            items: [
-              for (var m = 1; m <= 12; m++)
-                AppDropdownItem(
-                  value: m,
-                  label: DateText.monthLong(DateTime(2000, m)),
-                ),
-            ],
-            onChanged: (m) => setModalState(() => billingMonth = m),
-          ),
-        ],
-        const SizedBox(height: 20),
-        PrimaryButton(
-          onPressed: () async {
-            final name = nameController.text.trim();
-            final amt = amountController.amount ?? 0.0;
-            if (name.isEmpty || amt <= 0) return;
-
-            final sub = Subscription(
-              id: subToEdit?.id ?? '',
-              name: name,
-              amount: amt,
-              cycle: selectedCycle,
-              billingDay: billingDay,
-              billingMonth: selectedCycle == BillingCycle.yearly
-                  ? billingMonth
-                  : null,
-              categoryId:
-                  subToEdit?.categoryId ??
-                  (categories.isEmpty
-                      ? 'cat_general'
-                      : categories
-                            .firstWhere(
-                              (c) => !c.isIncome,
-                              orElse: () => categories.first,
-                            )
-                            .id),
-              accountId:
-                  subToEdit?.accountId ??
-                  (accounts.isNotEmpty ? accounts.first.id : 'acc_default'),
-              isActive: subToEdit?.isActive ?? true,
-            );
-
-            if (subToEdit != null) {
-              await commands.updateSubscription(sub);
-            } else {
-              await commands.addSubscription(sub);
-            }
-            if (ctx.mounted) Navigator.pop(ctx);
-          },
-          child: Text(
-            subToEdit != null ? 'Update Subscription' : 'Add Subscription',
-          ),
-        ),
-      ],
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _SubscriptionFormSheet(subToEdit: subToEdit),
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final commands = ref.commands;
     final subscriptions = ref.watch(subscriptionsProvider);
+    final today = ref.watch(todayProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -167,7 +57,7 @@ class SubscriptionsView extends ConsumerWidget {
           IconButton(
             tooltip: 'Add Subscription',
             icon: const Icon(Icons.add),
-            onPressed: () => _showAddEditSubscriptionDialog(context, ref),
+            onPressed: () => _showAddEditSubscriptionDialog(context),
           ),
         ],
       ),
@@ -191,28 +81,35 @@ class SubscriptionsView extends ConsumerWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Monthly Burn Rate',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: theme.textTheme.bodySmall?.color,
-                        fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Monthly Burn Rate',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.textTheme.bodySmall?.color,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    CurrencyText(
-                      amount: subscriptions.monthlyCost,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: context.expenseColor,
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: CurrencyText(
+                          amount: subscriptions.monthlyCost,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: context.expenseColor,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -243,7 +140,7 @@ class SubscriptionsView extends ConsumerWidget {
                     subtitle: 'Track Netflix, Spotify, gym memberships, and renewal alerts in one place.',
                     buttonText: 'Add Subscription',
                     onButtonPressed: () =>
-                        _showAddEditSubscriptionDialog(context, ref),
+                        _showAddEditSubscriptionDialog(context),
                   )
                 : ListView.separated(
                     padding: context.scrollPadding(
@@ -255,112 +152,150 @@ class SubscriptionsView extends ConsumerWidget {
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final sub = subscriptions[index];
-                      final daysLeft = sub.daysUntilRenewal;
+                      final daysLeft = sub.daysUntilRenewalFrom(today);
+                      final isLogging = _loggingIds.contains(sub.id);
 
                       return AppCard(
                         onTap: () =>
-                            _showAddEditSubscriptionDialog(context, ref, sub),
+                            _showAddEditSubscriptionDialog(context, sub),
                         padding: const EdgeInsets.all(16),
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            CircleAvatar(
-                              backgroundColor:
-                                  (sub.isActive
-                                          ? AppColors.primary
-                                          : Colors.grey)
-                                      .withAlpha(35),
-                              child: Icon(
-                                Icons.repeat,
-                                color: sub.isActive
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Colors.grey,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    sub.name,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${sub.cycle.displayName} • ${daysLeft == 0
-                                        ? 'Due today'
-                                        : daysLeft == 1
-                                        ? 'Due tomorrow'
-                                        : 'Due in $daysLeft days'} (${DateText.shortDate(sub.nextBillingDate)})',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: theme.textTheme.bodySmall?.color,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                            Row(
                               children: [
-                                CurrencyText(
-                                  amount: sub.amount,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
+                                CircleAvatar(
+                                  backgroundColor:
+                                      (sub.isActive
+                                              ? theme.colorScheme.primary
+                                              : Colors.grey)
+                                          .withAlpha(35),
+                                  child: Icon(
+                                    Icons.repeat,
+                                    color: sub.isActive
+                                        ? theme.colorScheme.primary
+                                        : Colors.grey,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    Semantics(
-                                      label: '${sub.name} active',
-                                      child: Switch(
-                                        value: sub.isActive,
-                                        onChanged: (_) =>
-                                            commands.toggleSubscription(sub.id),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        sub.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${sub.cycle.displayName} • ${daysLeft == 0
+                                            ? 'Due today'
+                                            : daysLeft == 1
+                                            ? 'Due tomorrow'
+                                            : 'Due in $daysLeft days'} (${DateText.shortDate(sub.nextBillingDateFrom(today))})',
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color:
+                                              theme.textTheme.bodySmall?.color,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Flexible(
+                                  flex: 0,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerRight,
+                                    child: CurrencyText(
+                                      amount: sub.amount,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
                                       ),
                                     ),
-                                    CompactIconButton(
-                                      tooltip: 'Log this payment as an expense',
-                                      icon: Icons.check_circle_outline,
-                                      onPressed: () {
-                                        commands.logSubscriptionPayment(sub);
-                                        showNotice(
-                                          ScaffoldMessenger.of(context),
-                                          'Logged ${sub.name} as an expense',
-                                          kind: NoticeKind.success,
-                                        );
-                                      },
-                                    ),
-                                    CompactIconButton(
-                                      tooltip: 'Delete',
-                                      icon: Icons.delete_outline,
-                                      onPressed: () async {
-                                        final messenger = ScaffoldMessenger.of(
-                                          context,
-                                        );
-                                        final ok = await confirmDestructive(
-                                          context,
-                                          title: 'Delete subscription?',
-                                          message:
-                                              '"${sub.name}" will stop being tracked.',
-                                        );
-                                        if (!ok) return;
-                                        await commands.deleteSubscription(
-                                          sub.id,
-                                        );
-                                        showUndoSnackBar(
-                                          messenger,
-                                          'Subscription deleted',
-                                          () => commands.addSubscription(sub),
-                                        );
-                                      },
-                                    ),
-                                  ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              alignment: WrapAlignment.end,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 4,
+                              runSpacing: 4,
+                              children: [
+                                Semantics(
+                                  label: '${sub.name} active',
+                                  child: Switch(
+                                    value: sub.isActive,
+                                    onChanged: (_) =>
+                                        commands.toggleSubscription(sub.id),
+                                  ),
+                                ),
+                                CompactIconButton(
+                                  tooltip: sub.isActive
+                                      ? 'Log this payment as an expense'
+                                      : 'Paused subscription cannot be logged',
+                                  icon: Icons.check_circle_outline,
+                                  onPressed: (!sub.isActive || isLogging)
+                                      ? null
+                                      : () async {
+                                          final messenger =
+                                              ScaffoldMessenger.of(context);
+                                          setState(
+                                            () => _loggingIds.add(sub.id),
+                                          );
+                                          try {
+                                            final tx = await commands
+                                                .logSubscriptionPayment(sub);
+                                            showUndoSnackBar(
+                                              messenger,
+                                              'Logged ${sub.name} as an expense',
+                                              () => commands.deleteTransaction(
+                                                tx.id,
+                                              ),
+                                            );
+                                          } finally {
+                                            if (mounted) {
+                                              setState(
+                                                () =>
+                                                    _loggingIds.remove(sub.id),
+                                              );
+                                            }
+                                          }
+                                        },
+                                ),
+                                CompactIconButton(
+                                  tooltip: 'Delete',
+                                  icon: Icons.delete_outline,
+                                  onPressed: () async {
+                                    final messenger = ScaffoldMessenger.of(
+                                      context,
+                                    );
+                                    final ok = await confirmDestructive(
+                                      context,
+                                      title: 'Delete subscription?',
+                                      message:
+                                          '"${sub.name}" will stop being tracked.',
+                                    );
+                                    if (!ok) return;
+                                    await commands.deleteSubscription(sub.id);
+                                    showUndoSnackBar(
+                                      messenger,
+                                      'Subscription deleted',
+                                      () => commands.addSubscription(sub),
+                                    );
+                                  },
                                 ),
                               ],
                             ),
@@ -376,7 +311,276 @@ class SubscriptionsView extends ConsumerWidget {
         heroTag: null,
         tooltip: 'Add Subscription',
         child: const Icon(Icons.add),
-        onPressed: () => _showAddEditSubscriptionDialog(context, ref),
+        onPressed: () => _showAddEditSubscriptionDialog(context),
+      ),
+    );
+  }
+}
+
+class _SubscriptionFormSheet extends ConsumerStatefulWidget {
+  const _SubscriptionFormSheet({this.subToEdit});
+
+  final Subscription? subToEdit;
+
+  @override
+  ConsumerState<_SubscriptionFormSheet> createState() =>
+      _SubscriptionFormSheetState();
+}
+
+class _SubscriptionFormSheetState
+    extends ConsumerState<_SubscriptionFormSheet> {
+  late final TextEditingController _nameController;
+  late final MoneyEditingController _amountController;
+  late BillingCycle _selectedCycle;
+  late int _billingDay;
+  late int _billingMonth;
+  String? _accountId;
+  String? _categoryId;
+  String? _nameError;
+  String? _amountError;
+
+  @override
+  void initState() {
+    super.initState();
+    final edit = widget.subToEdit;
+    final decimals = ref.read(moneyProvider).decimals;
+    final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
+    _nameController = TextEditingController(text: edit?.name ?? '');
+    _amountController = MoneyEditingController(
+      amount: edit?.amount,
+      decimals: decimals,
+    );
+    _selectedCycle = edit?.cycle ?? BillingCycle.monthly;
+    _billingDay = edit?.billingDay ?? 1;
+    _billingMonth = edit?.billingMonth ?? DateTime.now().month;
+    _accountId = edit != null
+        ? (accounts.any((a) => a.id == edit.accountId) ? edit.accountId : null)
+        : (accounts.isNotEmpty ? accounts.first.id : null);
+    final expenseCats = categories.where((c) => !c.isIncome).toList();
+    final defaultCat = expenseCats.isNotEmpty
+        ? expenseCats.first.id
+        : (categories.isNotEmpty ? categories.first.id : null);
+    _categoryId = edit != null
+        ? (categories.any((c) => c.id == edit.categoryId)
+              ? edit.categoryId
+              : defaultCat)
+        : defaultCat;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _amountController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _nameController.text.trim();
+    final amt = _amountController.amount ?? 0.0;
+    final nameErr = name.isEmpty ? 'Please enter a service name' : null;
+    final amtErr = amt <= 0 ? 'Enter an amount greater than 0' : null;
+    if (nameErr != null || amtErr != null) {
+      setState(() {
+        _nameError = nameErr;
+        _amountError = amtErr;
+      });
+      return;
+    }
+
+    final edit = widget.subToEdit;
+    final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
+    final sub = Subscription(
+      id: edit?.id ?? '',
+      name: name,
+      amount: amt,
+      cycle: _selectedCycle,
+      billingDay: _billingDay,
+      billingMonth: _selectedCycle == BillingCycle.yearly
+          ? _billingMonth
+          : null,
+      categoryId:
+          _categoryId ??
+          (categories.isEmpty
+              ? 'cat_general'
+              : categories
+                    .firstWhere(
+                      (c) => !c.isIncome,
+                      orElse: () => categories.first,
+                    )
+                    .id),
+      accountId:
+          _accountId ??
+          (accounts.isNotEmpty ? accounts.first.id : 'acc_default'),
+      isActive: edit?.isActive ?? true,
+    );
+
+    final commands = ref.commands;
+    if (edit != null) {
+      await commands.updateSubscription(sub);
+    } else {
+      await commands.addSubscription(sub);
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final edit = widget.subToEdit;
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
+    final expenseCategories = categories.where((c) => !c.isIncome).toList();
+    final catChoices = expenseCategories.isNotEmpty
+        ? expenseCategories
+        : categories;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 24,
+        bottom: context.sheetBottomPadding(),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              edit != null ? 'Edit Subscription' : 'New Subscription',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _nameController,
+              onChanged: (_) {
+                if (_nameError != null) setState(() => _nameError = null);
+              },
+              decoration: InputDecoration(
+                labelText: 'Service Name',
+                hintText: 'e.g. Netflix, Spotify, Gym, iCloud',
+                errorText: _nameError,
+              ),
+            ),
+            const SizedBox(height: 12),
+            MoneyField(
+              controller: _amountController,
+              label: 'Amount',
+              errorText: _amountError,
+              onChanged: (_) {
+                if (_amountError != null) setState(() => _amountError = null);
+              },
+            ),
+            const SizedBox(height: 16),
+            if (accounts.isNotEmpty) ...[
+              const Text(
+                'Account',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              AppDropdown<String>(
+                semanticLabel: 'Account',
+                value: accounts.any((a) => a.id == _accountId)
+                    ? _accountId
+                    : null,
+                items: [
+                  for (final a in accounts)
+                    AppDropdownItem(
+                      value: a.id,
+                      label: a.name,
+                      icon: AppIcons.resolve(a.iconCode),
+                      color: Color(a.colorValue),
+                    ),
+                ],
+                onChanged: (id) => setState(() => _accountId = id),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (catChoices.isNotEmpty) ...[
+              const Text(
+                'Category',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              AppDropdown<String>(
+                semanticLabel: 'Category',
+                value: catChoices.any((c) => c.id == _categoryId)
+                    ? _categoryId
+                    : null,
+                items: [
+                  for (final c in catChoices)
+                    AppDropdownItem(
+                      value: c.id,
+                      label: c.name,
+                      icon: AppIcons.resolve(c.iconCode),
+                      color: Color(c.colorValue),
+                    ),
+                ],
+                onChanged: (id) => setState(() => _categoryId = id),
+              ),
+              const SizedBox(height: 16),
+            ],
+            const Text(
+              'Billing Cycle',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<BillingCycle>(
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
+              segments: BillingCycle.values
+                  .map(
+                    (c) => ButtonSegment(value: c, label: Text(c.displayName)),
+                  )
+                  .toList(),
+              selected: {_selectedCycle},
+              onSelectionChanged: (set) =>
+                  setState(() => _selectedCycle = set.first),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Billing Day of Month: $_billingDay',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+            Slider(
+              value: _billingDay.toDouble(),
+              min: 1,
+              max: 31,
+              divisions: 30,
+              label: '$_billingDay',
+              semanticFormatterCallback: (v) =>
+                  'Billing day ${v.round()} of the month',
+              onChanged: (val) => setState(() => _billingDay = val.round()),
+            ),
+            if (_selectedCycle == BillingCycle.yearly) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Billing Month',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+              AppDropdown<int>(
+                semanticLabel: 'Billing month',
+                value: _billingMonth,
+                items: [
+                  for (var m = 1; m <= 12; m++)
+                    AppDropdownItem(
+                      value: m,
+                      label: DateText.monthLong(DateTime(2000, m)),
+                    ),
+                ],
+                onChanged: (m) => setState(() => _billingMonth = m),
+              ),
+            ],
+            const SizedBox(height: 20),
+            PrimaryButton(
+              onPressed: _save,
+              child: Text(
+                edit != null ? 'Update Subscription' : 'Add Subscription',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

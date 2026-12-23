@@ -12,13 +12,10 @@ void main() {
         Uri.parse('coinpath://widget/add?type=income'),
       );
       expect((a as AddTransactionAction).type, TransactionType.income);
-    });
-
-    test('template id is decoded', () {
-      final a = WidgetAction.parse(
-        Uri.parse('coinpath://widget/template?id=a%20b'),
+      final withFlag = WidgetAction.parse(
+        Uri.parse('coinpath://widget/add?type=expense&homeWidget'),
       );
-      expect((a as LogTemplateAction).templateId, 'a b');
+      expect((withFlag as AddTransactionAction).type, TransactionType.expense);
     });
 
     test('tabs and the templates picker', () {
@@ -37,6 +34,7 @@ void main() {
         'coinpath://widget/add?type=bogus',
         'coinpath://widget/tab?i=5',
         'coinpath://widget/template',
+        'coinpath://widget/template?id=a%20b',
         'coinpath://other/add?type=income',
         'https://widget/add?type=income',
         'coinpath://widget/add/extra?type=income',
@@ -64,7 +62,7 @@ void main() {
       addTearDown(c.dispose);
       final n = c.read(pendingWidgetActionProvider.notifier);
       final t0 = DateTime(2026, 11, 19, 10);
-      n.post(const LogTemplateAction('t1'), now: t0);
+      n.post(const OpenTemplatesAction(), now: t0);
       expect(n.take(now: t0.add(const Duration(seconds: 11))), isNull);
       expect(c.read(pendingWidgetActionProvider), isNull);
     });

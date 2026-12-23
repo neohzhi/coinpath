@@ -158,5 +158,33 @@ void main() {
         expect(_getStarted, findsOneWidget);
       });
     }
+
+    testWidgets(
+      'first-run slide 3 exposes standalone focusable legal buttons at 360x640 2x',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(_app(textScale: 2.0));
+        await tester.tap(find.text('Skip'));
+        await tester.pumpAndSettle();
+
+        final termsBtn = find.widgetWithText(TextButton, 'Terms of Service');
+        final privacyBtn = find.widgetWithText(TextButton, 'Privacy Policy');
+        expect(termsBtn, findsOneWidget);
+        expect(privacyBtn, findsOneWidget);
+
+        await tester.dragUntilVisible(
+          termsBtn,
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -100),
+        );
+        await tester.tap(termsBtn);
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('Close'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

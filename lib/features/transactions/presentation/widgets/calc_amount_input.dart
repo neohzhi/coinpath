@@ -129,7 +129,8 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                       ) {}, // the controller listener reports the total
                     ),
                   ),
-                  if (!c.isZero || c.hasExpression)
+                  if (c.text != MoneyEntry.format(0, decimals: c.decimals) ||
+                      c.hasExpression)
                     IconButton(
                       tooltip: 'Clear amount',
                       icon: const Icon(Icons.clear, size: 20),

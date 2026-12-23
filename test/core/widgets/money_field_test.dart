@@ -319,5 +319,25 @@ void main() {
         expect(c.text, '7.25');
       },
     );
+
+    testWidgets(
+      'negative result and overflow equals() do not corrupt or lock field',
+      (tester) async {
+        final c = await pumpCalc(tester);
+        await type(tester, c, '1000'); // 10.00
+        await tester.tap(find.text('\u2212'));
+        await tester.pump();
+        await type(tester, c, '2500'); // 25.00
+        expect(c.equals(), isFalse);
+        expect(c.hasExpression, isTrue);
+
+        c.reset();
+        c.setAmount(9999999999.99);
+        await tester.pump();
+        c.addAmount(500); // would overflow 12 digits: ignored
+        await tester.pump();
+        expect(c.text, '9,999,999,999.99');
+      },
+    );
   });
 }

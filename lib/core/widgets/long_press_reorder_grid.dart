@@ -120,9 +120,15 @@ class _LongPressReorderGridState<T> extends State<LongPressReorderGrid<T>> {
       setState(() => _preview = null);
       return;
     }
-    // Keep showing the previewed order until the parent rebuilds with the saved one.
+    // Keep showing the previewed order until the parent rebuilds with the saved one;
+    // if the parent rejects/ignores the reorder, drop the stale preview next frame.
     setState(() {});
     widget.onReorder(from, to);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _draggedId == null && _preview != null) {
+        setState(() => _preview = null);
+      }
+    });
   }
 
   void _scrollNearEdge() {

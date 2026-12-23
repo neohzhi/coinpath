@@ -93,3 +93,19 @@ dependencies {
 flutter {
     source = "../.."
 }
+
+gradle.taskGraph.whenReady {
+    if (System.getenv("CI") == "true" && !hasReleaseSigning) {
+        val buildsRelease = allTasks.any {
+            it.name.contains("Release") &&
+                (it.name.startsWith("assemble") ||
+                    it.name.startsWith("bundle") ||
+                    it.name.startsWith("package"))
+        }
+        if (buildsRelease) {
+            throw GradleException(
+                "Release builds on CI require android/key.properties",
+            )
+        }
+    }
+}

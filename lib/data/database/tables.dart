@@ -40,6 +40,7 @@ class Categories extends Table {
   name: 'idx_transactions_category_date',
   columns: {#categoryId, #date},
 )
+@TableIndex(name: 'idx_transactions_to_account', columns: {#toAccountId})
 class Transactions extends Table {
   TextColumn get id => text()();
   TextColumn get title => text()();

@@ -5,7 +5,6 @@ import 'package:coinpath/app/state/money_format.dart';
 import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
-import 'package:coinpath/features/templates/domain/template_rules.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 
 /// Builds the one JSON document that the Android / iOS home-screen widgets read.
@@ -176,20 +175,6 @@ class WidgetSnapshotBuilder {
       }
     }
 
-    // ---- first template that can actually be logged
-    Map<String, Object?>? template;
-    for (final t in data.templates) {
-      final issues = templateIssues(
-        t,
-        accounts: data.accounts,
-        categories: data.categories,
-      );
-      if (issues.isEmpty) {
-        template = {'id': t.id, 'name': t.name};
-        break;
-      }
-    }
-
     final income = monthSum(TransactionType.income);
     final expense = monthSum(TransactionType.expense);
     final net = Money.round2(income - expense);
@@ -218,7 +203,6 @@ class WidgetSnapshotBuilder {
       'nextBill': nextBill,
       'budgets': budgets,
       'budgetCount': data.budgets.length,
-      'template': template,
     };
   }
 

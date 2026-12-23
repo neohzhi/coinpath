@@ -1,4 +1,5 @@
 import 'package:coinpath/app/widgets/money_field.dart';
+import 'package:coinpath/core/utils/money_entry.dart';
 import 'package:coinpath/features/transactions/domain/amount_expression.dart';
 
 /// A [MoneyEditingController] that also keeps the finished part of a
@@ -49,7 +50,10 @@ class AmountExpressionController extends MoneyEditingController {
   /// Collapses the calculation into its result. Returns false if it is invalid.
   bool equals() {
     final t = total;
-    if (t == null) return false;
+    if (t == null || !t.isFinite) return false;
+    if (!allowNegative && t < 0) return false;
+    final scaled = t.abs() * MoneyEntry.scale(decimals);
+    if (!scaled.isFinite || scaled.round() > MoneyEntry.maxMinor) return false;
     _expression = const AmountExpression();
     super.setAmount(t);
     return true;

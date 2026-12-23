@@ -16,7 +16,7 @@ class ImportRules {
   static const int maxTags = 50;
 
   static final _iso = RegExp(
-    r'^(\d{4})-?(\d\d)-?(\d\d)(?:[ T](\d\d)(?::?(\d\d))?.*)?$',
+    r'^(\d{4})-?(\d\d)-?(\d\d)(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d))?)?.*)?$',
   );
 
   /// An ISO date that really exists and is in range, or null. Unlike
@@ -30,7 +30,11 @@ class ImportRules {
     final day = int.parse(m[3]!);
     final real = DateTime.utc(year, month, day);
     if (real.month != month || real.day != day) return null;
-    if (int.parse(m[4] ?? '0') > 23 || int.parse(m[5] ?? '0') > 59) return null;
+    if (int.parse(m[4] ?? '0') > 23 ||
+        int.parse(m[5] ?? '0') > 59 ||
+        int.parse(m[6] ?? '0') > 59) {
+      return null;
+    }
     if (year < minYear || year > maxYear) return null;
     return parsed.isUtc ? parsed.toLocal() : parsed;
   }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/features/goals/domain/goal.dart';
 import 'package:coinpath/app/state/app_providers.dart';
@@ -8,6 +9,7 @@ import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/core/widgets/field_label.dart';
 import 'package:coinpath/core/widgets/color_swatch_picker.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
 
 class AddEditGoalView extends ConsumerStatefulWidget {
@@ -87,7 +89,7 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
       currentAmount: current,
       targetDate: _targetDate,
       colorValue: _colorValue,
-      iconCode: 0xe58b, // savings icon
+      iconCode: widget.goalToEdit?.iconCode ?? AppIcons.codeOf(Icons.savings),
       notes: _notesController.text.trim(),
       contributions: isEditing ? widget.goalToEdit!.contributions : [],
     );
@@ -107,7 +109,37 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
     final isEditing = widget.goalToEdit != null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Edit Goal' : 'New Savings Goal')),
+      appBar: AppBar(
+        title: Text(isEditing ? 'Edit Goal' : 'New Savings Goal'),
+        actions: [
+          if (isEditing)
+            IconButton(
+              tooltip: 'Delete goal',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () async {
+                final goal = widget.goalToEdit!;
+                final confirm = await confirmDestructive(
+                  context,
+                  title: 'Delete Goal?',
+                  message: 'Delete "${goal.name}"? You can undo right after.',
+                  confirmLabel: 'Delete',
+                );
+                if (!confirm || !mounted) return;
+                final commands = ref.commands;
+                final messenger = ScaffoldMessenger.of(context);
+                final goals = ref.read(goalsProvider);
+                final index = goals.indexWhere((g) => g.id == goal.id);
+                await commands.deleteGoal(goal.id);
+                if (mounted) Navigator.pop(context);
+                showUndoSnackBar(
+                  messenger,
+                  'Deleted "${goal.name}"',
+                  () => commands.addGoal(goal, index: index < 0 ? null : index),
+                );
+              },
+            ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: context.scrollPadding(),
         child: Column(
@@ -168,13 +200,25 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
             InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: () async {
+                final now = DateTime.now();
+                final today = DateTime(now.year, now.month, now.day);
+                final initial = DateTime(
+                  _targetDate.year,
+                  _targetDate.month,
+                  _targetDate.day,
+                );
+                final first = initial.isBefore(today) ? initial : today;
+                final lastBound = DateTime(2040);
+                final last = initial.isAfter(lastBound) ? initial : lastBound;
                 final picked = await showDatePicker(
                   context: context,
-                  initialDate: _targetDate,
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime(2040),
+                  initialDate: initial,
+                  firstDate: first,
+                  lastDate: last,
                 );
-                if (picked != null) setState(() => _targetDate = picked);
+                if (picked != null && mounted) {
+                  setState(() => _targetDate = picked);
+                }
               },
               child: Container(
                 padding: const EdgeInsets.all(16),

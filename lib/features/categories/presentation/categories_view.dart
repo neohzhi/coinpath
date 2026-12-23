@@ -10,7 +10,6 @@ import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/color_swatch_picker.dart';
 import 'package:coinpath/core/widgets/long_press_reorder_grid.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
-import 'package:coinpath/core/widgets/form_sheet.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
 
 class CategoriesView extends ConsumerStatefulWidget {
@@ -46,139 +45,20 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
     bool isIncomeTab, [
     Category? catToEdit,
   ]) {
-    final commands = ref.commands;
-    final nameController = TextEditingController(text: catToEdit?.name ?? '');
-    int selectedIcon = catToEdit?.iconCode ?? AppIcons.pickable.first.codePoint;
-    int selectedColor = catToEdit?.colorValue ?? 0xFF00897B;
-    bool isIncome = catToEdit?.isIncome ?? isIncomeTab;
-
-    showFormSheet(
-      context,
-      builder: (ctx, setModalState) => [
-        Text(
-          catToEdit != null ? 'Edit Category' : 'New Category',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: nameController,
-          decoration: const InputDecoration(
-            labelText: 'Category Name',
-            hintText: 'e.g. Groceries, Gym, Salary',
-          ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Select Icon',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: _iconOptions.map((code) {
-            final isSelected = selectedIcon == code;
-            return Semantics(
-              button: true,
-              selected: isSelected,
-              label:
-                  'Icon ${_iconOptions.indexOf(code) + 1} of ${_iconOptions.length}',
-              excludeSemantics: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => setModalState(() => selectedIcon = code),
-                child: Container(
-                  padding: const EdgeInsets.all(13), // 22 + 26 = 48dp
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    AppIcons.resolve(code),
-                    color: isSelected
-                        ? AppColors.onColor(
-                            Theme.of(context).colorScheme.primary,
-                          )
-                        : null,
-                    size: 22,
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Color Palette',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        ),
-        const SizedBox(height: 8),
-        ColorSwatchPicker(
-          selected: selectedColor,
-          onChanged: (value) => setModalState(() => selectedColor = value),
-        ),
-        const SizedBox(height: 24),
-        PrimaryButton(
-          onPressed: () async {
-            final name = nameController.text.trim();
-            if (name.isEmpty) return;
-
-            // copyWith keeps isDefault etc.; rebuilding the object used to drop them.
-            final cat = catToEdit != null
-                ? catToEdit.copyWith(
-                    name: name,
-                    iconCode: selectedIcon,
-                    colorValue: selectedColor,
-                  )
-                : Category(
-                    id: '',
-                    name: name,
-                    iconCode: selectedIcon,
-                    colorValue: selectedColor,
-                    isIncome: isIncome,
-                  );
-
-            if (catToEdit != null) {
-              await commands.updateCategory(cat);
-            } else {
-              await commands.addCategory(cat);
-            }
-            if (ctx.mounted) Navigator.pop(ctx);
-          },
-          child: Text(catToEdit != null ? 'Update Category' : 'Add Category'),
-        ),
-        if (catToEdit != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: TextButton.icon(
-                icon: const Icon(Icons.delete_outline, color: Colors.red),
-                label: const Text(
-                  'Delete category',
-                  style: TextStyle(color: Colors.red),
-                ),
-                onPressed: () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  final ok = await confirmDestructive(
-                    context,
-                    title: 'Delete category?',
-                    message:
-                        'Transactions, budgets and templates using "${catToEdit.name}" will be moved to "${catToEdit.isIncome ? 'Other Income' : 'Other'}".',
-                  );
-                  if (!ok) return;
-                  final error = await commands.deleteCategory(catToEdit.id);
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  if (error != null) {
-                    showNotice(messenger, error, kind: NoticeKind.error);
-                  }
-                },
-              ),
-            ),
-          ),
-      ],
+    final messenger = ScaffoldMessenger.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _CategoryFormSheet(
+        isIncomeTab: isIncomeTab,
+        catToEdit: catToEdit,
+        iconOptions: _iconOptions,
+        messenger: messenger,
+      ),
     );
   }
 
@@ -224,13 +104,19 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
     required bool isIncome,
   }) {
     final commands = ref.commands;
+    final screenW = MediaQuery.sizeOf(context).width;
+    final tileW = ((screenW - 40 - 12) / 2).clamp(100.0, 600.0);
+    final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
+    final minH = (72.0 * scale).clamp(72.0, 140.0);
+    final aspectRatio = (tileW / minH).clamp(1.2, 2.2);
+
     return LongPressReorderGrid<Category>(
       padding: context.scrollPadding(top: 20, bottom: 20, fab: true),
       items: list,
       idOf: (cat) => cat.id,
       crossAxisCount: 2,
       spacing: 12,
-      childAspectRatio: 2.2,
+      childAspectRatio: aspectRatio,
       onReorder: (oldIndex, newIndex) => commands.reorderCategories(
         isIncome: isIncome,
         oldIndex: oldIndex,
@@ -269,6 +155,212 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
           ),
         );
       },
+    );
+  }
+}
+
+class _CategoryFormSheet extends ConsumerStatefulWidget {
+  const _CategoryFormSheet({
+    required this.isIncomeTab,
+    required this.catToEdit,
+    required this.iconOptions,
+    required this.messenger,
+  });
+
+  final bool isIncomeTab;
+  final Category? catToEdit;
+  final List<int> iconOptions;
+  final ScaffoldMessengerState messenger;
+
+  @override
+  ConsumerState<_CategoryFormSheet> createState() => _CategoryFormSheetState();
+}
+
+class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
+  late final TextEditingController _nameController;
+  late int _selectedIcon;
+  late int _selectedColor;
+  late bool _isIncome;
+  String? _nameError;
+
+  @override
+  void initState() {
+    super.initState();
+    final edit = widget.catToEdit;
+    _nameController = TextEditingController(text: edit?.name ?? '');
+    _selectedIcon = edit?.iconCode ?? AppIcons.pickable.first.codePoint;
+    _selectedColor = edit?.colorValue ?? 0xFF00897B;
+    _isIncome = edit?.isIncome ?? widget.isIncomeTab;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      setState(() => _nameError = 'Please enter a category name');
+      return;
+    }
+    final edit = widget.catToEdit;
+    final commands = ref.commands;
+    final cat = edit != null
+        ? edit.copyWith(
+            name: name,
+            iconCode: _selectedIcon,
+            colorValue: _selectedColor,
+          )
+        : Category(
+            id: '',
+            name: name,
+            iconCode: _selectedIcon,
+            colorValue: _selectedColor,
+            isIncome: _isIncome,
+          );
+
+    if (edit != null) {
+      await commands.updateCategory(cat);
+    } else {
+      await commands.addCategory(cat);
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final edit = widget.catToEdit;
+    final theme = Theme.of(context);
+    final commands = ref.commands;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 24,
+        bottom: context.sheetBottomPadding(),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              edit != null ? 'Edit Category' : 'New Category',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _nameController,
+              onChanged: (_) {
+                if (_nameError != null) setState(() => _nameError = null);
+              },
+              decoration: InputDecoration(
+                labelText: 'Category Name',
+                hintText: 'e.g. Groceries, Gym, Salary',
+                errorText: _nameError,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Select Icon',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: widget.iconOptions.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final code = entry.value;
+                final isSelected = _selectedIcon == code;
+                void selectIcon() => setState(() => _selectedIcon = code);
+                return Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: 'Icon ${idx + 1} of ${widget.iconOptions.length}',
+                  excludeSemantics: true,
+                  onTap: selectIcon,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: selectIcon,
+                      child: Container(
+                        padding: const EdgeInsets.all(13), // 22 + 26 = 48dp
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          AppIcons.resolve(code),
+                          color: isSelected
+                              ? AppColors.onColor(theme.colorScheme.primary)
+                              : null,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Color Palette',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            ColorSwatchPicker(
+              selected: _selectedColor,
+              onChanged: (value) => setState(() => _selectedColor = value),
+            ),
+            const SizedBox(height: 24),
+            PrimaryButton(
+              onPressed: _save,
+              child: Text(edit != null ? 'Update Category' : 'Add Category'),
+            ),
+            if (edit != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: TextButton.icon(
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: context.expenseColor,
+                    ),
+                    label: Text(
+                      'Delete category',
+                      style: TextStyle(color: context.expenseColor),
+                    ),
+                    onPressed: () async {
+                      final ok = await confirmDestructive(
+                        context,
+                        title: 'Delete category?',
+                        message:
+                            'Transactions, budgets and templates using "${edit.name}" will be moved to "${edit.isIncome ? 'Other Income' : 'Other'}".',
+                      );
+                      if (!ok) return;
+                      final error = await commands.deleteCategory(edit.id);
+                      if (mounted) Navigator.pop(context);
+                      if (error != null) {
+                        showNotice(
+                          widget.messenger,
+                          error,
+                          kind: NoticeKind.error,
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

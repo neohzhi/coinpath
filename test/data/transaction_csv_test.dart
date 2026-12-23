@@ -155,5 +155,71 @@ void main() {
       expect(csv, contains("'=SUM(A1)"));
       expect(run(csv).transactions.first.title, equals('=SUM(A1)'));
     });
+
+    test(
+      'guards formula-like id and leading whitespace, and unguards names',
+      () {
+        final specialAccounts = [
+          acct('a1', name: '+Main'),
+          acct('a2', name: '-Sav'),
+        ];
+        final specialCats = [cat('c1').copyWith(name: '@Food')];
+        final exported = TransactionCsv.exportTransactionsToCsv(
+          transactions: [
+            tx(
+              '=HYPERLINK("x")',
+              title: ' =1+1',
+              accountId: 'a1',
+              categoryId: 'c1',
+            ),
+          ],
+          accounts: specialAccounts,
+          categories: specialCats,
+        );
+        expect(exported, contains("'=HYPERLINK"));
+        expect(exported, contains("' =1+1"));
+        final reimported = TransactionCsv.importTransactionsFromCsv(
+          csvString: exported,
+          accounts: specialAccounts,
+          categories: specialCats,
+        );
+        expect(reimported.defaultedAccount, 0);
+        expect(reimported.defaultedCategory, 0);
+        expect(reimported.transactions.single.title, ' =1+1');
+      },
+    );
+
+    test('infers file-wide US MM/DD order and handles space before quote', () {
+      const csv =
+          'Date, Title, Amount, Type\n'
+          '03/15/2026, "Coffee, Large", 5.00, expense\n'
+          '03/05/2026, Tea, 3.00, expense\n';
+      final r = run(csv);
+      expect(r.transactions, hasLength(2));
+      expect(r.transactions[0].date, DateTime(2026, 3, 15));
+      expect(r.transactions[0].title, 'Coffee, Large');
+      expect(r.transactions[1].date, DateTime(2026, 3, 5));
+    });
+
+    test(
+      'ID-matched skip decrements existingCounts so identical new row imports',
+      () {
+        final existing = [
+          tx(
+            'e1',
+            title: 'Coffee',
+            amount: 3.5,
+            date: DateTime(2026, 5, 1, 9, 30),
+          ),
+        ];
+        const csv =
+            'ID,Date,Time,Title,Amount,Type,Account\n'
+            'e1,2026-05-01,09:30,Coffee,3.50,expense,Cash\n'
+            ',2026-05-01,09:30,Coffee,3.50,expense,Cash\n';
+        final r = run(csv, existing: existing);
+        expect(r.duplicates, 1);
+        expect(r.transactions, hasLength(1));
+      },
+    );
   });
 }

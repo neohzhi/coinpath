@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/app/state/today.dart';
@@ -39,6 +41,8 @@ class TransactionsView extends ConsumerStatefulWidget {
 
 class _TransactionsViewState extends ConsumerState<TransactionsView> {
   final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
+  String _debouncedQuery = '';
   late TransactionFilter _filter;
 
   @override
@@ -56,16 +60,29 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 150), () {
+      if (mounted) setState(() => _debouncedQuery = value);
+    });
+  }
+
+  void _flushSearch() {
+    _searchDebounce?.cancel();
+    _debouncedQuery = _searchController.text;
+  }
+
   /// The search box lives in its own controller; it is merged into the filter
   /// whenever the list is computed.
-  TransactionFilter get _effective =>
-      _filter.copyWith(query: _searchController.text);
+  TransactionFilter get _effective => _filter.copyWith(query: _debouncedQuery);
 
   Future<void> _openFilters() async {
+    _flushSearch();
     FocusManager.instance.primaryFocus?.unfocus();
     final result = await showTransactionFilterSheet(
       context,
@@ -167,9 +184,12 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
                 // Tapping ANY other widget (not just empty space) drops focus.
                 onTapOutside: (_) =>
                     FocusManager.instance.primaryFocus?.unfocus(),
-                onSubmitted: (_) =>
-                    FocusManager.instance.primaryFocus?.unfocus(),
-                onChanged: (_) => setState(() {}),
+                onSubmitted: (v) {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  _searchDebounce?.cancel();
+                  setState(() => _debouncedQuery = v);
+                },
+                onChanged: _onSearchChanged,
                 decoration: InputDecoration(
                   hintText: 'Search title, tag, person, place, category...',
                   prefixIcon: const Icon(Icons.search),
@@ -178,8 +198,9 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
                           tooltip: 'Clear search',
                           icon: const Icon(Icons.clear, size: 18),
                           onPressed: () {
+                            _searchDebounce?.cancel();
                             _searchController.clear();
-                            setState(() {});
+                            setState(() => _debouncedQuery = '');
                           },
                         )
                       : null,
@@ -318,7 +339,9 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
                               'Nothing fits the current search and filters.',
                           buttonText: 'Clear search and filters',
                           onButtonPressed: () => setState(() {
+                            _searchDebounce?.cancel();
                             _searchController.clear();
+                            _debouncedQuery = '';
                             _filter = _filter.reset;
                           }),
                         )

@@ -15,7 +15,6 @@ import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/color_swatch_picker.dart';
 import 'package:coinpath/core/widgets/long_press_reorder_list.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
-import 'package:coinpath/core/widgets/form_sheet.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
 import 'package:coinpath/core/widgets/compact_icon_button.dart';
 
@@ -27,113 +26,14 @@ class AccountsView extends ConsumerWidget {
     WidgetRef ref, [
     Account? accountToEdit,
   ]) {
-    final commands = ref.commands;
-    final money = ref.read(moneyProvider);
-    final nameController = TextEditingController(
-      text: accountToEdit?.name ?? '',
-    );
-    // Negative balances are valid (credit cards, overdrafts): the field has a +/- button.
-    final balanceController = MoneyEditingController(
-      amount: accountToEdit?.balance,
-      decimals: money.decimals,
-      allowNegative: true,
-    );
-    AccountType selectedType = accountToEdit?.type ?? AccountType.bank;
-    int selectedColor = accountToEdit?.colorValue ?? 0xFF00897B;
-    bool isExcluded = accountToEdit?.isExcludedFromTotal ?? false;
-
-    showFormSheet(
-      context,
-      builder: (ctx, setModalState) => [
-        Text(
-          accountToEdit != null ? 'Edit Account' : 'New Account',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: nameController,
-          decoration: const InputDecoration(
-            labelText: 'Account Name',
-            hintText: 'e.g. Chase Checking, Cash Wallet',
-          ),
-        ),
-        const SizedBox(height: 12),
-        MoneyField(
-          controller: balanceController,
-          label: accountToEdit != null ? 'Current balance' : 'Initial balance',
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Account Type',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: AccountType.values.map((type) {
-            final isSelected = selectedType == type;
-            return ChoiceChip(
-              showCheckmark: false,
-              label: Text(type.displayName),
-              selected: isSelected,
-              onSelected: (val) {
-                if (val) setModalState(() => selectedType = type);
-              },
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Color Accent',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        ),
-        const SizedBox(height: 8),
-        ColorSwatchPicker(
-          selected: selectedColor,
-          onChanged: (value) => setModalState(() => selectedColor = value),
-        ),
-        const SizedBox(height: 16),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Exclude from Total Balance'),
-          value: isExcluded,
-          onChanged: (val) => setModalState(() => isExcluded = val),
-        ),
-        const SizedBox(height: 20),
-        PrimaryButton(
-          onPressed: () async {
-            final name = nameController.text.trim();
-            if (name.isEmpty) return;
-            final bal = balanceController.amount ?? 0.0;
-            final iconCode = selectedType.icon.codePoint;
-
-            // An untouched field keeps the latest balance: it can change while
-            // this sheet is open (for example, a home-screen widget tap).
-            final latest = accountToEdit != null && bal == accountToEdit.balance
-                ? ref.read(accountsProvider).byId(accountToEdit.id)?.balance
-                : null;
-
-            final acc = Account(
-              id: accountToEdit?.id ?? '',
-              name: name,
-              type: selectedType,
-              balance: latest ?? Money.round2(bal),
-              colorValue: selectedColor,
-              iconCode: iconCode,
-              isExcludedFromTotal: isExcluded,
-            );
-
-            if (accountToEdit != null) {
-              await commands.updateAccount(acc);
-            } else {
-              await commands.addAccount(acc);
-            }
-            if (ctx.mounted) Navigator.pop(ctx);
-          },
-          child: Text(accountToEdit != null ? 'Update Account' : 'Add Account'),
-        ),
-      ],
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _AccountFormSheet(accountToEdit: accountToEdit),
     );
   }
 
@@ -177,31 +77,36 @@ class AccountsView extends ConsumerWidget {
                     children: [
                       Text(
                         acc.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Row(
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             acc.type.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
                               color: theme.textTheme.bodySmall?.color,
                             ),
                           ),
-                          if (acc.isExcludedFromTotal) ...[
-                            const SizedBox(width: 6),
-                            const Text(
+                          if (acc.isExcludedFromTotal)
+                            Text(
                               '• Excluded',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Colors.orange,
+                                color: context.warningColor,
                               ),
                             ),
-                          ],
                         ],
                       ),
                     ],
@@ -273,6 +178,168 @@ class AccountsView extends ConsumerWidget {
         tooltip: 'Add Account',
         child: const Icon(Icons.add),
         onPressed: () => _showAddEditAccountDialog(context, ref),
+      ),
+    );
+  }
+}
+
+class _AccountFormSheet extends ConsumerStatefulWidget {
+  const _AccountFormSheet({this.accountToEdit});
+
+  final Account? accountToEdit;
+
+  @override
+  ConsumerState<_AccountFormSheet> createState() => _AccountFormSheetState();
+}
+
+class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
+  late final TextEditingController _nameController;
+  late final MoneyEditingController _balanceController;
+  late AccountType _selectedType;
+  late int _selectedColor;
+  late bool _isExcluded;
+  String? _nameError;
+
+  @override
+  void initState() {
+    super.initState();
+    final edit = widget.accountToEdit;
+    final decimals = ref.read(moneyProvider).decimals;
+    _nameController = TextEditingController(text: edit?.name ?? '');
+    // Negative balances are valid (credit cards, overdrafts): the field has a +/- button.
+    _balanceController = MoneyEditingController(
+      amount: edit?.balance,
+      decimals: decimals,
+      allowNegative: true,
+    );
+    _selectedType = edit?.type ?? AccountType.bank;
+    _selectedColor = edit?.colorValue ?? 0xFF00897B;
+    _isExcluded = edit?.isExcludedFromTotal ?? false;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _balanceController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      setState(() => _nameError = 'Please enter an account name');
+      return;
+    }
+    final edit = widget.accountToEdit;
+    final commands = ref.commands;
+    final bal = _balanceController.amount ?? 0.0;
+    final iconCode = _selectedType.icon.codePoint;
+
+    // An untouched field keeps the latest balance: it can change while
+    // this sheet is open (for example, a home-screen widget tap).
+    final latest = edit != null && bal == edit.balance
+        ? ref.read(accountsProvider).byId(edit.id)?.balance
+        : null;
+
+    final acc = Account(
+      id: edit?.id ?? '',
+      name: name,
+      type: _selectedType,
+      balance: latest ?? Money.round2(bal),
+      colorValue: _selectedColor,
+      iconCode: iconCode,
+      isExcludedFromTotal: _isExcluded,
+    );
+
+    if (edit != null) {
+      await commands.updateAccount(acc);
+    } else {
+      await commands.addAccount(acc);
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final edit = widget.accountToEdit;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 24,
+        bottom: context.sheetBottomPadding(),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              edit != null ? 'Edit Account' : 'New Account',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _nameController,
+              onChanged: (_) {
+                if (_nameError != null) setState(() => _nameError = null);
+              },
+              decoration: InputDecoration(
+                labelText: 'Account Name',
+                hintText: 'e.g. Chase Checking, Cash Wallet',
+                errorText: _nameError,
+              ),
+            ),
+            const SizedBox(height: 12),
+            MoneyField(
+              controller: _balanceController,
+              label: edit != null ? 'Current balance' : 'Initial balance',
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Account Type',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: AccountType.values.map((type) {
+                final isSelected = _selectedType == type;
+                return ChoiceChip(
+                  showCheckmark: false,
+                  label: Text(type.displayName),
+                  selected: isSelected,
+                  onSelected: (val) {
+                    if (val) setState(() => _selectedType = type);
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Color Accent',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            ColorSwatchPicker(
+              selected: _selectedColor,
+              onChanged: (value) => setState(() => _selectedColor = value),
+            ),
+            const SizedBox(height: 16),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Exclude from Total Balance'),
+              value: _isExcluded,
+              onChanged: (val) => setState(() => _isExcluded = val),
+            ),
+            const SizedBox(height: 20),
+            PrimaryButton(
+              onPressed: _save,
+              child: Text(edit != null ? 'Update Account' : 'Add Account'),
+            ),
+          ],
+        ),
       ),
     );
   }

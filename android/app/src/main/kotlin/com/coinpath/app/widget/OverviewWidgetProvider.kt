@@ -142,7 +142,7 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
                 }
             }
         }
-        val noteShown = note != null && heightDp >= NOTE_MIN_DP && (!narrow || !monthIsCurrent)
+        val noteShown = note != null && (!monthIsCurrent || (heightDp >= NOTE_MIN_DP && !narrow))
         if (noteShown) {
             v.setTextViewText(R.id.cp_ov_note, note)
             v.setViewVisibility(R.id.cp_ov_note, View.VISIBLE)

@@ -18,95 +18,14 @@ class BillSplitterView extends ConsumerWidget {
   const BillSplitterView({super.key});
 
   void _showNewBillDialog(BuildContext context, WidgetRef ref) {
-    final commands = ref.commands;
-    final money = ref.read(moneyProvider);
-    final titleController = TextEditingController();
-    final totalController = MoneyEditingController(decimals: money.decimals);
-    final namesController = TextEditingController();
-
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
-          top: 24,
-          bottom: context.sheetBottomPadding(),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Split a New Bill',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Bill Title',
-                  hintText: 'e.g. Dinner with Friends, Airbnb, Road Trip',
-                ),
-              ),
-              const SizedBox(height: 12),
-              MoneyField(controller: totalController, label: 'Total bill'),
-              const SizedBox(height: 12),
-              TextField(
-                controller: namesController,
-                decoration: const InputDecoration(
-                  labelText: 'Participants (comma-separated)',
-                  hintText: 'e.g. Alex, Maria, David, Me',
-                ),
-              ),
-              const SizedBox(height: 24),
-              PrimaryButton(
-                onPressed: () async {
-                  final title = titleController.text.trim();
-                  final total = totalController.amount ?? 0.0;
-                  final rawNames = namesController.text
-                      .split(',')
-                      .map((e) => e.trim())
-                      .where((e) => e.isNotEmpty)
-                      .toList();
-
-                  if (title.isEmpty || total <= 0 || rawNames.isEmpty) return;
-
-                  // Shares are computed in whole cents so they always add up to
-                  // the total (100 / 3 used to leave 0.01 uncollectable).
-                  final shares = Money.splitEvenly(total, rawNames.length);
-                  final participants = [
-                    for (var i = 0; i < rawNames.length; i++)
-                      BillParticipant(
-                        id: const Uuid().v4(),
-                        name: rawNames[i],
-                        amountOwed: shares[i],
-                        hasPaid: rawNames[i].toLowerCase() == 'me',
-                      ),
-                  ];
-
-                  final bill = BillSplit(
-                    id: '',
-                    title: title,
-                    totalAmount: total,
-                    createdAt: DateTime.now(),
-                    participants: participants,
-                  );
-
-                  await commands.addBillSplit(bill);
-                  if (ctx.mounted) Navigator.pop(ctx);
-                },
-                child: const Text('Split Evenly & Create'),
-              ),
-            ],
-          ),
-        ),
-      ),
+      builder: (_) => const _BillSplitFormSheet(),
     );
   }
 
@@ -203,7 +122,7 @@ class BillSplitterView extends ConsumerWidget {
                         value: progress,
                         color: bill.isSettled
                             ? context.incomeColor
-                            : AppColors.primary,
+                            : theme.colorScheme.primary,
                         semanticsLabel: '${bill.title} collected',
                       ),
                       const SizedBox(height: 16),
@@ -279,6 +198,155 @@ class BillSplitterView extends ConsumerWidget {
         tooltip: 'Split a Bill',
         child: const Icon(Icons.add),
         onPressed: () => _showNewBillDialog(context, ref),
+      ),
+    );
+  }
+}
+
+class _BillSplitFormSheet extends ConsumerStatefulWidget {
+  const _BillSplitFormSheet();
+
+  @override
+  ConsumerState<_BillSplitFormSheet> createState() =>
+      _BillSplitFormSheetState();
+}
+
+class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
+  late final TextEditingController _titleController;
+  late final MoneyEditingController _totalController;
+  late final TextEditingController _namesController;
+  String? _titleError;
+  String? _totalError;
+  String? _namesError;
+
+  @override
+  void initState() {
+    super.initState();
+    final decimals = ref.read(moneyProvider).decimals;
+    _titleController = TextEditingController();
+    _totalController = MoneyEditingController(decimals: decimals);
+    _namesController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _totalController.dispose();
+    _namesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final title = _titleController.text.trim();
+    final total = _totalController.amount ?? 0.0;
+    final rawNames = _namesController.text
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    final titleErr = title.isEmpty ? 'Please enter a bill title' : null;
+    final totalErr = total <= 0 ? 'Enter an amount greater than 0' : null;
+    final namesErr = rawNames.isEmpty ? 'Enter at least one participant' : null;
+    if (titleErr != null || totalErr != null || namesErr != null) {
+      setState(() {
+        _titleError = titleErr;
+        _totalError = totalErr;
+        _namesError = namesErr;
+      });
+      return;
+    }
+
+    final commands = ref.commands;
+    final money = ref.read(moneyProvider);
+    // Shares are computed in whole minor units so they always add up to total.
+    final shares = Money.splitEvenly(
+      total,
+      rawNames.length,
+      decimals: money.decimals,
+    );
+    final participants = [
+      for (var i = 0; i < rawNames.length; i++)
+        BillParticipant(
+          id: const Uuid().v4(),
+          name: rawNames[i],
+          amountOwed: shares[i],
+          hasPaid: rawNames[i].toLowerCase() == 'me',
+        ),
+    ];
+
+    final bill = BillSplit(
+      id: '',
+      title: title,
+      totalAmount: total,
+      createdAt: DateTime.now(),
+      participants: participants,
+      isSettled:
+          participants.isNotEmpty && participants.every((p) => p.hasPaid),
+    );
+
+    await commands.addBillSplit(bill);
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 24,
+        bottom: context.sheetBottomPadding(),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Split a New Bill',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _titleController,
+              onChanged: (_) {
+                if (_titleError != null) setState(() => _titleError = null);
+              },
+              decoration: InputDecoration(
+                labelText: 'Bill Title',
+                hintText: 'e.g. Dinner with Friends, Airbnb, Road Trip',
+                errorText: _titleError,
+              ),
+            ),
+            const SizedBox(height: 12),
+            MoneyField(
+              controller: _totalController,
+              label: 'Total bill',
+              errorText: _totalError,
+              onChanged: (_) {
+                if (_totalError != null) setState(() => _totalError = null);
+              },
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _namesController,
+              onChanged: (_) {
+                if (_namesError != null) setState(() => _namesError = null);
+              },
+              decoration: InputDecoration(
+                labelText: 'Participants (comma-separated)',
+                hintText: 'e.g. Alex, Maria, David, Me',
+                errorText: _namesError,
+              ),
+            ),
+            const SizedBox(height: 24),
+            PrimaryButton(
+              onPressed: _save,
+              child: const Text('Split Evenly & Create'),
+            ),
+          ],
+        ),
       ),
     );
   }

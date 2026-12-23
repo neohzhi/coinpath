@@ -187,5 +187,11 @@ void main() {
         expect(MoneyEntry.toAmount(typeAll('1999')), 19.99);
       },
     );
+
+    test('large imported balances (>12 digits) round-trip in toAmount', () {
+      expect(MoneyEntry.toAmount('1,234,567,890,123.45'), 1234567890123.45);
+      expect(MoneyEntry.textFor(double.infinity), '0.00');
+      expect(MoneyEntry.textFor(double.nan, optional: true), '');
+    });
   });
 }

@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
+import 'package:coinpath/app/state/money_format.dart';
+import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
@@ -98,16 +100,24 @@ class PdfReportService {
             return !tx.date.isBefore(from) && tx.date.isBefore(toExclusive);
           }).toList();
 
+    final moneyFmt = MoneyFormat(
+      code: r.currencyCode ?? '',
+      symbol: currencySymbol,
+    );
     double totalIncome = 0;
     double totalExpense = 0;
     for (var tx in filtered) {
       if (tx.type == TransactionType.income) totalIncome += tx.amount;
       if (tx.type == TransactionType.expense) totalExpense += tx.amount;
     }
-    final netCashFlow = totalIncome - totalExpense;
+    totalIncome = Money.roundTo(totalIncome, moneyFmt.decimals);
+    totalExpense = Money.roundTo(totalExpense, moneyFmt.decimals);
+    final netCashFlow = Money.roundTo(
+      totalIncome - totalExpense,
+      moneyFmt.decimals,
+    );
 
     final dateFormat = DateFormat('MMM dd, yyyy');
-    final currencyFormat = NumberFormat('#,##0.00');
 
     pdf.addPage(
       pw.MultiPage(
@@ -166,8 +176,7 @@ class PdfReportService {
                 pw.Expanded(
                   child: _buildSummaryBox(
                     title: 'Total Income',
-                    value:
-                        '$currencySymbol${currencyFormat.format(totalIncome)}',
+                    value: moneyFmt.format(totalIncome, hideInPrivacy: false),
                     color: PdfColor.fromHex('#2E7D32'),
                   ),
                 ),
@@ -175,8 +184,7 @@ class PdfReportService {
                 pw.Expanded(
                   child: _buildSummaryBox(
                     title: 'Total Expense',
-                    value:
-                        '$currencySymbol${currencyFormat.format(totalExpense)}',
+                    value: moneyFmt.format(totalExpense, hideInPrivacy: false),
                     color: PdfColor.fromHex('#C62828'),
                   ),
                 ),
@@ -184,8 +192,7 @@ class PdfReportService {
                 pw.Expanded(
                   child: _buildSummaryBox(
                     title: 'Net Savings',
-                    value:
-                        '$currencySymbol${currencyFormat.format(netCashFlow)}',
+                    value: moneyFmt.format(netCashFlow, hideInPrivacy: false),
                     color: netCashFlow >= 0
                         ? PdfColor.fromHex('#00897B')
                         : PdfColor.fromHex('#C62828'),
@@ -204,35 +211,57 @@ class PdfReportService {
               ),
             ),
             pw.SizedBox(height: 8),
-            pw.Table(
-              border: pw.TableBorder.all(color: PdfColors.grey200, width: 0.5),
-              children: [
-                pw.TableRow(
-                  decoration: const pw.BoxDecoration(color: PdfColors.grey100),
-                  children: [
-                    _tableCell('Account Name', isHeader: true),
-                    _tableCell('Type', isHeader: true),
-                    _tableCell(
-                      'Current Balance',
-                      isHeader: true,
-                      alignRight: true,
-                    ),
-                  ],
+            for (
+              var start = 0;
+              start < (accounts.isEmpty ? 1 : accounts.length);
+              start += _rowsPerChunk
+            )
+              pw.Table(
+                border: pw.TableBorder.all(
+                  color: PdfColors.grey200,
+                  width: 0.5,
                 ),
-                ...accounts.map(
-                  (acc) => pw.TableRow(
-                    children: [
-                      _tableCell(acc.name),
-                      _tableCell(acc.type.displayName),
-                      _tableCell(
-                        '$currencySymbol${currencyFormat.format(acc.balance)}',
-                        alignRight: true,
+                columnWidths: const {
+                  0: pw.FlexColumnWidth(3),
+                  1: pw.FlexColumnWidth(2),
+                  2: pw.FlexColumnWidth(2),
+                },
+                children: [
+                  if (start == 0)
+                    pw.TableRow(
+                      decoration: const pw.BoxDecoration(
+                        color: PdfColors.grey100,
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+                      children: [
+                        _tableCell('Account Name', isHeader: true),
+                        _tableCell('Type', isHeader: true),
+                        _tableCell(
+                          'Current Balance',
+                          isHeader: true,
+                          alignRight: true,
+                        ),
+                      ],
+                    ),
+                  ...accounts
+                      .skip(start)
+                      .take(_rowsPerChunk)
+                      .map(
+                        (acc) => pw.TableRow(
+                          children: [
+                            _tableCell(acc.name),
+                            _tableCell(acc.type.displayName),
+                            _tableCell(
+                              moneyFmt.format(
+                                acc.balance,
+                                hideInPrivacy: false,
+                              ),
+                              alignRight: true,
+                            ),
+                          ],
+                        ),
+                      ),
+                ],
+              ),
             pw.SizedBox(height: 24),
 
             // Transactions Table
@@ -274,20 +303,28 @@ class PdfReportService {
                   ...filtered.skip(start).take(_rowsPerChunk).map((tx) {
                     final isExpense = tx.type == TransactionType.expense;
                     final isIncome = tx.type == TransactionType.income;
+                    final isTransfer = tx.type == TransactionType.transfer;
                     final prefix = isExpense ? '-' : (isIncome ? '+' : '');
                     final color = isExpense
                         ? PdfColor.fromHex('#C62828')
                         : (isIncome
                               ? PdfColor.fromHex('#2E7D32')
                               : PdfColors.blueGrey800);
+                    final fromName = accountMap[tx.accountId] ?? tx.accountId;
+                    final accountLabel = isTransfer
+                        ? '$fromName -> ${accountMap[tx.toAccountId] ?? tx.toAccountId ?? ''}'
+                        : fromName;
+                    final categoryLabel = isTransfer
+                        ? 'Transfer'
+                        : (categoryMap[tx.categoryId] ?? tx.categoryId);
                     return pw.TableRow(
                       children: [
                         _tableCell(dateFormat.format(tx.date)),
                         _tableCell(tx.title),
-                        _tableCell(categoryMap[tx.categoryId] ?? tx.categoryId),
-                        _tableCell(accountMap[tx.accountId] ?? tx.accountId),
+                        _tableCell(categoryLabel),
+                        _tableCell(accountLabel),
                         _tableCell(
-                          '$prefix$currencySymbol${currencyFormat.format(tx.amount)}',
+                          '$prefix${moneyFmt.format(tx.amount.abs(), hideInPrivacy: false)}',
                           alignRight: true,
                           textColor: color,
                         ),

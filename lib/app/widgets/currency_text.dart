@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/money_format.dart';
+import 'package:coinpath/core/utils/money_entry.dart';
 
 class CurrencyText extends ConsumerWidget {
   final double amount;
@@ -33,8 +34,14 @@ class CurrencyText extends ConsumerWidget {
       );
     }
 
+    if (!showSign) {
+      return Text(money.format(amount, hideInPrivacy: false), style: style);
+    }
+
+    final scaled = amount.abs() * MoneyEntry.scale(money.decimals);
+    final isZero = !scaled.isFinite || scaled.round() == 0;
     String sign = '';
-    if (showSign) {
+    if (!isZero) {
       if (isExpense) {
         sign = '-';
       } else if (isIncome) {

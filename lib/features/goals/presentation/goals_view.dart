@@ -23,58 +23,16 @@ class GoalsView extends ConsumerWidget {
     WidgetRef ref,
     SavingsGoal goal,
   ) {
-    final commands = ref.commands;
-    final money = ref.read(moneyProvider);
-    final amountController = MoneyEditingController(decimals: money.decimals);
-    final noteController = TextEditingController();
-
-    showDialog(
+    final messenger = ScaffoldMessenger.of(context);
+    showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Contribute to ${goal.name}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MoneyField(controller: amountController, label: 'Amount to add'),
-            const SizedBox(height: 12),
-            TextField(
-              controller: noteController,
-              decoration: const InputDecoration(labelText: 'Note (optional)'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final amt = amountController.amount ?? 0.0;
-              if (amt > 0) {
-                commands.addGoalContribution(
-                  goal.id,
-                  amt,
-                  noteController.text.trim(),
-                );
-                Navigator.pop(ctx);
-                showNotice(
-                  ScaffoldMessenger.of(context),
-                  'Added ${money.format(amt)} to ${goal.name}! 🎉',
-                  kind: NoticeKind.success,
-                );
-              }
-            },
-            child: const Text('Add Funds'),
-          ),
-        ],
-      ),
+      builder: (_) => _AddFundsDialog(goal: goal, messenger: messenger),
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(todayProvider); // "days left" changes with the date
+    final today = ref.watch(todayProvider); // "days left" changes with the date
     final commands = ref.commands;
     final goals = ref.watch(goalsProvider);
     final theme = Theme.of(context);
@@ -111,9 +69,14 @@ class GoalsView extends ConsumerWidget {
               itemBuilder: (context, goal) {
                 final progress = goal.progressPercentage;
                 final goalColor = Color(goal.colorValue);
-                final daysLeft = goal.targetDate
-                    .difference(DateTime.now())
-                    .inDays;
+                final daysLeft = goal.daysLeftFrom(today);
+                final dueText = daysLeft > 1
+                    ? '$daysLeft days left'
+                    : daysLeft == 1
+                    ? '1 day left'
+                    : daysLeft == 0
+                    ? 'Due today'
+                    : 'Due date passed';
 
                 return AppCard(
                   padding: const EdgeInsets.all(18),
@@ -123,38 +86,46 @@ class GoalsView extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                backgroundColor: goalColor.withAlpha(30),
-                                child: Icon(
-                                  AppIcons.resolve(goal.iconCode),
-                                  color: goalColor,
+                          Expanded(
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: goalColor.withAlpha(30),
+                                  child: Icon(
+                                    AppIcons.resolve(goal.iconCode),
+                                    color: goalColor,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    goal.name,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        goal.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                      Text(
+                                        dueText,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color:
+                                              theme.textTheme.bodySmall?.color,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Text(
-                                    daysLeft > 0
-                                        ? '$daysLeft days left'
-                                        : 'Due date passed',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: theme.textTheme.bodySmall?.color,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                ),
+                              ],
+                            ),
                           ),
                           IconButton(
                             tooltip: 'Edit goal',
@@ -179,53 +150,71 @@ class GoalsView extends ConsumerWidget {
                       const SizedBox(height: 12),
 
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Saved',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.textTheme.bodySmall?.color,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Saved',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: theme.textTheme.bodySmall?.color,
+                                  ),
                                 ),
-                              ),
-                              CurrencyText(
-                                amount: goal.currentAmount,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  color: goalColor,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: CurrencyText(
+                                    amount: goal.currentAmount,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                      color: goalColor,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            '${(progress * 100).toInt()}%',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: goalColor,
+                              ],
                             ),
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                'Target',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.textTheme.bodySmall?.color,
-                                ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Text(
+                              '${(progress * 100).toInt()}%',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: goalColor,
                               ),
-                              CurrencyText(
-                                amount: goal.targetAmount,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  'Target',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: theme.textTheme.bodySmall?.color,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: CurrencyText(
+                                    amount: goal.targetAmount,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -251,6 +240,101 @@ class GoalsView extends ConsumerWidget {
                 );
               },
             ),
+    );
+  }
+}
+
+class _AddFundsDialog extends ConsumerStatefulWidget {
+  const _AddFundsDialog({required this.goal, required this.messenger});
+
+  final SavingsGoal goal;
+  final ScaffoldMessengerState messenger;
+
+  @override
+  ConsumerState<_AddFundsDialog> createState() => _AddFundsDialogState();
+}
+
+class _AddFundsDialogState extends ConsumerState<_AddFundsDialog> {
+  late final MoneyEditingController _amountController;
+  late final TextEditingController _noteController;
+  String? _amountError;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _amountController = MoneyEditingController(
+      decimals: ref.read(moneyProvider).decimals,
+    );
+    _noteController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_saving) return;
+    final amt = _amountController.amount ?? 0.0;
+    if (amt <= 0) {
+      setState(() => _amountError = 'Enter an amount greater than 0');
+      return;
+    }
+    final commands = ref.commands;
+    final money = ref.read(moneyProvider);
+    setState(() => _saving = true);
+    try {
+      await commands.addGoalContribution(
+        widget.goal.id,
+        amt,
+        _noteController.text.trim(),
+      );
+      if (mounted) Navigator.pop(context);
+      showNotice(
+        widget.messenger,
+        'Added ${money.format(amt)} to ${widget.goal.name}! 🎉',
+        kind: NoticeKind.success,
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Contribute to ${widget.goal.name}'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MoneyField(
+            controller: _amountController,
+            label: 'Amount to add',
+            errorText: _amountError,
+            onChanged: (_) {
+              if (_amountError != null) setState(() => _amountError = null);
+            },
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _noteController,
+            decoration: const InputDecoration(labelText: 'Note (optional)'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _saving ? null : _submit,
+          child: const Text('Add Funds'),
+        ),
+      ],
     );
   }
 }

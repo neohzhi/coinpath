@@ -1,4 +1,5 @@
 import 'package:coinpath/core/utils/money.dart';
+import 'package:coinpath/core/utils/money_entry.dart';
 import 'package:coinpath/features/transactions/domain/calc_expression_evaluator.dart';
 
 enum CalcOp { add, subtract, multiply, divide }
@@ -67,10 +68,10 @@ class AmountExpression {
       ? this
       : AmountExpression(terms.sublist(0, terms.length - 1));
 
-  /// The result with [current] as the number being typed, rounded to cents.
-  /// `null` when invalid (e.g. division by zero).
+  /// The result with [current] as the number being typed, rounded to [decimals].
+  /// `null` when invalid (e.g. division by zero, non-finite, or overflow).
   double? evaluate(double current, {int decimals = 2}) {
-    if (terms.isEmpty) return Money.round2(current);
+    if (terms.isEmpty) return Money.roundTo(current, decimals);
     final places = decimals < 2 ? 2 : decimals;
     final text = StringBuffer();
     for (final t in terms) {
@@ -80,7 +81,10 @@ class AmountExpression {
     }
     text.write(current.toStringAsFixed(places));
     final v = CalcExpressionEvaluator.evaluate(text.toString());
-    return v == null ? null : Money.round2(v);
+    if (v == null || !v.isFinite) return null;
+    final scaled = v.abs() * MoneyEntry.scale(decimals);
+    if (!scaled.isFinite || scaled.round() > MoneyEntry.maxMinor) return null;
+    return Money.roundTo(v, decimals);
   }
 
   /// "12.50 + 3.00 ×" using [format] for the numbers.

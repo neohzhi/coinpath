@@ -176,6 +176,22 @@ void main() {
       expect(n.length <= kMaxTemplateNameLength, isTrue);
       expect(n.endsWith(' copy'), isTrue);
     });
+    test(
+      'duplicating a 40-char template multiple times produces unique names',
+      () {
+        final base = 'y' * 40;
+        final copy1 = uniqueCopyName(base, []);
+        final copy2 = uniqueCopyName(base, [tmpl(id: '1', name: copy1)]);
+        final copy3 = uniqueCopyName(base, [
+          tmpl(id: '1', name: copy1),
+          tmpl(id: '2', name: copy2),
+        ]);
+        expect({copy1, copy2, copy3}, hasLength(3));
+        for (final name in [copy1, copy2, copy3]) {
+          expect(name.length <= kMaxTemplateNameLength, isTrue);
+        }
+      },
+    );
   });
 
   group('model', () {

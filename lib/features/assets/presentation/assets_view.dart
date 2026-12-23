@@ -13,7 +13,6 @@ import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
-import 'package:coinpath/core/widgets/form_sheet.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
 
 class AssetsView extends ConsumerWidget {
@@ -24,93 +23,14 @@ class AssetsView extends ConsumerWidget {
     WidgetRef ref, [
     AssetItem? assetToEdit,
   ]) {
-    final commands = ref.commands;
-    final money = ref.read(moneyProvider);
-    final nameController = TextEditingController(text: assetToEdit?.name ?? '');
-    final valueController = MoneyEditingController(
-      amount: assetToEdit?.value,
-      decimals: money.decimals,
-    );
-    AssetType selectedType = assetToEdit?.type ?? AssetType.stocks;
-
-    showFormSheet(
-      context,
-      builder: (ctx, setModalState) => [
-        Text(
-          assetToEdit != null ? 'Edit Asset' : 'New Asset',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: nameController,
-          decoration: const InputDecoration(
-            labelText: 'Asset Name',
-            hintText: 'e.g. S&P 500 Index, Bitcoin, Apartment 4B',
-          ),
-        ),
-        const SizedBox(height: 12),
-        MoneyField(controller: valueController, label: 'Current value'),
-        const SizedBox(height: 16),
-        const Text(
-          'Asset Category',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: AssetType.values.map((t) {
-            final isSelected = selectedType == t;
-            return ChoiceChip(
-              showCheckmark: false,
-              label: Text(t.displayName),
-              selected: isSelected,
-              onSelected: (val) {
-                if (val) setModalState(() => selectedType = t);
-              },
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 24),
-        PrimaryButton(
-          onPressed: () async {
-            final name = nameController.text.trim();
-            final val = valueController.amount ?? 0.0;
-            if (name.isEmpty || val <= 0) return;
-
-            int iconCode = 0xe66e; // trending_up
-            int colorValue = 0xFF00897B;
-            if (selectedType == AssetType.crypto) {
-              iconCode = 0xe19f;
-              colorValue = 0xFFFB8C00;
-            } else if (selectedType == AssetType.realEstate) {
-              iconCode = 0xe5d0;
-              colorValue = 0xFF8E24AA;
-            } else if (selectedType == AssetType.vehicle) {
-              iconCode = 0xe1d7;
-              colorValue = 0xFF1E88E5;
-            }
-
-            final asset = AssetItem(
-              id: assetToEdit?.id ?? '',
-              name: name,
-              value: val,
-              type: selectedType,
-              iconCode: iconCode,
-              colorValue: colorValue,
-              updatedAt: DateTime.now(),
-            );
-
-            if (assetToEdit != null) {
-              await commands.updateAsset(asset);
-            } else {
-              await commands.addAsset(asset);
-            }
-            Navigator.pop(ctx);
-          },
-          child: Text(assetToEdit != null ? 'Update Asset' : 'Add Asset'),
-        ),
-      ],
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _AssetFormSheet(assetToEdit: assetToEdit),
     );
   }
 
@@ -176,66 +96,45 @@ class AssetsView extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Bank & Cash',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: theme.textTheme.bodySmall?.color,
-                          ),
-                        ),
-                        CurrencyText(
-                          amount: totalBalance,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
+                    Expanded(
+                      child: _breakdownMetric(
+                        theme,
+                        'Bank & Cash',
+                        totalBalance,
+                        null,
+                      ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Tracked Assets',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: theme.textTheme.bodySmall?.color,
-                          ),
-                        ),
-                        CurrencyText(
-                          amount: assets.totalValue,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _breakdownMetric(
+                        theme,
+                        'Tracked Assets',
+                        assets.totalValue,
+                        theme.colorScheme.primary,
+                      ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Debts Owed',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: theme.textTheme.bodySmall?.color,
-                          ),
-                        ),
-                        CurrencyText(
-                          amount: loans.outstanding(LoanType.borrowed),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                            color: context.expenseColor,
-                          ),
-                        ),
-                      ],
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _breakdownMetric(
+                        theme,
+                        'Money Lent',
+                        loans.outstanding(LoanType.lent),
+                        context.incomeColor,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _breakdownMetric(
+                        theme,
+                        'Debts Owed',
+                        loans.outstanding(LoanType.borrowed),
+                        context.expenseColor,
+                      ),
                     ),
                   ],
                 ),
@@ -366,6 +265,199 @@ class AssetsView extends ConsumerWidget {
         tooltip: 'Add Asset',
         child: const Icon(Icons.add),
         onPressed: () => _showAddEditAssetDialog(context, ref),
+      ),
+    );
+  }
+
+  Widget _breakdownMetric(
+    ThemeData theme,
+    String label,
+    double amount,
+    Color? color,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 11,
+            color: theme.textTheme.bodySmall?.color,
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: CurrencyText(
+            amount: amount,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              color: color,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AssetFormSheet extends ConsumerStatefulWidget {
+  const _AssetFormSheet({this.assetToEdit});
+
+  final AssetItem? assetToEdit;
+
+  @override
+  ConsumerState<_AssetFormSheet> createState() => _AssetFormSheetState();
+}
+
+class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
+  late final TextEditingController _nameController;
+  late final MoneyEditingController _valueController;
+  late AssetType _selectedType;
+  String? _nameError;
+  String? _valueError;
+
+  @override
+  void initState() {
+    super.initState();
+    final edit = widget.assetToEdit;
+    final decimals = ref.read(moneyProvider).decimals;
+    _nameController = TextEditingController(text: edit?.name ?? '');
+    _valueController = MoneyEditingController(
+      amount: edit?.value,
+      decimals: decimals,
+    );
+    _selectedType = edit?.type ?? AssetType.stocks;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _valueController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _nameController.text.trim();
+    final val = _valueController.amount ?? 0.0;
+    final nameErr = name.isEmpty ? 'Please enter an asset name' : null;
+    final valErr = val <= 0 ? 'Enter a value greater than 0' : null;
+    if (nameErr != null || valErr != null) {
+      setState(() {
+        _nameError = nameErr;
+        _valueError = valErr;
+      });
+      return;
+    }
+
+    final edit = widget.assetToEdit;
+    final commands = ref.commands;
+    int iconCode = AppIcons.codeOf(Icons.trending_up);
+    int colorValue = 0xFF00897B;
+    if (_selectedType == AssetType.crypto) {
+      iconCode = AppIcons.codeOf(Icons.currency_bitcoin);
+      colorValue = 0xFFFB8C00;
+    } else if (_selectedType == AssetType.realEstate) {
+      iconCode = AppIcons.codeOf(Icons.apartment);
+      colorValue = 0xFF8E24AA;
+    } else if (_selectedType == AssetType.vehicle) {
+      iconCode = AppIcons.codeOf(Icons.directions_car);
+      colorValue = 0xFF1E88E5;
+    }
+
+    final asset = AssetItem(
+      id: edit?.id ?? '',
+      name: name,
+      value: val,
+      type: _selectedType,
+      iconCode: (edit != null && edit.type == _selectedType)
+          ? edit.iconCode
+          : iconCode,
+      colorValue: (edit != null && edit.type == _selectedType)
+          ? edit.colorValue
+          : colorValue,
+      updatedAt: DateTime.now(),
+    );
+
+    if (edit != null) {
+      await commands.updateAsset(asset);
+    } else {
+      await commands.addAsset(asset);
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final edit = widget.assetToEdit;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 24,
+        bottom: context.sheetBottomPadding(),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              edit != null ? 'Edit Asset' : 'New Asset',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _nameController,
+              onChanged: (_) {
+                if (_nameError != null) setState(() => _nameError = null);
+              },
+              decoration: InputDecoration(
+                labelText: 'Asset Name',
+                hintText: 'e.g. S&P 500 Index, Bitcoin, Apartment 4B',
+                errorText: _nameError,
+              ),
+            ),
+            const SizedBox(height: 12),
+            MoneyField(
+              controller: _valueController,
+              label: 'Current value',
+              errorText: _valueError,
+              onChanged: (_) {
+                if (_valueError != null) setState(() => _valueError = null);
+              },
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Asset Category',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: AssetType.values.map((t) {
+                final isSelected = _selectedType == t;
+                return ChoiceChip(
+                  showCheckmark: false,
+                  label: Text(t.displayName),
+                  selected: isSelected,
+                  onSelected: (val) {
+                    if (val) setState(() => _selectedType = t);
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 24),
+            PrimaryButton(
+              onPressed: _save,
+              child: Text(edit != null ? 'Update Asset' : 'Add Asset'),
+            ),
+          ],
+        ),
       ),
     );
   }

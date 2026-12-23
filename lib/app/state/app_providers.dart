@@ -5,9 +5,11 @@ import 'package:coinpath/app/state/app_controller.dart';
 import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/money_format.dart';
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/data/ledger_repository.dart';
 import 'package:coinpath/features/loans/domain/loan.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 
 /// The persistence implementation. Overridden in `main()` (Drift) and in tests
 /// (in-memory), so nothing in the app constructs a database by itself.
@@ -100,6 +102,29 @@ final labelStatsProvider = Provider(
 final frequentPayeesProvider = Provider(
   (ref) => ref.watch(transactionsProvider).frequentPayees,
 );
+
+final accountsByIdProvider = Provider(
+  (ref) => {for (final a in ref.watch(accountsProvider)) a.id: a},
+);
+
+final categoriesByIdProvider = Provider(
+  (ref) => {for (final c in ref.watch(categoriesProvider)) c.id: c},
+);
+
+final monthlyTotalsProvider = Provider(
+  (ref) => ref
+      .watch(transactionsProvider)
+      .monthlyTotals(now: ref.watch(todayProvider)),
+);
+
+final currentMonthTotalsProvider = Provider((ref) {
+  final tx = ref.watch(transactionsProvider);
+  final today = ref.watch(todayProvider);
+  return (
+    income: tx.monthTotal(TransactionType.income, today),
+    expense: tx.monthTotal(TransactionType.expense, today),
+  );
+});
 
 // ---------------------------------------------------------------- commands
 

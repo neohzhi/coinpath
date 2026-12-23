@@ -12,9 +12,11 @@ import 'package:coinpath/core/utils/money.dart';
 
 import '../support/in_memory_ledger_repository.dart';
 
+import 'package:coinpath/data/backup_codec.dart';
 import 'package:coinpath/data/ledger_repository.dart';
 import 'package:coinpath/data/seed_data.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
+import 'package:coinpath/features/goals/domain/goal.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 
 TransactionItem tx(
@@ -470,6 +472,66 @@ void main() {
         h.read(frequentPayeesProvider).map((s) => s.toLowerCase()),
         equals(['coffee', 'tea']),
       );
+    });
+
+    test(
+      'undoLastRestore reverts currency back to USD on fresh install',
+      () async {
+        final h = await boot();
+        final foreign = BackupData(
+          accounts: h.data.accounts,
+          categories: h.data.categories,
+          currency: 'EUR',
+          currencySymbol: '€',
+        );
+        final encoded = BackupCodec.encode(foreign);
+        expect(await h.ctl.restoreBackup(encoded), isNull);
+        expect(h.data.currency, 'EUR');
+
+        expect(await h.ctl.undoLastRestore(), isTrue);
+        expect(h.data.currency, 'USD');
+        expect(h.data.currencySymbol, r'$');
+      },
+    );
+
+    test('undoLastRestore clears corrupt snapshot and returns false', () async {
+      final h = await boot();
+      await h.repo.setSetting(SettingKeys.preRestoreSnapshot, '{bad json');
+      expect(await h.ctl.undoLastRestore(), isFalse);
+      expect(await h.repo.hasSetting(SettingKeys.preRestoreSnapshot), isFalse);
+      expect(h.data.hasUndoSnapshot, isFalse);
+    });
+
+    test(
+      'addTransaction deduplicates matching id without doubling balance',
+      () async {
+        final h = await boot();
+        final item = tx('dup_1', 25);
+        await h.ctl.addTransaction(item);
+        await h.ctl.addTransaction(item);
+        expect(h.data.transactions.where((t) => t.id == 'dup_1'), hasLength(1));
+        expect(h.data.accounts.byId('acc_cash')!.balance, -25.0);
+      },
+    );
+
+    test('deleteGoal removes goal and addGoal restores it at index', () async {
+      final h = await boot();
+      final g1 = SavingsGoal(
+        id: 'g1',
+        name: 'First',
+        targetAmount: 100,
+        currentAmount: 0,
+        targetDate: DateTime(2027, 1, 1),
+        colorValue: 0xFF00897B,
+        iconCode: 0,
+      );
+      final g2 = g1.copyWith(id: 'g2', name: 'Second');
+      await h.ctl.addGoal(g1);
+      await h.ctl.addGoal(g2);
+      await h.ctl.deleteGoal('g1');
+      expect(h.data.goals.map((g) => g.id), ['g2']);
+      await h.ctl.addGoal(g1, index: 0);
+      expect(h.data.goals.map((g) => g.id), ['g1', 'g2']);
     });
   });
 }

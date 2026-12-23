@@ -3,9 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/data/transaction_csv.dart';
+import 'package:coinpath/features/accounts/domain/account.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/core/services/file_share_service.dart';
 import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/core/utils/insets.dart';
@@ -18,8 +23,25 @@ import 'package:coinpath/features/capture/presentation/capture_view.dart';
 import 'package:coinpath/features/capture/state/capture_providers.dart';
 import 'package:coinpath/features/settings/presentation/csv_import_sheet.dart';
 
-class SettingsView extends ConsumerWidget {
+class SettingsView extends ConsumerStatefulWidget {
   const SettingsView({super.key});
+
+  @override
+  ConsumerState<SettingsView> createState() => _SettingsViewState();
+}
+
+class _SettingsViewState extends ConsumerState<SettingsView> {
+  bool _busy = false;
+
+  Future<void> _runGuarded(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   static const List<Map<String, String>> _currencies = [
     {'code': 'USD', 'symbol': '\$', 'name': 'US Dollar'},
@@ -67,14 +89,20 @@ class SettingsView extends ConsumerWidget {
     );
   }
 
-  void _exportFullBackup(BuildContext context, WidgetRef ref) {
+  Future<void> _exportFullBackup(BuildContext context, WidgetRef ref) async {
     final commands = ref.commands;
     final date = DateTime.now().toIso8601String().substring(0, 10);
+    final content = await runWithProgress(
+      context,
+      'Preparing backup…',
+      commands.exportBackupAsync,
+    );
+    if (!context.mounted) return;
     FileShareService.exportTextFile(
       context,
       title: 'Back up your data',
       fileName: 'Coinpath_Backup_$date.json',
-      content: commands.exportBackup(),
+      content: content,
       mimeType: 'application/json',
     );
   }
@@ -223,6 +251,20 @@ class SettingsView extends ConsumerWidget {
     }
   }
 
+  static Future<CsvImportResult> _parseCsvInIsolate({
+    required String csvString,
+    required List<Account> accounts,
+    required List<Category> categories,
+    required List<TransactionItem> existing,
+  }) => Isolate.run(
+    () => TransactionCsv.importTransactionsFromCsv(
+      csvString: csvString,
+      accounts: accounts,
+      categories: categories,
+      existing: existing,
+    ),
+  );
+
   /// Spreadsheet: parse, show what would happen, confirm, import, offer Undo.
   Future<void> _importCsv(
     BuildContext context,
@@ -234,11 +276,15 @@ class SettingsView extends ConsumerWidget {
     final accounts = ref.read(accountsProvider);
     final categories = ref.read(categoriesProvider);
     final transactions = ref.read(transactionsProvider);
-    final result = TransactionCsv.importTransactionsFromCsv(
-      csvString: content,
-      accounts: accounts,
-      categories: categories,
-      existing: transactions,
+    final result = await runWithProgress(
+      context,
+      'Reading CSV…',
+      () => _parseCsvInIsolate(
+        csvString: content,
+        accounts: accounts,
+        categories: categories,
+        existing: transactions,
+      ),
     );
 
     final notes = <String>[
@@ -297,7 +343,7 @@ class SettingsView extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final commands = ref.commands;
     final money = ref.watch(moneyProvider);
     final themeMode = ref.watch(themeModeProvider);
@@ -371,7 +417,10 @@ class SettingsView extends ConsumerWidget {
                   subtitle: const Text(
                     'A JSON backup replaces your data. A CSV file adds transactions.',
                   ),
-                  onTap: () => _importBackupFile(context, ref),
+                  onTap: _busy
+                      ? null
+                      : () =>
+                            _runGuarded(() => _importBackupFile(context, ref)),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -387,22 +436,30 @@ class SettingsView extends ConsumerWidget {
                   ListTile(
                     leading: const Icon(Icons.undo),
                     title: const Text('Undo Last Restore / Reset'),
-                    onTap: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      final ok = await confirmDestructive(
-                        context,
-                        title: 'Undo last restore / reset?',
-                        message: 'This replaces your current data with what you had before it.',
-                        confirmLabel: 'Undo',
-                      );
-                      if (!ok) return;
-                      final done = await commands.undoLastRestore();
-                      showNotice(
-                        messenger,
-                        done ? 'Previous data restored.' : 'Nothing to undo.',
-                        kind: done ? NoticeKind.success : NoticeKind.info,
-                      );
-                    },
+                    onTap: _busy
+                        ? null
+                        : () => _runGuarded(() async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            final ok = await confirmDestructive(
+                              context,
+                              title: 'Undo last restore / reset?',
+                              message: 'This replaces your current data with what you had before it.',
+                              confirmLabel: 'Undo',
+                            );
+                            if (!ok || !mounted) return;
+                            final done = await runWithProgress(
+                              context,
+                              'Restoring previous data…',
+                              commands.undoLastRestore,
+                            );
+                            showNotice(
+                              messenger,
+                              done
+                                  ? 'Previous data restored.'
+                                  : 'Nothing to undo.',
+                              kind: done ? NoticeKind.success : NoticeKind.info,
+                            );
+                          }),
                   ),
                 ],
               ],
@@ -425,36 +482,44 @@ class SettingsView extends ConsumerWidget {
           _sectionHeader(context, 'Danger Zone'),
           AppCard(
             padding: EdgeInsets.zero,
-            borderColor: Colors.red.withAlpha(50),
+            borderColor: context.expenseColor.withAlpha(50),
             child: ListTile(
-              leading: const Icon(Icons.delete_forever, color: Colors.red),
-              title: const Text(
+              leading: Icon(Icons.delete_forever, color: context.expenseColor),
+              title: Text(
                 'Reset All Data',
                 style: TextStyle(
-                  color: Colors.red,
+                  color: context.expenseColor,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              onTap: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                final confirm = await confirmDestructive(
-                  context,
-                  title: 'Reset everything?',
-                  message:
-                      'All accounts, transactions, budgets, goals and other records will be cleared. '
-                      'A copy is kept so you can undo this right after.',
-                  confirmLabel: 'Reset All',
-                );
-                if (confirm) {
-                  await commands.resetAll();
-                  await ref.read(captureProvider.notifier).clearPending();
-                  showUndoSnackBar(
-                    messenger,
-                    'All data has been reset.',
-                    () => commands.undoLastRestore(),
-                  );
-                }
-              },
+              onTap: _busy
+                  ? null
+                  : () => _runGuarded(() async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final capture = ref.read(captureProvider.notifier);
+                      final confirm = await confirmDestructive(
+                        context,
+                        title: 'Reset everything?',
+                        message:
+                            'All accounts, transactions, budgets, goals and other records will be cleared. '
+                            'A copy is kept so you can undo this right after.',
+                        confirmLabel: 'Reset All',
+                      );
+                      if (!confirm || !mounted) return;
+                      await runWithProgress(
+                        context,
+                        'Resetting data…',
+                        () async {
+                          await commands.resetAll();
+                          await capture.clearPending();
+                        },
+                      );
+                      showUndoSnackBar(
+                        messenger,
+                        'All data has been reset.',
+                        () => commands.undoLastRestore(),
+                      );
+                    }),
             ),
           ),
           const SizedBox(height: 32),

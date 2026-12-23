@@ -224,6 +224,14 @@ void main() {
         now: now,
       );
       expect(fresh.progress, 0.0);
+
+      final negLimit = BudgetCalculator.status(
+        monthly(rollover: true, opening: -600, created: now),
+        const [],
+        now: now,
+      );
+      expect(negLimit.isOver, isTrue);
+      expect(negLimit.progress, 1.0);
     });
   });
 }

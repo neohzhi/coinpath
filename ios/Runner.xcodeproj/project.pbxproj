@@ -18,6 +18,7 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		5C0DE1A02F1A4B7C00C1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5C0DE1A12F1A4B7C00C1B2C3 /* PrivacyInfo.xcprivacy */; };
 		45823D14763EF228457E50A3 /* CoinpathWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A143DA1107E4EC1858CB7C /* CoinpathWidgets.swift */; };
+		5C0DE1A22F1A4B7C00C1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5C0DE1A32F1A4B7C00C1B2C3 /* PrivacyInfo.xcprivacy */; };
 		7466E6AF268178E9B91B8141 /* CoinpathWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 15A21B0E4CC02AB1E7C18851 /* CoinpathWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeaderOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -84,6 +85,7 @@
 		B0A143DA1107E4EC1858CB7C /* CoinpathWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinpathWidgets.swift; sourceTree = "<group>"; };
 		BB74DF71197F39D2EE9712AF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		366D8B21ED314F8CD674CCF3 /* CoinpathWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CoinpathWidgets.entitlements; sourceTree = "<group>"; };
+		5C0DE1A32F1A4B7C00C1B2C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		15A21B0E4CC02AB1E7C18851 /* CoinpathWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CoinpathWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DAC58970CFADCBA6114B8D70 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -172,6 +174,7 @@
 				B0A143DA1107E4EC1858CB7C /* CoinpathWidgets.swift */,
 				BB74DF71197F39D2EE9712AF /* Info.plist */,
 				366D8B21ED314F8CD674CCF3 /* CoinpathWidgets.entitlements */,
+				5C0DE1A32F1A4B7C00C1B2C3 /* PrivacyInfo.xcprivacy */,
 			);
 			path = CoinpathWidgets;
 			sourceTree = "<group>";
@@ -308,6 +311,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5C0DE1A22F1A4B7C00C1B2C3 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

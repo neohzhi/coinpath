@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/core/utils/date_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,17 +27,17 @@ class TransactionTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final accounts = ref.watch(accountsProvider);
-    final categories = ref.watch(categoriesProvider);
+    final accountsById = ref.watch(accountsByIdProvider);
+    final categoriesById = ref.watch(categoriesByIdProvider);
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
     final tx = transaction;
 
-    final category = categories.byId(tx.categoryId);
-    final account = accounts.byId(tx.accountId);
+    final category = categoriesById[tx.categoryId];
+    final account = accountsById[tx.accountId];
     final toAccount = tx.toAccountId == null
         ? null
-        : accounts.byId(tx.toAccountId!);
+        : accountsById[tx.toAccountId!];
 
     final isExpense = tx.type == TransactionType.expense;
     final isIncome = tx.type == TransactionType.income;

@@ -20,6 +20,31 @@ import 'package:intl/intl.dart';
 class DateText {
   DateText._();
 
+  static final Map<String, String> _localeCache = {};
+  static final Map<(String, String), DateFormat> _formatCache = {};
+
+  static DateFormat _format(String skeleton, String? locale) {
+    final name = locale ?? deviceLocale();
+    return _formatCache.putIfAbsent((name, skeleton), () {
+      switch (skeleton) {
+        case 'yMMMd':
+          return DateFormat.yMMMd(name);
+        case 'yMMMMd':
+          return DateFormat.yMMMMd(name);
+        case 'MMMd':
+          return DateFormat.MMMd(name);
+        case 'MMM':
+          return DateFormat.MMM(name);
+        case 'MMMM':
+          return DateFormat.MMMM(name);
+        case 'Hm':
+          return DateFormat.Hm(name);
+        default:
+          return DateFormat.jm(name);
+      }
+    });
+  }
+
   /// An Intl locale name with date data for the phone's current language, or
   /// `en_US` when there is none.
   static String deviceLocale() =>
@@ -27,33 +52,46 @@ class DateText {
 
   /// Maps a platform locale such as `ms_MY` or `zh_Hant_TW` to the closest
   /// locale Intl has date data for, or `en_US`.
-  static String resolveLocale(String platformLocale) =>
-      Intl.verifiedLocale(
-        platformLocale,
-        DateFormat.localeExists,
-        onFailure: (_) => 'en_US',
-      ) ??
-      'en_US';
+  static String resolveLocale(String platformLocale) {
+    final cached = _localeCache[platformLocale];
+    if (cached != null) return cached;
+    if (DateFormat.localeExists(platformLocale)) {
+      _localeCache[platformLocale] = platformLocale;
+      return platformLocale;
+    }
+    final resolved =
+        Intl.verifiedLocale(
+          platformLocale,
+          DateFormat.localeExists,
+          onFailure: (_) => 'en_US',
+        ) ??
+        'en_US';
+    // Only cache fallbacks once date formatting data is actually initialized.
+    if (DateFormat.localeExists(resolved)) {
+      _localeCache[platformLocale] = resolved;
+    }
+    return resolved;
+  }
 
   /// "Nov 2, 2026"
   static String date(DateTime value, {String? locale}) =>
-      DateFormat.yMMMd(locale ?? deviceLocale()).format(value);
+      _format('yMMMd', locale).format(value);
 
   /// "November 2, 2026"
   static String longDate(DateTime value, {String? locale}) =>
-      DateFormat.yMMMMd(locale ?? deviceLocale()).format(value);
+      _format('yMMMMd', locale).format(value);
 
   /// "Nov 2": a date without its year, for lists where the year is obvious.
   static String shortDate(DateTime value, {String? locale}) =>
-      DateFormat.MMMd(locale ?? deviceLocale()).format(value);
+      _format('MMMd', locale).format(value);
 
   /// "Nov"
   static String monthShort(DateTime value, {String? locale}) =>
-      DateFormat.MMM(locale ?? deviceLocale()).format(value);
+      _format('MMM', locale).format(value);
 
   /// "November"
   static String monthLong(DateTime value, {String? locale}) =>
-      DateFormat.MMMM(locale ?? deviceLocale()).format(value);
+      _format('MMMM', locale).format(value);
 
   /// A time of day: "14:05" with a 24-hour clock, otherwise in the language's
   /// usual 12-hour form ("2:05 PM").
@@ -61,11 +99,7 @@ class DateText {
     DateTime value, {
     required bool use24Hour,
     String? locale,
-  }) {
-    final name = locale ?? deviceLocale();
-    final format = use24Hour ? DateFormat.Hm(name) : DateFormat.jm(name);
-    return format.format(value);
-  }
+  }) => _format(use24Hour ? 'Hm' : 'jm', locale).format(value);
 
   /// [timeOf] using the phone's 24-hour setting, the one the system time picker
   /// follows.

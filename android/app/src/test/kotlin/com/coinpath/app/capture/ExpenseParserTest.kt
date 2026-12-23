@@ -52,5 +52,7 @@ class ExpenseParserTest {
             "Lunch for RM12?",
             "Payment successful",
         )) assertNull(text, p(text))
+        assertNull("Bill Reminder", p("Payment of RM49.90 to Spotify", "Bill Reminder"))
+        assertNull("Payment Request", p("Payment of RM25.00 to Alice", "Payment Request"))
     }
 }

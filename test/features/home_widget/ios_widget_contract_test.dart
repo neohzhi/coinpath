@@ -86,6 +86,39 @@ void main() {
     );
   });
 
+  test('Swift links append homeWidget query item for home_widget 0.11.0', () {
+    expect(swift, contains('URLQueryItem(name: "homeWidget", value: nil)'));
+  });
+
+  test(
+    'Swift widgets guard renderingMode and widgetAccentable for iOS 16+',
+    () {
+      expect(swift, contains('#available(iOS 16.0, *)'));
+      expect(swift, contains(r'@Environment(\.widgetRenderingMode)'));
+      expect(swift, contains('mode == .accented'));
+      expect(swift, contains('.widgetAccentable('));
+    },
+  );
+
+  test(
+    'Swift timeline uses Gregorian calendar math and day-based DST advance',
+    () {
+      expect(swift, contains('Calendar(identifier: .gregorian)'));
+      expect(
+        swift,
+        contains('date(byAdding: .day, value: 1, to: startOfToday)'),
+      );
+      expect(
+        swift,
+        isNot(
+          contains(
+            'Calendar.current.startOfDay(for: now).addingTimeInterval(86_400 + 60)',
+          ),
+        ),
+      );
+    },
+  );
+
   test('the iOS flag matches whether the extension is in the project', () {
     expect(
       kIosWidgetExtensionBuilt,
@@ -115,7 +148,8 @@ void main() {
     _expectSameShape(swiftJson, dartJson, r'$');
     // Guard the guard: the sample data must produce the optional parts too.
     expect(dartJson['budgets'], isNotEmpty);
-    expect(dartJson['template'], isNotNull);
+    expect(dartJson.containsKey('template'), isFalse);
+    expect(swiftJson.containsKey('template'), isFalse);
   });
 }
 

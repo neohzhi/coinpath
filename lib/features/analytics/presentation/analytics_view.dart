@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:coinpath/app/state/today.dart';
-import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/core/utils/date_text.dart';
+import 'package:coinpath/core/utils/money.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:printing/printing.dart';
@@ -25,7 +26,6 @@ class AnalyticsView extends ConsumerStatefulWidget {
 
 class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
   AnalyticsPeriod _selectedPeriod = AnalyticsPeriod.thisMonth;
-  int _touchedPieIndex = -1;
   bool _exporting = false;
 
   List<TransactionItem> _filterTransactions(
@@ -41,9 +41,14 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
             .toList();
       case AnalyticsPeriod.last3Months:
         final threeMonthsAgo = DateTime(now.year, now.month - 2, 1);
+        final nextMonth = DateTime(now.year, now.month + 1, 1);
         return all
-            .where((tx) => !tx.date.isBefore(threeMonthsAgo))
-            .toList(); // inclusive of the 1st
+            .where(
+              (tx) =>
+                  !tx.date.isBefore(threeMonthsAgo) &&
+                  tx.date.isBefore(nextMonth),
+            )
+            .toList();
       case AnalyticsPeriod.thisYear:
         return all.where((tx) => tx.date.year == now.year).toList();
       case AnalyticsPeriod.allTime:
@@ -59,19 +64,22 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     final categories = ref.read(categoriesProvider);
     final money = ref.read(moneyProvider);
     if (_exporting) return;
-    final now = DateTime.now();
+    final now = ref.read(todayProvider);
     DateTime? start;
+    DateTime? end;
     switch (_selectedPeriod) {
       case AnalyticsPeriod.thisMonth:
         start = DateTime(now.year, now.month, 1);
+        end = DateTime(now.year, now.month + 1, 0);
       case AnalyticsPeriod.last3Months:
-        // Previously only two periods set a range, so "Last 3 Months" was
-        // labelled "All-Time Financial Statement".
         start = DateTime(now.year, now.month - 2, 1);
+        end = DateTime(now.year, now.month + 1, 0);
       case AnalyticsPeriod.thisYear:
         start = DateTime(now.year, 1, 1);
+        end = DateTime(now.year, 12, 31);
       case AnalyticsPeriod.allTime:
         start = null;
+        end = null;
     }
 
     final messenger = ScaffoldMessenger.of(context);
@@ -84,7 +92,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
         currencySymbol: money.symbol,
         currencyCode: money.code,
         startDate: start,
-        endDate: start == null ? null : now,
+        endDate: end,
       );
       await Printing.sharePdf(
         bytes: pdfBytes,
@@ -101,10 +109,14 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     }
   }
 
-  Widget _buildTrendChart(WidgetRef ref, ThemeData theme, bool isDark) {
-    final transactions = ref.watch(transactionsProvider);
+  Widget _buildTrendChart(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeData theme,
+    bool isDark,
+  ) {
     final money = ref.watch(moneyProvider);
-    final months = transactions.monthlyTotals(now: ref.watch(todayProvider));
+    final months = ref.watch(monthlyTotalsProvider);
     var maxValue = 0.0;
     for (final t in months) {
       if (t.income > maxValue) maxValue = t.income;
@@ -177,7 +189,8 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          reservedSize: 28,
+                          reservedSize:
+                              MediaQuery.textScalerOf(context).scale(14) + 16,
                           getTitlesWidget: (value, meta) {
                             final i = value.toInt();
                             return Padding(
@@ -227,7 +240,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = ref.watch(categoriesProvider);
+    final categoriesById = ref.watch(categoriesByIdProvider);
     final transactions = ref.watch(transactionsProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -250,6 +263,9 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
             (categoryExpenses[tx.categoryId] ?? 0) + tx.amount;
       }
     }
+    totalIncome = Money.round2(totalIncome);
+    totalExpense = Money.round2(totalExpense);
+    final netCashFlow = Money.round2(totalIncome - totalExpense);
 
     final sortedCategories = categoryExpenses.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -331,8 +347,8 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                       ),
                       _buildFlowItem(
                         'Net Cash Flow',
-                        totalIncome - totalExpense,
-                        (totalIncome - totalExpense) >= 0
+                        netCashFlow,
+                        netCashFlow >= 0
                             ? Theme.of(context).colorScheme.primary
                             : context.expenseColor,
                       ),
@@ -344,7 +360,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
             const SizedBox(height: 24),
 
             // 6-month trend
-            _buildTrendChart(ref, theme, isDark),
+            _buildTrendChart(context, ref, theme, isDark),
 
             // Category Breakdown Chart (Donut Chart)
             Text(
@@ -369,130 +385,93 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   children: [
-                    SizedBox(
-                      height: 200,
-                      child: ExcludeSemantics(
-                        // decorative: the category list below reads the same figures
-                        child: PieChart(
-                          PieChartData(
-                            pieTouchData: PieTouchData(
-                              touchCallback:
-                                  (FlTouchEvent event, pieTouchResponse) {
-                                    setState(() {
-                                      if (!event.isInterestedForInteractions ||
-                                          pieTouchResponse == null ||
-                                          pieTouchResponse.touchedSection ==
-                                              null) {
-                                        _touchedPieIndex = -1;
-                                        return;
-                                      }
-                                      _touchedPieIndex = pieTouchResponse
-                                          .touchedSection!
-                                          .touchedSectionIndex;
-                                    });
-                                  },
-                            ),
-                            sectionsSpace: 3,
-                            centerSpaceRadius: 50,
-                            sections: List.generate(sortedCategories.length, (
-                              i,
-                            ) {
-                              final entry = sortedCategories[i];
-                              final cat = categories.byId(entry.key);
-                              final isTouched = i == _touchedPieIndex;
-                              final radius = isTouched ? 45.0 : 38.0;
-                              final color = cat != null
-                                  ? Color(cat.colorValue)
-                                  : AppColors.primary;
-                              final pct = (entry.value / totalExpense) * 100;
-
-                              return PieChartSectionData(
-                                color: color,
-                                value: entry.value,
-                                title: isTouched
-                                    ? '${pct.toStringAsFixed(1)}%'
-                                    : '',
-                                radius: radius,
-                                titleStyle: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                      ),
+                    _SpendingPieChart(
+                      sortedCategories: sortedCategories,
+                      categoriesById: categoriesById,
+                      totalExpense: totalExpense,
                     ),
                     const SizedBox(height: 16),
                     // Legend / Breakdown List
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: sortedCategories.length,
-                      separatorBuilder: (_, _) => const Divider(height: 16),
-                      itemBuilder: (context, index) {
-                        final entry = sortedCategories[index];
-                        final cat = categories.byId(entry.key);
-                        final catColor = cat != null
-                            ? Color(cat.colorValue)
-                            : AppColors.primary;
-                        final pct = totalExpense > 0
-                            ? (entry.value / totalExpense) * 100
-                            : 0.0;
+                    Column(
+                      children: [
+                        for (
+                          var index = 0;
+                          index < sortedCategories.length;
+                          index++
+                        ) ...[
+                          if (index > 0) const Divider(height: 16),
+                          Builder(
+                            builder: (context) {
+                              final entry = sortedCategories[index];
+                              final cat = categoriesById[entry.key];
+                              final catColor = cat != null
+                                  ? Color(cat.colorValue)
+                                  : AppColors.primary;
+                              final pct = totalExpense > 0
+                                  ? (entry.value / totalExpense) * 100
+                                  : 0.0;
 
-                        return Row(
-                          children: [
-                            Container(
-                              width: 14,
-                              height: 14,
-                              decoration: BoxDecoration(
-                                color: catColor,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                cat?.name ?? 'Category',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 120),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
+                              return Row(
                                 children: [
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerRight,
-                                    child: CurrencyText(
-                                      amount: entry.value,
+                                  Container(
+                                    width: 14,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: catColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      cat?.name ?? 'Category',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w600,
                                         fontSize: 13,
                                       ),
                                     ),
                                   ),
-                                  Text(
-                                    '${pct.toStringAsFixed(1)}%',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: theme.textTheme.bodySmall?.color,
+                                  const SizedBox(width: 12),
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 120,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerRight,
+                                          child: CurrencyText(
+                                            amount: entry.value,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          '${pct.toStringAsFixed(1)}%',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: theme
+                                                .textTheme
+                                                .bodySmall
+                                                ?.color,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+                              );
+                            },
+                          ),
+                        ],
+                      ],
                     ),
                   ],
                 ),
@@ -616,6 +595,76 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SpendingPieChart extends StatefulWidget {
+  const _SpendingPieChart({
+    required this.sortedCategories,
+    required this.categoriesById,
+    required this.totalExpense,
+  });
+
+  final List<MapEntry<String, double>> sortedCategories;
+  final Map<String, Category> categoriesById;
+  final double totalExpense;
+
+  @override
+  State<_SpendingPieChart> createState() => _SpendingPieChartState();
+}
+
+class _SpendingPieChartState extends State<_SpendingPieChart> {
+  int _touchedIndex = -1;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 200,
+      child: ExcludeSemantics(
+        // decorative: the category list below reads the same figures
+        child: PieChart(
+          PieChartData(
+            pieTouchData: PieTouchData(
+              touchCallback: (FlTouchEvent event, pieTouchResponse) {
+                final next =
+                    (!event.isInterestedForInteractions ||
+                        pieTouchResponse == null ||
+                        pieTouchResponse.touchedSection == null)
+                    ? -1
+                    : pieTouchResponse.touchedSection!.touchedSectionIndex;
+                if (next != _touchedIndex) {
+                  setState(() => _touchedIndex = next);
+                }
+              },
+            ),
+            sectionsSpace: 3,
+            centerSpaceRadius: 50,
+            sections: List.generate(widget.sortedCategories.length, (i) {
+              final entry = widget.sortedCategories[i];
+              final cat = widget.categoriesById[entry.key];
+              final isTouched = i == _touchedIndex;
+              final radius = isTouched ? 45.0 : 38.0;
+              final color = cat != null
+                  ? Color(cat.colorValue)
+                  : AppColors.primary;
+              final pct = (entry.value / widget.totalExpense) * 100;
+
+              return PieChartSectionData(
+                color: color,
+                value: entry.value,
+                title: isTouched ? '${pct.toStringAsFixed(1)}%' : '',
+                radius: radius,
+                titleStyle: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.onColor(color),
+                ),
+              );
+            }),
+          ),
+        ),
       ),
     );
   }

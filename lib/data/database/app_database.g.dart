@@ -3693,6 +3693,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_transactions_category_date',
     'CREATE INDEX idx_transactions_category_date ON transactions (category_id, date)',
   );
+  late final Index idxTransactionsToAccount = Index(
+    'idx_transactions_to_account',
+    'CREATE INDEX idx_transactions_to_account ON transactions (to_account_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3712,6 +3716,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxTransactionsDate,
     idxTransactionsAccountDate,
     idxTransactionsCategoryDate,
+    idxTransactionsToAccount,
   ];
 }
 

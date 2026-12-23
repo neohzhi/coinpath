@@ -36,7 +36,6 @@ struct Snap: Decodable {
         let left: String
         let endEpochDay: Int
     }
-    struct Template: Decodable { let id: String; let name: String }
 
     let v: Int
     let theme: String?         // still written by the app; the widgets ignore it (they follow the phone)
@@ -46,7 +45,6 @@ struct Snap: Decodable {
     let nextBill: Bill?
     let budgets: [BudgetRow]
     let budgetCount: Int
-    let template: Template?
 }
 
 extension Snap {
@@ -62,8 +60,7 @@ extension Snap {
            {"name":"Dining Out","pct":100,"state":"over","left":"RM18.00 over","endEpochDay":99999},
            {"name":"Groceries","pct":84,"state":"near","left":"RM64.00 left","endEpochDay":99999},
            {"name":"Transport","pct":46,"state":"ok","left":"RM216.00 left","endEpochDay":99999}],
-         "budgetCount":3,
-         "template":{"id":"sample","name":"Coffee"}}
+         "budgetCount":3}
         """
         return try! JSONDecoder().decode(Snap.self, from: Data(json.utf8))
     }()
@@ -76,15 +73,29 @@ struct Entry: TimelineEntry {
     var isSample: Bool = false
 }
 
-private func loadSnap() -> Snap? {
+private func localGregorianCalendar() -> Calendar {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = .current
+    return cal
+}
+
+private func loadSchedule() -> (base: Snap, future: [Schedule.State])? {
     guard let raw = UserDefaults(suiteName: appGroupId)?.string(forKey: snapshotKey),
           let data = raw.data(using: .utf8),
           let snap = try? JSONDecoder().decode(Snap.self, from: data),
           snap.v == 1 else { return nil }
     // The latest precomputed state that has started; see `future` in the Dart builder.
     let schedule = try? JSONDecoder().decode(Schedule.self, from: data)
-    let today = epochDay(Date())
-    return schedule?.future?.last(where: { $0.from <= today })?.snapshot ?? snap
+    return (snap, schedule?.future ?? [])
+}
+
+private func snapFor(day: Int, base: Snap, future: [Schedule.State]) -> Snap {
+    future.last(where: { $0.from <= day })?.snapshot ?? base
+}
+
+private func loadSnap() -> Snap? {
+    guard let s = loadSchedule() else { return nil }
+    return snapFor(day: epochDay(Date()), base: s.base, future: s.future)
 }
 
 private struct Schedule: Decodable {
@@ -92,9 +103,9 @@ private struct Schedule: Decodable {
     let future: [State]?
 }
 
-/// Days since 1970-01-01 of the local calendar date (same rule as Dart and Kotlin).
+/// Days since 1970-01-01 of the local Gregorian calendar date (same rule as Dart and Kotlin).
 private func epochDay(_ date: Date) -> Int {
-    let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    let c = localGregorianCalendar().dateComponents([.year, .month, .day], from: date)
     var utc = Calendar(identifier: .gregorian)
     utc.timeZone = TimeZone(identifier: "UTC")!
     let d = utc.date(from: c) ?? date
@@ -102,7 +113,7 @@ private func epochDay(_ date: Date) -> Int {
 }
 
 private func monthKey(_ date: Date) -> String {
-    let c = Calendar.current.dateComponents([.year, .month], from: date)
+    let c = localGregorianCalendar().dateComponents([.year, .month], from: date)
     return String(format: "%04d-%02d", c.year ?? 0, c.month ?? 0)
 }
 
@@ -122,10 +133,36 @@ struct Provider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         let now = Date()
-        // Re-render shortly after midnight so month, "in 2 days" and budget-period
-        // staleness are recomputed even if the app is not opened.
-        let next = Calendar.current.startOfDay(for: now).addingTimeInterval(86_400 + 60)
-        completion(Timeline(entries: [Entry(date: now, snap: loadSnap())], policy: .after(next)))
+        let cal = localGregorianCalendar()
+        let startOfToday = cal.startOfDay(for: now)
+        let nextMidnight = cal.date(byAdding: .day, value: 1, to: startOfToday)?.addingTimeInterval(60)
+            ?? startOfToday.addingTimeInterval(86_400 + 60)
+
+        guard let schedule = loadSchedule() else {
+            completion(Timeline(entries: [Entry(date: now, snap: nil)], policy: .after(nextMidnight)))
+            return
+        }
+
+        let todayDay = epochDay(now)
+        var entries: [Entry] = [Entry(date: now, snap: snapFor(day: todayDay, base: schedule.base, future: schedule.future))]
+
+        // Precompute future midnight entries from `future` rollovers plus the next 7 days
+        // so bill countdowns and month/period transitions render on time without waking us.
+        var offsets = Set(1...7)
+        for state in schedule.future {
+            let delta = state.from - todayDay
+            if delta > 0 && delta <= 40 {
+                offsets.insert(delta)
+            }
+        }
+        for offset in offsets.sorted() {
+            if let date = cal.date(byAdding: .day, value: offset, to: startOfToday) {
+                let d = epochDay(date)
+                entries.append(Entry(date: date, snap: snapFor(day: d, base: schedule.base, future: schedule.future)))
+            }
+        }
+
+        completion(Timeline(entries: entries, policy: .after(nextMidnight)))
     }
 }
 
@@ -165,6 +202,28 @@ private func palette(_ snap: Snap?, _ scheme: ColorScheme) -> Palette {
     scheme == .dark ? Palette.dark : Palette.light
 }
 
+private struct RenderingModeReader<Content: View>: View {
+    let content: (Bool) -> Content
+
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            ModernRenderingModeReader(content: content)
+        } else {
+            content(false)
+        }
+    }
+}
+
+@available(iOS 16.0, *)
+private struct ModernRenderingModeReader<Content: View>: View {
+    @Environment(\.widgetRenderingMode) private var mode
+    let content: (Bool) -> Content
+
+    var body: some View {
+        content(mode == .accented)
+    }
+}
+
 private extension View {
     /// iOS 17 adds its own content margin; earlier versions need our padding.
     @ViewBuilder func widgetPadding() -> some View {
@@ -182,9 +241,25 @@ private extension View {
             self.background(p.bg)
         }
     }
+
+    @ViewBuilder func cpAccentable(_ active: Bool = true) -> some View {
+        if #available(iOS 16.0, *) {
+            self.widgetAccentable(active)
+        } else {
+            self
+        }
+    }
 }
 
-private func link(_ s: String) -> URL { URL(string: s)! }
+private func link(_ s: String) -> URL {
+    guard var components = URLComponents(string: s) else { return URL(string: s)! }
+    var items = components.queryItems ?? []
+    if !items.contains(where: { $0.name == "homeWidget" }) {
+        items.append(URLQueryItem(name: "homeWidget", value: nil))
+        components.queryItems = items
+    }
+    return components.url ?? URL(string: s)!
+}
 
 // MARK: - Quick Add
 
@@ -210,9 +285,11 @@ struct QuickAddView: View {
 
     var body: some View {
         let p = palette(entry.snap, scheme)
-        GeometryReader { g in
-            content(p, g.size)
-                .frame(width: g.size.width, height: g.size.height)
+        RenderingModeReader { accented in
+            GeometryReader { g in
+                content(p, g.size, accented)
+                    .frame(width: g.size.width, height: g.size.height)
+            }
         }
         .widgetPadding()
         .cpBackground(p)
@@ -220,36 +297,38 @@ struct QuickAddView: View {
 
     // A 2 x 2 grid in both sizes: iOS's medium widget is a 4 x 2, which is where Android's
     // Quick Add becomes a grid too (a single row, Android's 4 x 1, does not exist on iOS).
-    @ViewBuilder private func content(_ p: Palette, _ size: CGSize) -> some View {
+    @ViewBuilder private func content(_ p: Palette, _ size: CGSize, _ accented: Bool) -> some View {
         let m = quickAddMetrics(width: size.width, height: size.height, grid: true)
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                tile(p, m, "Expense", "minus", p.expense, "coinpath://widget/add?type=expense")
-                tile(p, m, "Income", "plus", p.income, "coinpath://widget/add?type=income")
+                tile(p, m, "Expense", "minus", p.expense, "coinpath://widget/add?type=expense", accented)
+                tile(p, m, "Income", "plus", p.income, "coinpath://widget/add?type=income", accented)
             }
             HStack(spacing: 0) {
-                tile(p, m, "Transfer", "arrow.left.arrow.right", p.transfer, "coinpath://widget/add?type=transfer")
-                templateTile(p, m)
+                tile(p, m, "Transfer", "arrow.left.arrow.right", p.transfer, "coinpath://widget/add?type=transfer", accented)
+                templateTile(p, m, accented)
             }
         }
     }
 
     // Always opens the template picker in the app (the user chooses which template to add) and keeps
     // a fixed "Templates" label, same as the Android widget.
-    @ViewBuilder private func templateTile(_ p: Palette, _ m: (circle: CGFloat, label: CGFloat)) -> some View {
-        tile(p, m, "Templates", "bolt.fill", p.warning, "coinpath://widget/templates")
+    @ViewBuilder private func templateTile(_ p: Palette, _ m: (circle: CGFloat, label: CGFloat), _ accented: Bool) -> some View {
+        tile(p, m, "Templates", "bolt.fill", p.warning, "coinpath://widget/templates", accented)
     }
 
     private func tile(_ p: Palette, _ m: (circle: CGFloat, label: CGFloat), _ title: String, _ icon: String,
-                      _ color: Color, _ url: String) -> some View {
+                      _ color: Color, _ url: String, _ accented: Bool) -> some View {
         Link(destination: link(url)) {
             VStack(spacing: 6) {
                 Image(systemName: icon)
                     .font(.system(size: m.circle * 0.42, weight: .bold))
-                    .foregroundColor(color)
+                    .foregroundColor(accented ? .primary : color)
+                    .cpAccentable(accented)
                     .frame(width: m.circle, height: m.circle)
-                    .background(color.opacity(0.14))
+                    .background(accented ? Color.primary.opacity(0.12) : color.opacity(0.14))
                     .clipShape(Circle())
+                    .overlay(Circle().stroke(accented ? Color.primary.opacity(0.28) : Color.clear, lineWidth: 1))
                 Text(title)
                     .font(.system(size: m.label, weight: .bold))
                     .foregroundColor(p.text)
@@ -270,15 +349,17 @@ struct OverviewView: View {
 
     var body: some View {
         let p = palette(entry.snap, scheme)
-        Group {
-            if let s = entry.snap {
-                if family == .systemSmall {
-                    small(s, p)
+        RenderingModeReader { accented in
+            Group {
+                if let s = entry.snap {
+                    if family == .systemSmall {
+                        small(s, p, accented)
+                    } else {
+                        full(s, p, accented)
+                    }
                 } else {
-                    full(s, p)
+                    empty(p)
                 }
-            } else {
-                empty(p)
             }
         }
         .widgetURL(link("coinpath://widget/tab?i=0"))
@@ -300,7 +381,7 @@ struct OverviewView: View {
     }
 
     // 2x2: balance and the two month figures; small widgets have a single tap target.
-    private func small(_ s: Snap, _ p: Palette) -> some View {
+    private func small(_ s: Snap, _ p: Palette, _ accented: Bool) -> some View {
         let current = monthIsCurrent(s)
         return VStack(alignment: .leading, spacing: 0) {
             Text("Total balance").font(.system(size: 12)).foregroundColor(p.secondary)
@@ -308,17 +389,20 @@ struct OverviewView: View {
                 .font(.system(size: 28, weight: .bold)).monospacedDigit()
                 .minimumScaleFactor(0.5).lineLimit(1)
                 .foregroundColor(s.balance.negative ? p.expense : p.text)
+                .cpAccentable(accented && s.balance.negative)
                 .padding(.top, 2)
             Spacer(minLength: 4)
-            line(p.income, "arrow.down", current ? s.month.income : "—")
-            line(p.expense, "arrow.up", current ? s.month.expense : "—")
+            line(p.income, "arrow.down", current ? s.month.income : "—", accented)
+            line(p.expense, "arrow.up", current ? s.month.expense : "—", accented)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func line(_ color: Color, _ icon: String, _ value: String) -> some View {
+    private func line(_ color: Color, _ icon: String, _ value: String, _ accented: Bool) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 10, weight: .bold))
+            Image(systemName: icon)
+                .font(.system(size: 10, weight: .bold))
+                .cpAccentable(accented)
             Text(value).font(.system(size: 14, weight: .bold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -327,7 +411,7 @@ struct OverviewView: View {
     }
 
     // 4x2 and 4x4
-    private func full(_ s: Snap, _ p: Palette) -> some View {
+    private func full(_ s: Snap, _ p: Palette, _ accented: Bool) -> some View {
         let current = monthIsCurrent(s)
         let large = family == .systemLarge
         // The large widget has the room Android's 4 x 4 has, so its content grows the same way.
@@ -341,11 +425,13 @@ struct OverviewView: View {
                         Image(systemName: "plus").font(.system(size: 12 * k, weight: .bold))
                         Text("Expense").font(.system(size: 12 * k, weight: .bold))
                     }
-                    .foregroundColor(p.onPrimary)
+                    .foregroundColor(accented ? .primary : p.onPrimary)
+                    .cpAccentable(accented)
                     .padding(.horizontal, 11)
                     .frame(height: 30 * k)
-                    .background(p.primary)
+                    .background(accented ? Color.primary.opacity(0.16) : p.primary)
                     .clipShape(Capsule())
+                    .overlay(Capsule().stroke(accented ? Color.primary.opacity(0.45) : Color.clear, lineWidth: 1))
                 }
             }
             Text(s.balance.text)
@@ -363,8 +449,8 @@ struct OverviewView: View {
                 Spacer(minLength: 6)
             }
             HStack(spacing: 8) {
-                pill(p, k, p.income, "arrow.down", "Income · \(s.month.label)", current ? s.month.income : "—")
-                pill(p, k, p.expense, "arrow.up", "Spent · \(s.month.label)", current ? s.month.expense : "—")
+                pill(p, k, p.income, "arrow.down", "Income · \(s.month.label)", current ? s.month.income : "—", accented)
+                pill(p, k, p.expense, "arrow.up", "Spent · \(s.month.label)", current ? s.month.expense : "—", accented)
             }
             if let text = note(s, current), large || !current {
                 Text(text).font(.system(size: 11 * k)).foregroundColor(p.secondary)
@@ -375,21 +461,26 @@ struct OverviewView: View {
     }
 
     private func pill(_ p: Palette, _ k: CGFloat, _ color: Color, _ icon: String, _ caption: String,
-                      _ value: String) -> some View {
+                      _ value: String, _ accented: Bool) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 10 * k, weight: .bold)).foregroundColor(color)
+                Image(systemName: icon)
+                    .font(.system(size: 10 * k, weight: .bold))
+                    .foregroundColor(accented ? .primary : color)
+                    .cpAccentable(accented)
                 Text(caption).font(.system(size: 11 * k)).foregroundColor(p.secondary).lineLimit(1)
             }
             // Amounts shrink to fit (never cut short), down to 11pt: the same floor as Android.
             Text(value).font(.system(size: 17 * k, weight: .bold)).monospacedDigit()
-                .foregroundColor(color).lineLimit(1).minimumScaleFactor(11 / (17 * k))
+                .foregroundColor(accented ? .primary : color)
+                .cpAccentable(accented)
+                .lineLimit(1).minimumScaleFactor(11 / (17 * k))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9 * k)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(color.opacity(0.14)))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(color.opacity(0.2), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 12).fill(accented ? Color.primary.opacity(0.10) : color.opacity(0.14)))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(accented ? Color.primary.opacity(0.28) : color.opacity(0.2), lineWidth: 1))
     }
 
     private func note(_ s: Snap, _ current: Bool) -> String? {
@@ -439,25 +530,27 @@ struct BudgetsView: View {
 
     var body: some View {
         let p = palette(entry.snap, scheme)
-        GeometryReader { g in
-            Group {
-                if let s = entry.snap, s.budgetCount > 0, !s.budgets.isEmpty {
-                    // Small (2 x 2): one budget as a card, like Android's 2 x 2.
-                    if family == .systemSmall { hero(s, p, g.size) } else { content(s, p, g.size) }
-                } else {
-                    Text(entry.snap == nil ? "Open Coinpath to load your data" : "No budgets yet. Tap to create one.")
-                        .font(.system(size: 13)).foregroundColor(p.text)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        RenderingModeReader { accented in
+            GeometryReader { g in
+                Group {
+                    if let s = entry.snap, s.budgetCount > 0, !s.budgets.isEmpty {
+                        // Small (2 x 2): one budget as a card, like Android's 2 x 2.
+                        if family == .systemSmall { hero(s, p, g.size, accented) } else { content(s, p, g.size, accented) }
+                    } else {
+                        Text(entry.snap == nil ? "Open Coinpath to load your data" : "No budgets yet. Tap to create one.")
+                            .font(.system(size: 13)).foregroundColor(p.text)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 }
+                .frame(width: g.size.width, height: g.size.height)
             }
-            .frame(width: g.size.width, height: g.size.height)
         }
         .widgetURL(link("coinpath://widget/tab?i=2"))
         .widgetPadding()
         .cpBackground(p)
     }
 
-    private func content(_ s: Snap, _ p: Palette, _ size: CGSize) -> some View {
+    private func content(_ s: Snap, _ p: Palette, _ size: CGSize, _ accented: Bool) -> some View {
         let plan = BudgetsPlan(width: size.width, height: size.height, available: s.budgets.count)
         let rows = Array(s.budgets.prefix(plan.rows))
         return VStack(alignment: .leading, spacing: 0) {
@@ -471,7 +564,7 @@ struct BudgetsView: View {
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, b in
-                    row(b, p, plan.scale)
+                    row(b, p, plan.scale, accented)
                         .padding(.vertical, plan.rowPad)
                 }
             }
@@ -480,12 +573,13 @@ struct BudgetsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func progressBar(_ p: Palette, _ color: Color, _ pct: Int, _ height: CGFloat) -> some View {
+    private func progressBar(_ p: Palette, _ color: Color, _ pct: Int, _ height: CGFloat, _ accented: Bool) -> some View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
-                Capsule().fill(p.track)
+                Capsule().fill(accented ? Color.primary.opacity(0.18) : p.track)
                 if pct > 0 {
                     Capsule().fill(color)
+                        .cpAccentable(accented)
                         .frame(width: max(g.size.height, g.size.width * CGFloat(pct) / 100))
                 }
             }
@@ -495,7 +589,7 @@ struct BudgetsView: View {
 
     /// Small widget: the most-used budget as a card (name, big percentage, bar, amount left),
     /// with a hint when there are more. Same content and scale rule as Android's 2 x 2.
-    private func hero(_ s: Snap, _ p: Palette, _ size: CGSize) -> some View {
+    private func hero(_ s: Snap, _ p: Palette, _ size: CGSize, _ accented: Bool) -> some View {
         let b = s.budgets[0]
         let raw = min(size.width / 140, size.height / 125)
         let k = (min(max(raw, 0.9), 1.3) * 20).rounded() / 20
@@ -508,16 +602,21 @@ struct BudgetsView: View {
                 Text(b.name).font(.system(size: 15 * k, weight: .bold)).foregroundColor(p.text).lineLimit(1)
                 if state != "ok" {
                     Text(state == "over" ? "Over" : "Near limit")
-                        .font(.system(size: 11 * k, weight: .bold)).foregroundColor(color)
+                        .font(.system(size: 11 * k, weight: .bold))
+                        .foregroundColor(accented ? .primary : color)
+                        .cpAccentable(accented)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .padding(.horizontal, 6).padding(.vertical, 1)
-                        .background(RoundedRectangle(cornerRadius: 6).fill(color.opacity(0.14)))
+                        .background(RoundedRectangle(cornerRadius: 6).fill(accented ? Color.primary.opacity(0.14) : color.opacity(0.14)))
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(accented ? Color.primary.opacity(0.35) : Color.clear, lineWidth: 1))
                 }
                 Spacer(minLength: 0)
             }
             Text(stale ? "—" : "\(pct)%")
                 .font(.system(size: 34 * k, weight: .bold)).monospacedDigit()
                 .foregroundColor(p.text).lineLimit(1)
-            progressBar(p, color, pct, 10 * k)
+            progressBar(p, color, pct, 10 * k, accented)
                 .padding(.top, 4)
             HStack(spacing: 6) {
                 Text(stale ? "New period · tap to refresh" : b.left)
@@ -534,7 +633,7 @@ struct BudgetsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    private func row(_ b: Snap.BudgetRow, _ p: Palette, _ k: CGFloat) -> some View {
+    private func row(_ b: Snap.BudgetRow, _ p: Palette, _ k: CGFloat, _ accented: Bool) -> some View {
         let stale = !entry.isSample && b.endEpochDay <= epochDay(entry.date)
         let state = stale ? "ok" : b.state
         let color: Color = state == "over" ? p.expense : (state == "near" ? p.warning : p.primary)
@@ -544,17 +643,23 @@ struct BudgetsView: View {
                 Text(b.name).font(.system(size: 15 * k, weight: .bold)).foregroundColor(p.text).lineLimit(1)
                 if state != "ok" {
                     Text(state == "over" ? "Over" : "Near limit")
-                        .font(.system(size: 11 * k, weight: .bold)).foregroundColor(color)
+                        .font(.system(size: 11 * k, weight: .bold))
+                        .foregroundColor(accented ? .primary : color)
+                        .cpAccentable(accented)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .padding(.horizontal, 6).padding(.vertical, 1)
-                        .background(RoundedRectangle(cornerRadius: 6).fill(color.opacity(0.14)))
+                        .background(RoundedRectangle(cornerRadius: 6).fill(accented ? Color.primary.opacity(0.14) : color.opacity(0.14)))
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(accented ? Color.primary.opacity(0.35) : Color.clear, lineWidth: 1))
                 }
                 Spacer()
                 Text(stale ? "New period · tap to refresh" : b.left)
                     .font(.system(size: 12 * k)).foregroundColor(p.secondary)
                     .monospacedDigit().lineLimit(1)
+                    .layoutPriority(1)
             }
             HStack(spacing: 8) {
-                progressBar(p, color, pct, 10 * k)
+                progressBar(p, color, pct, 10 * k, accented)
                 Text(stale ? "" : "\(pct)%")
                     .font(.system(size: 13 * k, weight: .bold)).monospacedDigit()
                     .foregroundColor(p.text)

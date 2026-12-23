@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/core/utils/date_text.dart';
@@ -18,7 +19,6 @@ import 'package:coinpath/core/widgets/field_label.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/app_dropdown.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
-import 'package:coinpath/core/utils/navigation.dart';
 
 /// Values to prefill a new transaction with.
 class TransactionDraft {
@@ -136,13 +136,19 @@ class _AddEditTransactionViewState
   }
 
   void _applyTemplate(TransactionTemplate tmpl) {
+    final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
     setState(() {
       _titleController.text = tmpl.title;
       _amountController.setAmount(tmpl.amount);
       _resolvedAmount = tmpl.amount;
       _selectedType = tmpl.type;
-      _selectedAccountId = tmpl.accountId;
-      _selectedCategoryId = tmpl.categoryId;
+      _selectedAccountId = accounts.any((a) => a.id == tmpl.accountId)
+          ? tmpl.accountId
+          : null;
+      _selectedCategoryId = categories.any((c) => c.id == tmpl.categoryId)
+          ? tmpl.categoryId
+          : null;
       _notesController.text = tmpl.notes;
     });
   }
@@ -173,7 +179,8 @@ class _AddEditTransactionViewState
           notes.isNotEmpty ||
           person.isNotEmpty ||
           place.isNotEmpty ||
-          _tags.isNotEmpty;
+          _tags.isNotEmpty ||
+          _hasAttachment;
     }
     return title != edit.title ||
         Money.round2(_resolvedAmount) != Money.round2(edit.amount) ||
@@ -181,9 +188,12 @@ class _AddEditTransactionViewState
         _selectedAccountId != edit.accountId ||
         _selectedToAccountId != edit.toAccountId ||
         _selectedCategoryId != edit.categoryId ||
+        _selectedDate != edit.date ||
         notes != edit.notes ||
         person != (edit.person ?? '') ||
-        place != (edit.place ?? '');
+        place != (edit.place ?? '') ||
+        !listEquals(_tags, edit.tags) ||
+        _hasAttachment != edit.hasAttachment;
   }
 
   Future<void> _confirmDiscard() async {
@@ -211,9 +221,14 @@ class _AddEditTransactionViewState
       );
     }
     if (total <= 0) return _warn('Please enter an amount greater than 0');
-    if (_selectedAccountId == null) return _warn('Please select an account');
+    final accounts = ref.read(accountsProvider);
+    if (_selectedAccountId == null ||
+        !accounts.any((a) => a.id == _selectedAccountId)) {
+      return _warn('Please select an account');
+    }
     if (_selectedType == TransactionType.transfer) {
-      if (_selectedToAccountId == null) {
+      if (_selectedToAccountId == null ||
+          !accounts.any((a) => a.id == _selectedToAccountId)) {
         return _warn('Please select a destination account');
       }
       if (_selectedAccountId == _selectedToAccountId) {
@@ -226,18 +241,29 @@ class _AddEditTransactionViewState
     final edit = widget.transactionToEdit;
     final isEditing = edit != null;
 
+    final validCategoryId =
+        (_selectedCategoryId != null &&
+            categories.any((c) => c.id == _selectedCategoryId))
+        ? _selectedCategoryId!
+        : (() {
+            final matching = categories.where(
+              (c) => c.isIncome == (_selectedType == TransactionType.income),
+            );
+            return matching.isNotEmpty
+                ? matching.first.id
+                : (categories.isNotEmpty ? categories.first.id : 'general');
+          })();
+
     final item = TransactionItem(
       id: isEditing ? edit.id : '',
       title: title,
-      amount: Money.round2(total),
+      amount: Money.roundTo(total, _amountController.decimals),
       type: _selectedType,
       accountId: _selectedAccountId!,
       toAccountId: _selectedType == TransactionType.transfer
           ? _selectedToAccountId
           : null,
-      categoryId:
-          _selectedCategoryId ??
-          (categories.isNotEmpty ? categories.first.id : 'general'),
+      categoryId: validCategoryId,
       date: _selectedDate,
       notes: _notesController.text.trim(),
       tags: List<String>.of(_tags), // copy: the form keeps editing its own list
@@ -343,10 +369,8 @@ class _AddEditTransactionViewState
                         top: Radius.circular(24),
                       ),
                     ),
-                    builder: (_) => TemplateSelectorSheet(
-                      templates: templates,
-                      onSelected: _applyTemplate,
-                    ),
+                    builder: (_) =>
+                        TemplateSelectorSheet(onSelected: _applyTemplate),
                   );
                 },
               ),
@@ -354,41 +378,48 @@ class _AddEditTransactionViewState
               IconButton(
                 tooltip: 'Delete transaction',
                 icon: Icon(Icons.delete_outline, color: context.expenseColor),
-                onPressed: () async {
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog.adaptive(
-                      title: const Text('Delete Transaction?'),
-                      content: const Text(
-                        'This action cannot be undone and will restore account balances.',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: const Text('Cancel'),
-                        ),
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: ctx.expenseColor,
+                onPressed: _saving
+                    ? null
+                    : () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog.adaptive(
+                            title: const Text('Delete Transaction?'),
+                            content: const Text(
+                              'This action cannot be undone and will restore account balances.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: ctx.expenseColor,
+                                ),
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: const Text('Delete'),
+                              ),
+                            ],
                           ),
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Delete'),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (confirm == true) {
-                    final deleted = widget.transactionToEdit!;
-                    final messenger = ScaffoldMessenger.of(context);
-                    await commands.deleteTransaction(deleted.id);
-                    showUndoSnackBar(
-                      messenger,
-                      'Transaction deleted',
-                      () => commands.addTransaction(deleted),
-                    );
-                    if (mounted) Navigator.pop(context);
-                  }
-                },
+                        );
+                        if (confirm == true && mounted && !_saving) {
+                          final deleted = widget.transactionToEdit!;
+                          final messenger = ScaffoldMessenger.of(context);
+                          setState(() => _saving = true);
+                          try {
+                            await commands.deleteTransaction(deleted.id);
+                            showUndoSnackBar(
+                              messenger,
+                              'Transaction deleted',
+                              () => commands.addTransaction(deleted),
+                            );
+                            if (mounted) Navigator.pop(context);
+                          } finally {
+                            if (mounted) setState(() => _saving = false);
+                          }
+                        }
+                      },
               ),
           ],
         ),
@@ -526,6 +557,9 @@ class _AddEditTransactionViewState
               const SizedBox(height: 8),
               AppDropdown<String>(
                 key: ValueKey('from-$_selectedAccountId'),
+                semanticLabel: _selectedType == TransactionType.transfer
+                    ? 'Source account'
+                    : 'Account',
                 value: accounts.any((a) => a.id == _selectedAccountId)
                     ? _selectedAccountId
                     : null,
@@ -540,6 +574,7 @@ class _AddEditTransactionViewState
                 const SizedBox(height: 8),
                 AppDropdown<String>(
                   key: ValueKey('to-$_selectedToAccountId'),
+                  semanticLabel: 'Destination account',
                   value: accounts.any((a) => a.id == _selectedToAccountId)
                       ? _selectedToAccountId
                       : null,
@@ -567,7 +602,7 @@ class _AddEditTransactionViewState
                               ? DateTime(_selectedDate.year, 12, 31)
                               : DateTime(2100),
                         );
-                        if (picked != null) {
+                        if (picked != null && mounted) {
                           setState(() {
                             _selectedDate = DateTime(
                               picked.year,
@@ -614,7 +649,7 @@ class _AddEditTransactionViewState
                           context: context,
                           initialTime: TimeOfDay.fromDateTime(_selectedDate),
                         );
-                        if (picked != null) {
+                        if (picked != null && mounted) {
                           setState(() {
                             _selectedDate = DateTime(
                               _selectedDate.year,
@@ -813,12 +848,17 @@ class _AddEditTransactionViewState
                       ),
                     );
                     if (saved == true && mounted) {
+                      final navigator = Navigator.of(context);
                       showNotice(
                         ScaffoldMessenger.of(context),
                         'Template saved',
                         kind: NoticeKind.success,
                         actionLabel: 'Manage',
-                        onAction: () => context.pushPage(const TemplatesView()),
+                        onAction: () => navigator.push(
+                          MaterialPageRoute(
+                            builder: (_) => const TemplatesView(),
+                          ),
+                        ),
                       );
                     }
                   },
@@ -858,44 +898,51 @@ class _AddEditTransactionViewState
 
   Widget _buildTypeTab(String label, TransactionType type, Color color) {
     final isSelected = _selectedType == type;
+    void selectTab() {
+      setState(() {
+        _selectedType = type;
+        final eligible = ref
+            .read(categoriesProvider)
+            .where(
+              (c) => c.isIncome == (_selectedType == TransactionType.income),
+            )
+            .toList();
+        if (eligible.isNotEmpty) {
+          _selectedCategoryId = eligible.first.id;
+        }
+      });
+    }
+
     return Expanded(
       child: Semantics(
         button: true,
         selected: isSelected,
         label: '$label transaction type',
         excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            setState(() {
-              _selectedType = type;
-              final eligible = ref
-                  .read(categoriesProvider)
-                  .where(
-                    (c) =>
-                        c.isIncome == (_selectedType == TransactionType.income),
-                  )
-                  .toList();
-              if (eligible.isNotEmpty) {
-                _selectedCategoryId = eligible.first.id;
-              }
-            });
-          },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              color: isSelected ? color : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: isSelected
-                    ? AppColors.onColor(color)
-                    : Theme.of(context).textTheme.bodyMedium?.color,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+        onTap: selectTab,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: selectTab,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              constraints: const BoxConstraints(minHeight: 48),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(
+                color: isSelected ? color : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: isSelected
+                      ? AppColors.onColor(color)
+                      : Theme.of(context).textTheme.bodyMedium?.color,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                ),
               ),
             ),
           ),

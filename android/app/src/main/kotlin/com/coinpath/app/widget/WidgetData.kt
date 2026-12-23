@@ -13,6 +13,7 @@ import com.coinpath.app.R
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import org.json.JSONObject
 import java.util.Calendar
+import java.util.GregorianCalendar
 
 /**
  * Reads the snapshot written by Dart (lib/features/home_widget/domain/widget_snapshot.dart)
@@ -108,7 +109,7 @@ internal object WidgetData {
 
     /** "2026-11": compared with the snapshot's month key. */
     fun currentMonthKey(): String {
-        val cal = Calendar.getInstance()
+        val cal = GregorianCalendar()
         return String.format(
             java.util.Locale.US, "%04d-%02d",
             cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1,

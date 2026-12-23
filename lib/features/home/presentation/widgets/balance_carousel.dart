@@ -6,8 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:coinpath/app/state/today.dart';
-import 'package:coinpath/app/state/ledger_math.dart';
-import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
@@ -151,102 +149,110 @@ class _PageIndicator extends StatelessWidget {
     final theme = Theme.of(context);
     final spoken = '${titles[page]}, card ${page + 1} of $count';
 
-    // Many accounts: dots would overflow, so use a counter with arrow buttons.
-    if (count > _maxDots) {
-      return Semantics(
-        container: true,
-        liveRegion: true,
-        label: spoken,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton(
-              tooltip: 'Previous card',
-              icon: const Icon(Icons.chevron_left),
-              onPressed: page > 0 ? () => onSelect(page - 1) : null,
-            ),
-            ExcludeSemantics(
-              child: Text(
-                '${page + 1} / $count',
-                style: theme.textTheme.labelLarge,
-              ),
-            ),
-            IconButton(
-              tooltip: 'Next card',
-              icon: const Icon(Icons.chevron_right),
-              onPressed: page < count - 1 ? () => onSelect(page + 1) : null,
-            ),
-          ],
-        ),
-      );
-    }
-
-    const dotSize = 8.0;
-    const activeWidth = 24.0;
-    const gap =
-        20.0; // tap area around each dot: 28 x 48 when inactive, as before
-    final inactive = theme.colorScheme.onSurface.withAlpha(48);
-    final active = theme.colorScheme.primary;
-
-    return Semantics(
-      container: true,
-      liveRegion: true, // announces the new card after a swipe
-      label: spoken,
-      child: SizedBox(
-        height: 48,
-        // Follows the finger: the active dot stretches into a capsule and
-        // hands over to the next one while the cards slide.
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final position =
-                (controller.hasClients ? controller.page : null) ??
-                page.toDouble();
-            return Row(
-              mainAxisSize: MainAxisSize.min,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Many accounts or narrow screens: dots would overflow, so use a counter with arrows.
+        if (count > _maxDots || count * 48.0 > constraints.maxWidth) {
+          return Semantics(
+            container: true,
+            liveRegion: true,
+            label: spoken,
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                for (var i = 0; i < count; i++)
-                  Semantics(
-                    button: true,
-                    selected: i == page,
-                    label: 'Show ${titles[i]}',
-                    excludeSemantics: true,
-                    onTap: () => onSelect(i),
-                    child: InkResponse(
-                      onTap: () => onSelect(i),
-                      radius: 24,
-                      child: Builder(
-                        builder: (context) {
-                          final t = (1 - (position - i).abs()).clamp(0.0, 1.0);
-                          return SizedBox(
-                            width: math.max(
-                              48.0,
-                              dotSize + (activeWidth - dotSize) * t + gap,
-                            ),
-                            height: 48,
-                            child: Center(
-                              child: Container(
-                                width: dotSize + (activeWidth - dotSize) * t,
-                                height: dotSize,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    dotSize / 2,
-                                  ),
-                                  color: Color.lerp(inactive, active, t),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+                IconButton(
+                  tooltip: 'Previous card',
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: page > 0 ? () => onSelect(page - 1) : null,
+                ),
+                ExcludeSemantics(
+                  child: Text(
+                    '${page + 1} / $count',
+                    style: theme.textTheme.labelLarge,
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Next card',
+                  icon: const Icon(Icons.chevron_right),
+                  onPressed: page < count - 1 ? () => onSelect(page + 1) : null,
+                ),
               ],
-            );
-          },
-        ),
-      ),
+            ),
+          );
+        }
+
+        const dotSize = 8.0;
+        const activeWidth = 24.0;
+        const gap =
+            20.0; // tap area around each dot: 28 x 48 when inactive, as before
+        final inactive = theme.colorScheme.onSurface.withAlpha(48);
+        final active = theme.colorScheme.primary;
+
+        return Semantics(
+          container: true,
+          liveRegion: true, // announces the new card after a swipe
+          label: spoken,
+          child: SizedBox(
+            height: 48,
+            // Follows the finger: the active dot stretches into a capsule and
+            // hands over to the next one while the cards slide.
+            child: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) {
+                final position =
+                    (controller.hasClients ? controller.page : null) ??
+                    page.toDouble();
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < count; i++)
+                      Semantics(
+                        button: true,
+                        selected: i == page,
+                        label: 'Show ${titles[i]}',
+                        excludeSemantics: true,
+                        onTap: () => onSelect(i),
+                        child: InkResponse(
+                          onTap: () => onSelect(i),
+                          radius: 24,
+                          child: Builder(
+                            builder: (context) {
+                              final t = (1 - (position - i).abs()).clamp(
+                                0.0,
+                                1.0,
+                              );
+                              return SizedBox(
+                                width: math.max(
+                                  48.0,
+                                  dotSize + (activeWidth - dotSize) * t + gap,
+                                ),
+                                height: 48,
+                                child: Center(
+                                  child: Container(
+                                    width:
+                                        dotSize + (activeWidth - dotSize) * t,
+                                    height: dotSize,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                        dotSize / 2,
+                                      ),
+                                      color: Color.lerp(inactive, active, t),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -359,9 +365,8 @@ class _TotalCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(accountsProvider);
-    final transactions = ref.watch(transactionsProvider);
     final totalBalance = ref.watch(totalBalanceProvider);
-    final now = ref.watch(todayProvider);
+    final monthTotals = ref.watch(currentMonthTotalsProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final n = accounts.length;
@@ -438,7 +443,7 @@ class _TotalCard extends ConsumerWidget {
               Expanded(
                 child: _FlowBox(
                   label: 'Income',
-                  amount: transactions.monthTotal(TransactionType.income, now),
+                  amount: monthTotals.income,
                   color: context.incomeColor,
                   icon: Icons.arrow_downward,
                 ),
@@ -447,7 +452,7 @@ class _TotalCard extends ConsumerWidget {
               Expanded(
                 child: _FlowBox(
                   label: 'Expense',
-                  amount: transactions.monthTotal(TransactionType.expense, now),
+                  amount: monthTotals.expense,
                   color: context.expenseColor,
                   icon: Icons.arrow_upward,
                 ),
@@ -534,27 +539,7 @@ class _AccountCard extends ConsumerWidget {
                       ),
                     ),
                     if (account.isExcludedFromTotal)
-                      Tooltip(
-                        message:
-                            'This account is not counted in your total balance',
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.onSurface.withAlpha(20),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Text(
-                            'Not in total',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
+                      const SizedBox(width: 72, height: 22),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -609,6 +594,28 @@ class _AccountCard extends ConsumerWidget {
               ),
             ),
           ),
+          if (account.isExcludedFromTotal)
+            Positioned(
+              top: 20,
+              right: 20,
+              child: Tooltip(
+                message: 'This account is not counted in your total balance',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.onSurface.withAlpha(20),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text(
+                    'Not in total',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -134,8 +134,11 @@ class PluginHomeWidgetGateway implements HomeWidgetGateway {
   Future<void> publish(String snapshotJson) async {
     if (!_supported) return;
     try {
+      final existing = await HomeWidget.getWidgetData<String>(snapshotKey);
+      if (existing == snapshotJson) return;
       await HomeWidget.saveWidgetData<String>(snapshotKey, snapshotJson);
       for (final w in CoinpathWidget.values) {
+        if (w == CoinpathWidget.quickAdd) continue; // static widget
         await HomeWidget.updateWidget(
           qualifiedAndroidName: w.androidProvider,
           iOSName: w.iosKind,

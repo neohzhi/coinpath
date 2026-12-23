@@ -7,7 +7,6 @@ import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 /// user has finished onboarding (see `main_scaffold.dart`).
 ///
 ///   coinpath://widget/add?type=expense|income|transfer
-///   coinpath://widget/template?id=<template id>
 ///   coinpath://widget/templates
 ///   coinpath://widget/tab?i=0..4         (0 Home, 1 Activity, 2 Budgets, ...)
 sealed class WidgetAction {
@@ -33,9 +32,6 @@ sealed class WidgetAction {
           _ => null,
         };
         return type == null ? null : AddTransactionAction(type);
-      case 'template':
-        final id = uri.queryParameters['id'];
-        return (id == null || id.isEmpty) ? null : LogTemplateAction(id);
       case 'templates':
         return const OpenTemplatesAction();
       case 'tab':
@@ -50,12 +46,6 @@ sealed class WidgetAction {
 class AddTransactionAction extends WidgetAction {
   const AddTransactionAction(this.type);
   final TransactionType type;
-}
-
-/// Logs a saved template right away (with Undo), like the Home screen does.
-class LogTemplateAction extends WidgetAction {
-  const LogTemplateAction(this.templateId);
-  final String templateId;
 }
 
 /// Opens the template picker (or the templates screen when there are none).

@@ -151,44 +151,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       },
       child: Scaffold(
         body: SafeArea(
-          child: Column(
-            children: [
-              SizedBox(
-                height: 56,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: AnimatedOpacity(
-                      opacity: isLast ? 0 : 1,
-                      duration: animate
-                          ? const Duration(milliseconds: 180)
-                          : Duration.zero,
-                      child: IgnorePointer(
-                        ignoring: isLast,
-                        child: ExcludeSemantics(
-                          excluding: isLast,
-                          child: TextButton(
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(48, 48),
-                            ),
-                            onPressed: () => _goTo(_lastPage),
-                            child: const Text('Skip'),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: PageView(
-                  controller: _controller,
-                  onPageChanged: (i) => setState(() => _page = i),
-                  children: [for (final s in _slides) _SlidePage(slide: s)],
-                ),
-              ),
-              Padding(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final footer = Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -239,8 +204,69 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                   ],
                 ),
-              ),
-            ],
+              );
+              final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+              final compactFooter =
+                  constraints.maxHeight < 520 || (isLast && textScale > 1.3);
+              return Column(
+                children: [
+                  SizedBox(
+                    height: 56,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 12),
+                        child: AnimatedOpacity(
+                          opacity: isLast ? 0 : 1,
+                          duration: animate
+                              ? const Duration(milliseconds: 180)
+                              : Duration.zero,
+                          child: IgnorePointer(
+                            ignoring: isLast,
+                            child: ExcludeSemantics(
+                              excluding: isLast,
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(48, 48),
+                                ),
+                                onPressed: isLast
+                                    ? null
+                                    : () => _goTo(_lastPage),
+                                child: const Text('Skip'),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: PageView(
+                      controller: _controller,
+                      onPageChanged: (i) => setState(() => _page = i),
+                      children: [
+                        for (var i = 0; i < _slides.length; i++)
+                          _SlidePage(
+                            slide: _slides[i],
+                            showLegalLinks: i == _lastPage && !widget.replay,
+                            onOpenTerms: _openTerms,
+                            onOpenPrivacy: _openPrivacy,
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (compactFooter)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight * 0.55,
+                      ),
+                      child: SingleChildScrollView(child: footer),
+                    )
+                  else
+                    footer,
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -250,9 +276,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
 /// One slide. Scrolls instead of clipping when text is large or the screen is short.
 class _SlidePage extends StatelessWidget {
-  const _SlidePage({required this.slide});
+  const _SlidePage({
+    required this.slide,
+    this.showLegalLinks = false,
+    this.onOpenTerms,
+    this.onOpenPrivacy,
+  });
 
   final _Slide slide;
+  final bool showLegalLinks;
+  final VoidCallback? onOpenTerms;
+  final VoidCallback? onOpenPrivacy;
 
   @override
   Widget build(BuildContext context) {
@@ -346,6 +380,29 @@ class _SlidePage extends StatelessWidget {
                           ),
                       ],
                     ),
+                  ),
+                ],
+                if (showLegalLinks) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: onOpenTerms,
+                        child: const Text('Terms of Service'),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: onOpenPrivacy,
+                        child: const Text('Privacy Policy'),
+                      ),
+                    ],
                   ),
                 ],
               ],

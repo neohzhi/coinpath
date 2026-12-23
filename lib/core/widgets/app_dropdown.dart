@@ -125,10 +125,13 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        item.detail!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      Flexible(
+                        child: Text(
+                          item.detail!,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],

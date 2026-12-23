@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,5 +99,17 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('Add button semantics exposes tap action', (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      await _pump(tester, _FakeGateway());
+      final node = tester.getSemantics(find.byType(FilledButton).first);
+      expect(node.label, 'Add Quick Add widget to home screen');
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    } finally {
+      handle.dispose();
+    }
   });
 }

@@ -525,5 +525,22 @@ void main() {
     test('an untouched filter has no chips', () {
       expect(const TransactionFilter().describe(), isEmpty);
     });
+
+    test('text search matches transfer destination account name', () {
+      final transfer = t(
+        'tr1',
+        50,
+        DateTime(2026, 11, 5),
+        type: TransactionType.transfer,
+        account: 'cash',
+        to: 'savings',
+      );
+      final matches = const TransactionFilter(query: 'savings').apply(
+        [transfer],
+        now: now,
+        accountNames: {'cash': 'Cash Wallet', 'savings': 'Savings Vault'},
+      );
+      expect(matches.map((e) => e.id), ['tr1']);
+    });
   });
 }

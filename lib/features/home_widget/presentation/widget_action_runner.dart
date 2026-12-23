@@ -19,8 +19,8 @@ import 'package:coinpath/features/transactions/presentation/add_edit_transaction
 ///
 /// Rules:
 ///  * add-form links only open the form: nothing is written until the user saves;
-///  * a template link logs through the same `logTemplate` the Home screen uses
-///    and always offers Undo;
+///  * templates open via the picker (`OpenTemplatesAction`), and logging a
+///    chosen template uses `logTemplate` and always offers Undo;
 ///  * tab links return to the main screen first (the user asked to see it).
 Future<void> runWidgetAction({
   required BuildContext context,
@@ -30,6 +30,7 @@ Future<void> runWidgetAction({
 }) async {
   switch (action) {
     case AddTransactionAction(:final type):
+      Navigator.of(context).popUntil((route) => route.isFirst);
       context.pushPage(AddEditTransactionView(initialType: type));
 
     case OpenTabAction(:final tab):
@@ -37,6 +38,7 @@ Future<void> runWidgetAction({
       openTab(tab);
 
     case OpenTemplatesAction():
+      Navigator.of(context).popUntil((route) => route.isFirst);
       final commands = ref.commands;
       final templates = ref.read(templatesProvider);
       if (templates.isEmpty) {
@@ -51,20 +53,8 @@ Future<void> runWidgetAction({
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         builder: (_) => TemplateSelectorSheet(
-          templates: templates,
           onSelected: (tmpl) => _logTemplate(context, commands, tmpl),
         ),
-      );
-
-    case LogTemplateAction(:final templateId):
-      final matches = ref
-          .read(templatesProvider)
-          .where((t) => t.id == templateId);
-      await _logTemplate(
-        context,
-        ref.commands,
-        matches.isEmpty ? null : matches.first,
-        id: templateId,
       );
   }
 }
@@ -72,15 +62,14 @@ Future<void> runWidgetAction({
 Future<void> _logTemplate(
   BuildContext context,
   AppController commands,
-  TransactionTemplate? tmpl, {
-  String? id,
-}) async {
+  TransactionTemplate tmpl,
+) async {
   final messenger = ScaffoldMessenger.of(context);
-  final result = await commands.logTemplate(id ?? tmpl!.id);
+  final result = await commands.logTemplate(tmpl.id);
   if (result.ok) {
     showUndoSnackBar(
       messenger,
-      'Logged "${tmpl?.name ?? 'template'}"',
+      'Logged "${tmpl.name}"',
       () => commands.deleteTransaction(result.transaction!.id),
     );
     return;
@@ -91,11 +80,9 @@ Future<void> _logTemplate(
     result.error ?? 'Could not log this template.',
     kind: NoticeKind.error,
     // A template that still exists but is broken can be fixed on the spot.
-    actionLabel: tmpl == null ? null : 'Fix',
-    onAction: tmpl == null
-        ? null
-        : () {
-            if (context.mounted) showTemplateEditor(context, template: tmpl);
-          },
+    actionLabel: 'Fix',
+    onAction: () {
+      if (context.mounted) showTemplateEditor(context, template: tmpl);
+    },
   );
 }

@@ -147,7 +147,7 @@ class BackupCodec {
   /// Friendly name of a collection key, e.g. `billSplits` -> `bill splits`.
   static String labelOf(String key) => _labels[key] ?? key;
 
-  static String encode(BackupData d, {DateTime? now}) {
+  static String encode(BackupData d, {DateTime? now, bool compact = false}) {
     final map = <String, dynamic>{
       'app': appId,
       'schemaVersion': schemaVersion,
@@ -167,7 +167,9 @@ class BackupCodec {
       'assets': d.assets.map((e) => e.toJson()).toList(),
       'templates': d.templates.map((e) => e.toJson()).toList(),
     };
-    return const JsonEncoder.withIndent(' ').convert(map);
+    return compact
+        ? jsonEncode(map)
+        : const JsonEncoder.withIndent(' ').convert(map);
   }
 
   static const _collectionKeys = [
@@ -328,6 +330,11 @@ class BackupCodec {
       final actual = data.counts;
       for (final k in _collectionKeys) {
         final d = declared[k];
+        if (d != null && d is! int) {
+          throw const FormatException(
+            'The record counts in this file are not valid.',
+          );
+        }
         if (d is int && d != actual[k]) {
           throw FormatException(
             'This file lists $d ${labelOf(k)} but contains ${actual[k]}. '
@@ -405,6 +412,14 @@ class BackupCodec {
     }
     if (!TransactionType.values.any((e) => e.name == m['type'])) {
       throw FormatException('unknown transaction type "${m['type']}"');
+    }
+    if (m['type'] == TransactionType.transfer.name) {
+      final to = m['toAccountId'];
+      if (to is! String || to.isEmpty || to == m['accountId']) {
+        throw const FormatException(
+          'transfer needs a different destination account',
+        );
+      }
     }
   }
 

@@ -3,7 +3,9 @@ package com.coinpath.app.capture
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
+import android.service.notification.NotificationListenerService
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
@@ -15,7 +17,17 @@ object CaptureChannel {
             when (call.method) {
                 "status" -> result.success(mapOf("enabled" to store.enabled, "access" to hasAccess(activity)))
                 "setEnabled" -> {
-                    store.enabled = call.arguments as Boolean
+                    val enabled = call.arguments as Boolean
+                    store.enabled = enabled
+                    if (enabled) {
+                        if (hasAccess(activity) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            NotificationListenerService.requestRebind(
+                                ComponentName(activity, ExpenseNotificationListener::class.java),
+                            )
+                        }
+                    } else {
+                        ExpenseNotificationListener.requestUnbindIfConnected()
+                    }
                     result.success(null)
                 }
                 "openAccessSettings" -> result.success(openSettings(activity))

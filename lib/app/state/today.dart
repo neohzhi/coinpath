@@ -66,7 +66,9 @@ class _DayWatcherState extends ConsumerState<DayWatcher>
     _midnight?.cancel();
     final now = ref.read(clockProvider)();
     final next = DateTime(now.year, now.month, now.day + 1);
-    _midnight = Timer(next.difference(now), _refresh);
+    final delay = next.difference(now);
+    const minDelay = Duration(milliseconds: 200);
+    _midnight = Timer(delay < minDelay ? minDelay : delay, _refresh);
   }
 
   @override

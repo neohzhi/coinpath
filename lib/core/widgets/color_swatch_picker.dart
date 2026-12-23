@@ -58,18 +58,27 @@ class _Swatch extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: Padding(
-        // 32 + 16 vertical = 48dp touch target
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          customBorder: const CircleBorder(),
           onTap: onTap,
-          child: CircleAvatar(
-            radius: 16,
-            backgroundColor: color,
-            child: isSelected
-                ? Icon(Icons.check, size: 16, color: AppColors.onColor(color))
-                : null,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: CircleAvatar(
+                radius: 16,
+                backgroundColor: color,
+                child: isSelected
+                    ? Icon(
+                        Icons.check,
+                        size: 16,
+                        color: AppColors.onColor(color),
+                      )
+                    : null,
+              ),
+            ),
           ),
         ),
       ),

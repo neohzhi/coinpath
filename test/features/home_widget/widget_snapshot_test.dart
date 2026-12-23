@@ -171,8 +171,8 @@ void main() {
     );
   });
 
-  test('template: first one that can really be logged', () {
-    expect((build(sample())['template'] as Map)['id'], 't1');
+  test('snapshot omits unused template metadata', () {
+    expect(build(sample()).containsKey('template'), isFalse);
   });
 
   test('privacy mode never writes real amounts or the balance sign', () {
@@ -207,6 +207,6 @@ void main() {
     expect(map['v'], WidgetSnapshotBuilder.schemaVersion);
     expect(map['budgets'] as List, isEmpty);
     expect(map['nextBill'], isNull);
-    expect(map['template'], isNull);
+    expect(map.containsKey('template'), isFalse);
   });
 }

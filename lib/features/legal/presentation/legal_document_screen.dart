@@ -43,12 +43,17 @@ Future<void> showLegalSheet(BuildContext context, LegalDocument document) {
       initialChildSize: 0.92,
       minChildSize: 0.5,
       maxChildSize: 0.95,
-      builder: (ctx, controller) => LegalDocumentView(
-        document: document,
-        controller: controller,
-        showTitle: true,
-        padding: EdgeInsets.fromLTRB(20, 0, 20, ctx.sheetBottomPadding(24)),
-        onClose: () => Navigator.pop(ctx),
+      builder: (ctx, controller) => ScaffoldMessenger(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: LegalDocumentView(
+            document: document,
+            controller: controller,
+            showTitle: true,
+            padding: EdgeInsets.fromLTRB(20, 0, 20, ctx.sheetBottomPadding(24)),
+            onClose: () => Navigator.pop(ctx),
+          ),
+        ),
       ),
     ),
   );

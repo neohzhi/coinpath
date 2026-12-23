@@ -25,7 +25,6 @@ class AppProgressBar extends StatelessWidget {
       child: LinearProgressIndicator(
         value: value,
         semanticsLabel: semanticsLabel,
-        semanticsValue: '${(value * 100).round()} percent',
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         valueColor: AlwaysStoppedAnimation<Color>(color),
         minHeight: height,

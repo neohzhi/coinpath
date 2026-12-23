@@ -43,10 +43,22 @@ class MoneyEditingController extends TextEditingController {
     );
   }
 
-  void setAmount(double? value) =>
-      _write(MoneyEntry.textFor(value, decimals: decimals, optional: optional));
+  void setAmount(double? value) {
+    if (value != null && !value.isFinite) return;
+    final clamped = (value != null && !allowNegative && value < 0)
+        ? 0.0
+        : value;
+    _write(MoneyEntry.textFor(clamped, decimals: decimals, optional: optional));
+  }
 
-  void addAmount(double delta) => setAmount((amount ?? 0) + delta);
+  void addAmount(double delta) {
+    final next = (amount ?? 0) + delta;
+    if (!next.isFinite) return;
+    if (!allowNegative && next < 0) return;
+    final scaled = next.abs() * MoneyEntry.scale(decimals);
+    if (!scaled.isFinite || scaled.round() > MoneyEntry.maxMinor) return;
+    setAmount(next);
+  }
 
   /// Positive <-> negative (for keyboards without a minus key).
   void toggleSign() {
@@ -83,13 +95,26 @@ class MoneyInputFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final text = MoneyEntry.reformat(
+    var text = MoneyEntry.reformat(
       newValue.text,
       decimals: decimals,
       allowNegative: allowNegative,
       optional: optional,
     );
-    if (text == null) return oldValue; // too many digits: ignore the keystroke
+    if (text == null) {
+      // Allow Backspace to shrink an imported value that started over 12 digits.
+      if (MoneyEntry.digitCount(newValue.text) <
+          MoneyEntry.digitCount(oldValue.text)) {
+        final shrunk = MoneyEntry.toAmount(newValue.text, decimals: decimals);
+        text = MoneyEntry.textFor(
+          shrunk,
+          decimals: decimals,
+          optional: optional,
+        );
+      } else {
+        return oldValue; // too many digits: ignore the keystroke
+      }
+    }
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
@@ -151,6 +176,7 @@ class MoneyField extends ConsumerWidget {
 
     Widget? suffix() {
       if (hero) return null;
+      if (!controller.allowNegative && !controller.optional) return null;
       return ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
