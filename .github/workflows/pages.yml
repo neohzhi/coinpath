@@ -6,7 +6,7 @@ on:
     paths:
       - "docs/legal/**"
       - "lib/features/legal/domain/legal_documents.dart"
-      - "tools/generate_legal_docs.py"
+      - "tool/generate_legal_docs.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -24,4 +24,4 @@ jobs:
     uses: neohzhi/flutter-ci-templates/.github/workflows/reusable-legal-pages.yml@v1
     with:
       site-title: "Coinpath — Legal"
-      check-command: "python3 tools/generate_legal_docs.py --check"
+      check-command: "python3 tool/generate_legal_docs.py --check"
