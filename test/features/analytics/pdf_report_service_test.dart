@@ -54,4 +54,25 @@ void main() {
     );
     expect(bytes.length, greaterThan(1000));
   });
+
+  test('very long and non-Latin descriptions still produce a report', () async {
+    final bytes = await PdfReportService.generateFinancialReport(
+      transactions: [
+        TransactionItem(
+          id: 't1',
+          title: 'Kai\u2019s \u5348\u996d ${'word ' * 2000}\n' * 2,
+          amount: 1,
+          type: TransactionType.expense,
+          accountId: 'a0',
+          categoryId: 'c1',
+          date: DateTime(2026, 11, 10),
+        ),
+      ],
+      accounts: const [],
+      categories: const [],
+      currencySymbol: 'RM',
+      currencyCode: 'MYR',
+    );
+    expect(bytes.length, greaterThan(1000));
+  });
 }
