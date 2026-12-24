@@ -141,10 +141,14 @@ internal object WidgetSizing {
      */
     fun fitSp(text: String, maxSp: Float, widthDp: Float, minSp: Float = 11f): Float {
         if (text.isEmpty() || widthDp <= 0f) return maxSp
+        return clamp(widthDp / textWidth(text, 1f), min(minSp, maxSp), maxSp)
+    }
+
+    /** Estimated width of [text] on one line. Pass sp x font scale to get dp. */
+    fun textWidth(text: String, sp: Float): Float {
         var em = 0f
         for (ch in text) em += glyphEm(ch)
-        val fits = widthDp / (em * 1.08f)
-        return clamp(fits, min(minSp, maxSp), maxSp)
+        return em * 1.08f * sp
     }
 
     // ---- Overview ------------------------------------------------------------
@@ -221,28 +225,77 @@ internal object WidgetSizing {
         short: Boolean,
         noteShown: Boolean,
         netShown: Boolean,
+        netStacked: Boolean = false,
     ): Float = scale(
         widthDp,
         heightDp,
         overviewDesignWidth(mini, narrow),
-        overviewDesignHeight(mini, short, noteShown, netShown),
+        overviewDesignHeight(mini, short, noteShown, netShown) + (if (netStacked) OV_NET_LABEL_H else 0f),
         lo = 0.9f,
         hi = 1.5f,
     )
 
+    /** Smallest amount size at which two pills still sit side by side. */
+    private const val OV_PAIR_MIN_SP = 12f
+
+    /**
+     * Whether income and spending fit side by side with nothing cut off. [captions] is empty
+     * when the layout shows none.
+     */
+    fun overviewPillsFit(
+        widthDp: Float,
+        mini: Boolean,
+        scale: Float,
+        fontScale: Float,
+        amounts: List<String>,
+        captions: List<String>,
+    ): Boolean {
+        val room = overviewPillTextWidth(widthDp, mini, false, scale)
+        val glyph = 12f * max(1f, scale) + 4f    // arrow and its gap, on the caption line
+        return amounts.all { textWidth(it, OV_PAIR_MIN_SP * fontScale) <= room } &&
+            captions.all { textWidth(it, 11f * scale * fontScale) + glyph <= room }
+    }
+
+    enum class NetRow { INLINE, STACKED, HIDDEN }
+
+    /** Extra height (dp) the net label needs on its own line. */
+    const val OV_NET_LABEL_H = 18f
+
+    /**
+     * The month's net beside its label when both fit, otherwise under it when [spareDp]
+     * holds another line, otherwise not at all.
+     */
+    fun overviewNetRow(
+        widthDp: Float,
+        spareDp: Float,
+        scale: Float,
+        fontScale: Float,
+        label: String,
+        amount: String,
+    ): NetRow {
+        val room = widthDp - 28f
+        val inline = textWidth(label, 12f * scale * fontScale) + 8f +
+            textWidth(amount, 15f * scale * fontScale)
+        return when {
+            inline <= room -> NetRow.INLINE
+            spareDp >= OV_NET_LABEL_H -> NetRow.STACKED
+            else -> NetRow.HIDDEN
+        }
+    }
+
     /**
      * Width (dp) available to the text inside one income / spending pill. Mirrors
      * cp_widget_overview(.mini): root padding, the gap between the two pills,
-     * the pill's own padding and (mini) its glyph. With [narrow] only the
-     * spending pill is shown and it takes the full row.
+     * the pill's own padding and (mini) its glyph. With [single] only one
+     * pill is shown and it takes the full row.
      */
-    fun overviewPillTextWidth(widthDp: Float, mini: Boolean, narrow: Boolean, scale: Float): Float {
-        val pills = if (narrow) 1f else 2f
+    fun overviewPillTextWidth(widthDp: Float, mini: Boolean, single: Boolean, scale: Float): Float {
+        val pills = if (single) 1f else 2f
         return if (mini) {
-            val row = widthDp - 26f - (if (narrow) 4f else 8f)
+            val row = widthDp - 26f - (if (single) 4f else 8f)
             row / pills - 18f - 20f
         } else {
-            val row = widthDp - 16f - 12f - 6f - (if (narrow) 4f else 8f)
+            val row = widthDp - 16f - 12f - 6f - (if (single) 4f else 8f)
             row / pills - 24f * scale
         }
     }
@@ -258,12 +311,18 @@ internal object WidgetSizing {
     private const val BD_TEXT_H = 28f       // the name line and the bar at scale 1 (both scale)
     private const val BD_FIXED_H = 6f       // the gap between them (does not scale)
 
+    // The stacked row adds a status line (~16dp) and its 2dp gap.
+    private const val BD_STACKED_ROW_H = 62f
+    private const val BD_STACKED_TEXT_H = 44f
+    private const val BD_STACKED_FIXED_H = 8f
+
     /** Height of one row's content (without padding) at [scale]. */
-    fun budgetContentHeight(scale: Float): Float = BD_TEXT_H * scale + BD_FIXED_H
+    fun budgetContentHeight(scale: Float, stacked: Boolean = false): Float =
+        if (stacked) BD_STACKED_TEXT_H * scale + BD_STACKED_FIXED_H else BD_TEXT_H * scale + BD_FIXED_H
 
     /** Total height the Budgets widget needs for [rows] rows laid out by [budgetsPlan]. */
     fun budgetsUsedHeight(plan: BudgetsPlan): Float =
-        BD_CHROME_H + plan.rows * (budgetContentHeight(plan.scale) + 2f * plan.rowPadDp)
+        BD_CHROME_H + plan.rows * (budgetContentHeight(plan.scale, plan.stacked) + 2f * plan.rowPadDp)
 
     data class BudgetsPlan(
         /** Rows to draw (0 when there is nothing to show). */
@@ -271,6 +330,8 @@ internal object WidgetSizing {
         val scale: Float,
         /** Top and bottom padding of each row, so a few rows sit centred, not stretched. */
         val rowPadDp: Float,
+        /** Status and amount left sit under the name instead of beside it. */
+        val stacked: Boolean = false,
     )
 
     /**
@@ -283,15 +344,53 @@ internal object WidgetSizing {
      * space the layout centres, so a small error in these estimates (fonts differ
      * between devices) shifts the group a little instead of clipping the last row.
      */
-    fun budgetsPlan(widthDp: Float, heightDp: Float, available: Int): BudgetsPlan {
+    fun budgetsPlan(widthDp: Float, heightDp: Float, available: Int, stacked: Boolean = false): BudgetsPlan {
         if (available <= 0) return BudgetsPlan(0, 1f, 0f)
-        val avail = max(BD_ROW_H, heightDp - BD_CHROME_H - BD_SAFETY)
-        val fit = max(1, (avail / BD_ROW_H).toInt())
+        val base = if (stacked) BD_STACKED_ROW_H else BD_ROW_H
+        val avail = max(base, heightDp - BD_CHROME_H - BD_SAFETY)
+        val fit = max(1, (avail / base).toInt())
         val rows = min(available, fit)
-        val s = scale(widthDp, heightDp, 250f, BD_CHROME_H + BD_SAFETY + rows * BD_ROW_H, lo = 0.9f, hi = 1.4f)
-        val rowH = min(avail / rows, BD_ROW_H * s * 1.25f)
-        val pad = clamp((rowH - budgetContentHeight(s)) / 2f * 0.85f, 0f, 40f)
-        return BudgetsPlan(rows, s, pad)
+        val s = scale(widthDp, heightDp, 250f, BD_CHROME_H + BD_SAFETY + rows * base, lo = 0.9f, hi = 1.4f)
+        val rowH = min(avail / rows, base * s * 1.25f)
+        val pad = clamp((rowH - budgetContentHeight(s, stacked)) / 2f * 0.85f, 0f, 40f)
+        return BudgetsPlan(rows, s, pad, stacked)
+    }
+
+    /** The texts of one budget row; [chip] is empty when the budget is on track. */
+    data class BudgetText(val name: String, val chip: String, val left: String, val pct: String)
+
+    /** Whether the row fits on one line with the whole name, with or without the amount left. */
+    fun budgetFitsInline(widthDp: Float, scale: Float, fontScale: Float, row: BudgetText, showLeft: Boolean): Boolean {
+        val sp = scale * fontScale
+        var need = textWidth(row.name, 15f * sp) + 8f + max(30f, textWidth(row.pct, 13f * sp))
+        if (row.chip.isNotEmpty()) need += textWidth(row.chip, 11f * sp) + 18f
+        if (showLeft) need += textWidth(row.left, 12f * sp) + 8f
+        return need <= widthDp - 32f
+    }
+
+    data class BudgetsList(val plan: BudgetsPlan, val showLeft: Boolean)
+
+    /**
+     * How the list draws its rows, so names are not cut short:
+     *  1. one line with everything, when every shown row fits;
+     *  2. else stacked, when that costs no rows;
+     *  3. else one line without the amount left, when the names then fit;
+     *  4. else stacked with fewer rows (the list is most-used first).
+     * A widget too short for one stacked row keeps the single line.
+     */
+    fun budgetsList(widthDp: Float, heightDp: Float, fontScale: Float, rows: List<BudgetText>): BudgetsList {
+        val inline = budgetsPlan(widthDp, heightDp, rows.size)
+        fun fits(left: Boolean) = rows.take(inline.rows)
+            .all { budgetFitsInline(widthDp, inline.scale, fontScale, it, left) }
+
+        val wide = budgetsShowLeft(widthDp)
+        if (wide && fits(true)) return BudgetsList(inline, true)
+
+        val stacked = budgetsPlan(widthDp, heightDp, rows.size, stacked = true)
+        val room = heightDp >= BD_CHROME_H + BD_SAFETY + BD_STACKED_ROW_H
+        if (room && stacked.rows >= inline.rows) return BudgetsList(stacked, true)
+        if (fits(false) || !room) return BudgetsList(inline, false)
+        return BudgetsList(stacked, true)
     }
 
     enum class BudgetsKind { LIST, STRIP, TINY, HERO }
