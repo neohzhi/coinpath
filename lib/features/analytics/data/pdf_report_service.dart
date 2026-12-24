@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
@@ -20,6 +21,7 @@ class _PdfRequest {
     required this.currencyCode,
     required this.startDate,
     required this.endDate,
+    required this.fonts,
   });
 
   final List<TransactionItem> transactions;
@@ -29,6 +31,7 @@ class _PdfRequest {
   final String? currencyCode;
   final DateTime? startDate;
   final DateTime? endDate;
+  final List<ByteData> fonts;
 }
 
 class PdfReportService {
@@ -40,25 +43,35 @@ class PdfReportService {
   /// finishes laying out, so cell text is capped.
   static const int _maxCellChars = 300;
 
-  /// Typographic characters that keyboards insert but the PDF font lacks.
-  static const Map<int, String> _latin1Equivalents = {
-    0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"',
-    0x2013: '-', 0x2014: '-', 0x2212: '-', 0x2026: '...',
-    0x2022: '*', 0x202F: ' ', 0x20AC: 'EUR',
-    0x200D: '', 0xFE0F: '', // emoji joiners
-  };
+  /// Regular, bold, then the CJK fallback. Bundled, so exporting works offline
+  /// and nothing is downloaded. Licences sit beside them.
+  static const List<String> _fontAssets = [
+    'assets/fonts/NotoSans-Regular.ttf',
+    'assets/fonts/NotoSans-Bold.ttf',
+    'assets/fonts/DroidSansFallbackFull.ttf',
+  ];
 
-  /// One line of at most [_maxCellChars] characters that Helvetica can draw.
-  static String _cellText(String text) {
+  /// Scripts written right to left or with reordering marks. The pdf package
+  /// cannot shape them, and misordered text is worse than a visible "?".
+  static bool _needsShaping(int rune) =>
+      (rune >= 0x0590 && rune <= 0x08FF) ||
+      (rune >= 0x0900 && rune <= 0x0DFF) ||
+      (rune >= 0x1000 && rune <= 0x109F) ||
+      (rune >= 0x1780 && rune <= 0x17FF) ||
+      (rune >= 0xFB1D && rune <= 0xFDFF) ||
+      (rune >= 0xFE70 && rune <= 0xFEFC);
+
+  /// Invisible emoji joiners and selectors, dropped rather than shown.
+  static bool _isJoiner(int rune) => rune == 0x200D || rune == 0xFE0F;
+
+  /// One line of at most [_maxCellChars] characters that the fonts can draw.
+  static String _cellText(String text, bool Function(int) canDraw) {
     final out = StringBuffer();
+    var length = 0;
     for (final rune in text.replaceAll(RegExp(r'\s+'), ' ').runes) {
-      out.write(
-        _latin1Equivalents[rune] ??
-            (rune < 256 ? String.fromCharCode(rune) : '?'),
-      );
-      if (out.length > _maxCellChars) {
-        return '${out.toString().substring(0, _maxCellChars)}...';
-      }
+      if (_isJoiner(rune)) continue;
+      if (length++ == _maxCellChars) return '$out...';
+      out.writeCharCode(canDraw(rune) ? rune : 0x3F);
     }
     return out.toString();
   }
@@ -71,7 +84,9 @@ class PdfReportService {
     String? currencyCode,
     DateTime? startDate,
     DateTime? endDate,
-  }) {
+  }) async {
+    // Assets can only be read on the UI isolate.
+    final fonts = await Future.wait(_fontAssets.map(rootBundle.load));
     // Building a multi-hundred-page PDF on the UI isolate froze the app.
     return compute(
       _buildReport,
@@ -83,15 +98,18 @@ class PdfReportService {
         currencyCode: currencyCode,
         startDate: startDate,
         endDate: endDate,
+        fonts: fonts,
       ),
     );
   }
 
-  /// The built-in PDF font (Helvetica) only covers Latin-1; symbols such as
-  /// ₹ ₫ ₱ ₩ would render as empty boxes, so fall back to the ISO code.
-  static String _pdfSafeSymbol(String symbol, String? code) {
-    final latin1 = symbol.codeUnits.every((c) => c < 256);
-    if (latin1) return symbol;
+  /// A symbol no font has would render as an empty box: use the ISO code.
+  static String _pdfSafeSymbol(
+    String symbol,
+    String? code,
+    bool Function(int) canDraw,
+  ) {
+    if (symbol.runes.every(canDraw)) return symbol;
     return code != null ? '$code ' : '';
   }
 
@@ -101,8 +119,24 @@ class PdfReportService {
     final categories = r.categories;
     final startDate = r.startDate;
     final endDate = r.endDate;
-    final currencySymbol = _pdfSafeSymbol(r.currencySymbol, r.currencyCode);
-    final pdf = pw.Document();
+    final glyphs = [
+      for (final data in r.fonts) TtfParser(data).charToGlyphIndexMap,
+    ];
+    bool canDraw(int rune) =>
+        !_needsShaping(rune) && glyphs.any((g) => g.containsKey(rune));
+    final currencySymbol = _pdfSafeSymbol(
+      r.currencySymbol,
+      r.currencyCode,
+      canDraw,
+    );
+    final [regular, bold, fallback] = [for (final d in r.fonts) pw.Font.ttf(d)];
+    final pdf = pw.Document(
+      theme: pw.ThemeData.withFont(
+        base: regular,
+        bold: bold,
+        fontFallback: [fallback],
+      ),
+    );
 
     final Map<String, String> accountMap = {
       for (var a in accounts) a.id: a.name,
@@ -276,7 +310,7 @@ class PdfReportService {
                       .map(
                         (acc) => pw.TableRow(
                           children: [
-                            _tableCell(acc.name),
+                            _tableCell(_cellText(acc.name, canDraw)),
                             _tableCell(acc.type.displayName),
                             _tableCell(
                               moneyFmt.format(
@@ -348,9 +382,9 @@ class PdfReportService {
                     return pw.TableRow(
                       children: [
                         _tableCell(dateFormat.format(tx.date)),
-                        _tableCell(tx.title),
-                        _tableCell(categoryLabel),
-                        _tableCell(accountLabel),
+                        _tableCell(_cellText(tx.title, canDraw)),
+                        _tableCell(_cellText(categoryLabel, canDraw)),
+                        _tableCell(_cellText(accountLabel, canDraw)),
                         _tableCell(
                           '$prefix${moneyFmt.format(tx.amount.abs(), hideInPrivacy: false)}',
                           alignRight: true,
@@ -411,7 +445,7 @@ class PdfReportService {
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
       child: pw.Text(
-        _cellText(text),
+        text,
         textAlign: alignRight ? pw.TextAlign.right : pw.TextAlign.left,
         style: pw.TextStyle(
           fontSize: isHeader ? 10 : 9,
