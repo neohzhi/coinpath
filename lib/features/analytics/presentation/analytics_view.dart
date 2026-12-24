@@ -97,10 +97,11 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
         startDate: start,
         endDate: end,
       );
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('PDF export failed: $e\n$st');
       showNotice(
         messenger,
-        'Could not create the PDF: $e',
+        'Could not create the PDF. Please try again.',
         kind: NoticeKind.error,
       );
       return;

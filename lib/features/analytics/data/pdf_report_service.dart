@@ -11,6 +11,10 @@ import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 
+/// The bundled report fonts. Named rather than listed, so none can go missing
+/// or trade places unnoticed.
+typedef _ReportFonts = ({ByteData regular, ByteData bold, ByteData fallback});
+
 /// Plain data handed to the background isolate (closures cannot be sent).
 class _PdfRequest {
   const _PdfRequest({
@@ -31,7 +35,7 @@ class _PdfRequest {
   final String? currencyCode;
   final DateTime? startDate;
   final DateTime? endDate;
-  final List<ByteData> fonts;
+  final _ReportFonts fonts;
 }
 
 class PdfReportService {
@@ -43,13 +47,21 @@ class PdfReportService {
   /// finishes laying out, so cell text is capped.
   static const int _maxCellChars = 300;
 
-  /// Regular, bold, then the CJK fallback. Bundled, so exporting works offline
-  /// and nothing is downloaded. Licences sit beside them.
-  static const List<String> _fontAssets = [
-    'assets/fonts/NotoSans-Regular.ttf',
-    'assets/fonts/NotoSans-Bold.ttf',
-    'assets/fonts/DroidSansFallbackFull.ttf',
-  ];
+  /// Bundled, so exporting works offline and nothing is downloaded. Licences
+  /// sit beside them. [_fallbackFont] covers CJK.
+  static const String _regularFont = 'assets/fonts/NotoSans-Regular.ttf';
+  static const String _boldFont = 'assets/fonts/NotoSans-Bold.ttf';
+  static const String _fallbackFont = 'assets/fonts/DroidSansFallbackFull.ttf';
+
+  /// Assets can only be read on the UI isolate.
+  static Future<_ReportFonts> _loadFonts() async {
+    final (regular, bold, fallback) = await (
+      rootBundle.load(_regularFont),
+      rootBundle.load(_boldFont),
+      rootBundle.load(_fallbackFont),
+    ).wait;
+    return (regular: regular, bold: bold, fallback: fallback);
+  }
 
   /// Scripts written right to left or with reordering marks. The pdf package
   /// cannot shape them, and misordered text is worse than a visible "?".
@@ -85,8 +97,7 @@ class PdfReportService {
     DateTime? startDate,
     DateTime? endDate,
   }) async {
-    // Assets can only be read on the UI isolate.
-    final fonts = await Future.wait(_fontAssets.map(rootBundle.load));
+    final fonts = await _loadFonts();
     // Building a multi-hundred-page PDF on the UI isolate froze the app.
     return compute(
       _buildReport,
@@ -119,22 +130,26 @@ class PdfReportService {
     final categories = r.categories;
     final startDate = r.startDate;
     final endDate = r.endDate;
-    final glyphs = [
-      for (final data in r.fonts) TtfParser(data).charToGlyphIndexMap,
-    ];
+    final fonts = r.fonts;
+    final regularGlyphs = TtfParser(fonts.regular).charToGlyphIndexMap;
+    final boldGlyphs = TtfParser(fonts.bold).charToGlyphIndexMap;
+    final fallbackGlyphs = TtfParser(fonts.fallback).charToGlyphIndexMap;
+    // Text may print in either weight, and each can only borrow from the
+    // fallback, not from the other.
     bool canDraw(int rune) =>
-        !_needsShaping(rune) && glyphs.any((g) => g.containsKey(rune));
+        !_needsShaping(rune) &&
+        (fallbackGlyphs.containsKey(rune) ||
+            (regularGlyphs.containsKey(rune) && boldGlyphs.containsKey(rune)));
     final currencySymbol = _pdfSafeSymbol(
       r.currencySymbol,
       r.currencyCode,
       canDraw,
     );
-    final [regular, bold, fallback] = [for (final d in r.fonts) pw.Font.ttf(d)];
     final pdf = pw.Document(
       theme: pw.ThemeData.withFont(
-        base: regular,
-        bold: bold,
-        fontFallback: [fallback],
+        base: pw.Font.ttf(fonts.regular),
+        bold: pw.Font.ttf(fonts.bold),
+        fontFallback: [pw.Font.ttf(fonts.fallback)],
       ),
     );
 
