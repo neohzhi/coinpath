@@ -36,6 +36,33 @@ class PdfReportService {
   /// giant table per report fails on long ledgers.
   static const int _rowsPerChunk = 25;
 
+  /// A table row cannot break across pages: one taller than a page never
+  /// finishes laying out, so cell text is capped.
+  static const int _maxCellChars = 300;
+
+  /// Typographic characters that keyboards insert but the PDF font lacks.
+  static const Map<int, String> _latin1Equivalents = {
+    0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"',
+    0x2013: '-', 0x2014: '-', 0x2212: '-', 0x2026: '...',
+    0x2022: '*', 0x202F: ' ', 0x20AC: 'EUR',
+    0x200D: '', 0xFE0F: '', // emoji joiners
+  };
+
+  /// One line of at most [_maxCellChars] characters that Helvetica can draw.
+  static String _cellText(String text) {
+    final out = StringBuffer();
+    for (final rune in text.replaceAll(RegExp(r'\s+'), ' ').runes) {
+      out.write(
+        _latin1Equivalents[rune] ??
+            (rune < 256 ? String.fromCharCode(rune) : '?'),
+      );
+      if (out.length > _maxCellChars) {
+        return '${out.toString().substring(0, _maxCellChars)}...';
+      }
+    }
+    return out.toString();
+  }
+
   static Future<Uint8List> generateFinancialReport({
     required List<TransactionItem> transactions,
     required List<Account> accounts,
@@ -122,7 +149,8 @@ class PdfReportService {
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        maxPages: 2000, // default is 20 -> TooManyPagesException for ~500+ transactions
+        // The default of 20 is too few. A page always holds at least one row.
+        maxPages: 100 + filtered.length + accounts.length,
         margin: const pw.EdgeInsets.all(32),
         header: (pw.Context context) {
           return pw.Column(
@@ -383,7 +411,7 @@ class PdfReportService {
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
       child: pw.Text(
-        text,
+        _cellText(text),
         textAlign: alignRight ? pw.TextAlign.right : pw.TextAlign.left,
         style: pw.TextStyle(
           fontSize: isHeader ? 10 : 9,

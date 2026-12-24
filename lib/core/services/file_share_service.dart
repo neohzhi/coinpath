@@ -14,6 +14,9 @@ import 'package:coinpath/core/widgets/app_notice.dart';
 class FileShareService {
   FileShareService._();
 
+  // A second export while the system screen is still opening would fail.
+  static bool _exporting = false;
+
   static Future<void> _share(
     String fileName,
     Uint8List bytes,
@@ -53,6 +56,22 @@ class FileShareService {
     required String mimeType,
     String title = 'Export file',
   }) async {
+    if (_exporting) return;
+    _exporting = true;
+    try {
+      await _chooseAndExport(context, fileName, bytes, mimeType, title);
+    } finally {
+      _exporting = false;
+    }
+  }
+
+  static Future<void> _chooseAndExport(
+    BuildContext context,
+    String fileName,
+    Uint8List bytes,
+    String mimeType,
+    String title,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     final choice = await showModalBottomSheet<_ExportChoice>(
       context: context,
