@@ -80,6 +80,19 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         )
     }
 
+    private fun pctText(entry: Item) = if (entry.stale) "" else "${entry.pct}%"
+
+    private fun rowText(context: Context, entry: Item) = WidgetSizing.BudgetText(
+        name = entry.name,
+        chip = when (entry.state) {
+            "near" -> context.getString(R.string.cp_budget_near)
+            "over" -> context.getString(R.string.cp_budget_over)
+            else -> ""
+        },
+        left = entry.left,
+        pct = pctText(entry),
+    )
+
     private fun build(context: Context, snap: JSONObject?, widthDp: Int, rawHeightDp: Int): RemoteViews {
         val heightDp = WidgetData.contentHeightDp(context, rawHeightDp)
         val kind = WidgetSizing.budgetsKind(widthDp.toFloat(), heightDp.toFloat())
@@ -121,23 +134,32 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
             else context.getString(R.string.cp_n_budgets, count),
         )
 
+        val today = WidgetData.todayEpochDay()
+        val entries = (0 until budgets!!.length()).map { item(context, budgets.getJSONObject(it), today) }
+        val texts = entries.map { rowText(context, it) }
+        val fontScale = context.resources.configuration.fontScale
+
         val plan: WidgetSizing.BudgetsPlan
+        val showLeft: Boolean
         if (glance) {
             val g = WidgetSizing.budgetsGlance(widthDp.toFloat(), heightDp.toFloat())
             plan = WidgetSizing.BudgetsPlan(1, g.scale, 0f)
+            showLeft = WidgetSizing.budgetsShowLeft(widthDp.toFloat()) &&
+                WidgetSizing.budgetFitsInline(widthDp.toFloat(), g.scale, fontScale, texts[0], true)
             WidgetScaling.padding(context, v, R.id.cp_bd_root, 14f, g.padDp, g.padDp)
         } else {
-            plan = WidgetSizing.budgetsPlan(widthDp.toFloat(), heightDp.toFloat(), budgets!!.length())
+            val list = WidgetSizing.budgetsList(widthDp.toFloat(), heightDp.toFloat(), fontScale, texts)
+            plan = list.plan
+            showLeft = list.showLeft
         }
         val s = plan.scale
-        val showLeft = WidgetSizing.budgetsShowLeft(widthDp.toFloat())
+        val rowLayout =
+            if (plan.stacked) R.layout.cp_widget_budget_row_stacked else R.layout.cp_widget_budget_row
 
-        val today = WidgetData.todayEpochDay()
-        for (i in 0 until plan.rows) {
-            val entry = item(context, budgets!!.getJSONObject(i), today)
-            val row = RemoteViews(context.packageName, R.layout.cp_widget_budget_row)
+        for (entry in entries.take(plan.rows)) {
+            val row = RemoteViews(context.packageName, rowLayout)
             row.setTextViewText(R.id.cp_bd_name, entry.name)
-            row.setTextViewText(R.id.cp_bd_pct, if (entry.stale) "" else "${entry.pct}%")
+            row.setTextViewText(R.id.cp_bd_pct, pctText(entry))
             row.setTextViewText(R.id.cp_bd_left, entry.left)
             row.setViewVisibility(R.id.cp_bd_left, if (showLeft) View.VISIBLE else View.GONE)
             row.setViewVisibility(R.id.cp_bd_chip_near, if (entry.state == "near") View.VISIBLE else View.GONE)

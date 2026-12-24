@@ -637,4 +637,54 @@ class WidgetSizingTest {
         val o = WidgetSizing.OVERVIEW_SIZES.map { WidgetSizing.overviewKind(it.first, it.second) }.toSet()
         assertEquals(WidgetSizing.OverviewKind.values().toSet(), o)
     }
+
+    private val crowded = listOf(
+        WidgetSizing.BudgetText("Monthly Spending", "Near limit", "RM20.40 left", "95%"),
+    )
+
+    @Test
+    fun budgetsStackRatherThanCutTheName() {
+        val list = WidgetSizing.budgetsList(330f, 200f, 1f, crowded)
+        assertTrue(list.plan.stacked)
+        assertTrue(list.showLeft)
+    }
+
+    @Test
+    fun budgetsStayOnOneLineWhenEverythingFits() {
+        val row = listOf(WidgetSizing.BudgetText("Food", "", "RM5 left", "9%"))
+        assertFalse(WidgetSizing.budgetsList(330f, 200f, 1f, row).plan.stacked)
+    }
+
+    @Test
+    fun shortBudgetsDropTheAmountLeftInsteadOfStacking() {
+        val list = WidgetSizing.budgetsList(330f, 100f, 1f, crowded)
+        assertFalse(list.plan.stacked)
+        assertFalse(list.showLeft)
+    }
+
+    @Test
+    fun stackedRowsStayInsideTheWidget() {
+        for (h in 115..500) {
+            val plan = WidgetSizing.budgetsPlan(300f, h.toFloat(), 8, stacked = true)
+            assertTrue("$h", WidgetSizing.budgetsUsedHeight(plan) <= h)
+        }
+    }
+
+    @Test
+    fun pillsSitSideBySideOnlyWhenBothFit() {
+        val amounts = listOf("RM800.00", "RM479.60")
+        val captions = listOf("Income · Dec", "Spent · Dec")
+        assertFalse(WidgetSizing.overviewPillsFit(190f, false, 0.9f, 1f, amounts, captions))
+        assertTrue(WidgetSizing.overviewPillsFit(320f, false, 1f, 1f, amounts, captions))
+        assertFalse(WidgetSizing.overviewPillsFit(320f, false, 1f, 1.8f, amounts, captions))
+    }
+
+    @Test
+    fun netMovesUnderItsLabelOrHidesWhenItDoesNotFit() {
+        fun row(width: Float, spare: Float) =
+            WidgetSizing.overviewNetRow(width, spare, 1f, 1f, "Net · Dec", "-€1,998,800.10")
+        assertEquals(WidgetSizing.NetRow.INLINE, row(300f, 0f))
+        assertEquals(WidgetSizing.NetRow.STACKED, row(150f, 30f))
+        assertEquals(WidgetSizing.NetRow.HIDDEN, row(150f, 5f))
+    }
 }

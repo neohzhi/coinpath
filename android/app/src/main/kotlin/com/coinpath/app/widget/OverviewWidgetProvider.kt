@@ -93,7 +93,7 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
             v.setViewVisibility(R.id.cp_ov_row, View.GONE)
             v.setTextViewText(R.id.cp_ov_note, context.getString(R.string.cp_open_to_load))
             v.setViewVisibility(R.id.cp_ov_note, if (heightDp >= NOTE_MIN_DP) View.VISIBLE else View.GONE)
-            applyScale(context, v, widthDp, heightDp, mini, narrow, short, heightDp >= NOTE_MIN_DP, false, "—", "—")
+            applyScale(context, v, widthDp, heightDp, mini, narrow, narrow, short, heightDp >= NOTE_MIN_DP, false, false, "—", "—", "")
             return v
         }
 
@@ -113,13 +113,14 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         val monthIsCurrent = month?.optString("key") == WidgetData.currentMonthKey()
         val label = month?.optString("label").orEmpty()
         v.setViewVisibility(R.id.cp_ov_row, View.VISIBLE)
-        v.setTextViewText(R.id.cp_ov_income_label, context.getString(R.string.cp_income_month, label))
-        v.setTextViewText(R.id.cp_ov_expense_label, context.getString(R.string.cp_expense_month, label))
+        val incomeLabel = context.getString(R.string.cp_income_month, label)
+        val expenseLabel = context.getString(R.string.cp_expense_month, label)
+        v.setTextViewText(R.id.cp_ov_income_label, incomeLabel)
+        v.setTextViewText(R.id.cp_ov_expense_label, expenseLabel)
         val incomeText = if (monthIsCurrent) month?.optString("income", "—") ?: "—" else "—"
         val expenseText = if (monthIsCurrent) month?.optString("expense", "—") ?: "—" else "—"
         v.setTextViewText(R.id.cp_ov_income, incomeText)
         v.setTextViewText(R.id.cp_ov_expense, expenseText)
-        v.setViewVisibility(R.id.cp_ov_income_col, if (narrow) View.GONE else View.VISIBLE)
         val caption = if (short) View.GONE else View.VISIBLE
         v.setViewVisibility(R.id.cp_ov_income_label, caption)
         v.setViewVisibility(R.id.cp_ov_expense_label, caption)
@@ -155,19 +156,51 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         // The bill note is more actionable, so the net row only appears when
         // both fit.
         val net = month?.optString("net").orEmpty()
-        val showNet = monthIsCurrent && net.isNotEmpty() &&
-            heightDp >= (if (noteShown) NET_WITH_NOTE_MIN_DP else NET_MIN_DP)
+        val netMinDp = if (noteShown) NET_WITH_NOTE_MIN_DP else NET_MIN_DP
+        val fontScale = context.resources.configuration.fontScale
+        val netLabel = context.getString(R.string.cp_net_month, label)
+        val netRow = if (monthIsCurrent && net.isNotEmpty() && !mini && heightDp >= netMinDp) {
+            val s = WidgetSizing.overviewScale(
+                widthDp.toFloat(), heightDp.toFloat(), mini, narrow, short, noteShown, true,
+            )
+            WidgetSizing.overviewNetRow(
+                widthDp.toFloat(), (heightDp - netMinDp).toFloat(), s, fontScale, netLabel, net,
+            )
+        } else {
+            WidgetSizing.NetRow.HIDDEN
+        }
+        val showNet = netRow != WidgetSizing.NetRow.HIDDEN
+        val netStacked = netRow == WidgetSizing.NetRow.STACKED
         v.setViewVisibility(R.id.cp_ov_net_row, if (showNet) View.VISIBLE else View.GONE)
+        if (!mini) {
+            v.setViewVisibility(R.id.cp_ov_net_label_top, if (netStacked) View.VISIBLE else View.GONE)
+        }
         if (showNet) {
             val netNegative = month?.optBoolean("netNegative", false) ?: false
-            v.setTextViewText(R.id.cp_ov_net_label, context.getString(R.string.cp_net_month, label))
+            v.setViewVisibility(R.id.cp_ov_net_label, if (netStacked) View.GONE else View.VISIBLE)
+            v.setTextViewText(R.id.cp_ov_net_label, netLabel)
+            if (!mini) v.setTextViewText(R.id.cp_ov_net_label_top, netLabel)
             v.setTextViewText(R.id.cp_ov_net_pos, net)
             v.setTextViewText(R.id.cp_ov_net_neg, net)
             v.setViewVisibility(R.id.cp_ov_net_pos, if (netNegative) View.GONE else View.VISIBLE)
             v.setViewVisibility(R.id.cp_ov_net_neg, if (netNegative) View.VISIBLE else View.GONE)
         }
 
-        applyScale(context, v, widthDp, heightDp, mini, narrow, short, noteShown, showNet, incomeText, expenseText)
+        // Two pills only when both fit in full; otherwise spending alone, on the whole row.
+        val pairScale = WidgetSizing.overviewScale(
+            widthDp.toFloat(), heightDp.toFloat(), mini, narrow, short, noteShown, showNet, netStacked,
+        )
+        val single = narrow || !WidgetSizing.overviewPillsFit(
+            widthDp.toFloat(), mini, pairScale, fontScale,
+            listOf(incomeText, expenseText),
+            if (mini || short) emptyList() else listOf(incomeLabel, expenseLabel),
+        )
+        v.setViewVisibility(R.id.cp_ov_income_col, if (single) View.GONE else View.VISIBLE)
+
+        applyScale(
+            context, v, widthDp, heightDp, mini, narrow, single, short, noteShown, showNet, netStacked,
+            incomeText, expenseText, net,
+        )
         return v
     }
 
@@ -225,14 +258,17 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         heightDp: Int,
         mini: Boolean,
         narrow: Boolean,
+        single: Boolean,
         short: Boolean,
         noteShown: Boolean,
         netShown: Boolean,
+        netStacked: Boolean,
         incomeText: String,
         expenseText: String,
+        netText: String,
     ) {
         val s = WidgetSizing.overviewScale(
-            widthDp.toFloat(), heightDp.toFloat(), mini, narrow, short, noteShown, netShown,
+            widthDp.toFloat(), heightDp.toFloat(), mini, narrow, short, noteShown, netShown, netStacked,
         )
         val grow = maxOf(1f, s) // the button and glyphs never shrink below their tap-friendly size
         val valueSp = if (mini) 15f else 17f
@@ -244,15 +280,24 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         // Amounts are never cut short ("RM12,34..." reads as a different amount): the
         // size shrinks until both fit their pill, and both use the same size so the
         // two pills stay visually balanced.
-        val pillWidth = WidgetSizing.overviewPillTextWidth(widthDp.toFloat(), mini, narrow, s)
+        // Text is in sp, so a large system font leaves proportionally less room.
+        val fontScale = context.resources.configuration.fontScale
+        val pillWidth = WidgetSizing.overviewPillTextWidth(widthDp.toFloat(), mini, single, s) / fontScale
         val expenseFit = WidgetSizing.fitSp(expenseText, valueSp * s, pillWidth)
-        val valueFit = if (narrow) expenseFit // the income pill is hidden
+        val valueFit = if (single) expenseFit // the income pill is hidden
         else minOf(WidgetSizing.fitSp(incomeText, valueSp * s, pillWidth), expenseFit)
         WidgetScaling.text(v, R.id.cp_ov_income, valueFit, 1f)
         WidgetScaling.text(v, R.id.cp_ov_expense, valueFit, 1f)
         WidgetScaling.text(v, R.id.cp_ov_net_label, 12f, s)
-        WidgetScaling.text(v, R.id.cp_ov_net_pos, 15f, s)
-        WidgetScaling.text(v, R.id.cp_ov_net_neg, 15f, s)
+        if (!mini) WidgetScaling.text(v, R.id.cp_ov_net_label_top, 12f, s)
+        // A stacked amount has the full row, and shrinks before it would be cut.
+        val netSp = if (netStacked) {
+            WidgetSizing.fitSp(netText, 15f * s, (widthDp - 28f) / fontScale)
+        } else {
+            15f * s
+        }
+        WidgetScaling.text(v, R.id.cp_ov_net_pos, netSp, 1f)
+        WidgetScaling.text(v, R.id.cp_ov_net_neg, netSp, 1f)
         WidgetScaling.text(v, R.id.cp_ov_note, 11f, s)
 
         WidgetScaling.box(v, R.id.cp_ov_balance_box, heightDp = (if (mini) 38f else 46f) * s)
