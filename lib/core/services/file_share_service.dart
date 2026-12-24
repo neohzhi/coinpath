@@ -7,55 +7,49 @@ import 'package:share_plus/share_plus.dart';
 import 'package:coinpath/core/utils/default_share_origin.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 
-/// Single place that saves or shares generated text as a real file.
+/// Single place that saves or shares generated content as a real file.
 ///
-/// Sharing a whole backup/CSV as *text* (the previous behaviour) puts the full
-/// payload in an Android Intent, which fails with TransactionTooLargeException
-/// for large ledgers, and `subject` was being misused as a "file name".
+/// Content travels as file bytes, never as share *text*: a large ledger in an
+/// Android Intent fails with TransactionTooLargeException.
 class FileShareService {
   FileShareService._();
 
-  static Future<void> shareTextFile({
-    required String fileName,
-    required String content,
-    required String mimeType,
-    String? subject,
-  }) {
-    final bytes = Uint8List.fromList(utf8.encode(content));
+  static Future<void> _share(
+    String fileName,
+    Uint8List bytes,
+    String mimeType,
+  ) {
     return SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(bytes, mimeType: mimeType, name: fileName)],
         fileNameOverrides: [fileName],
-        subject: subject ?? fileName,
+        subject: fileName,
         sharePositionOrigin: defaultShareOrigin(),
       ),
     );
   }
 
-  /// Opens the system "save as" screen so the user picks where the file goes
-  /// (Downloads, Drive, an SD card...). Returns false if they cancelled.
-  static Future<bool> saveTextFile({
-    required String fileName,
-    required String content,
-    required String mimeType,
-    String? dialogTitle,
-  }) async {
-    final bytes = Uint8List.fromList(utf8.encode(content));
-    final saved = await FilePicker.saveFile(
-      fileName: fileName,
-      bytes: bytes,
-      mimeType: mimeType,
-      dialogTitle: dialogTitle,
-    );
-    return saved != null;
-  }
-
-  /// Asks "Save to this device" or "Share", then does it. Reports the outcome
-  /// in a snackbar, so callers just await this.
+  /// [exportFile] for UTF-8 text such as CSV or JSON.
   static Future<void> exportTextFile(
     BuildContext context, {
     required String fileName,
     required String content,
+    required String mimeType,
+    String title = 'Export file',
+  }) => exportFile(
+    context,
+    fileName: fileName,
+    bytes: utf8.encode(content),
+    mimeType: mimeType,
+    title: title,
+  );
+
+  /// Asks "Save to this device" or "Share", then does it. Reports the outcome
+  /// in a snackbar, so callers just await this.
+  static Future<void> exportFile(
+    BuildContext context, {
+    required String fileName,
+    required Uint8List bytes,
     required String mimeType,
     String title = 'Export file',
   }) async {
@@ -101,21 +95,18 @@ class FileShareService {
 
     try {
       if (choice == _ExportChoice.save) {
-        final ok = await saveTextFile(
+        // The system "save as" screen; null means the user cancelled.
+        final saved = await FilePicker.saveFile(
           fileName: fileName,
-          content: content,
+          bytes: bytes,
           mimeType: mimeType,
           dialogTitle: title,
         );
-        if (ok) {
+        if (saved != null) {
           showNotice(messenger, 'Saved $fileName', kind: NoticeKind.success);
         }
       } else {
-        await shareTextFile(
-          fileName: fileName,
-          content: content,
-          mimeType: mimeType,
-        );
+        await _share(fileName, bytes, mimeType);
       }
     } catch (e) {
       showNotice(

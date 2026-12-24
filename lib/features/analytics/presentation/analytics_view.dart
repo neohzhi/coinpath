@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/core/utils/date_text.dart';
@@ -5,8 +7,8 @@ import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:printing/printing.dart';
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/core/services/file_share_service.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
@@ -84,8 +86,9 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
 
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _exporting = true);
+    final Uint8List pdfBytes;
     try {
-      final pdfBytes = await PdfReportService.generateFinancialReport(
+      pdfBytes = await PdfReportService.generateFinancialReport(
         transactions: filtered,
         accounts: accounts,
         categories: categories,
@@ -94,19 +97,25 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
         startDate: start,
         endDate: end,
       );
-      await Printing.sharePdf(
-        bytes: pdfBytes,
-        filename: 'Coinpath_Financial_Report.pdf',
-      );
     } catch (e) {
       showNotice(
         messenger,
         'Could not create the PDF: $e',
         kind: NoticeKind.error,
       );
+      return;
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
+    if (!mounted) return;
+
+    await FileShareService.exportFile(
+      context,
+      fileName: 'Coinpath_Report_${now.toIso8601String().substring(0, 10)}.pdf',
+      bytes: pdfBytes,
+      mimeType: 'application/pdf',
+      title: 'Export PDF statement',
+    );
   }
 
   Widget _buildTrendChart(
@@ -483,7 +492,8 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.secondary],
+                  // Dark enough for white text at both ends.
+                  colors: [AppColors.primaryDark, AppColors.primary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -525,8 +535,8 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                                 Text(
                                   'Generate printable PDF with account balances & transactions ledger.',
                                   style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 11,
+                                    color: Colors.white,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ],
