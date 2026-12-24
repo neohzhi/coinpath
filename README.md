@@ -16,7 +16,7 @@
 - **Budgets & Analytics:** Set category budgets and visualize spending trends with interactive charts (`fl_chart`).
 - **Comprehensive Money Tools:** Track accounts, assets, financial goals, loans, recurring subscriptions, custom categories, tags, and bill splits.
 - **Home-Screen Widgets:** Quick-glance summaries and deep-linked widget actions on Android and iOS (`home_widget`; the iOS WidgetKit extension is in `ios/CoinpathWidgets/`, see its README for signing).
-- **Backup, Restore & Export:** Atomic JSON backup and restore, CSV transaction export, and printable PDF reports (`pdf`, `printing`).
+- **Backup, Restore & Export:** Atomic JSON backup and restore, CSV transaction export, and printable PDF reports (`pdf`).
 - **Accessibility & Testing:** Dedicated accessibility and color-contrast test suites alongside repository contract and restore-atomicity tests.
 
 ---
@@ -64,7 +64,7 @@ assets/
 - **Framework:** Flutter (Dart SDK `>=3.14.0 <4.0.0`)
 - **State Management:** `flutter_riverpod`
 - **Persistence:** `drift`, `drift_flutter` (SQLite)
-- **Charts & Export:** `fl_chart`, `pdf`, `printing`, `file_picker`, `share_plus`
+- **Charts & Export:** `fl_chart`, `pdf`, `file_picker`, `share_plus`
 - **Home Widgets & UI:** `home_widget`, `material_ui`, native Swift `WidgetKit` (`CoinpathWidgets`)
 - **Utilities:** `intl`, `uuid`, `url_launcher`, `package_info_plus`
 - **Codegen & Testing:** `build_runner`, `drift_dev`, `flutter_test`
