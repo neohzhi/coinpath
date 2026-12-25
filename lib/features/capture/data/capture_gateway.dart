@@ -8,6 +8,7 @@ class CaptureState {
     this.supported = false,
     this.enabled = false,
     this.access = false,
+    this.connected = false,
     this.apps = const [],
     this.pending = const [],
   });
@@ -20,14 +21,22 @@ class CaptureState {
 
   /// Notification access is granted in system settings.
   final bool access;
+
+  /// The system notification listener service is currently bound and active.
+  final bool connected;
+
   final List<CaptureApp> apps;
   final List<CapturedExpense> pending;
 }
 
 abstract class CaptureGateway {
+  /// Calls [onChanged] when the platform state changes by itself; null stops it.
+  void listen(void Function()? onChanged);
   Future<CaptureState> load();
   Future<void> setEnabled(bool enabled);
+  Future<bool> reconnect();
   Future<bool> openAccessSettings();
+  Future<bool> openAppDetails();
   Future<void> setAllowed(String appId, bool allowed);
   Future<void> remove(List<String> ids);
   Future<void> clearPending();
@@ -42,7 +51,13 @@ class NoopCaptureGateway implements CaptureGateway {
   @override
   Future<void> setEnabled(bool enabled) async {}
   @override
+  Future<bool> reconnect() async => false;
+  @override
+  void listen(void Function()? onChanged) {}
+  @override
   Future<bool> openAccessSettings() async => false;
+  @override
+  Future<bool> openAppDetails() async => false;
   @override
   Future<void> setAllowed(String appId, bool allowed) async {}
   @override
@@ -71,6 +86,18 @@ class ChannelCaptureGateway implements CaptureGateway {
   }
 
   @override
+  void listen(void Function()? onChanged) {
+    if (!_supported) return;
+    _channel.setMethodCallHandler(
+      onChanged == null
+          ? null
+          : (call) async {
+              if (call.method == 'connected') onChanged();
+            },
+    );
+  }
+
+  @override
   Future<CaptureState> load() async {
     final status = await _call<Map<Object?, Object?>>('status');
     if (status == null) return const CaptureState();
@@ -80,6 +107,7 @@ class ChannelCaptureGateway implements CaptureGateway {
       supported: true,
       enabled: status['enabled'] == true,
       access: status['access'] == true,
+      connected: status['connected'] == true,
       apps: [
         for (final a in apps) CaptureApp.fromMap(a! as Map<Object?, Object?>),
       ],
@@ -93,8 +121,13 @@ class ChannelCaptureGateway implements CaptureGateway {
   @override
   Future<void> setEnabled(bool enabled) => _call<void>('setEnabled', enabled);
   @override
+  Future<bool> reconnect() async => await _call<bool>('reconnect') ?? false;
+  @override
   Future<bool> openAccessSettings() async =>
       await _call<bool>('openAccessSettings') ?? false;
+  @override
+  Future<bool> openAppDetails() async =>
+      await _call<bool>('openAppDetails') ?? false;
   @override
   Future<void> setAllowed(String appId, bool allowed) =>
       _call<void>('setAllowed', {'id': appId, 'allowed': allowed});

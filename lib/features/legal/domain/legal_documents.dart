@@ -10,7 +10,7 @@ library;
 /// Users whose stored consent is older see the re-consent screen once.
 const int kLegalPolicyVersion = 1;
 
-const String kLegalLastUpdated = '23 December 2026';
+const String kLegalLastUpdated = '24 December 2026';
 const String kSupportEmail = 'neohkaizhi.dev@gmail.com';
 
 class LegalSection {
@@ -70,7 +70,7 @@ class LegalDocuments {
         heading: 'Reading notifications (optional, Android)',
         paragraphs: [
           'Expense capture is off until you turn it on, agree to the on-screen explanation and allow notification access in your phone’s settings. Coinpath then reads new notifications on your device, including while the app is closed, to find payments. It ignores messaging, SMS and email apps.',
-          'For apps you switch on, it keeps the fields listed above so you can review them; for other apps it keeps only the name of one that sends payment notifications. Notification text is never saved, and nothing is sent off your device. Captured items are left out of device backups, are removed after you review them or after 30 days, and are all deleted when you turn the feature off (a coded duplicate check without readable details can remain for about a day while it is on). You can also remove access in your phone’s settings.',
+          'For apps you switch on, it keeps the fields listed above so you can review them; for a newly detected payment app, it holds only the first payment for you to review and decide whether to switch that app on. Notification text is never saved, and nothing is sent off your device. Captured items are left out of device backups, are removed after you review them or after 30 days, and are all deleted when you turn the feature off (a coded duplicate check without readable details can remain for about a day while it is on). You can also remove access in your phone’s settings.',
         ],
       ),
       LegalSection(

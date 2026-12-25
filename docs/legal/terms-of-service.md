@@ -1,6 +1,6 @@
 # Coinpath Terms of Service
 
-Last updated: 23 December 2026 (version 1)
+Last updated: 24 December 2026 (version 1)
 
 These terms are the agreement between you and me, the developer of Coinpath, for using the app. In short: Coinpath is a record-keeping tool, your data is yours and stays on your device, and you are responsible for backing it up.
 
