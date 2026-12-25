@@ -12,6 +12,11 @@ class MainActivity : FlutterActivity() {
         CaptureChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        CaptureChannel.unregister()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // A home-screen widget tap is a one-shot request (for example "log this
         // template"). When Android re-creates the activity from Recents or after

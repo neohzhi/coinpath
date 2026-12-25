@@ -3,6 +3,8 @@ package com.coinpath.app.capture
 import android.app.Notification
 import android.content.ComponentName
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -18,24 +20,31 @@ class ExpenseNotificationListener : NotificationListenerService() {
         if (!store.enabled || isExcluded(sbn)) return
         val extras = sbn.notification.extras
         fun text(key: String) = extras.getCharSequence(key)?.toString().orEmpty()
-        val body = text(Notification.EXTRA_BIG_TEXT).ifEmpty { text(Notification.EXTRA_TEXT) }
-        val expense = ExpenseParser.parse(text(Notification.EXTRA_TITLE).take(200), body.take(1000)) ?: return
+
+        val title = text(Notification.EXTRA_TITLE_BIG).ifEmpty { text(Notification.EXTRA_TITLE) }
+        val inboxLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+            ?.mapNotNull { it?.toString()?.trim()?.takeIf(String::isNotEmpty) }
+            ?.joinToString("\n")
+            .orEmpty()
+        val body = text(Notification.EXTRA_BIG_TEXT)
+            .ifEmpty { inboxLines }
+            .ifEmpty { text(Notification.EXTRA_TEXT) }
+
+        val expense = ExpenseParser.parse(title.take(200), body.take(1000)) ?: return
 
         val name = appName(sbn)
-        // Apps that are not switched on contribute their name only; the payment is discarded.
-        if (store.isAllowed(sbn.packageName)) {
-            // `when` stays the same if the app re-posts; fall back if the app leaves it unset or odd.
-            val time = sbn.notification.`when`.takeIf { it in (sbn.postTime - DAY_MS)..sbn.postTime } ?: sbn.postTime
-            store.add(sbn.packageName, name, expense, time)
-        } else {
-            store.seeApp(sbn.packageName, name)
-        }
+        // `when` stays the same if the app re-posts; fall back if the app leaves it unset or odd.
+        val time = sbn.notification.`when`.takeIf { it in (sbn.postTime - DAY_MS)..sbn.postTime } ?: sbn.postTime
+        store.recordPayment(sbn.packageName, name, expense, time)
     }
 
     override fun onListenerConnected() {
         active = WeakReference(this)
         if (!CaptureStore(this).enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             requestUnbind()
+        } else {
+            waiters.connected()
+            onConnected?.invoke()
         }
     }
 
@@ -73,6 +82,20 @@ class ExpenseNotificationListener : NotificationListenerService() {
         @Volatile
         private var active: WeakReference<ExpenseNotificationListener>? = null
 
+        /** Tells the open app about a binding that arrives after it stopped waiting. */
+        var onConnected: (() -> Unit)? = null
+
+        val isConnected: Boolean
+            get() = active?.get() != null
+
+        private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+        private val waiters = ConnectionWaiters { delayMs, task -> mainHandler.postDelayed({ task() }, delayMs) }
+
+        /** Calls [onResult] on the main thread once bound, or with false after [timeoutMs]. */
+        fun awaitConnection(timeoutMs: Long, onResult: (Boolean) -> Unit) {
+            if (isConnected) onResult(true) else waiters.await(timeoutMs, onResult)
+        }
+
         fun requestUnbindIfConnected() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 active?.get()?.requestUnbind()
@@ -92,6 +115,9 @@ class ExpenseNotificationListener : NotificationListenerService() {
             "com.facebook.orca", "com.facebook.katana", "com.instagram.android", "com.tencent.mm",
             "jp.naver.line.android", "com.viber.voip", "com.discord", "com.Slack", "com.microsoft.teams",
             "com.google.android.apps.messaging", "com.samsung.android.messaging",
+            "com.samsung.android.email.provider", "ch.protonmail.android", "com.fsck.k9",
+            "net.thunderbird.android", "com.facebook.mlite", "com.google.android.apps.dynamite",
+            "com.snapchat.android", "com.kakao.talk", "com.zing.zalo",
         )
     }
 }

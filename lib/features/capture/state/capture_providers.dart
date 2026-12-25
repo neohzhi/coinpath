@@ -23,14 +23,22 @@ class CaptureNotifier extends Notifier<CaptureState> {
     final lifecycle = AppLifecycleListener(
       onResume: () => unawaited(refresh()),
     );
-    ref.onDispose(lifecycle.dispose);
+    final gateway = _gateway..listen(() => unawaited(refresh()));
+    ref.onDispose(() {
+      lifecycle.dispose();
+      gateway.listen(null);
+    });
     unawaited(Future.microtask(refresh));
     return const CaptureState();
   }
 
+  int _latestLoad = 0;
+
   Future<void> refresh() async {
+    final load = ++_latestLoad;
     final next = await _gateway.load();
-    if (ref.mounted) state = next;
+    // A slower, older load must not overwrite a newer one.
+    if (ref.mounted && load == _latestLoad) state = next;
   }
 
   Future<void> _apply(Future<void> Function() change) async {
@@ -41,10 +49,34 @@ class CaptureNotifier extends Notifier<CaptureState> {
   Future<void> setEnabled(bool enabled) =>
       _apply(() => _gateway.setEnabled(enabled));
 
+  Future<bool>? _reconnectInFlight;
+
+  Future<bool> reconnect() => _reconnectInFlight ??= _runReconnect();
+
+  Future<bool> _runReconnect() async {
+    try {
+      final connected = await _gateway.reconnect();
+      await refresh();
+      return connected || state.connected;
+    } finally {
+      _reconnectInFlight = null;
+    }
+  }
+
   Future<bool> openAccessSettings() => _gateway.openAccessSettings();
+
+  Future<bool> openAppDetails() => _gateway.openAppDetails();
 
   Future<void> setAllowed(String appId, bool allowed) =>
       _apply(() => _gateway.setAllowed(appId, allowed));
+
+  /// Saves the user's decision on a first-payment review: enables the app for
+  /// future payments and removes the reviewed item in one refresh cycle.
+  Future<void> approveAppAndRemove(String expenseId, String appId) =>
+      _apply(() async {
+        if (appId.isNotEmpty) await _gateway.setAllowed(appId, true);
+        await _gateway.remove([expenseId]);
+      });
 
   Future<void> remove(List<String> ids) => _apply(() => _gateway.remove(ids));
 

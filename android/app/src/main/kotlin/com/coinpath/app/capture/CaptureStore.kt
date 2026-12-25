@@ -20,21 +20,52 @@ internal class CaptureStore(context: Context) {
         }
 
     fun apps(): List<Map<String, Any>> = read("apps").map {
-        mapOf("id" to it.getString("id"), "name" to it.getString("name"), "allowed" to it.optBoolean("allowed"))
+        mapOf(
+            "id" to it.getString("id"),
+            "name" to it.getString("name"),
+            "allowed" to (appState(it) == AppState.ALLOWED),
+        )
     }
 
-    fun isAllowed(id: String) = read("apps").any { it.getString("id") == id && it.optBoolean("allowed") }
-
-    /** Lists an app that posts payment notifications, so the user can switch it on. */
-    fun seeApp(id: String, name: String) {
+    /** Records a parsed payment, as far as [CapturePolicy] lets this app's payments be kept. */
+    fun recordPayment(appId: String, appName: String, expense: ParsedExpense, time: Long) {
         val apps = read("apps")
-        if (apps.size >= MAX_APPS || apps.any { it.getString("id") == id }) return
-        write("apps", apps + JSONObject().put("id", id).put("name", name))
+        val known = apps.firstOrNull { it.getString("id") == appId }
+        if (known == null && apps.size >= MAX_APPS) return
+        val app = known ?: JSONObject()
+            .put("id", appId)
+            .put("name", appName)
+            .put("state", AppState.PENDING.key)
+
+        val action = CapturePolicy.actionFor(appState(app), app.optBoolean("previewed"))
+        if (action == CaptureAction.PREVIEW) app.put("previewed", true)
+        if (known == null) {
+            write("apps", apps + app)
+        } else if (action == CaptureAction.PREVIEW) {
+            write("apps", apps)
+        }
+        if (action != CaptureAction.DROP) {
+            add(appId, appName, expense, time, needsAppApproval = action == CaptureAction.PREVIEW)
+        }
     }
 
     fun setAllowed(id: String, allowed: Boolean) {
-        write("apps", read("apps").onEach { if (it.getString("id") == id) it.put("allowed", allowed) })
-        if (!allowed) write("pending", read("pending").filter { it.getString("appId") != id })
+        val state = if (allowed) AppState.ALLOWED else AppState.IGNORED
+        write(
+            "apps",
+            read("apps").onEach {
+                if (it.getString("id") == id) it.put("allowed", allowed).put("state", state.key)
+            },
+        )
+        val pending = read("pending")
+        write(
+            "pending",
+            if (allowed) {
+                pending.onEach { if (it.optString("appId") == id) it.put("needsAppApproval", false) }
+            } else {
+                pending.filter { it.optString("appId") != id }
+            },
+        )
     }
 
     fun pending(now: Long = System.currentTimeMillis()): List<Map<String, Any?>> {
@@ -44,16 +75,24 @@ internal class CaptureStore(context: Context) {
         return kept.map {
             mapOf(
                 "id" to it.getString("id"),
+                "appId" to it.optString("appId"),
                 "app" to it.getString("app"),
                 "amountMinor" to it.getLong("amountMinor"),
                 "currency" to it.getString("currency"),
                 "merchant" to it.optString("merchant").ifEmpty { null },
                 "time" to it.getLong("time"),
+                "needsAppApproval" to it.optBoolean("needsAppApproval", false),
             )
         }
     }
 
-    fun add(appId: String, appName: String, expense: ParsedExpense, time: Long) {
+    private fun add(
+        appId: String,
+        appName: String,
+        expense: ParsedExpense,
+        time: Long,
+        needsAppApproval: Boolean,
+    ) {
         // Apps often re-post or update a notification. `seen` outlives dismissal, so it keeps only a hash.
         val key = "$appId|${expense.amountMinor}|${expense.currency}|${expense.merchant.orEmpty()}".hashCode()
         val seen = live("seen", time - SEEN_MS)
@@ -68,12 +107,22 @@ internal class CaptureStore(context: Context) {
             .put("currency", expense.currency)
             .put("merchant", expense.merchant.orEmpty())
             .put("time", time)
+            .put("needsAppApproval", needsAppApproval)
         write("pending", (live("pending", time - KEEP_MS) + item).takeLast(MAX_ITEMS))
     }
 
     fun remove(ids: Collection<String>) = write("pending", read("pending").filter { it.getString("id") !in ids })
 
-    fun clearPending() = write("pending", emptyList())
+    fun clearPending() {
+        write("pending", emptyList())
+        // The previews are gone unreviewed, so undecided apps may offer one again.
+        write("apps", read("apps").onEach { if (appState(it) == AppState.PENDING) it.put("previewed", false) })
+    }
+
+    private fun appState(app: JSONObject) = CapturePolicy.stateOf(
+        app.optString("state"),
+        if (app.has("allowed")) app.optBoolean("allowed") else null,
+    )
 
     private fun live(key: String, oldest: Long) = read(key).filter { it.getLong("time") >= oldest }
 

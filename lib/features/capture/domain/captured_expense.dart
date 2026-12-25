@@ -4,14 +4,17 @@ import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 class CapturedExpense {
   const CapturedExpense({
     required this.id,
+    this.appId = '',
     required this.app,
     required this.amount,
     required this.currency,
     required this.time,
     this.merchant,
+    this.needsAppApproval = false,
   });
 
   final String id;
+  final String appId;
   final String app;
   final double amount;
 
@@ -20,15 +23,21 @@ class CapturedExpense {
   final DateTime time;
   final String? merchant;
 
+  /// True for the first payment detected from a newly discovered app, before
+  /// the user has chosen to allow or ignore that app.
+  final bool needsAppApproval;
+
   String get title => merchant ?? app;
 
   factory CapturedExpense.fromMap(Map<Object?, Object?> map) => CapturedExpense(
     id: map['id']! as String,
+    appId: (map['appId'] as String?) ?? '',
     app: map['app']! as String,
     amount: (map['amountMinor']! as int) / 100,
     currency: map['currency']! as String,
     time: DateTime.fromMillisecondsSinceEpoch(map['time']! as int),
     merchant: map['merchant'] as String?,
+    needsAppApproval: map['needsAppApproval'] == true,
   );
 
   /// Whether the amount can be used as is in a ledger kept in [code].
