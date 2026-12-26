@@ -31,15 +31,21 @@ void main() {
   test('Android 12+ rules keep the widget snapshot out of both transfers', () {
     final rules = File('android/app/src/main/res/xml/data_extraction_rules.xml')
         .readAsStringSync();
-    final cloud = RegExp(
-      r'<cloud-backup>(.*?)</cloud-backup>',
+    final cloudMatch = RegExp(
+      r'<cloud-backup([^>]*)>(.*?)</cloud-backup>',
       dotAll: true,
-    ).firstMatch(rules)!.group(1)!;
+    ).firstMatch(rules)!;
+    final cloudAttrs = cloudMatch.group(1)!;
+    final cloud = cloudMatch.group(2)!;
     final transfer = RegExp(
       r'<device-transfer>(.*?)</device-transfer>',
       dotAll: true,
     ).firstMatch(rules)!.group(1)!;
 
+    expect(
+      cloudAttrs,
+      contains('disableIfNoEncryptionCapabilities="true"'),
+    );
     expect(widgetPrefs.hasMatch(cloud), isTrue);
     expect(widgetPrefs.hasMatch(transfer), isTrue);
   });

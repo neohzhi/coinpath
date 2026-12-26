@@ -151,22 +151,32 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                           color: theme.textTheme.bodySmall?.color,
                         ),
                       ),
-                      total == null
-                          ? Text(
-                              'Invalid calculation',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: theme.colorScheme.error,
-                              ),
-                            )
-                          : Text(
-                              '${widget.currencySymbol}${_fmt(total)}',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: context.incomeColor,
-                              ),
-                            ),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: total == null
+                              ? Text(
+                                  'Invalid calculation',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: theme.colorScheme.error,
+                                  ),
+                                )
+                              : Text(
+                                  total < 0
+                                      ? '-${widget.currencySymbol}${_fmt(total.abs())}'
+                                      : '${widget.currencySymbol}${_fmt(total)}',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: (!c.allowNegative && total < 0)
+                                        ? theme.colorScheme.error
+                                        : context.incomeColor,
+                                  ),
+                                ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -192,7 +202,9 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                 _chip(
                   '=',
                   'Calculate the result',
-                  () => c.equals(),
+                  (total == null || (!c.allowNegative && total < 0))
+                      ? null
+                      : () => c.equals(),
                   bold: true,
                 ),
               const SizedBox(width: 8),
@@ -208,7 +220,7 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
   Widget _chip(
     String label,
     String semanticLabel,
-    VoidCallback onPressed, {
+    VoidCallback? onPressed, {
     bool bold = false,
   }) {
     return Padding(
@@ -216,6 +228,7 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
       child: Semantics(
         label: semanticLabel,
         button: true,
+        enabled: onPressed != null,
         excludeSemantics: true,
         onTap: onPressed,
         child: ActionChip(

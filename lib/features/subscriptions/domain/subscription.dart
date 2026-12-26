@@ -22,6 +22,7 @@ class Subscription {
   final String accountId;
   final bool isActive;
   final String? iconName;
+  final DateTime? lastPaidDate;
 
   const Subscription({
     required this.id,
@@ -34,6 +35,7 @@ class Subscription {
     required this.accountId,
     this.isActive = true,
     this.iconName,
+    this.lastPaidDate,
   });
 
   // Calculate normalized monthly cost
@@ -50,6 +52,39 @@ class Subscription {
   // Next renewal date, counting today as upcoming (not "next month").
   DateTime get nextBillingDate => nextBillingDateFrom(DateTime.now());
 
+  static DateTime _dateIn(int year, int month, int billingDay) {
+    final lastDay = DateTime(year, month + 1, 0).day;
+    return DateTime(year, month, billingDay.clamp(1, lastDay));
+  }
+
+  DateTime _rawNextBillingDateFrom(DateTime today) {
+    if (cycle == BillingCycle.monthly) {
+      var candidate = _dateIn(today.year, today.month, billingDay);
+      if (candidate.isBefore(today)) {
+        candidate = _dateIn(today.year, today.month + 1, billingDay);
+      }
+      return candidate;
+    }
+
+    final month = (billingMonth ?? today.month).clamp(1, 12);
+    var candidate = _dateIn(today.year, month, billingDay);
+    if (candidate.isBefore(today)) {
+      candidate = _dateIn(today.year + 1, month, billingDay);
+    }
+    return candidate;
+  }
+
+  /// True if [lastPaidDate] already covers the cycle due at [now].
+  bool isPaidForCurrentCycle(DateTime now) {
+    final paid = lastPaidDate;
+    if (paid == null) return false;
+    final due = _rawNextBillingDateFrom(DateTime(now.year, now.month, now.day));
+    if (cycle == BillingCycle.monthly) {
+      return paid.year == due.year && paid.month == due.month;
+    }
+    return paid.year == due.year;
+  }
+
   /// Testable core of [nextBillingDate].
   ///
   /// * Days beyond the end of a short month are clamped to its last day (a
@@ -57,28 +92,16 @@ class Subscription {
   ///   old blanket clamp to 28.
   /// * Yearly subscriptions use [billingMonth]. Legacy data without it keeps
   ///   the old "current month" behaviour.
+  /// * If the current cycle has already been paid ([isPaidForCurrentCycle]),
+  ///   advances to the following cycle.
   DateTime nextBillingDateFrom(DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
-
-    DateTime dateIn(int year, int month) {
-      final lastDay = DateTime(year, month + 1, 0).day;
-      return DateTime(year, month, billingDay.clamp(1, lastDay));
-    }
-
+    final due = _rawNextBillingDateFrom(today);
+    if (!isPaidForCurrentCycle(today)) return due;
     if (cycle == BillingCycle.monthly) {
-      var candidate = dateIn(today.year, today.month);
-      if (candidate.isBefore(today)) {
-        candidate = dateIn(today.year, today.month + 1);
-      }
-      return candidate;
+      return _dateIn(due.year, due.month + 1, billingDay);
     }
-
-    final month = (billingMonth ?? today.month).clamp(1, 12);
-    var candidate = dateIn(today.year, month);
-    if (candidate.isBefore(today)) {
-      candidate = dateIn(today.year + 1, month);
-    }
-    return candidate;
+    return _dateIn(due.year + 1, due.month, billingDay);
   }
 
   int get daysUntilRenewal => daysUntilRenewalFrom(DateTime.now());
@@ -104,6 +127,8 @@ class Subscription {
     String? accountId,
     bool? isActive,
     String? iconName,
+    DateTime? lastPaidDate,
+    bool clearLastPaidDate = false,
   }) {
     return Subscription(
       id: id ?? this.id,
@@ -116,6 +141,9 @@ class Subscription {
       accountId: accountId ?? this.accountId,
       isActive: isActive ?? this.isActive,
       iconName: iconName ?? this.iconName,
+      lastPaidDate: clearLastPaidDate
+          ? null
+          : (lastPaidDate ?? this.lastPaidDate),
     );
   }
 
@@ -131,6 +159,7 @@ class Subscription {
       'accountId': accountId,
       'isActive': isActive,
       'iconName': iconName,
+      'lastPaidDate': lastPaidDate?.toIso8601String(),
     };
   }
 
@@ -149,6 +178,9 @@ class Subscription {
       accountId: json['accountId'] as String? ?? 'default',
       isActive: json['isActive'] as bool? ?? true,
       iconName: json['iconName'] as String?,
+      lastPaidDate: json['lastPaidDate'] != null
+          ? DateTime.parse(json['lastPaidDate'] as String).toLocal()
+          : null,
     );
   }
 }

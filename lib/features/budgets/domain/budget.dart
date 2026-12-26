@@ -88,7 +88,7 @@ class Budget {
       ),
       rolloverEnabled: json['rolloverEnabled'] as bool? ?? true,
       rolloverAmount: (json['rolloverAmount'] as num?)?.toDouble() ?? 0.0,
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
     );
   }
 }

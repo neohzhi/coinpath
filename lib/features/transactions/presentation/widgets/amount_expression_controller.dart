@@ -34,8 +34,9 @@ class AmountExpressionController extends MoneyEditingController {
       return;
     }
     _expression = _expression.push(current, op);
-    super.setAmount(0); // not our override: keep the expression
-    notifyListeners();
+    final before = value;
+    applyAmount(0); // keep the expression
+    if (value == before) notifyListeners();
   }
 
   /// Steps back one operation, putting its number back into the field.
@@ -43,8 +44,9 @@ class AmountExpressionController extends MoneyEditingController {
     final last = _expression.last;
     if (last == null) return;
     _expression = _expression.withoutLast;
-    super.setAmount(last.value);
-    notifyListeners();
+    final before = value;
+    applyAmount(last.value);
+    if (value == before) notifyListeners();
   }
 
   /// Collapses the calculation into its result. Returns false if it is invalid.
@@ -55,21 +57,26 @@ class AmountExpressionController extends MoneyEditingController {
     final scaled = t.abs() * MoneyEntry.scale(decimals);
     if (!scaled.isFinite || scaled.round() > MoneyEntry.maxMinor) return false;
     _expression = const AmountExpression();
-    super.setAmount(t);
+    final before = value;
+    applyAmount(t);
+    if (value == before) notifyListeners();
     return true;
   }
 
   /// Back to 0.00 with no calculation.
   void reset() {
     _expression = const AmountExpression();
-    super.setAmount(0);
-    notifyListeners();
+    final before = value;
+    applyAmount(0);
+    if (value == before) notifyListeners();
   }
 
   /// Setting an amount from outside (a template, editing) discards any calculation.
   @override
   void setAmount(double? value) {
     _expression = const AmountExpression();
-    super.setAmount(value);
+    final before = this.value;
+    applyAmount(value);
+    if (this.value == before) notifyListeners();
   }
 }

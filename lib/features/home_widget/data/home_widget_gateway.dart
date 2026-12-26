@@ -56,8 +56,8 @@ abstract class HomeWidgetGateway {
   Future<void> init();
 
   /// Stores [snapshotJson] where the native widgets read it, then asks every
-  /// Coinpath widget to redraw. Never throws.
-  Future<void> publish(String snapshotJson);
+  /// Coinpath widget to redraw. Returns `true` on success, never throws.
+  Future<bool> publish(String snapshotJson);
 
   /// Links opened by tapping a widget while the app is running.
   Stream<Uri?> get clicks;
@@ -85,7 +85,7 @@ class NoopHomeWidgetGateway implements HomeWidgetGateway {
   Future<void> init() async {}
 
   @override
-  Future<void> publish(String snapshotJson) async {}
+  Future<bool> publish(String snapshotJson) async => true;
 
   @override
   Stream<Uri?> get clicks => const Stream<Uri?>.empty();
@@ -131,11 +131,9 @@ class PluginHomeWidgetGateway implements HomeWidgetGateway {
   }
 
   @override
-  Future<void> publish(String snapshotJson) async {
-    if (!_supported) return;
+  Future<bool> publish(String snapshotJson) async {
+    if (!_supported) return true;
     try {
-      final existing = await HomeWidget.getWidgetData<String>(snapshotKey);
-      if (existing == snapshotJson) return;
       await HomeWidget.saveWidgetData<String>(snapshotKey, snapshotJson);
       for (final w in CoinpathWidget.values) {
         if (w == CoinpathWidget.quickAdd) continue; // static widget
@@ -144,8 +142,10 @@ class PluginHomeWidgetGateway implements HomeWidgetGateway {
           iOSName: w.iosKind,
         );
       }
+      return true;
     } catch (e, st) {
       debugPrint('HomeWidget publish failed: $e\n$st');
+      return false;
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/money_format.dart';
 import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/core/utils/money.dart';
+import 'package:coinpath/features/budgets/domain/budget.dart';
 import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 
@@ -38,6 +39,10 @@ class WidgetSnapshotBuilder {
   /// How far ahead later states are precomputed, so the widgets roll over to a
   /// new day, month or budget period while the app stays closed.
   static const int horizonDays = 35;
+
+  /// Daily budgets roll over every day; cap precomputed future entries so a
+  /// single daily budget never expands 36 synchronous rebuilds on the UI thread.
+  static const int maxDailyHorizonDays = 3;
 
   /// Shown instead of any amount while Privacy Mode is on.
   static const String hiddenAmount = '••••••';
@@ -91,8 +96,11 @@ class WidgetSnapshotBuilder {
     add(DateTime(today.year, today.month + 1));
     add(DateTime(today.year, today.month + 2));
     for (final b in data.budgets) {
+      final budgetEnd = b.period == BudgetPeriod.daily
+          ? DateTime(today.year, today.month, today.day + maxDailyHorizonDays)
+          : end;
       var start = BudgetCalculator.periodStart(b.period, today);
-      while (!start.isAfter(end)) {
+      while (!start.isAfter(budgetEnd)) {
         add(start);
         start = BudgetCalculator.nextPeriodStart(b.period, start);
       }
@@ -131,7 +139,7 @@ class WidgetSnapshotBuilder {
       final limit = status.limit;
       final ratio = limit > 0
           ? status.spent / limit
-          : (status.spent > 0 ? 2.0 : 0.0);
+          : (status.isOver ? 2.0 : 0.0);
       rated.add(_RatedBudget(b.name, status, ratio));
     }
     rated.sort((a, b) {

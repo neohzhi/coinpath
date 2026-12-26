@@ -244,4 +244,19 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'cancelling filter sheet during search debounce still applies typed query',
+    (tester) async {
+      await _pump(tester);
+      await tester.enterText(find.byType(TextField).first, 'Coffee');
+      // Open filter sheet before the 150ms search debounce fires, then cancel it.
+      await _openSheet(tester);
+      Navigator.of(tester.element(find.text('Show 1 result'))).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Coffee'), findsWidgets);
+      expect(find.text('Lunch'), findsNothing);
+      expect(find.text('1 Result'), findsOneWidget);
+    },
+  );
 }

@@ -12,22 +12,30 @@ object ExpenseParser {
     private fun rx(p: String) = Regex(p, RegexOption.IGNORE_CASE)
 
     private const val SYMBOLS =
-        """RM|MYR|SGD|SG\$|S\$|USD|US\$|AUD|AU\$|A\$|CAD|CA\$|C\$|NZD|NZ\$|HKD|HK\$|TWD|NT\$|BRL|R\$|IDR|Rp|EUR|€|GBP|£|INR|₹|Rs\.?|JPY|CNY|¥|THB|฿|PHP|₱|VND|₫|KRW|₩|\$"""
+        """RM|MYR|SGD|SG\$|S\$|USD|US\$|AUD|AU\$|A\$|CAD|CA\$|C\$|NZD|NZ\$|HKD|HK\$|TWD|NT\$|BRL|R\$|IDR|Rp\.?|EUR|€|GBP|£|INR|₹|Rs\.?|JPY|CNY|¥|THB|฿|PHP|₱|VND|₫|KRW|₩|\$"""
     private const val ISO_SUFFIX =
         """MYR|SGD|USD|AUD|CAD|NZD|HKD|TWD|BRL|IDR|EUR|GBP|INR|JPY|CNY|THB|PHP|VND|KRW"""
-    private const val NUMBER = """\d+(?:[.,]\d+)*"""
+    private const val NUMBER = """(?:\d{1,3}(?:[ \u00A0]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)*)"""
 
-    // Codes, failures, and questions disqualify the whole notification.
+    // Codes, failures, and push-approval prompts disqualify the whole notification.
     private val SECRET = rx(
         """\b(otp|tac|one[- ]time|verification code|security code|passcode|pin code|kod pengesahan|kode verifikasi|do not share|jangan kongsi)\b""",
     )
+    private val APPROVAL_PROMPT = rx(
+        """\b(approve|authori[sz]e|sahkan|luluskan)\b|\bconfirm\s+(?:your\s+|this\s+)?(?:payment|transaction|transfer|purchase|pembayaran|transaksi)\b""",
+    )
     private val FAILED = rx(
-        """\b(declined|failed|unsuccessful|not successful|rejected|cancell?ed|reversed|reversal|refund\w*|voided|insufficient|tidak berjaya|belum berjaya|could not|couldn['’]t|unable to|gagal|ditolak(?!\s+(?:daripada|dari)\b)|dibatalkan)\b""",
+        """\b(declined|failed|unsuccessful|not successful|rejected|cancell?ed|reversed|reversal|refund\w*|voided|insufficient|tidak berjaya|belum berjaya|could not|couldn['’]t|unable to|gagal|ditolak(?!\s+(?:daripada|dari)\b)|dibatalkan|bayaran balik|dipulangkan|dikembalikan|pengembalian)\b""",
+    )
+
+    // Unambiguous non-spend money-in / reload / refund phrases (excluding reward points).
+    private val HARD_INCOMING = rx(
+        """\b(received\s+(?:a\s+)?(?:transfer|payment|money|funds|from)|credited\s+to|bayaran balik|dipulangkan|dikembalikan|pengembalian|kepada akaun anda|ke akaun anda|ke dompet anda|reload\w*|top(ped)?[- ]?up|refund\w*|cashback\s+credited|salary)\b""",
     )
 
     // These disqualify the sentence that carries the amount (or the whole notification if in title).
     private val NOT_SPENT = rx(
-        """\b(received|credited|you got|sent you|paid you|transferred\s+(?:[\w.,€£¥₹₱฿₫₩$\s]{0,20}\s+)?to you|to you\b|(?:transfer|payment)\b.{0,40}\bfrom\b.{0,40}\b(?:arrived|received)|money in|you(?:['’]ve| have)? been paid|from\b.{0,30}\bto (?:your )?e-?wallet|incoming|deposit\w*|cash ?in|reload\w*|top(ped)?[- ]?up|diterima|menerima|dikreditkan|to your (?:account|wallet|e-?wallet|card)|into your (?:account|wallet|e-?wallet|bank)|ke akaun anda|ke dompet anda)\b""",
+        """\b(received|credited|you got|sent you|paid you|transferred\s+(?:[\w.,€£¥₹₱฿₫₩$\s]{0,20}\s+)?to you|to you\b|(?:transfer|payment)\b.{0,40}\bfrom\b.{0,40}\b(?:arrived|received)|money in|you(?:['’]ve| have)? been paid|from\b.{0,30}\bto (?:your )?e-?wallet|incoming|deposit\w*|cash ?in|reload\w*|top(ped)?[- ]?up|diterima|menerima|dikreditkan|bayaran balik|dipulangkan|dikembalikan|pengembalian|kepada akaun anda|to your (?:account|wallet|e-?wallet|card)|into your (?:account|wallet|e-?wallet|bank)|ke akaun anda|ke dompet anda)\b""",
     )
     private val FUTURE = rx(
         """\b(will be|is due|due (?:on|date|by|in|today|tomorrow)|overdue|reminder|upcoming|scheduled|requests?|requested|pay now|pending|not (?:yet )?(?:been )?paid|been set up|to avoid|before \d|belum|perlu dibayar|sila bayar|akan ditolak|peringatan)\b""",
@@ -41,7 +49,7 @@ object ExpenseParser {
 
     // Strong completed-spend verbs that override soft promo words like "6% SST" or "earned reward points".
     private val COMPLETED_SPEND = rx(
-        """\b(paid|spent|purchase\w*|charged|debited|deducted|withdrawn|you(['’]ve| have)?\s+(?:sent|transferred|paid|spent)|money sent|transferred|membayar|dibayar|ditolak\s+(?:daripada|dari)|terpotong)\b""",
+        """\b(paid|spent|purchase\w*|charged|debited|deducted|withdrawn|you(['’]ve| have)?\s+(?:sent|transferred|paid|spent)|money sent|transferred|membayar|dibayar|ditolak\s+(?:daripada|dari)|terpotong|belanja)\b""",
     )
 
     // Broader spend / payment cues (title or sentence).
@@ -62,14 +70,14 @@ object ExpenseParser {
         """^(?:duitnow\s*qr\s*[:–-]?\s*)?(?:$SYMBOLS)[\s\u00A0]?$NUMBER\s+(?:to|kepada|ke)\s""",
     )
 
-    private val BALANCE = rx("""\b(balance|bal|baki|limit|available|avail|saldo)\b[^0-9]{0,20}$""")
+    private val BALANCE = rx("""\b(balance|bal|baki|limit|available|avail|saldo)\b[^.!?;\n]{0,80}$""")
     private val AFTER_PROMO_AMOUNT = rx("""^\s*(?:voucher|cashback|rebate|discount|off|points?|pts|coins?)\b""")
 
     private val AMOUNT = rx(
-        """(?<![A-Za-z])($SYMBOLS)[\s\u00A0]?($NUMBER)|(?<![\d.,])($NUMBER)[\s\u00A0]?($ISO_SUFFIX)\b""",
+        """(?<![A-Za-z+])($SYMBOLS)[\s\u00A0]?($NUMBER)(?![A-Za-z\d])|(?<![A-Za-z\d.,+])($NUMBER)[\s\u00A0]?($ISO_SUFFIX)\b""",
     )
 
-    private val SENTENCE = rx("""(?<!\bRs\.)(?<!\bSdn\.)(?<=[.!?])\s+|\n+""")
+    private val SENTENCE = rx("""(?<!\bRs\.)(?<!\bRp\.)(?<!\bSdn\.)(?<=[.!?])\s+|\n+""")
     private val MERCHANT = rx(
         """\b(?:to|at|kepada|di|ke)\s+(.+?)(?=\s+(?:on|using|via|with|from|for|ref(?:erence)?|trx|txn|pada|dengan|melalui|was|is|has|berjaya|successful|completed|approved|incl\.?|and\s+(?:earned|got|received|saved)|dan\s+(?:memperoleh|mendapat))\b|\s+at\s+\d{1,2}[:.]\d|[,;!(]|(?<!\bSdn)\.(?:\s|$)|$)""",
     )
@@ -84,24 +92,39 @@ object ExpenseParser {
         if (cleanTitle.isEmpty() && cleanBody.isEmpty()) return null
 
         val all = "$cleanTitle\n$cleanBody"
-        if (SECRET.containsMatchIn(all) || FAILED.containsMatchIn(all)) return null
+        if (SECRET.containsMatchIn(all) || FAILED.containsMatchIn(all) || APPROVAL_PROMPT.containsMatchIn(all)) return null
         if (NOT_SPENT.containsMatchIn(cleanTitle) || FUTURE.containsMatchIn(cleanTitle)) return null
         if (PROMO_HARD.containsMatchIn(cleanTitle)) return null
         if (PROMO_SOFT.containsMatchIn(cleanTitle) && !COMPLETED_SPEND.containsMatchIn(all)) return null
+
+        val bodySentences = cleanBody.split(SENTENCE).map { it.trim() }.filter { it.isNotEmpty() }
+        val bodyHasDisqualifier = bodySentences.any {
+            NOT_SPENT.containsMatchIn(it) || FUTURE.containsMatchIn(it) || PROMO_HARD.containsMatchIn(it)
+        }
+        val bodyHasHardIncoming = HARD_INCOMING.containsMatchIn(all)
 
         val titleHasSpend = SPEND.containsMatchIn(cleanTitle)
         val isCardTap = CARD_TAP.matches(cleanBody)
         val isDuitNowQr = DUITNOW_QR.containsMatchIn(all)
 
-        for (sentence in (cleanBody.split(SENTENCE) + cleanTitle)) {
-            val s = sentence.trim()
+        val candidates = if (bodyHasDisqualifier) {
+            // Do not let a generic title like "Payment successful" rescue another body line
+            // or the title itself when the body explicitly mentions incoming/future/promo text.
+            bodySentences
+        } else {
+            bodySentences + cleanTitle
+        }
+
+        for (s in candidates) {
             if (s.isEmpty() || s.contains('?')) continue
             if (NOT_SPENT.containsMatchIn(s) || FUTURE.containsMatchIn(s) || PROMO_HARD.containsMatchIn(s)) continue
 
             val sentenceHasCompletedSpend = COMPLETED_SPEND.containsMatchIn(s)
+            if (bodyHasHardIncoming && !sentenceHasCompletedSpend) continue
             if (PROMO_SOFT.containsMatchIn(s) && !sentenceHasCompletedSpend) continue
+            val allowTitleCue = !bodyHasDisqualifier
             if (
-                !SPEND.containsMatchIn(s) && !titleHasSpend && !isCardTap &&
+                !SPEND.containsMatchIn(s) && !(allowTitleCue && titleHasSpend) && !isCardTap &&
                 !(isDuitNowQr && AMOUNT_TO.containsMatchIn(s))
             ) {
                 continue
@@ -122,11 +145,28 @@ object ExpenseParser {
         return null
     }
 
-    /** The last separator is the decimal point only when one or two digits follow it. */
+    /** The last separator is the decimal point only when one or two digits follow it (or 3+ with a leading zero like `0.005`). */
     private fun toMinor(raw: String): Long? {
-        val cut = raw.lastIndexOfAny(charArrayOf('.', ','))
-        val decimals = if (cut >= 0 && raw.length - cut - 1 <= 2) raw.substring(cut + 1) else ""
-        val whole = (if (decimals.isEmpty()) raw else raw.substring(0, cut)).filter(Char::isDigit)
+        val compact = raw.replace(" ", "").replace("\u00A0", "")
+        val cut = compact.lastIndexOfAny(charArrayOf('.', ','))
+        if (cut >= 0) {
+            val frac = compact.substring(cut + 1)
+            val before = compact.substring(0, cut).filter(Char::isDigit)
+            // Leading-zero 3+ decimals (e.g. "0.005") are fractional cents, never thousands grouping.
+            if (frac.length >= 3 && (before.isEmpty() || before.all { it == '0' })) {
+                val rounded = try {
+                    java.math.BigDecimal("0.$frac")
+                        .multiply(java.math.BigDecimal(100))
+                        .setScale(0, java.math.RoundingMode.HALF_UP)
+                        .toLong()
+                } catch (_: NumberFormatException) {
+                    return null
+                }
+                return rounded.takeIf { it > 0 }
+            }
+        }
+        val decimals = if (cut >= 0 && compact.length - cut - 1 <= 2) compact.substring(cut + 1) else ""
+        val whole = (if (decimals.isEmpty()) compact else compact.substring(0, cut)).filter(Char::isDigit)
         if (whole.isEmpty() || whole.length > 10) return null
         val wholeLong = whole.toLongOrNull() ?: return null
         val decLong = decimals.padEnd(2, '0').toLongOrNull() ?: return null

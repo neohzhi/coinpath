@@ -339,5 +339,52 @@ void main() {
         expect(c.text, '9,999,999,999.99');
       },
     );
+
+    testWidgets(
+      'quick-add chips preserve active calculation, negative result formats cleanly, and equals notifies once',
+      (tester) async {
+        final c = await pumpCalc(tester);
+        var notifications = 0;
+        c.addListener(() => notifications++);
+
+        await type(tester, c, '2500'); // 25.00
+        notifications = 0;
+        await tester.tap(find.text('+'));
+        await tester.pump();
+        expect(notifications, 1);
+
+        await tester.tap(find.text('+10'));
+        await tester.pump();
+        expect(c.hasExpression, isTrue);
+        expect(c.total, 35.0);
+
+        // equals() when result equals displayed text still notifies listeners
+        c.reset();
+        await type(tester, c, '1000'); // 10.00
+        await tester.tap(find.text('\u2212'));
+        await tester.pump();
+        await type(tester, c, '500'); // 5.00
+        notifications = 0;
+        expect(c.equals(), isTrue);
+        await tester.pump();
+        expect(c.hasExpression, isFalse);
+        expect(c.text, '5.00');
+        expect(notifications, 1);
+
+        // Negative result formats sign before currency symbol and disables '='
+        c.reset();
+        await type(tester, c, '1000'); // 10.00
+        await tester.tap(find.text('\u2212'));
+        await tester.pump();
+        await type(tester, c, '2500'); // 25.00
+        await tester.pump();
+        expect(find.text(r'-$15.00'), findsOneWidget);
+        expect(find.text(r'$-15.00'), findsNothing);
+        final eqChip = tester.widget<ActionChip>(
+          find.widgetWithText(ActionChip, '='),
+        );
+        expect(eqChip.onPressed, isNull);
+      },
+    );
   });
 }

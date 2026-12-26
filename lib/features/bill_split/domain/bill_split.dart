@@ -100,7 +100,7 @@ class BillSplit {
       id: json['id'] as String,
       title: json['title'] as String,
       totalAmount: (json['totalAmount'] as num).toDouble(),
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
       participants:
           (json['participants'] as List<dynamic>?)
               ?.map((p) => BillParticipant.fromJson(p as Map<String, dynamic>))

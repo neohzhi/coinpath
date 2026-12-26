@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:coinpath/app/state/app_bootstrap.dart';
+import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
+import 'package:coinpath/features/home_widget/presentation/home_widget_host.dart';
 import 'package:coinpath/features/home_widget/presentation/home_widgets_view.dart';
 import 'package:coinpath/features/home_widget/state/widget_providers.dart';
+
+import '../../support/in_memory_ledger_repository.dart';
 
 class _FakeGateway extends NoopHomeWidgetGateway {
   _FakeGateway({this.pinAnswer = true, Set<CoinpathWidget>? placed})
@@ -112,4 +117,50 @@ void main() {
       handle.dispose();
     }
   });
+
+  testWidgets('HomeWidgetHost retries publishing after a failed publish', (
+    tester,
+  ) async {
+    final gateway = _RetryingGateway();
+    final repo = InMemoryLedgerRepository();
+    final data = await AppBootstrap.load(repo, firstRunSeed: true);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ledgerRepositoryProvider.overrideWithValue(repo),
+          initialAppDataProvider.overrideWithValue(data),
+          homeWidgetGatewayProvider.overrideWithValue(gateway),
+        ],
+        child: const MaterialApp(
+          home: HomeWidgetHost(
+            debounce: Duration(milliseconds: 10),
+            child: Scaffold(body: Text('Host')),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(gateway.calls, 1);
+
+    // Simulate app resume after a failed initial publish: must retry same snapshot.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(gateway.calls, 2);
+
+    // Now that the 2nd call returned true, another resume with identical data skips publish.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(gateway.calls, 2);
+  });
+}
+
+class _RetryingGateway extends NoopHomeWidgetGateway {
+  int calls = 0;
+
+  @override
+  Future<bool> publish(String snapshotJson) async {
+    calls++;
+    return calls >= 2;
+  }
 }

@@ -26,6 +26,7 @@ TransactionItem tx(String id, double amount) => TransactionItem(
 class _FlakyRepo extends InMemoryLedgerRepository {
   bool failInserts = false;
   bool failReplace = false;
+  bool failClear = false;
 
   @override
   Future<void> insertTransactions(List<TransactionItem> items) => failInserts
@@ -36,6 +37,11 @@ class _FlakyRepo extends InMemoryLedgerRepository {
   Future<void> replaceAll(BackupData d, {String? undoSnapshot}) => failReplace
       ? throw Exception('disk full')
       : super.replaceAll(d, undoSnapshot: undoSnapshot);
+
+  @override
+  Future<void> clearData({String? undoSnapshot}) => failClear
+      ? throw Exception('disk full')
+      : super.clearData(undoSnapshot: undoSnapshot);
 }
 
 class _Harness {
@@ -130,6 +136,48 @@ void main() {
       expect(h.data.transactions.length, 1);
       expect(h.data.hasUndoSnapshot, isFalse);
       expect(await h.ctl.undoLastRestore(), isFalse);
+    });
+
+    test('undo preserves records with long notes (>10,000 chars) and never deletes unreadable snapshot', () async {
+      final h = await _boot();
+      final longNote = 'x' * 12000;
+      await h.ctl.addTransaction(
+        tx('long', 12).copyWith(notes: longNote),
+      );
+      expect(await h.ctl.resetAll(), isTrue);
+      expect(await h.ctl.undoLastRestore(), isTrue);
+      expect(h.data.transactions.single.notes, longNote);
+
+      await h.repo.setSetting(SettingKeys.preRestoreSnapshot, '{broken');
+      expect(await h.ctl.undoLastRestore(), isFalse);
+      expect(
+        await h.repo.getSetting(SettingKeys.preRestoreSnapshot),
+        '{broken',
+      );
+    });
+
+    test('resetAll returns false when clearData fails', () async {
+      final h = await _boot();
+      await h.ctl.addTransaction(tx('keep', 10));
+      h.repo.failClear = true;
+      expect(await h.ctl.resetAll(), isFalse);
+      expect(h.data.transactions.length, 1);
+    });
+
+    test('AppBootstrap repairs missing catch-all categories even when categories list is non-empty', () async {
+      final repo = InMemoryLedgerRepository();
+      await AppBootstrap.load(repo, firstRunSeed: true);
+      final before = await repo.loadData();
+      final withoutCatchAlls = BackupData(
+        accounts: before.accounts,
+        categories: before.categories
+            .where((c) => c.id != 'cat_other' && c.id != 'cat_other_income')
+            .toList(),
+      );
+      await repo.replaceAll(withoutCatchAlls);
+      final repaired = await AppBootstrap.load(repo);
+      final ids = repaired.categories.map((c) => c.id).toSet();
+      expect(ids, containsAll(['cat_other', 'cat_other_income']));
     });
   });
 

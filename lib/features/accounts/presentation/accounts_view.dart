@@ -112,61 +112,79 @@ class AccountsView extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    CurrencyText(
-                      amount: acc.balance,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                        color: acc.balance >= 0 ? null : context.expenseColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 0,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        CompactIconButton(
-                          tooltip: 'Edit',
-                          icon: Icons.edit_outlined,
-                          onPressed: () =>
-                              _showAddEditAccountDialog(context, ref, acc),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: CurrencyText(
+                            amount: acc.balance,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                              color: acc.balance >= 0
+                                  ? null
+                                  : context.expenseColor,
+                            ),
+                          ),
                         ),
-                        CompactIconButton(
-                          tooltip: 'Delete',
-                          icon: Icons.delete_outline,
-                          onPressed: () async {
-                            final messenger = ScaffoldMessenger.of(context);
-                            final ok = await confirmDestructive(
-                              context,
-                              title: 'Delete account?',
-                              message:
-                                  '"${acc.name}" will be removed. Accounts that still have transactions cannot be deleted.',
-                            );
-                            if (!ok) return;
-                            final position = accounts.indexWhere(
-                              (a) => a.id == acc.id,
-                            );
-                            final error = await commands.deleteAccount(acc.id);
-                            if (error != null) {
-                              showNotice(
-                                messenger,
-                                error,
-                                kind: NoticeKind.error,
-                              );
-                            } else {
-                              showUndoSnackBar(
-                                messenger,
-                                'Account deleted',
-                                () => commands.addAccount(acc, index: position),
-                              );
-                            }
-                          },
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CompactIconButton(
+                              tooltip: 'Edit',
+                              icon: Icons.edit_outlined,
+                              onPressed: () =>
+                                  _showAddEditAccountDialog(context, ref, acc),
+                            ),
+                            CompactIconButton(
+                              tooltip: 'Delete',
+                              icon: Icons.delete_outline,
+                              onPressed: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                final ok = await confirmDestructive(
+                                  context,
+                                  title: 'Delete account?',
+                                  message:
+                                      '"${acc.name}" will be removed. Accounts that still have transactions cannot be deleted.',
+                                );
+                                if (!ok) return;
+                                final position = accounts.indexWhere(
+                                  (a) => a.id == acc.id,
+                                );
+                                final error = await commands.deleteAccount(
+                                  acc.id,
+                                );
+                                if (error != null) {
+                                  showNotice(
+                                    messenger,
+                                    error,
+                                    kind: NoticeKind.error,
+                                  );
+                                } else {
+                                  showUndoSnackBar(
+                                    messenger,
+                                    'Account deleted',
+                                    () => commands.addAccount(
+                                      acc,
+                                      index: position,
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),

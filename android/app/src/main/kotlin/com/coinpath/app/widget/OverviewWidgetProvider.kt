@@ -139,6 +139,9 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         v.setTextViewText(R.id.cp_ov_expense_label, text.expenseLabel)
         v.setTextViewText(R.id.cp_ov_income, text.income)
         v.setTextViewText(R.id.cp_ov_expense, text.expense)
+        // Captions can be hidden and the arrows are decorative: each amount says what it is.
+        v.setContentDescription(R.id.cp_ov_income, "${text.incomeLabel}, ${text.income}")
+        v.setContentDescription(R.id.cp_ov_expense, "${text.expenseLabel}, ${text.expense}")
         val caption = if (plan.captions) View.VISIBLE else View.GONE
         v.setViewVisibility(R.id.cp_ov_income_label, caption)
         v.setViewVisibility(R.id.cp_ov_expense_label, caption)
@@ -242,10 +245,13 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         // two pills stay visually balanced.
         // Text is in sp, so a large system font leaves proportionally less room.
         val fontScale = context.resources.configuration.fontScale
-        val pillWidth = WidgetSizing.overviewPillTextWidth(widthDp.toFloat(), mini, plan.single, s) / fontScale
-        val expenseFit = WidgetSizing.fitSp(text.expense, valueSp * s, pillWidth)
+        val pillPad = WidgetSizing.overviewPillPad(widthDp.toFloat(), plan.single, s, fontScale, text.expense)
+        val extra = if (mini) 0f else 2f * (12f * s - pillPad)
+        val pillWidth =
+            (WidgetSizing.overviewPillTextWidth(widthDp.toFloat(), mini, plan.single, s) + extra) / fontScale
+        val expenseFit = WidgetSizing.fitSp(text.expense, valueSp * s, pillWidth, minSp = 10f)
         val valueFit = if (plan.single) expenseFit // the income pill is hidden
-        else minOf(WidgetSizing.fitSp(text.income, valueSp * s, pillWidth), expenseFit)
+        else minOf(WidgetSizing.fitSp(text.income, valueSp * s, pillWidth, minSp = 10f), expenseFit)
         WidgetScaling.text(v, R.id.cp_ov_income, valueFit, 1f)
         WidgetScaling.text(v, R.id.cp_ov_expense, valueFit, 1f)
         WidgetScaling.text(v, R.id.cp_ov_net_label, 12f, s)
@@ -271,8 +277,8 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         // Full layout pills are symmetric left/right (12dp), so absolute padding is RTL-safe.
         // The mini pills are 10/8, so they keep their XML padding.
         if (!mini) {
-            WidgetScaling.padding(context, v, R.id.cp_ov_income_col, 12f * s, 12f * s, 13f * s)
-            WidgetScaling.padding(context, v, R.id.cp_ov_expense_col, 12f * s, 12f * s, 13f * s)
+            WidgetScaling.padding(context, v, R.id.cp_ov_income_col, pillPad, 12f * s, 13f * s)
+            WidgetScaling.padding(context, v, R.id.cp_ov_expense_col, pillPad, 12f * s, 13f * s)
         }
     }
 

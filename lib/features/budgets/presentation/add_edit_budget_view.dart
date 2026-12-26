@@ -26,6 +26,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
   late BudgetPeriod _selectedPeriod;
   late bool _rolloverEnabled;
   late List<String> _selectedCategoryIds;
+  int _removedOrphanCount = 0;
 
   @override
   void initState() {
@@ -45,7 +46,19 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
     );
     _selectedPeriod = b?.period ?? BudgetPeriod.monthly;
     _rolloverEnabled = b?.rolloverEnabled ?? true;
-    _selectedCategoryIds = b != null ? List.from(b.categoryIds) : [];
+    final validExpenseIds = ref
+        .read(categoriesProvider)
+        .where((c) => !c.isIncome)
+        .map((c) => c.id)
+        .toSet();
+    if (b != null) {
+      _selectedCategoryIds = b.categoryIds
+          .where(validExpenseIds.contains)
+          .toList();
+      _removedOrphanCount = b.categoryIds.length - _selectedCategoryIds.length;
+    } else {
+      _selectedCategoryIds = [];
+    }
   }
 
   @override
@@ -125,7 +138,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
                   message:
                       '"${budget.name}" will be removed. Your transactions are not affected.',
                 );
-                if (!ok || !mounted) return;
+                if (!ok || !context.mounted) return;
                 final messenger = ScaffoldMessenger.of(context);
                 final position = budgets.indexWhere((b) => b.id == budget.id);
                 await commands.deleteBudget(budget.id);
@@ -134,7 +147,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
                   'Budget deleted',
                   () => commands.addBudget(budget, index: position),
                 );
-                if (mounted) Navigator.pop(context);
+                if (context.mounted) Navigator.pop(context);
               },
             ),
         ],
@@ -148,7 +161,6 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
             const SizedBox(height: 8),
             Semantics(
               label: 'Budget name',
-              textField: true,
               child: TextField(
                 controller: _nameController,
                 decoration: const InputDecoration(
@@ -175,7 +187,13 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
               showSelectedIcon: false, // no checkmark: the selected segment is shown by its fill
               style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
               segments: BudgetPeriod.values.map((p) {
-                return ButtonSegment(value: p, label: Text(p.displayName));
+                return ButtonSegment(
+                  value: p,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(p.displayName, maxLines: 1),
+                  ),
+                );
               }).toList(),
               selected: {_selectedPeriod},
               onSelectionChanged: (set) =>
@@ -230,6 +248,16 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
                 color: theme.textTheme.bodySmall?.color,
               ),
             ),
+            if (_removedOrphanCount > 0) ...[
+              const SizedBox(height: 6),
+              Text(
+                '$_removedOrphanCount missing or invalid category filter(s) were cleared and will be updated when you save.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

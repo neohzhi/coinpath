@@ -58,23 +58,29 @@ Map<TemplateField, String> templateIssues(
 }) {
   final issues = <TemplateField, String>{};
 
-  if (!accounts.any((a) => a.id == t.accountId)) {
+  if (t.accountId.trim().isEmpty) {
+    issues[TemplateField.account] = 'Pick an account';
+  } else if (!accounts.any((a) => a.id == t.accountId)) {
     issues[TemplateField.account] =
         'The account for this template was deleted. Pick another.';
   }
 
-  Category? category;
-  for (final c in categories) {
-    if (c.id == t.categoryId) category = c;
-  }
-  if (category == null) {
-    issues[TemplateField.category] =
-        'The category for this template was deleted. Pick another.';
-  } else if (t.type != TransactionType.transfer &&
-      category.isIncome != (t.type == TransactionType.income)) {
-    issues[TemplateField.category] = t.type == TransactionType.income
-        ? 'Pick an income category'
-        : 'Pick an expense category';
+  if (t.categoryId.trim().isEmpty) {
+    issues[TemplateField.category] = 'Pick a category';
+  } else {
+    Category? category;
+    for (final c in categories) {
+      if (c.id == t.categoryId) category = c;
+    }
+    if (category == null) {
+      issues[TemplateField.category] =
+          'The category for this template was deleted. Pick another.';
+    } else if (t.type != TransactionType.transfer &&
+        category.isIncome != (t.type == TransactionType.income)) {
+      issues[TemplateField.category] = t.type == TransactionType.income
+          ? 'Pick an income category'
+          : 'Pick an expense category';
+    }
   }
   return issues;
 }

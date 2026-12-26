@@ -14,6 +14,7 @@ import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_dropdown.dart';
+import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
 import 'package:coinpath/core/widgets/compact_icon_button.dart';
 
@@ -46,6 +47,8 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
   Widget build(BuildContext context) {
     final commands = ref.commands;
     final subscriptions = ref.watch(subscriptionsProvider);
+    final accounts = ref.watch(accountsProvider);
+    final categories = ref.watch(categoriesProvider);
     final today = ref.watch(todayProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -154,6 +157,16 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                       final sub = subscriptions[index];
                       final daysLeft = sub.daysUntilRenewalFrom(today);
                       final isLogging = _loggingIds.contains(sub.id);
+                      final hasBadAccount = !accounts.any(
+                        (a) => a.id == sub.accountId,
+                      );
+                      final matchedCat = categories
+                          .where((c) => c.id == sub.categoryId)
+                          .firstOrNull;
+                      final hasBadCategory =
+                          matchedCat == null || matchedCat.isIncome;
+                      final hasBrokenRef = hasBadAccount || hasBadCategory;
+                      final paidThisCycle = sub.isPaidForCurrentCycle(today);
 
                       return AppCard(
                         onTap: () =>
@@ -207,6 +220,41 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                               theme.textTheme.bodySmall?.color,
                                         ),
                                       ),
+                                      if (paidThisCycle && !hasBrokenRef) ...[
+                                        const SizedBox(height: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: context.incomeColor
+                                                .withAlpha(25),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Paid for this cycle',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              color: context.incomeColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                      if (hasBrokenRef) ...[
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Needs attention: missing account or expense category. Tap to fix.',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: context.warningColor,
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -243,27 +291,61 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                   ),
                                 ),
                                 CompactIconButton(
-                                  tooltip: sub.isActive
-                                      ? 'Log this payment as an expense'
-                                      : 'Paused subscription cannot be logged',
+                                  tooltip: !sub.isActive
+                                      ? 'Paused subscription cannot be logged'
+                                      : hasBrokenRef
+                                      ? 'Fix missing account or category first'
+                                      : 'Log this payment as an expense',
                                   icon: Icons.check_circle_outline,
                                   onPressed: (!sub.isActive || isLogging)
                                       ? null
                                       : () async {
+                                          if (hasBrokenRef) {
+                                            _showAddEditSubscriptionDialog(
+                                              context,
+                                              sub,
+                                            );
+                                            return;
+                                          }
                                           final messenger =
                                               ScaffoldMessenger.of(context);
+                                          if (paidThisCycle) {
+                                            final logAnyway = await confirmAction(
+                                              context,
+                                              title: 'Log again?',
+                                              message:
+                                                  '"${sub.name}" was already logged for this billing cycle. Log another payment?',
+                                              confirmLabel: 'Log anyway',
+                                            );
+                                            if (!logAnyway) return;
+                                          }
+                                          if (!mounted) return;
                                           setState(
                                             () => _loggingIds.add(sub.id),
                                           );
                                           try {
-                                            final tx = await commands
+                                            final result = await commands
                                                 .logSubscriptionPayment(sub);
+                                            if (!result.ok) {
+                                              showNotice(
+                                                messenger,
+                                                result.error ??
+                                                    'Could not log this subscription payment.',
+                                                kind: NoticeKind.error,
+                                              );
+                                              return;
+                                            }
+                                            final tx = result.transaction!;
+                                            final prev =
+                                                result.previousSubscription!;
                                             showUndoSnackBar(
                                               messenger,
                                               'Logged ${sub.name} as an expense',
-                                              () => commands.deleteTransaction(
-                                                tx.id,
-                                              ),
+                                              () => commands
+                                                  .undoSubscriptionPayment(
+                                                    tx.id,
+                                                    prev,
+                                                  ),
                                             );
                                           } finally {
                                             if (mounted) {
@@ -362,7 +444,7 @@ class _SubscriptionFormSheetState
         ? expenseCats.first.id
         : (categories.isNotEmpty ? categories.first.id : null);
     _categoryId = edit != null
-        ? (categories.any((c) => c.id == edit.categoryId)
+        ? (expenseCats.any((c) => c.id == edit.categoryId)
               ? edit.categoryId
               : defaultCat)
         : defaultCat;
@@ -414,6 +496,8 @@ class _SubscriptionFormSheetState
           _accountId ??
           (accounts.isNotEmpty ? accounts.first.id : 'acc_default'),
       isActive: edit?.isActive ?? true,
+      iconName: edit?.iconName,
+      lastPaidDate: edit?.lastPaidDate,
     );
 
     final commands = ref.commands;

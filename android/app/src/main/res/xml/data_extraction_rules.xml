@@ -11,7 +11,7 @@
      the app opens and holds a summary of the ledger that has no reason to
      travel. Cache and no_backup folders are never backed up by the system. -->
 <data-extraction-rules>
-    <cloud-backup>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
         <exclude domain="sharedpref" path="HomeWidgetPreferences.xml"/>
         <exclude domain="sharedpref" path="coinpath_capture.xml"/>
     </cloud-backup>

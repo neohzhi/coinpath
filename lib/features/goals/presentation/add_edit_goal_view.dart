@@ -124,13 +124,13 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
                   message: 'Delete "${goal.name}"? You can undo right after.',
                   confirmLabel: 'Delete',
                 );
-                if (!confirm || !mounted) return;
+                if (!confirm || !context.mounted) return;
                 final commands = ref.commands;
                 final messenger = ScaffoldMessenger.of(context);
                 final goals = ref.read(goalsProvider);
                 final index = goals.indexWhere((g) => g.id == goal.id);
                 await commands.deleteGoal(goal.id);
-                if (mounted) Navigator.pop(context);
+                if (context.mounted) Navigator.pop(context);
                 showUndoSnackBar(
                   messenger,
                   'Deleted "${goal.name}"',
@@ -149,7 +149,6 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
             const SizedBox(height: 8),
             Semantics(
               label: 'Goal name',
-              textField: true,
               child: TextField(
                 controller: _nameController,
                 decoration: const InputDecoration(
@@ -181,11 +180,13 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const FieldLabel('Starting Amount'),
+                      FieldLabel(
+                        isEditing ? 'Current Saved' : 'Starting Amount',
+                      ),
                       const SizedBox(height: 8),
                       MoneyField(
                         controller: _initialController,
-                        label: 'Starting amount',
+                        label: isEditing ? 'Current saved' : 'Starting amount',
                         showLabel: false,
                       ),
                     ],
@@ -197,44 +198,53 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
 
             const FieldLabel('Target Date'),
             const SizedBox(height: 8),
-            InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () async {
-                final now = DateTime.now();
-                final today = DateTime(now.year, now.month, now.day);
-                final initial = DateTime(
-                  _targetDate.year,
-                  _targetDate.month,
-                  _targetDate.day,
-                );
-                final first = initial.isBefore(today) ? initial : today;
-                final lastBound = DateTime(2040);
-                final last = initial.isAfter(lastBound) ? initial : lastBound;
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: initial,
-                  firstDate: first,
-                  lastDate: last,
-                );
-                if (picked != null && mounted) {
-                  setState(() => _targetDate = picked);
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.calendar_month, size: 20),
-                    const SizedBox(width: 12),
-                    Text(
-                      DateText.longDate(_targetDate),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ],
+            Semantics(
+              button: true,
+              label: 'Target date, ${DateText.longDate(_targetDate)}',
+              excludeSemantics: true,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () async {
+                  final now = DateTime.now();
+                  final today = DateTime(now.year, now.month, now.day);
+                  final initial = DateTime(
+                    _targetDate.year,
+                    _targetDate.month,
+                    _targetDate.day,
+                  );
+                  final first = initial.isBefore(today) ? initial : today;
+                  final lastBound = DateTime(2040);
+                  final last = initial.isAfter(lastBound) ? initial : lastBound;
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: initial,
+                    firstDate: first,
+                    lastDate: last,
+                  );
+                  if (picked != null && mounted) {
+                    setState(() => _targetDate = picked);
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.calendar_month, size: 20),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          DateText.longDate(_targetDate),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -252,7 +262,6 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
             const SizedBox(height: 8),
             Semantics(
               label: 'Notes',
-              textField: true,
               child: TextField(
                 controller: _notesController,
                 maxLines: 2,

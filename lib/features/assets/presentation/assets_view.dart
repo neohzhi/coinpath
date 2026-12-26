@@ -55,210 +55,209 @@ class AssetsView extends ConsumerWidget {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Net Worth Summary Card
-          Container(
-            margin: const EdgeInsets.all(20),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isDark
-                    ? [const Color(0xFF1B3830), const Color(0xFF13221E)]
-                    : [const Color(0xFFE0F2F1), const Color(0xFFFFFFFF)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+      body: ListView.separated(
+        padding: context.scrollPadding(top: 16, bottom: 16, fab: true),
+        itemCount: assets.isEmpty ? 2 : assets.length + 1,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: isDark
+                      ? [const Color(0xFF1B3830), const Color(0xFF13221E)]
+                      : [const Color(0xFFE0F2F1), const Color(0xFFFFFFFF)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.primary.withAlpha(80),
+                  width: 1.5,
+                ),
               ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppColors.primary.withAlpha(80),
-                width: 1.5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Total Net Worth',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: CurrencyText(
+                      amount: netWorth,
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _breakdownMetric(
+                          theme,
+                          'Bank & Cash',
+                          totalBalance,
+                          null,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _breakdownMetric(
+                          theme,
+                          'Tracked Assets',
+                          assets.totalValue,
+                          theme.colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _breakdownMetric(
+                          theme,
+                          'Money Lent',
+                          loans.outstanding(LoanType.lent),
+                          context.incomeColor,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _breakdownMetric(
+                          theme,
+                          'Debts Owed',
+                          loans.outstanding(LoanType.borrowed),
+                          context.expenseColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            );
+          }
+
+          if (assets.isEmpty) {
+            return EmptyState(
+              icon: Icons.account_balance_outlined,
+              title: 'No Assets Logged',
+              subtitle:
+                  'Track your investments, real estate, gold, and crypto portfolios alongside daily spending.',
+              buttonText: 'Add First Asset',
+              onButtonPressed: () => _showAddEditAssetDialog(context, ref),
+            );
+          }
+
+          final asset = assets[index - 1];
+          final col = Color(asset.colorValue);
+
+          return AppCard(
+            padding: const EdgeInsets.all(16),
+            child: Row(
               children: [
-                Text(
-                  'Total Net Worth',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    color: Theme.of(context).colorScheme.primary,
+                CircleAvatar(
+                  backgroundColor: col.withAlpha(35),
+                  child: Icon(AppIcons.resolve(asset.iconCode), color: col),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        asset.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${asset.type.displayName} • Updated ${DateText.shortDate(asset.updatedAt)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: theme.textTheme.bodySmall?.color,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 6),
-                CurrencyText(
-                  amount: netWorth,
-                  style: const TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _breakdownMetric(
-                        theme,
-                        'Bank & Cash',
-                        totalBalance,
-                        null,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _breakdownMetric(
-                        theme,
-                        'Tracked Assets',
-                        assets.totalValue,
-                        theme.colorScheme.primary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _breakdownMetric(
-                        theme,
-                        'Money Lent',
-                        loans.outstanding(LoanType.lent),
-                        context.incomeColor,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _breakdownMetric(
-                        theme,
-                        'Debts Owed',
-                        loans.outstanding(LoanType.borrowed),
-                        context.expenseColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          Expanded(
-            child: assets.isEmpty
-                ? EmptyState(
-                    icon: Icons.account_balance_outlined,
-                    title: 'No Assets Logged',
-                    subtitle: 'Track your investments, real estate, gold, and crypto portfolios alongside daily spending.',
-                    buttonText: 'Add First Asset',
-                    onButtonPressed: () =>
-                        _showAddEditAssetDialog(context, ref),
-                  )
-                : ListView.separated(
-                    padding: context.scrollPadding(
-                      top: 0,
-                      bottom: 0,
-                      fab: true,
-                    ),
-                    itemCount: assets.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final asset = assets[index];
-                      final col = Color(asset.colorValue);
-
-                      return AppCard(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 0,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: CurrencyText(
+                            amount: asset.value,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            CircleAvatar(
-                              backgroundColor: col.withAlpha(35),
-                              child: Icon(
-                                AppIcons.resolve(asset.iconCode),
-                                color: col,
-                              ),
+                            IconButton(
+                              tooltip: 'Edit asset',
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                              onPressed: () =>
+                                  _showAddEditAssetDialog(context, ref, asset),
                             ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    asset.name,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${asset.type.displayName} • Updated ${DateText.shortDate(asset.updatedAt)}',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: theme.textTheme.bodySmall?.color,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                CurrencyText(
-                                  amount: asset.value,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    IconButton(
-                                      tooltip: 'Edit asset',
-                                      icon: const Icon(
-                                        Icons.edit_outlined,
-                                        size: 18,
-                                      ),
-                                      onPressed: () => _showAddEditAssetDialog(
-                                        context,
-                                        ref,
-                                        asset,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Delete asset',
-                                      icon: const Icon(
-                                        Icons.delete_outline,
-                                        size: 18,
-                                      ),
-                                      onPressed: () async {
-                                        final messenger = ScaffoldMessenger.of(
-                                          context,
-                                        );
-                                        final ok = await confirmDestructive(
-                                          context,
-                                          title: 'Delete asset?',
-                                          message:
-                                              '"${asset.name}" will be removed from your net worth.',
-                                        );
-                                        if (!ok) return;
-                                        await commands.deleteAsset(asset.id);
-                                        showUndoSnackBar(
-                                          messenger,
-                                          'Asset deleted',
-                                          () => commands.addAsset(asset),
-                                        );
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ],
+                            IconButton(
+                              tooltip: 'Delete asset',
+                              icon: const Icon(Icons.delete_outline, size: 18),
+                              onPressed: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                final ok = await confirmDestructive(
+                                  context,
+                                  title: 'Delete asset?',
+                                  message:
+                                      '"${asset.name}" will be removed from your net worth.',
+                                );
+                                if (!ok) return;
+                                await commands.deleteAsset(asset.id);
+                                showUndoSnackBar(
+                                  messenger,
+                                  'Asset deleted',
+                                  () => commands.addAsset(asset),
+                                );
+                              },
                             ),
                           ],
                         ),
-                      );
-                    },
+                      ],
+                    ),
                   ),
-          ),
-        ],
+                ),
+              ],
+            ),
+          );
+        },
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,

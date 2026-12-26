@@ -27,26 +27,43 @@ internal class CaptureStore(context: Context) {
         )
     }
 
-    /** Records a parsed payment, as far as [CapturePolicy] lets this app's payments be kept. */
-    fun recordPayment(appId: String, appName: String, expense: ParsedExpense, time: Long) {
+    /** Records a parsed payment, as far as [CapturePolicy] lets this app's payments be kept. Returns true if state changed. */
+    fun recordPayment(
+        appId: String,
+        appName: String,
+        expense: ParsedExpense,
+        time: Long,
+        notificationKeyHash: Int? = null,
+    ): Boolean {
         val apps = read("apps")
         val known = apps.firstOrNull { it.getString("id") == appId }
-        if (known == null && apps.size >= MAX_APPS) return
+        if (known == null && apps.size >= MAX_APPS) return false
         val app = known ?: JSONObject()
             .put("id", appId)
             .put("name", appName)
             .put("state", AppState.PENDING.key)
 
         val action = CapturePolicy.actionFor(appState(app), app.optBoolean("previewed"))
-        if (action == CaptureAction.PREVIEW) app.put("previewed", true)
+        val queued = if (action != CaptureAction.DROP) {
+            add(
+                appId,
+                appName,
+                expense,
+                time,
+                needsAppApproval = action == CaptureAction.PREVIEW,
+                notificationKeyHash = notificationKeyHash,
+            )
+        } else {
+            false
+        }
+        if (action == CaptureAction.PREVIEW && queued) app.put("previewed", true)
         if (known == null) {
             write("apps", apps + app)
-        } else if (action == CaptureAction.PREVIEW) {
+            return true
+        } else if (action == CaptureAction.PREVIEW && queued) {
             write("apps", apps)
         }
-        if (action != CaptureAction.DROP) {
-            add(appId, appName, expense, time, needsAppApproval = action == CaptureAction.PREVIEW)
-        }
+        return queued
     }
 
     fun setAllowed(id: String, allowed: Boolean) {
@@ -92,12 +109,24 @@ internal class CaptureStore(context: Context) {
         expense: ParsedExpense,
         time: Long,
         needsAppApproval: Boolean,
-    ) {
-        // Apps often re-post or update a notification. `seen` outlives dismissal, so it keeps only a hash.
+        notificationKeyHash: Int? = null,
+    ): Boolean {
+        // Apps often re-post or update a notification. `seen` outlives dismissal, so it keeps only hashes.
         val key = "$appId|${expense.amountMinor}|${expense.currency}|${expense.merchant.orEmpty()}".hashCode()
         val seen = live("seen", time - SEEN_MS)
-        if (seen.any { it.getInt("key") == key && kotlin.math.abs(time - it.getLong("time")) < REPOST_MS }) return
-        write("seen", (seen + JSONObject().put("key", key).put("time", time)).takeLast(MAX_ITEMS))
+        val duplicate = seen.any {
+            if (it.getInt("key") != key) return@any false
+            val sameNotif = notificationKeyHash != null &&
+                it.has("notifKey") &&
+                it.getInt("notifKey") == notificationKeyHash
+            val sameTimestamp = it.getLong("time") == time
+            val withinBurst = kotlin.math.abs(time - it.getLong("time")) < BURST_MS
+            sameNotif || sameTimestamp || withinBurst
+        }
+        if (duplicate) return false
+        val entry = JSONObject().put("key", key).put("time", time)
+        if (notificationKeyHash != null) entry.put("notifKey", notificationKeyHash)
+        write("seen", (seen + entry).takeLast(MAX_ITEMS))
 
         val item = JSONObject()
             .put("id", UUID.randomUUID().toString())
@@ -109,14 +138,23 @@ internal class CaptureStore(context: Context) {
             .put("time", time)
             .put("needsAppApproval", needsAppApproval)
         write("pending", (live("pending", time - KEEP_MS) + item).takeLast(MAX_ITEMS))
+        return true
     }
 
     fun remove(ids: Collection<String>) = write("pending", read("pending").filter { it.getString("id") !in ids })
 
     fun clearPending() {
         write("pending", emptyList())
+        write("seen", emptyList())
         // The previews are gone unreviewed, so undecided apps may offer one again.
         write("apps", read("apps").onEach { if (appState(it) == AppState.PENDING) it.put("previewed", false) })
+    }
+
+    /** Clears captured payments, dedup hashes, and app approvals while keeping [enabled]. */
+    fun clearAll() {
+        write("pending", emptyList())
+        write("seen", emptyList())
+        write("apps", emptyList())
     }
 
     private fun appState(app: JSONObject) = CapturePolicy.stateOf(
@@ -141,7 +179,7 @@ internal class CaptureStore(context: Context) {
         const val MAX_APPS = 60
         const val MAX_ITEMS = 100
         const val KEEP_MS = 30L * 24 * 60 * 60 * 1000
-        const val REPOST_MS = 2L * 60 * 1000
+        const val BURST_MS = 5_000L
         const val SEEN_MS = 24L * 60 * 60 * 1000
     }
 }

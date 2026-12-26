@@ -578,6 +578,15 @@ class DriftLedgerRepository implements LedgerRepository {
   @override
   Future<void> clearData({String? undoSnapshot}) => _db.transaction(() async {
     await _deleteAllData();
+    await (_db.delete(_db.appSettings)..where(
+          (s) => s.settingKey.isIn([
+            SettingKeys.accountOrder,
+            SettingKeys.categoryOrder,
+            SettingKeys.budgetOrder,
+            SettingKeys.goalOrder,
+          ]),
+        ))
+        .go();
     if (undoSnapshot != null) {
       await setSetting(SettingKeys.preRestoreSnapshot, undoSnapshot);
     }

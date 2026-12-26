@@ -179,4 +179,44 @@ class ExpenseParserTest {
         assertNull("Bill Reminder", p("Payment of RM49.90 to Spotify", "Bill Reminder"))
         assertNull("Payment Request", p("Payment of RM25.00 to Alice", "Payment Request"))
     }
+
+    @Test
+    fun supportsIndonesianRpDotAndSpaceGroupedThousands() {
+        assertEquals(
+            ParsedExpense(2500000, "IDR", "Toko Maju"),
+            p("Pembayaran Rp. 25.000 kepada Toko Maju"),
+        )
+        assertEquals(
+            ParsedExpense(125050, "EUR", "Bakery"),
+            p("You paid €1 250,50 at Bakery."),
+        )
+    }
+
+    @Test
+    fun rejectsPushApprovalsMultiLineIncomingBalancesAndRefIds() {
+        // Imperative 2FA / approval prompts
+        assertNull(p("Approve payment of RM 450.00 to SHOPEE"))
+        assertNull(p("Please authorise transaction of RM 120.00 at LAZADA"))
+        assertNull(p("Sahkan pembayaran RM 90.00 kepada TNB"))
+        // Past-tense approved stays accepted
+        assertEquals("SHELL JITRA", p("Debit Card: RM45.00 at SHELL JITRA approved")?.merchant)
+
+        // Multi-line incoming transfer / reload / refund bypasses
+        assertNull(p("You have received a transfer from Ali.\nAmount: RM 500.00", "Transaction Successful"))
+        assertNull(p("Received from Ali", "Payment of RM 100.00"))
+        assertNull(p("You paid RM 50.00? No: +RM 50.00 credited"))
+        assertNull(p("Bayaran balik RM 40.00 kepada akaun anda"))
+        assertNull(p("Pembayaran RM 25.00 dipulangkan"))
+        // Credit prefix
+        assertNull(p("Transaction +RM 50.00"))
+
+        // Balance guard with digits or >20 chars
+        assertNull(p("Baki akaun 1234 anda ialah RM 4,500.00"))
+        assertNull(p("Debit card balance as of 15/03 is RM 4,500.00"))
+
+        // Reference IDs and 3-decimal leading zero
+        assertEquals(ParsedExpense(1500, "MYR", null), p("Order #RM202604A: You paid RM 15.00"))
+        assertEquals(ParsedExpense(1500, "MYR", null), p("Paid ref TXN12345MYR for 15.00 MYR"))
+        assertEquals(ParsedExpense(1, "USD", null), p("You paid USD 0.005"))
+    }
 }

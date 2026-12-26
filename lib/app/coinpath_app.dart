@@ -44,6 +44,7 @@ class CoinpathApp extends ConsumerWidget {
           child: HomeWidgetHost(
             child: GestureDetector(
               // Tap on blank space dismisses the keyboard / focus anywhere in the app.
+              excludeFromSemantics: true,
               behavior: HitTestBehavior.translucent,
               onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
               child: child ?? const SizedBox.shrink(),

@@ -75,6 +75,15 @@ class _AddEditTransactionViewState
   double _resolvedAmount = 0.0;
   bool _saving = false; // guards against double-tap creating duplicates
   bool _reportedSave = false;
+  bool _wasDirty = false;
+
+  void _syncDirtyState() {
+    if (!mounted) return;
+    final dirty = _hasUnsavedChanges;
+    if (dirty != _wasDirty) {
+      setState(() => _wasDirty = dirty);
+    }
+  }
 
   @override
   void initState() {
@@ -101,6 +110,15 @@ class _AddEditTransactionViewState
     _selectedDate = edit?.date ?? widget.draft?.date ?? DateTime.now();
     _tags = edit != null ? List.from(edit.tags) : [];
     _hasAttachment = edit?.hasAttachment ?? false;
+
+    for (final c in [
+      _titleController,
+      _notesController,
+      _personController,
+      _placeController,
+    ]) {
+      c.addListener(_syncDirtyState);
+    }
   }
 
   @override
@@ -111,8 +129,14 @@ class _AddEditTransactionViewState
     if (_selectedAccountId == null && accounts.isNotEmpty) {
       _selectedAccountId = accounts.first.id;
     }
-    if (_selectedToAccountId == null && accounts.length > 1) {
-      _selectedToAccountId = accounts[1].id;
+    if ((_selectedToAccountId == null ||
+            _selectedToAccountId == _selectedAccountId) &&
+        accounts.length > 1) {
+      final fallback = accounts.firstWhere(
+        (a) => a.id != _selectedAccountId,
+        orElse: () => accounts[1],
+      );
+      _selectedToAccountId = fallback.id;
     }
     if (_selectedCategoryId == null && categories.isNotEmpty) {
       final matching = categories.where(
@@ -126,6 +150,14 @@ class _AddEditTransactionViewState
 
   @override
   void dispose() {
+    for (final c in [
+      _titleController,
+      _notesController,
+      _personController,
+      _placeController,
+    ]) {
+      c.removeListener(_syncDirtyState);
+    }
     _titleController.dispose();
     _amountController.dispose();
     _notesController.dispose();
@@ -182,11 +214,16 @@ class _AddEditTransactionViewState
           _tags.isNotEmpty ||
           _hasAttachment;
     }
+    final effectiveToAccountId = _selectedType == TransactionType.transfer
+        ? _selectedToAccountId
+        : null;
+    final decimals = _amountController.decimals;
     return title != edit.title ||
-        Money.round2(_resolvedAmount) != Money.round2(edit.amount) ||
+        Money.roundTo(_resolvedAmount, decimals) !=
+            Money.roundTo(edit.amount, decimals) ||
         _selectedType != edit.type ||
         _selectedAccountId != edit.accountId ||
-        _selectedToAccountId != edit.toAccountId ||
+        effectiveToAccountId != edit.toAccountId ||
         _selectedCategoryId != edit.categoryId ||
         _selectedDate != edit.date ||
         notes != edit.notes ||
@@ -297,6 +334,12 @@ class _AddEditTransactionViewState
             _amountController.reset();
             _resolvedAmount = 0.0;
             _notesController.clear();
+            _personController.clear();
+            _placeController.clear();
+            _tagInputController.clear();
+            _tags.clear();
+            _hasAttachment = false;
+            _wasDirty = false;
           });
           showNotice(
             ScaffoldMessenger.of(context),
@@ -403,7 +446,7 @@ class _AddEditTransactionViewState
                             ],
                           ),
                         );
-                        if (confirm == true && mounted && !_saving) {
+                        if (confirm == true && context.mounted && !_saving) {
                           final deleted = widget.transactionToEdit!;
                           final messenger = ScaffoldMessenger.of(context);
                           setState(() => _saving = true);
@@ -414,7 +457,7 @@ class _AddEditTransactionViewState
                               'Transaction deleted',
                               () => commands.addTransaction(deleted),
                             );
-                            if (mounted) Navigator.pop(context);
+                            if (context.mounted) Navigator.pop(context);
                           } finally {
                             if (mounted) setState(() => _saving = false);
                           }
@@ -472,7 +515,6 @@ class _AddEditTransactionViewState
               const SizedBox(height: 8),
               Semantics(
                 label: 'Title or payee',
-                textField: true,
                 child: TextField(
                   controller: _titleController,
                   textCapitalization: TextCapitalization.words,
@@ -589,100 +631,115 @@ class _AddEditTransactionViewState
               Row(
                 children: [
                   Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: _selectedDate,
-                          firstDate: _selectedDate.year < 1990
-                              ? DateTime(_selectedDate.year)
-                              : DateTime(1990),
-                          lastDate: _selectedDate.year > 2100
-                              ? DateTime(_selectedDate.year, 12, 31)
-                              : DateTime(2100),
-                        );
-                        if (picked != null && mounted) {
-                          setState(() {
-                            _selectedDate = DateTime(
-                              picked.year,
-                              picked.month,
-                              picked.day,
-                              _selectedDate.hour,
-                              _selectedDate.minute,
-                            );
-                          });
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.calendar_today, size: 18),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                DateText.date(_selectedDate),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                    child: Semantics(
+                      button: true,
+                      label: 'Transaction date, ${DateText.date(_selectedDate)}',
+                      excludeSemantics: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _selectedDate,
+                            firstDate: _selectedDate.year < 1990
+                                ? DateTime(_selectedDate.year)
+                                : DateTime(1990),
+                            lastDate: _selectedDate.year > 2100
+                                ? DateTime(_selectedDate.year, 12, 31)
+                                : DateTime(2100),
+                          );
+                          if (picked != null && mounted) {
+                            setState(() {
+                              _selectedDate = DateTime(
+                                picked.year,
+                                picked.month,
+                                picked.day,
+                                _selectedDate.hour,
+                                _selectedDate.minute,
+                              );
+                            });
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.calendar_today, size: 18),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  DateText.date(_selectedDate),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () async {
-                        final picked = await showTimePicker(
-                          context: context,
-                          initialTime: TimeOfDay.fromDateTime(_selectedDate),
-                        );
-                        if (picked != null && mounted) {
-                          setState(() {
-                            _selectedDate = DateTime(
-                              _selectedDate.year,
-                              _selectedDate.month,
-                              _selectedDate.day,
-                              picked.hour,
-                              picked.minute,
-                            );
-                          });
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.access_time, size: 18),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                DateText.time(context, _selectedDate),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                    child: Semantics(
+                      button: true,
+                      label:
+                          'Transaction time, ${DateText.time(context, _selectedDate)}',
+                      excludeSemantics: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () async {
+                          final picked = await showTimePicker(
+                            context: context,
+                            initialTime: TimeOfDay.fromDateTime(_selectedDate),
+                          );
+                          if (picked != null && mounted) {
+                            setState(() {
+                              _selectedDate = DateTime(
+                                _selectedDate.year,
+                                _selectedDate.month,
+                                _selectedDate.day,
+                                picked.hour,
+                                picked.minute,
+                              );
+                            });
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.access_time, size: 18),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  DateText.time(context, _selectedDate),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -707,7 +764,6 @@ class _AddEditTransactionViewState
                   children: [
                     Semantics(
                       label: 'Notes',
-                      textField: true,
                       child: TextField(
                         controller: _notesController,
                         maxLines: 2,
@@ -723,7 +779,6 @@ class _AddEditTransactionViewState
                         Expanded(
                           child: Semantics(
                             label: 'Person',
-                            textField: true,
                             child: TextField(
                               controller: _personController,
                               decoration: const InputDecoration(
@@ -737,7 +792,6 @@ class _AddEditTransactionViewState
                         Expanded(
                           child: Semantics(
                             label: 'Place',
-                            textField: true,
                             child: TextField(
                               controller: _placeController,
                               decoration: const InputDecoration(
@@ -756,7 +810,6 @@ class _AddEditTransactionViewState
                         Expanded(
                           child: Semantics(
                             label: 'New tag',
-                            textField: true,
                             child: TextField(
                               controller: _tagInputController,
                               decoration: const InputDecoration(
@@ -847,7 +900,7 @@ class _AddEditTransactionViewState
                         notes: _notesController.text.trim(),
                       ),
                     );
-                    if (saved == true && mounted) {
+                    if (saved == true && context.mounted) {
                       final navigator = Navigator.of(context);
                       showNotice(
                         ScaffoldMessenger.of(context),
@@ -901,6 +954,18 @@ class _AddEditTransactionViewState
     void selectTab() {
       setState(() {
         _selectedType = type;
+        final accounts = ref.read(accountsProvider);
+        if (type == TransactionType.transfer &&
+            accounts.length > 1 &&
+            (_selectedToAccountId == null ||
+                _selectedToAccountId == _selectedAccountId)) {
+          _selectedToAccountId = accounts
+              .firstWhere(
+                (a) => a.id != _selectedAccountId,
+                orElse: () => accounts[1],
+              )
+              .id;
+        }
         final eligible = ref
             .read(categoriesProvider)
             .where(
@@ -929,19 +994,23 @@ class _AddEditTransactionViewState
               duration: const Duration(milliseconds: 200),
               constraints: const BoxConstraints(minHeight: 48),
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
               decoration: BoxDecoration(
                 color: isSelected ? color : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: isSelected
-                      ? AppColors.onColor(color)
-                      : Theme.of(context).textTheme.bodyMedium?.color,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: isSelected
+                        ? AppColors.onColor(color)
+                        : Theme.of(context).textTheme.bodyMedium?.color,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  ),
                 ),
               ),
             ),

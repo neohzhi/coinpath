@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/features/templates/domain/template_rules.dart';
 import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/insets.dart';
@@ -129,7 +130,6 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
     final commands = ref.commands;
     final accounts = ref.watch(accountsProvider);
     final categories = ref.watch(categoriesProvider);
-    final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
     final t = widget.template;
 
@@ -253,8 +253,11 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
-                                '${isIncome ? '+' : '-'}${money.format(t.amount)}',
+                              CurrencyText(
+                                amount: t.amount,
+                                showSign: true,
+                                isIncome: isIncome,
+                                isExpense: !isIncome,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: amountColor,

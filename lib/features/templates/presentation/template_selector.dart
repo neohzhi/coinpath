@@ -118,6 +118,9 @@ class TemplateSelectorSheet extends ConsumerWidget {
                       broken
                           ? 'Needs attention. Open Manage to fix it.'
                           : '${tmpl.title} • ${money.format(tmpl.amount)}',
+                      semanticsLabel: (!broken && money.hidden)
+                          ? '${tmpl.title}, amount hidden'
+                          : null,
                     ),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                     onTap: () {

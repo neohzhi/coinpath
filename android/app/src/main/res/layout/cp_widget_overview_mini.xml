@@ -13,6 +13,7 @@
 
     <TextView
         android:id="@+id/cp_ov_label"
+        android:includeFontPadding="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
@@ -34,11 +35,13 @@
             android:layout_weight="1">
             <TextView
                 android:id="@+id/cp_ov_balance"
+                android:includeFontPadding="false"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:autoSizeMaxTextSize="54sp"
-                android:autoSizeMinTextSize="14sp"
+                android:autoSizeMinTextSize="8sp"
                 android:autoSizeStepGranularity="1sp"
+                android:ellipsize="end"
                 android:autoSizeTextType="uniform"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical|start"
@@ -49,11 +52,13 @@
                 android:textStyle="bold" />
             <TextView
                 android:id="@+id/cp_ov_balance_neg"
+                android:includeFontPadding="false"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:autoSizeMaxTextSize="54sp"
-                android:autoSizeMinTextSize="14sp"
+                android:autoSizeMinTextSize="8sp"
                 android:autoSizeStepGranularity="1sp"
+                android:ellipsize="end"
                 android:autoSizeTextType="uniform"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical|start"
@@ -84,6 +89,7 @@
                 android:tint="@color/cp_widget_on_primary" />
             <TextView
                 android:id="@+id/cp_ov_add_label"
+                android:includeFontPadding="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
@@ -104,6 +110,7 @@
         android:visibility="gone">
         <TextView
             android:id="@+id/cp_ov_net_label"
+            android:includeFontPadding="false"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
@@ -112,6 +119,7 @@
             android:textSize="12sp" />
         <TextView
             android:id="@+id/cp_ov_net_pos"
+            android:includeFontPadding="false"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFeatureSettings="tnum"
@@ -121,6 +129,7 @@
             android:textStyle="bold" />
         <TextView
             android:id="@+id/cp_ov_net_neg"
+            android:includeFontPadding="false"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFeatureSettings="tnum"
@@ -163,12 +172,14 @@
                 android:tint="@color/cp_widget_expense" />
             <TextView
                 android:id="@+id/cp_ov_expense_label"
+                android:includeFontPadding="false"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:text="@string/cp_expense"
                 android:visibility="gone" />
             <TextView
                 android:id="@+id/cp_ov_expense"
+                android:includeFontPadding="false"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
@@ -203,12 +214,14 @@
                 android:tint="@color/cp_widget_income" />
             <TextView
                 android:id="@+id/cp_ov_income_label"
+                android:includeFontPadding="false"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:text="@string/cp_income"
                 android:visibility="gone" />
             <TextView
                 android:id="@+id/cp_ov_income"
+                android:includeFontPadding="false"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
@@ -225,6 +238,7 @@
 
     <TextView
         android:id="@+id/cp_ov_note"
+        android:includeFontPadding="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
@@ -235,6 +249,7 @@
         android:visibility="gone" />
     <TextView
         android:id="@+id/cp_ov_note_detail"
+        android:includeFontPadding="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"

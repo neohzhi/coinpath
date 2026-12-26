@@ -20,6 +20,7 @@
         android:orientation="vertical">
         <TextView
             android:id="@+id/cp_ov_label"
+            android:includeFontPadding="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -34,11 +35,13 @@
             android:layout_marginTop="1dp">
             <TextView
                 android:id="@+id/cp_ov_balance"
+                android:includeFontPadding="false"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:autoSizeMaxTextSize="40sp"
-                android:autoSizeMinTextSize="14sp"
+                android:autoSizeMinTextSize="8sp"
                 android:autoSizeStepGranularity="1sp"
+                android:ellipsize="end"
                 android:autoSizeTextType="uniform"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical|start"
@@ -49,11 +52,13 @@
                 android:textStyle="bold" />
             <TextView
                 android:id="@+id/cp_ov_balance_neg"
+                android:includeFontPadding="false"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:autoSizeMaxTextSize="40sp"
-                android:autoSizeMinTextSize="14sp"
+                android:autoSizeMinTextSize="8sp"
                 android:autoSizeStepGranularity="1sp"
+                android:ellipsize="end"
                 android:autoSizeTextType="uniform"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical|start"
@@ -86,6 +91,7 @@
             android:tint="@color/cp_widget_on_primary" />
         <TextView
             android:id="@+id/cp_ov_add_label"
+            android:includeFontPadding="false"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"

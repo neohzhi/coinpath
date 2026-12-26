@@ -44,6 +44,16 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
   Timer? _searchDebounce;
   String _debouncedQuery = '';
   late TransactionFilter _filter;
+  List<TransactionItem>? _cachedTxRef;
+  DateTime? _cachedToday;
+  List<dynamic>? _cachedAccountsRef;
+  List<dynamic>? _cachedCategoriesRef;
+  TransactionFilter? _cachedFilter;
+  List<TransactionItem> _cachedFiltered = const [];
+  double _cachedIncome = 0;
+  double _cachedExpense = 0;
+  Map<String, String> _cachedCategoryNames = const {};
+  Map<String, String> _cachedAccountNames = const {};
 
   @override
   void initState() {
@@ -74,7 +84,14 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
 
   void _flushSearch() {
     _searchDebounce?.cancel();
-    _debouncedQuery = _searchController.text;
+    final next = _searchController.text;
+    if (next != _debouncedQuery) {
+      if (mounted) {
+        setState(() => _debouncedQuery = next);
+      } else {
+        _debouncedQuery = next;
+      }
+    }
   }
 
   /// The search box lives in its own controller; it is merged into the filter
@@ -129,15 +146,39 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
     final today = ref.watch(todayProvider);
     final theme = Theme.of(context);
 
-    final categoryNames = {for (final c in categories) c.id: c.name};
-    final accountNames = {for (final a in accounts) a.id: a.name};
     final f = _effective;
-    final filtered = f.apply(
-      transactions,
-      now: today,
-      categoryNames: categoryNames,
-      accountNames: accountNames,
-    );
+    if (!identical(_cachedTxRef, transactions) ||
+        _cachedToday != today ||
+        !identical(_cachedAccountsRef, accounts) ||
+        !identical(_cachedCategoriesRef, categories) ||
+        _cachedFilter != f) {
+      _cachedTxRef = transactions;
+      _cachedToday = today;
+      _cachedAccountsRef = accounts;
+      _cachedCategoriesRef = categories;
+      _cachedFilter = f;
+      _cachedCategoryNames = {for (final c in categories) c.id: c.name};
+      _cachedAccountNames = {for (final a in accounts) a.id: a.name};
+      _cachedFiltered = f.apply(
+        transactions,
+        now: today,
+        categoryNames: _cachedCategoryNames,
+        accountNames: _cachedAccountNames,
+      );
+      double inc = 0;
+      double exp = 0;
+      for (final tx in _cachedFiltered) {
+        if (tx.type == TransactionType.income) inc += tx.amount;
+        if (tx.type == TransactionType.expense) exp += tx.amount;
+      }
+      _cachedIncome = inc;
+      _cachedExpense = exp;
+    }
+    final categoryNames = _cachedCategoryNames;
+    final accountNames = _cachedAccountNames;
+    final filtered = _cachedFiltered;
+    final filteredIncome = _cachedIncome;
+    final filteredExpense = _cachedExpense;
     final chips = f.describe(
       categoryNames: categoryNames,
       accountNames: accountNames,
@@ -145,14 +186,6 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
       formatDay: DateText.date,
     );
     final activeCount = f.activeCount;
-
-    // Totals for the filtered set
-    double filteredIncome = 0;
-    double filteredExpense = 0;
-    for (final tx in filtered) {
-      if (tx.type == TransactionType.income) filteredIncome += tx.amount;
-      if (tx.type == TransactionType.expense) filteredExpense += tx.amount;
-    }
 
     return Scaffold(
       appBar: AppBar(

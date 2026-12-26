@@ -137,7 +137,9 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     final labels = months.map((m) => DateText.monthShort(m.month)).toList();
     final summary = [
       for (var i = 0; i < months.length; i++)
-        '${labels[i]}: income ${money.format(months[i].income)}, expense ${money.format(months[i].expense)}',
+        money.hidden
+            ? '${labels[i]}: income hidden, expense hidden'
+            : '${labels[i]}: income ${money.format(months[i].income)}, expense ${money.format(months[i].expense)}',
     ].join('; ');
 
     return Padding(
@@ -380,112 +382,122 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
               ),
             ),
             const SizedBox(height: 16),
-            if (totalExpense <= 0 || sortedCategories.isEmpty)
-              const AppCard(
-                padding: EdgeInsets.zero,
-                child: SizedBox(
-                  height: 180,
-                  child: Center(
-                    child: Text('No expenses recorded for this period.'),
-                  ),
-                ),
-              )
-            else
-              AppCard(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    _SpendingPieChart(
-                      sortedCategories: sortedCategories,
-                      categoriesById: categoriesById,
-                      totalExpense: totalExpense,
+            Builder(
+              builder: (_) {
+                final positiveCategories = sortedCategories
+                    .where((e) => e.value > 0)
+                    .toList();
+                final positiveExpenseTotal = positiveCategories.fold<double>(
+                  0.0,
+                  (s, e) => s + e.value,
+                );
+                if (positiveExpenseTotal <= 0 || positiveCategories.isEmpty) {
+                  return const AppCard(
+                    padding: EdgeInsets.zero,
+                    child: SizedBox(
+                      height: 180,
+                      child: Center(
+                        child: Text('No expenses recorded for this period.'),
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    // Legend / Breakdown List
-                    Column(
-                      children: [
-                        for (
-                          var index = 0;
-                          index < sortedCategories.length;
-                          index++
-                        ) ...[
-                          if (index > 0) const Divider(height: 16),
-                          Builder(
-                            builder: (context) {
-                              final entry = sortedCategories[index];
-                              final cat = categoriesById[entry.key];
-                              final catColor = cat != null
-                                  ? Color(cat.colorValue)
-                                  : AppColors.primary;
-                              final pct = totalExpense > 0
-                                  ? (entry.value / totalExpense) * 100
-                                  : 0.0;
+                  );
+                }
+                return AppCard(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      _SpendingPieChart(
+                        sortedCategories: positiveCategories,
+                        categoriesById: categoriesById,
+                        totalExpense: positiveExpenseTotal,
+                      ),
+                      const SizedBox(height: 16),
+                      // Legend / Breakdown List
+                      Column(
+                        children: [
+                          for (
+                            var index = 0;
+                            index < positiveCategories.length;
+                            index++
+                          ) ...[
+                            if (index > 0) const Divider(height: 16),
+                            Builder(
+                              builder: (context) {
+                                final entry = positiveCategories[index];
+                                final cat = categoriesById[entry.key];
+                                final catColor = cat != null
+                                    ? Color(cat.colorValue)
+                                    : AppColors.primary;
+                                final pct =
+                                    (entry.value / positiveExpenseTotal) * 100;
 
-                              return Row(
-                                children: [
-                                  Container(
-                                    width: 14,
-                                    height: 14,
-                                    decoration: BoxDecoration(
-                                      color: catColor,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      cat?.name ?? 'Category',
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 13,
+                                return Row(
+                                  children: [
+                                    Container(
+                                      width: 14,
+                                      height: 14,
+                                      decoration: BoxDecoration(
+                                        color: catColor,
+                                        shape: BoxShape.circle,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 120,
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        cat?.name ?? 'Category',
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          alignment: Alignment.centerRight,
-                                          child: CurrencyText(
-                                            amount: entry.value,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13,
+                                    const SizedBox(width: 12),
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 120,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        children: [
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.centerRight,
+                                            child: CurrencyText(
+                                              amount: entry.value,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 13,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        Text(
-                                          '${pct.toStringAsFixed(1)}%',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: theme
-                                                .textTheme
-                                                .bodySmall
-                                                ?.color,
+                                          Text(
+                                            '${pct.toStringAsFixed(1)}%',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: theme
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.color,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: 24),
 
             // PDF Report Action Banner

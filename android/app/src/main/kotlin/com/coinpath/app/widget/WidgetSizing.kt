@@ -291,6 +291,15 @@ internal object WidgetSizing {
      * the pill's own padding and (mini) its glyph. With [single] only one
      * pill is shown and it takes the full row.
      */
+    /**
+     * Side padding of a full-layout pill: tightened when a lone amount would otherwise be cut
+     * (a narrow widget with a very long amount).
+     */
+    fun overviewPillPad(widthDp: Float, single: Boolean, scale: Float, fontScale: Float, amount: String): Float {
+        val room = overviewPillTextWidth(widthDp, false, single, scale)
+        return if (single && textWidth(amount, 10f * fontScale) > room) 6f else 12f * scale
+    }
+
     fun overviewPillTextWidth(widthDp: Float, mini: Boolean, single: Boolean, scale: Float): Float {
         val pills = if (single) 1f else 2f
         return if (mini) {
@@ -377,7 +386,7 @@ internal object WidgetSizing {
         val narrow = widthDp < 180f
         val layouts = when {
             kind == OverviewKind.MINI -> listOf(true)
-            narrow -> listOf(false)
+            narrow -> listOf(false, true) // 2x2 narrow (140-155dp) falls back to compact mini instead of TINY
             else -> listOf(false, true) // a barely-tall widget falls back to the compact layout
         }
         for (mini in layouts) {

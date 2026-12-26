@@ -94,4 +94,14 @@ void main() {
       expect(Money.splitEvenly(100, 3, decimals: 0), [34.0, 33.0, 33.0]);
     });
   });
+
+  group('Money.parse bare punctuation', () {
+    test('returns null for inputs containing no digits', () {
+      expect(Money.parse('.'), isNull);
+      expect(Money.parse(','), isNull);
+      expect(Money.parse(r'$.'), isNull);
+      expect(Money.parseUnsigned('.'), isNull);
+      expect(Money.parseUnsigned(','), isNull);
+    });
+  });
 }

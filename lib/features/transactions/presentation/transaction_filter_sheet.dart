@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
@@ -86,7 +87,7 @@ class _TransactionFilterSheetState
   }
 
   Future<void> _pickCustomRange() async {
-    final now = DateTime.now();
+    final now = ref.read(todayProvider);
     final initial =
         _draft.datePreset == DatePreset.custom &&
             _draft.customStart != null &&
@@ -196,10 +197,12 @@ class _TransactionFilterSheetState
     final categories = ref.watch(categoriesProvider);
     final transactions = ref.watch(transactionsProvider);
     final labels = ref.watch(labelStatsProvider);
+    final today = ref.watch(todayProvider);
     final categoryNames = {for (final c in categories) c.id: c.name};
     final accountNames = {for (final a in accounts) a.id: a.name};
     final count = _draft.count(
       transactions,
+      now: today,
       categoryNames: categoryNames,
       accountNames: accountNames,
     );

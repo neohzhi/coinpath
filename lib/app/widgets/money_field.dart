@@ -43,7 +43,8 @@ class MoneyEditingController extends TextEditingController {
     );
   }
 
-  void setAmount(double? value) {
+  @protected
+  void applyAmount(double? value) {
     if (value != null && !value.isFinite) return;
     final clamped = (value != null && !allowNegative && value < 0)
         ? 0.0
@@ -51,13 +52,15 @@ class MoneyEditingController extends TextEditingController {
     _write(MoneyEntry.textFor(clamped, decimals: decimals, optional: optional));
   }
 
+  void setAmount(double? value) => applyAmount(value);
+
   void addAmount(double delta) {
     final next = (amount ?? 0) + delta;
     if (!next.isFinite) return;
     if (!allowNegative && next < 0) return;
     final scaled = next.abs() * MoneyEntry.scale(decimals);
     if (!scaled.isFinite || scaled.round() > MoneyEntry.maxMinor) return;
-    setAmount(next);
+    applyAmount(next);
   }
 
   /// Positive <-> negative (for keyboards without a minus key).
@@ -245,6 +248,9 @@ class MoneyField extends ConsumerWidget {
               prefixText: '$symbol ',
               prefixStyle: heroStyle.copyWith(color: theme.colorScheme.primary),
               hintText: zero,
+              errorText: errorText,
+              errorMaxLines: 3,
+              helperText: helperText,
             )
           : InputDecoration(
               labelText: showLabel ? label : null,
@@ -257,8 +263,6 @@ class MoneyField extends ConsumerWidget {
             ),
     );
 
-    return (hero || !showLabel)
-        ? Semantics(label: label, textField: true, child: field)
-        : field;
+    return (hero || !showLabel) ? Semantics(label: label, child: field) : field;
   }
 }

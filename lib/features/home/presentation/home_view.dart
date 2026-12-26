@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:coinpath/features/capture/presentation/capture_view.dart';
 import 'package:coinpath/app/state/today.dart';
-import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/widgets/app_logo.dart';
@@ -278,14 +277,9 @@ class HomeView extends ConsumerWidget {
   }
 
   Widget _buildBudgetCard(BuildContext context, WidgetRef ref, Budget budget) {
-    final transactions = ref.watch(transactionsProvider);
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
-    final status = BudgetCalculator.status(
-      budget,
-      transactions,
-      now: ref.watch(todayProvider),
-    );
+    final status = ref.watch(budgetStatusesProvider)[budget.id]!;
     final spent = status.spent;
     final effectiveLimit = status.limit;
     final progress = status.progress;
@@ -338,7 +332,12 @@ class HomeView extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Rollover: ${status.carriedOver > 0 ? '+' : ''}${money.format(status.carriedOver)}',
+                          money.hidden
+                              ? 'Rollover: ${money.format(status.carriedOver)}'
+                              : 'Rollover: ${status.carriedOver > 0 ? '+' : ''}${money.format(status.carriedOver)}',
+                          semanticsLabel: money.hidden
+                              ? 'Rollover: amount hidden'
+                              : null,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -373,6 +372,7 @@ class HomeView extends ConsumerWidget {
               Flexible(
                 child: Text(
                   'Spent: ${money.format(spent)}',
+                  semanticsLabel: money.hidden ? 'Spent: amount hidden' : null,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -385,6 +385,7 @@ class HomeView extends ConsumerWidget {
               Flexible(
                 child: Text(
                   'Limit: ${money.format(effectiveLimit)}',
+                  semanticsLabel: money.hidden ? 'Limit: amount hidden' : null,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,

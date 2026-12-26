@@ -37,18 +37,49 @@ class AppBootstrap {
     }
 
     // The app needs at least one account and the catch-all categories.
+    final isCompletelyEmpty =
+        data.accounts.isEmpty &&
+        data.categories.isEmpty &&
+        data.transactions.isEmpty &&
+        data.budgets.isEmpty &&
+        data.goals.isEmpty &&
+        data.subscriptions.isEmpty &&
+        data.loans.isEmpty &&
+        data.billSplits.isEmpty &&
+        data.assets.isEmpty &&
+        data.templates.isEmpty;
     var repaired = false;
-    if (data.accounts.isEmpty) {
-      for (final a in SeedData.accounts()) {
-        await repo.upsertAccount(a);
-      }
+    if (isCompletelyEmpty) {
+      await repo.replaceAll(
+        BackupData(
+          accounts: SeedData.accounts(),
+          categories: SeedData.categories(),
+        ),
+      );
       repaired = true;
-    }
-    if (data.categories.isEmpty) {
-      for (final c in SeedData.categories()) {
-        await repo.upsertCategory(c);
+    } else {
+      if (data.accounts.isEmpty) {
+        for (final a in SeedData.accounts()) {
+          await repo.upsertAccount(a);
+        }
+        repaired = true;
       }
-      repaired = true;
+      if (data.categories.isEmpty) {
+        for (final c in SeedData.categories()) {
+          await repo.upsertCategory(c);
+        }
+        repaired = true;
+      } else {
+        final ids = data.categories.map((c) => c.id).toSet();
+        if (!ids.contains(SeedData.otherExpenseId)) {
+          await repo.upsertCategory(SeedData.otherExpense());
+          repaired = true;
+        }
+        if (!ids.contains(SeedData.otherIncomeId)) {
+          await repo.upsertCategory(SeedData.otherIncome());
+          repaired = true;
+        }
+      }
     }
     if (repaired) data = await repo.loadData();
 

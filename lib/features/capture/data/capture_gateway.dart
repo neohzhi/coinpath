@@ -40,6 +40,7 @@ abstract class CaptureGateway {
   Future<void> setAllowed(String appId, bool allowed);
   Future<void> remove(List<String> ids);
   Future<void> clearPending();
+  Future<void> clearAll();
 }
 
 /// Default for tests and platforms without the feature.
@@ -64,6 +65,8 @@ class NoopCaptureGateway implements CaptureGateway {
   Future<void> remove(List<String> ids) async {}
   @override
   Future<void> clearPending() async {}
+  @override
+  Future<void> clearAll() async {}
 }
 
 /// Talks to CaptureChannel.kt. Failures never reach the ledger.
@@ -92,17 +95,24 @@ class ChannelCaptureGateway implements CaptureGateway {
       onChanged == null
           ? null
           : (call) async {
-              if (call.method == 'connected') onChanged();
+              if (call.method == 'connected' || call.method == 'changed') {
+                onChanged();
+              }
             },
     );
   }
 
   @override
   Future<CaptureState> load() async {
-    final status = await _call<Map<Object?, Object?>>('status');
-    if (status == null) return const CaptureState();
-    final apps = await _call<List<Object?>>('apps') ?? const [];
-    final pending = await _call<List<Object?>>('pending') ?? const [];
+    final snapshot = await _call<Map<Object?, Object?>>('snapshot');
+    if (snapshot == null) {
+      // Preserve supported status on transient channel errors so Settings does
+      // not momentarily hide Expense capture.
+      return CaptureState(supported: _supported);
+    }
+    final status = snapshot['status'] as Map<Object?, Object?>? ?? const {};
+    final apps = snapshot['apps'] as List<Object?>? ?? const [];
+    final pending = snapshot['pending'] as List<Object?>? ?? const [];
     return CaptureState(
       supported: true,
       enabled: status['enabled'] == true,
@@ -135,4 +145,6 @@ class ChannelCaptureGateway implements CaptureGateway {
   Future<void> remove(List<String> ids) => _call<void>('remove', ids);
   @override
   Future<void> clearPending() => _call<void>('clearPending');
+  @override
+  Future<void> clearAll() => _call<void>('clearAll');
 }

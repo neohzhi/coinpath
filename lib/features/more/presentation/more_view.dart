@@ -24,14 +24,23 @@ class MoreView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final accounts = ref.watch(accountsProvider);
-    final categories = ref.watch(categoriesProvider);
-    final goals = ref.watch(goalsProvider);
-    final subscriptions = ref.watch(subscriptionsProvider);
-    final loans = ref.watch(loansProvider);
-    final billSplits = ref.watch(billSplitsProvider);
-    final assets = ref.watch(assetsProvider);
-    final labels = ref.watch(labelStatsProvider);
+    final accountCount = ref.watch(accountsProvider.select((l) => l.length));
+    final categoryCount = ref.watch(categoriesProvider.select((l) => l.length));
+    final goalCount = ref.watch(goalsProvider.select((l) => l.length));
+    final subscriptionCount = ref.watch(
+      subscriptionsProvider.select((l) => l.length),
+    );
+    final activeLoanCount = ref.watch(
+      loansProvider.select((l) => l.where((x) => !x.isSettled).length),
+    );
+    final billSplitCount = ref.watch(
+      billSplitsProvider.select((l) => l.length),
+    );
+    final assetCount = ref.watch(assetsProvider.select((l) => l.length));
+    final tagCount = ref.watch(labelStatsProvider.select((l) => l.tags.length));
+    final peopleCount = ref.watch(
+      labelStatsProvider.select((l) => l.people.length),
+    );
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -46,28 +55,28 @@ class MoreView extends ConsumerWidget {
                 icon: Icons.account_balance,
                 color: Theme.of(context).colorScheme.primary,
                 title: 'Accounts',
-                subtitle: '${accounts.length} bank, cash & cards',
+                subtitle: '$accountCount bank, cash & cards',
                 onTap: () => context.pushPage(const AccountsView()),
               ),
               _HubItem(
                 icon: Icons.category,
                 color: AppColors.secondary,
                 title: 'Categories',
-                subtitle: '${categories.length} custom categories',
+                subtitle: '$categoryCount custom categories',
                 onTap: () => context.pushPage(const CategoriesView()),
               ),
               _HubItem(
                 icon: Icons.flag,
                 color: Colors.amber[800]!,
                 title: 'Savings Goals',
-                subtitle: '${goals.length} target milestones',
+                subtitle: '$goalCount target milestones',
                 onTap: () => context.pushPage(const GoalsView()),
               ),
               _HubItem(
                 icon: Icons.repeat,
                 color: isDark ? Colors.indigo.shade300 : Colors.indigo,
                 title: 'Subscriptions & Bills',
-                subtitle: '${subscriptions.length} recurring services',
+                subtitle: '$subscriptionCount recurring services',
                 onTap: () => context.pushPage(const SubscriptionsView()),
               ),
               _HubItem(
@@ -88,30 +97,28 @@ class MoreView extends ConsumerWidget {
                 icon: Icons.handshake,
                 color: isDark ? Colors.teal.shade300 : Colors.teal[700]!,
                 title: 'Loans & Debts',
-                subtitle:
-                    '${loans.where((l) => !l.isSettled).length} active balances',
+                subtitle: '$activeLoanCount active balances',
                 onTap: () => context.pushPage(const LoansView()),
               ),
               _HubItem(
                 icon: Icons.pie_chart,
                 color: Colors.deepOrange,
                 title: 'Bill Splitter',
-                subtitle: '${billSplits.length} group expenses',
+                subtitle: '$billSplitCount group expenses',
                 onTap: () => context.pushPage(const BillSplitterView()),
               ),
               _HubItem(
                 icon: Icons.trending_up,
                 color: Colors.green[700]!,
                 title: 'Assets & Net Worth',
-                subtitle: '${assets.length} portfolio assets',
+                subtitle: '$assetCount portfolio assets',
                 onTap: () => context.pushPage(const AssetsView()),
               ),
               _HubItem(
                 icon: Icons.label,
                 color: Colors.blueGrey,
                 title: 'Labels, People & Places',
-                subtitle:
-                    '${labels.tags.keys.toList().length} tags • ${labels.people.keys.toList().length} people',
+                subtitle: '$tagCount tags • $peopleCount people',
                 onTap: () => context.pushPage(const TagsView()),
               ),
             ],

@@ -130,6 +130,8 @@ class BackupCodec {
   /// what could overflow the 64-bit integer sums the database uses.
   static const double maxAmount = 1e12;
   static const double maxBalance = 1e13;
+  static const int maxNestingDepth = 16;
+  static const int maxTotalRecords = 200000;
 
   static const _labels = {
     'accounts': 'accounts',
@@ -185,9 +187,9 @@ class BackupCodec {
     'templates',
   ];
 
-  static BackupParseResult decode(String text) {
+  static BackupParseResult decode(String text, {bool trusted = false}) {
     try {
-      return _decode(text);
+      return _decode(text, trusted: trusted);
     } on FormatException {
       rethrow;
     } catch (_) {
@@ -198,7 +200,7 @@ class BackupCodec {
     }
   }
 
-  static BackupParseResult _decode(String text) {
+  static BackupParseResult _decode(String text, {bool trusted = false}) {
     final dynamic root;
     try {
       root = jsonDecode(text.startsWith('\uFEFF') ? text.substring(1) : text);
@@ -243,15 +245,22 @@ class BackupCodec {
       );
     }
 
+    var totalRecords = 0;
     List<T> list<T>(
       String key,
       T Function(Map<String, dynamic>) fromJson, {
-      void Function(Map<String, dynamic>)? check,
+      void Function(Map<String, dynamic>, {bool trusted})? check,
     }) {
       final raw = map[key];
       if (raw == null) return <T>[];
       if (raw is! List) {
         throw FormatException('"${labelOf(key)}" must be a list.');
+      }
+      totalRecords += raw.length;
+      if (!trusted && totalRecords > maxTotalRecords) {
+        throw const FormatException(
+          'This backup contains too many records (over $maxTotalRecords); nothing was imported.',
+        );
       }
       final out = <T>[];
       final seen = <String>{};
@@ -259,8 +268,8 @@ class BackupCodec {
         final Map<String, dynamic> m;
         try {
           m = Map<String, dynamic>.from(raw[i] as Map);
-          _checkValues(m);
-          check?.call(m);
+          _checkValues(m, '', trusted);
+          check?.call(m, trusted: trusted);
           final id = m['id'];
           if (id is! String || id.isEmpty) {
             throw const FormatException('missing id');
@@ -296,19 +305,31 @@ class BackupCodec {
 
     final data = BackupData(
       accounts: list('accounts', Account.fromJson, check: _checkAccount),
-      categories: list('categories', Category.fromJson),
+      categories: list('categories', Category.fromJson, check: _checkCategory),
       transactions: list(
         'transactions',
         TransactionItem.fromJson,
         check: _checkTransaction,
       ),
-      budgets: list('budgets', Budget.fromJson),
-      goals: list('goals', SavingsGoal.fromJson),
-      subscriptions: list('subscriptions', Subscription.fromJson),
-      loans: list('loans', LoanItem.fromJson),
-      billSplits: list('billSplits', BillSplit.fromJson),
-      assets: list('assets', AssetItem.fromJson),
-      templates: list('templates', TransactionTemplate.fromJson),
+      budgets: list('budgets', Budget.fromJson, check: _checkBudget),
+      goals: list('goals', SavingsGoal.fromJson, check: _checkGoal),
+      subscriptions: list(
+        'subscriptions',
+        Subscription.fromJson,
+        check: _checkSubscription,
+      ),
+      loans: list('loans', LoanItem.fromJson, check: _checkLoan),
+      billSplits: list(
+        'billSplits',
+        BillSplit.fromJson,
+        check: _checkBillSplit,
+      ),
+      assets: list('assets', AssetItem.fromJson, check: _checkAsset),
+      templates: list(
+        'templates',
+        TransactionTemplate.fromJson,
+        check: _checkTemplate,
+      ),
       currency: optionalString('currency', 12),
       currencySymbol: optionalString('currencySymbol', 8),
     );
@@ -369,14 +390,24 @@ class BackupCodec {
 
   /// Checks every value in a record, nested ones included: number range, text
   /// length, and that dates exist. Date fields are `date`, `…Date` and `…At`.
-  static void _checkValues(Object? value, [String key = '']) {
+  /// When [trusted] is true (app-generated internal undo snapshots), length and
+  /// year-range caps are skipped so valid user data can always be undone.
+  static void _checkValues(
+    Object? value, [
+    String key = '',
+    bool trusted = false,
+    int depth = 0,
+  ]) {
+    if (depth > maxNestingDepth) {
+      throw const FormatException('record is nested too deeply');
+    }
     if (value is Map) {
       for (final e in value.entries) {
-        _checkValues(e.value, '${e.key}');
+        _checkValues(e.value, '${e.key}', trusted, depth + 1);
       }
     } else if (value is List) {
       for (final v in value) {
-        _checkValues(v, key);
+        _checkValues(v, key, trusted, depth + 1);
       }
     } else if (value is num) {
       if (!value.isFinite || value.abs() > maxBalance) {
@@ -384,18 +415,28 @@ class BackupCodec {
         throw FormatException('$key is out of range');
       }
     } else if (value is String) {
-      if (value.length > ImportRules.maxTextLength) {
+      if (!trusted && value.length > ImportRules.maxTextLength) {
         throw FormatException('$key is too long');
       }
       final isDate =
           key == 'date' || key.endsWith('Date') || key.endsWith('At');
-      if (isDate && ImportRules.parseIsoDate(value) == null) {
-        throw FormatException('$key is not a real date');
+      if (isDate) {
+        final parsed = ImportRules.parseIsoDate(value);
+        if (parsed == null && (!trusted || DateTime.tryParse(value) == null)) {
+          throw FormatException('$key is not a real date');
+        }
       }
     }
   }
 
-  static void _checkAccount(Map<String, dynamic> m) {
+  static void _checkStringList(Object? value, String field) {
+    if (value == null) return;
+    if (value is! List || value.any((e) => e is! String)) {
+      throw FormatException('$field must be a list of strings');
+    }
+  }
+
+  static void _checkAccount(Map<String, dynamic> m, {bool trusted = false}) {
     final balance = m['balance'];
     if (balance is! num || !balance.isFinite || balance.abs() > maxBalance) {
       throw const FormatException('balance is missing or out of range');
@@ -403,12 +444,29 @@ class BackupCodec {
     if (!AccountType.values.any((e) => e.name == m['type'])) {
       throw FormatException('unknown account type "${m['type']}"');
     }
+    if (!trusted && m['name'] is! String) {
+      throw const FormatException('name must be text');
+    }
   }
 
-  static void _checkTransaction(Map<String, dynamic> m) {
+  static void _checkCategory(Map<String, dynamic> m, {bool trusted = false}) {
+    if (trusted) return;
+    final name = m['name'];
+    if (name is! String || name.trim().isEmpty) {
+      throw const FormatException('category name is missing');
+    }
+  }
+
+  static void _checkTransaction(
+    Map<String, dynamic> m, {
+    bool trusted = false,
+  }) {
     final amount = m['amount'];
     if (amount is! num || !amount.isFinite || amount.abs() > maxAmount) {
       throw const FormatException('amount is missing or out of range');
+    }
+    if (!trusted && amount <= 0) {
+      throw const FormatException('amount must be greater than zero');
     }
     if (!TransactionType.values.any((e) => e.name == m['type'])) {
       throw FormatException('unknown transaction type "${m['type']}"');
@@ -420,6 +478,190 @@ class BackupCodec {
           'transfer needs a different destination account',
         );
       }
+    }
+    if (!trusted) {
+      _checkStringList(m['tags'], 'tags');
+    }
+  }
+
+  static void _checkBudget(Map<String, dynamic> m, {bool trusted = false}) {
+    if (trusted) return;
+    final limit = m['limitAmount'];
+    if (limit is! num || !limit.isFinite || limit <= 0 || limit > maxAmount) {
+      throw const FormatException('limitAmount is missing or out of range');
+    }
+    final rollover = m['rolloverAmount'];
+    if (rollover != null &&
+        (rollover is! num ||
+            !rollover.isFinite ||
+            rollover.abs() > maxBalance)) {
+      throw const FormatException('rolloverAmount is out of range');
+    }
+    if (!BudgetPeriod.values.any((e) => e.name == m['period'])) {
+      throw FormatException('unknown budget period "${m['period']}"');
+    }
+    _checkStringList(m['categoryIds'], 'categoryIds');
+  }
+
+  static void _checkGoal(Map<String, dynamic> m, {bool trusted = false}) {
+    if (trusted) return;
+    final target = m['targetAmount'];
+    if (target is! num ||
+        !target.isFinite ||
+        target <= 0 ||
+        target > maxAmount) {
+      throw const FormatException('targetAmount is missing or out of range');
+    }
+    final current = m['currentAmount'];
+    if (current is! num ||
+        !current.isFinite ||
+        current < 0 ||
+        current > maxBalance) {
+      throw const FormatException('currentAmount is missing or out of range');
+    }
+    final contributions = m['contributions'];
+    if (contributions != null) {
+      if (contributions is! List) {
+        throw const FormatException('contributions must be a list');
+      }
+      for (final c in contributions) {
+        if (c is! Map) {
+          throw const FormatException('contribution must be an object');
+        }
+        final id = c['id'];
+        if (id is! String || id.isEmpty) {
+          throw const FormatException('contribution is missing id');
+        }
+        final amount = c['amount'];
+        if (amount is! num || !amount.isFinite || amount.abs() > maxAmount) {
+          throw const FormatException(
+            'contribution amount is missing or out of range',
+          );
+        }
+      }
+    }
+  }
+
+  static void _checkSubscription(
+    Map<String, dynamic> m, {
+    bool trusted = false,
+  }) {
+    if (trusted) return;
+    final amount = m['amount'];
+    if (amount is! num ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        amount > maxAmount) {
+      throw const FormatException('amount is missing or out of range');
+    }
+    if (!BillingCycle.values.any((e) => e.name == m['cycle'])) {
+      throw FormatException('unknown billing cycle "${m['cycle']}"');
+    }
+    final billingDay = m['billingDay'];
+    if (billingDay is! int || billingDay < 1 || billingDay > 31) {
+      throw const FormatException('billingDay must be between 1 and 31');
+    }
+    final billingMonth = m['billingMonth'];
+    if (billingMonth != null &&
+        (billingMonth is! int || billingMonth < 1 || billingMonth > 12)) {
+      throw const FormatException('billingMonth must be between 1 and 12');
+    }
+  }
+
+  static void _checkLoan(Map<String, dynamic> m, {bool trusted = false}) {
+    if (trusted) return;
+    final amount = m['amount'];
+    if (amount is! num ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        amount > maxAmount) {
+      throw const FormatException('amount is missing or out of range');
+    }
+    final remaining = m['remainingAmount'];
+    if (remaining is! num ||
+        !remaining.isFinite ||
+        remaining < 0 ||
+        remaining > maxAmount) {
+      throw const FormatException('remainingAmount is missing or out of range');
+    }
+    if (!LoanType.values.any((e) => e.name == m['type'])) {
+      throw FormatException('unknown loan type "${m['type']}"');
+    }
+    final payments = m['payments'];
+    if (payments != null) {
+      if (payments is! List) {
+        throw const FormatException('payments must be a list');
+      }
+      for (final p in payments) {
+        if (p is! Map) {
+          throw const FormatException('payment must be an object');
+        }
+        final pAmt = p['amount'];
+        if (pAmt is! num || !pAmt.isFinite || pAmt <= 0 || pAmt > maxAmount) {
+          throw const FormatException(
+            'payment amount is missing or out of range',
+          );
+        }
+      }
+    }
+  }
+
+  static void _checkBillSplit(Map<String, dynamic> m, {bool trusted = false}) {
+    if (trusted) return;
+    final total = m['totalAmount'];
+    if (total is! num || !total.isFinite || total <= 0 || total > maxAmount) {
+      throw const FormatException('totalAmount is missing or out of range');
+    }
+    final participants = m['participants'];
+    if (participants != null) {
+      if (participants is! List) {
+        throw const FormatException('participants must be a list');
+      }
+      for (final p in participants) {
+        if (p is! Map) {
+          throw const FormatException('participant must be an object');
+        }
+        final id = p['id'];
+        if (id is! String || id.isEmpty) {
+          throw const FormatException('participant is missing id');
+        }
+        if (p['name'] is! String) {
+          throw const FormatException('participant name must be text');
+        }
+        final owed = p['amountOwed'];
+        if (owed is! num || !owed.isFinite || owed < 0 || owed > maxAmount) {
+          throw const FormatException(
+            'participant amountOwed is missing or out of range',
+          );
+        }
+      }
+    }
+  }
+
+  static void _checkAsset(Map<String, dynamic> m, {bool trusted = false}) {
+    if (trusted) return;
+    final value = m['value'];
+    if (value is! num || !value.isFinite || value < 0 || value > maxBalance) {
+      throw const FormatException('value is missing or out of range');
+    }
+    if (!AssetType.values.any((e) => e.name == m['type'])) {
+      throw FormatException('unknown asset type "${m['type']}"');
+    }
+  }
+
+  static void _checkTemplate(Map<String, dynamic> m, {bool trusted = false}) {
+    if (trusted) return;
+    final amount = m['amount'];
+    if (amount is! num ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        amount > maxAmount) {
+      throw const FormatException('amount is missing or out of range');
+    }
+    final type = m['type'];
+    if (type != TransactionType.expense.name &&
+        type != TransactionType.income.name) {
+      throw FormatException('invalid template type "$type"');
     }
   }
 
