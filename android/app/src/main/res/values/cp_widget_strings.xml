@@ -23,6 +23,12 @@
     <string name="cp_income_month">Income · %1$s</string>
     <string name="cp_expense_month">Spent · %1$s</string>
     <string name="cp_net_month">Net · %1$s</string>
+    <string name="cp_next_bill_title">Next bill · %1$s</string>
+    <string name="cp_next_bill_detail">%1$s · %2$s</string>
+    <string name="cp_next_bill_short">Bill %1$s · %2$s</string>
+    <string name="cp_new_month_title">New month</string>
+    <string name="cp_open_to_refresh">Open app to refresh</string>
+    <string name="cp_open_app">Open Coinpath</string>
     <string name="cp_today">today</string>
     <string name="cp_tomorrow">tomorrow</string>
     <string name="cp_in_days">in %1$d days</string>

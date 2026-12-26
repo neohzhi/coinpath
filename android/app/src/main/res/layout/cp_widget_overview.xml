@@ -266,4 +266,13 @@
         android:textColor="@color/cp_widget_text_secondary"
         android:textSize="11sp"
         android:visibility="gone" />
+    <TextView
+        android:id="@+id/cp_ov_note_detail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/cp_widget_text_secondary"
+        android:textSize="11sp"
+        android:visibility="gone" />
 </LinearLayout>
