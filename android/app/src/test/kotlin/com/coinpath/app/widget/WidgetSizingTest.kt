@@ -548,7 +548,7 @@ class WidgetSizingTest {
         assertEquals(2, rows(160f))
         assertEquals(3, rows(200f))
         assertEquals(5, rows(300f))
-        assertEquals(8, rows(480f))
+        assertEquals(9, rows(480f))
     }
 
     // ---- Total balance and Budgets at small sizes -------------------------------
@@ -677,6 +677,41 @@ class WidgetSizingTest {
         assertFalse(WidgetSizing.overviewPillsFit(190f, false, 0.9f, 1f, amounts, captions))
         assertTrue(WidgetSizing.overviewPillsFit(320f, false, 1f, 1f, amounts, captions))
         assertFalse(WidgetSizing.overviewPillsFit(320f, false, 1f, 1.8f, amounts, captions))
+    }
+
+    private val overviewText = WidgetSizing.OverviewText(
+        "RM1,200.00", "RM519.79", "Income · Dec", "Spent · Dec", "Net · Dec", "+RM680.21",
+        "Next bill · Google Ai Pro · in 6 days · RM97.99", "Next bill · Google Ai Pro",
+        "in 6 days · RM97.99", "Bill in 6 days · RM97.99",
+    )
+
+    @Test
+    fun netAndBillBothShowWhenThereIsRoom() {
+        val p = WidgetSizing.overviewPlan(185f, 229f, 1f, overviewText)!!
+        assertTrue(p.net != WidgetSizing.NetRow.HIDDEN)
+        assertEquals(WidgetSizing.Note.TWO_LINES, p.note)
+    }
+
+    @Test
+    fun overviewNeverOverflowsAndGrowingNeverDropsTheNet() {
+        for (fs in listOf(0.85f, 1f, 1.3f, 2f)) {
+            for (w in 110..440 step 5) {
+                var hadNet = false
+                var hadCaptions = false
+                var hadNote = WidgetSizing.Note.NONE
+                for (h in 112..400) {
+                    val p = WidgetSizing.overviewPlan(w.toFloat(), h.toFloat(), fs, overviewText)
+                    if (p == null) continue
+                    assertTrue("$w x $h @$fs", WidgetSizing.overviewHeight(p, fs) <= h)
+                    val net = p.net != WidgetSizing.NetRow.HIDDEN
+                    // Captions and the bill outrank the net, so it may go only when one of them appears.
+                    if (!p.mini && hadNet && p.captions == hadCaptions && p.note == hadNote) assertTrue("$w x $h @$fs lost net", net)
+                    hadNet = !p.mini && net
+                    hadCaptions = p.captions
+                    hadNote = p.note
+                }
+            }
+        }
     }
 
     @Test

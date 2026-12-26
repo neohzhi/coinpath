@@ -65,7 +65,7 @@ internal object WidgetSizing {
 
     /**
      * Budgets: small arrangements first (2 x 1, 4 x 1, 2 x 2), then the list, whose wide
-     * heights are the exact minimum for 1..8 rows (48 + 4 + 46 per row).
+     * heights step by one comfortable row (46dp).
      */
     val BUDGETS_SIZES: List<Pair<Float, Float>> = listOf(
         140f to 60f,                                   // 2 x 1: one budget, no amount left
@@ -85,7 +85,7 @@ internal object WidgetSizing {
         200f to 60f, 310f to 60f, 310f to 90f,         // 4 x 1: amount + "+ Expense"
         180f to 115f, 300f to 115f,                    // 4 x 2, compact
         140f to 140f, 140f to 175f, 140f to 240f,      // 2 x 2 and taller, narrow
-        180f to 150f, 300f to 150f, 300f to 205f, 300f to 240f, 300f to 300f,
+        180f to 150f, 180f to 205f, 300f to 150f, 300f to 205f, 300f to 300f,
     )
 
     /** What the Android launcher does with [sizes] for a widget of [widthDp] x [heightDp]. */
@@ -300,6 +300,152 @@ internal object WidgetSizing {
         }
     }
 
+    // ---- Overview: what fits --------------------------------------------------
+
+    enum class Note { NONE, ONE_LINE, TWO_LINES, SHORT }
+
+    /** Texts the Overview may show; an empty note or net means there is none. */
+    data class OverviewText(
+        val income: String,
+        val expense: String,
+        val incomeLabel: String,
+        val expenseLabel: String,
+        val netLabel: String = "",
+        val net: String = "",
+        val note: String = "",
+        /** The note split over two lines; [noteDetail] (date and amount) is never cut. */
+        val noteTitle: String = "",
+        val noteDetail: String = "",
+        val noteShort: String = "",
+    )
+
+    data class OverviewPlan(
+        val mini: Boolean,
+        val scale: Float,
+        val captions: Boolean,
+        val single: Boolean,
+        val note: Note,
+        val net: NetRow,
+    )
+
+    private const val OV_SLACK = 2f
+
+    private fun line(baseSp: Float, scale: Float, fontScale: Float) =
+        ceil(max(10f, baseSp * scale) * fontScale * LINE_FACTOR)
+
+    /** Height (dp) of the layout drawn as [p]. Mirrors cp_widget_overview(.mini). */
+    fun overviewHeight(p: OverviewPlan, fontScale: Float, resizable: Boolean = true): Float {
+        val s = p.scale
+        val grow = max(1f, s)
+        val box = if (resizable) s else 1f
+        val button = 34f * if (resizable) grow else 1f
+        val noteLines = when (p.note) {
+            Note.NONE -> 0
+            Note.TWO_LINES -> 2
+            else -> 1
+        }
+        var h = if (p.mini) {
+            16f + line(12f, s, fontScale) + 2f + max(38f * box, button) +
+                14f + max(14f * grow, line(15f, s, fontScale))
+        } else {
+            val caption = if (p.captions) line(11f, s, fontScale) else 0f
+            20f + max(button, line(12f, s, fontScale)) + 2f + 46f * box +
+                25f * s + max(12f * grow, caption) + 4f + line(17f, s, fontScale)
+        }
+        if (noteLines > 0) h += (if (p.mini) 3f else 8f) + noteLines * line(11f, s, fontScale)
+        if (p.net != NetRow.HIDDEN) h += line(15f, s, fontScale)
+        if (p.net == NetRow.STACKED) h += line(12f, s, fontScale)
+        return h
+    }
+
+    /**
+     * What the MINI or FULL layout shows at this size, or null when neither fits. Every
+     * optional part is kept if it fits at any allowed scale; text shrinks (down to 0.9)
+     * before a part is dropped. The bill note outranks the net.
+     */
+    fun overviewPlan(
+        widthDp: Float,
+        heightDp: Float,
+        fontScale: Float,
+        text: OverviewText,
+        resizable: Boolean = true,
+    ): OverviewPlan? {
+        val kind = overviewKind(widthDp, heightDp / max(1f, fontScale))
+        if (kind == OverviewKind.TINY || kind == OverviewKind.STRIP) return null
+        val narrow = widthDp < 180f
+        val layouts = when {
+            kind == OverviewKind.MINI -> listOf(true)
+            narrow -> listOf(false)
+            else -> listOf(false, true) // a barely-tall widget falls back to the compact layout
+        }
+        for (mini in layouts) {
+            val top = overviewScale(widthDp, heightDp / max(1f, fontScale), mini, narrow, false, false, false)
+            val scales = generateSequence(top) { it - 0.05f }.takeWhile { it > 0.899f }.toList()
+
+            fun attempt(captions: Boolean, note: Note, net: Boolean): OverviewPlan? {
+                for (s in scales) {
+                    val row = if (net) netPlacement(widthDp, mini, s, fontScale, text) else NetRow.HIDDEN
+                    if (net && row == NetRow.HIDDEN) continue
+                    if (note != Note.NONE && !noteFits(widthDp, mini, s, fontScale, note, text)) continue
+                    val single = narrow || !overviewPillsFit(
+                        widthDp, mini, s, fontScale,
+                        listOf(text.income, text.expense),
+                        if (captions) listOf(text.incomeLabel, text.expenseLabel) else emptyList(),
+                    )
+                    val p = OverviewPlan(mini, s, captions, single, note, row)
+                    if (overviewHeight(p, fontScale, resizable) <= heightDp - OV_SLACK) return p
+                }
+                return null
+            }
+
+            val captions = !mini && attempt(true, Note.NONE, false) != null
+            val notes = if (text.note.isEmpty()) emptyList()
+            else listOf(Note.ONE_LINE, Note.TWO_LINES, Note.SHORT)
+            val hasNet = text.net.isNotEmpty()
+            val choices = buildList {
+                if (hasNet) notes.forEach { add(it to true) }
+                notes.forEach { add(it to false) }
+                if (hasNet) add(Note.NONE to true)
+                add(Note.NONE to false)
+            }
+            for ((note, net) in choices) attempt(captions, note, net)?.let { return it }
+        }
+        return null
+    }
+
+    private fun netPlacement(
+        widthDp: Float,
+        mini: Boolean,
+        scale: Float,
+        fontScale: Float,
+        text: OverviewText,
+    ): NetRow {
+        val row = overviewNetRow(widthDp, OV_NET_LABEL_H, scale, fontScale, text.netLabel, text.net)
+        if (row != NetRow.STACKED) return row
+        val room = widthDp - 28f
+        val fits = !mini && textWidth(text.net, 11f * fontScale) <= room &&
+            textWidth(text.netLabel, 12f * scale * fontScale) <= room
+        return if (fits) NetRow.STACKED else NetRow.HIDDEN
+    }
+
+    private fun noteFits(
+        widthDp: Float,
+        mini: Boolean,
+        scale: Float,
+        fontScale: Float,
+        note: Note,
+        text: OverviewText,
+    ): Boolean {
+        val room = widthDp - if (mini) 26f else 28f
+        val value = when (note) {
+            Note.ONE_LINE -> text.note
+            Note.TWO_LINES -> text.noteDetail // the title may ellipsize (a long bill name)
+            Note.SHORT -> text.noteShort
+            Note.NONE -> return true
+        }
+        return value.isNotEmpty() && textWidth(value, max(10f, 11f * scale) * fontScale) <= room
+    }
+
     // ---- Budgets -------------------------------------------------------------
 
     // Measured from the layouts (fontScale 1): root padding 14 + 12, header line
@@ -308,6 +454,7 @@ internal object WidgetSizing {
     private const val BD_CHROME_H = 48f
     private const val BD_SAFETY = 4f        // launchers round sizes; never plan to the last dp
     private const val BD_ROW_H = 46f        // one row at scale 1: content plus a little air
+    private const val BD_AIR_H = 6f         // air a row can give up so one more row fits
     private const val BD_TEXT_H = 28f       // the name line and the bar at scale 1 (both scale)
     private const val BD_FIXED_H = 6f       // the gap between them (does not scale)
 
@@ -348,7 +495,7 @@ internal object WidgetSizing {
         if (available <= 0) return BudgetsPlan(0, 1f, 0f)
         val base = if (stacked) BD_STACKED_ROW_H else BD_ROW_H
         val avail = max(base, heightDp - BD_CHROME_H - BD_SAFETY)
-        val fit = max(1, (avail / base).toInt())
+        val fit = max(1, (avail / (base - BD_AIR_H)).toInt())
         val rows = min(available, fit)
         val s = scale(widthDp, heightDp, 250f, BD_CHROME_H + BD_SAFETY + rows * base, lo = 0.9f, hi = 1.4f)
         val rowH = min(avail / rows, base * s * 1.25f)

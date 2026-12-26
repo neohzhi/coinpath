@@ -208,14 +208,18 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         v.setProgressBar(R.id.cp_bh_bar_ok, 100, entry.pct, false)
         v.setProgressBar(R.id.cp_bh_bar_near, 100, entry.pct, false)
         v.setProgressBar(R.id.cp_bh_bar_over, 100, entry.pct, false)
-        if (count > 1) {
-            v.setTextViewText(R.id.cp_bh_more, context.getString(R.string.cp_n_more, count - 1))
+        val s = WidgetSizing.budgetsHeroScale(widthDp.toFloat(), heightDp.toFloat())
+        // The amount left is never cut to make room for the "+N more" hint.
+        val more = if (count > 1) context.getString(R.string.cp_n_more, count - 1) else ""
+        val sp = s * context.resources.configuration.fontScale
+        val footer = WidgetSizing.textWidth(entry.left, 12f * sp) + 6f + WidgetSizing.textWidth(more, 11f * sp)
+        if (more.isNotEmpty() && footer <= widthDp - 28f) {
+            v.setTextViewText(R.id.cp_bh_more, more)
             v.setViewVisibility(R.id.cp_bh_more, View.VISIBLE)
         } else {
             v.setViewVisibility(R.id.cp_bh_more, View.GONE)
         }
 
-        val s = WidgetSizing.budgetsHeroScale(widthDp.toFloat(), heightDp.toFloat())
         WidgetScaling.text(v, R.id.cp_bh_name, 15f, s)
         WidgetScaling.text(v, R.id.cp_bh_pct, 34f, s)
         WidgetScaling.text(v, R.id.cp_bh_left, 12f, s)
