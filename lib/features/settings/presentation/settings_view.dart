@@ -485,7 +485,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   ),
                   onTap: _busy
                       ? null
-                      : () => _runGuarded(() => _exportFullBackup(context, ref)),
+                      : () =>
+                            _runGuarded(() => _exportFullBackup(context, ref)),
                 ),
                 const Divider(height: 1),
                 ListTile(

@@ -121,7 +121,11 @@ class BudgetCalculator {
           curStart.month - maxHistoryPeriods,
           1,
         ),
-        BudgetPeriod.yearly => DateTime(curStart.year - maxHistoryPeriods, 1, 1),
+        BudgetPeriod.yearly => DateTime(
+          curStart.year - maxHistoryPeriods,
+          1,
+          1,
+        ),
       };
       if (first.isBefore(earliest)) {
         first = earliest;

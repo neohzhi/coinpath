@@ -42,10 +42,7 @@ void main() {
       dotAll: true,
     ).firstMatch(rules)!.group(1)!;
 
-    expect(
-      cloudAttrs,
-      contains('disableIfNoEncryptionCapabilities="true"'),
-    );
+    expect(cloudAttrs, contains('disableIfNoEncryptionCapabilities="true"'));
     expect(widgetPrefs.hasMatch(cloud), isTrue);
     expect(widgetPrefs.hasMatch(transfer), isTrue);
   });

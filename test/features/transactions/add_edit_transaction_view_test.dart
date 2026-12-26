@@ -131,14 +131,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final personField = find.widgetWithText(
-        TextField,
-        'Person (e.g. Alex)',
-      );
-      final placeField = find.widgetWithText(
-        TextField,
-        'Place (e.g. Airport)',
-      );
+      final personField = find.widgetWithText(TextField, 'Person (e.g. Alex)');
+      final placeField = find.widgetWithText(TextField, 'Place (e.g. Airport)');
       final tagField = find.widgetWithText(
         TextField,
         'Add Tag (e.g. Work, Vacation)',

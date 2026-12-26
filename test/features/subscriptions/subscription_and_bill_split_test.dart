@@ -98,9 +98,8 @@ void main() {
       expect(legacy.lastPaidDate, isNull);
     });
     test('lastPaidDate tracks paid cycle, advances next due date, and decodes UTC to local', () {
-      final paidMonthly = sub(day: 15).copyWith(
-        lastPaidDate: DateTime(2026, 11, 10),
-      );
+      final paidMonthly = sub(day: 15)
+          .copyWith(lastPaidDate: DateTime(2026, 11, 10));
       expect(paidMonthly.isPaidForCurrentCycle(DateTime(2026, 11, 12)), isTrue);
       expect(
         paidMonthly.nextBillingDateFrom(DateTime(2026, 11, 12)),

@@ -329,8 +329,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                             if (!result.ok) {
                                               showNotice(
                                                 messenger,
-                                                result.error ??
-                                                    'Could not log this subscription payment.',
+                                                result.error ?? 'Could not log this subscription payment.',
                                                 kind: NoticeKind.error,
                                               );
                                               return;

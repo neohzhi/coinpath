@@ -154,8 +154,7 @@ class AssetsView extends ConsumerWidget {
             return EmptyState(
               icon: Icons.account_balance_outlined,
               title: 'No Assets Logged',
-              subtitle:
-                  'Track your investments, real estate, gold, and crypto portfolios alongside daily spending.',
+              subtitle: 'Track your investments, real estate, gold, and crypto portfolios alongside daily spending.',
               buttonText: 'Add First Asset',
               onButtonPressed: () => _showAddEditAssetDialog(context, ref),
             );
