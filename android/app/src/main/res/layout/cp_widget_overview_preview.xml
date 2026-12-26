@@ -76,56 +76,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@drawable/cp_pill_income"
-            android:orientation="vertical"
-            android:paddingStart="12dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="9dp"
-            android:layout_marginEnd="4dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-                <ImageView
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/cp_ic_arrow_down"
-                    android:tint="@color/cp_widget_income" />
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:text="Income · Nov"
-                    android:textColor="@color/cp_widget_text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:fontFeatureSettings="tnum"
-                android:maxLines="1"
-                android:text="RM5,200.00"
-                android:textColor="@color/cp_widget_income"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:background="@drawable/cp_pill_expense"
             android:orientation="vertical"
             android:paddingStart="12dp"
             android:paddingTop="8dp"
             android:paddingEnd="12dp"
             android:paddingBottom="9dp"
-            android:layout_marginStart="4dp">
+            android:layout_marginEnd="4dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -155,6 +112,49 @@
                 android:maxLines="1"
                 android:text="RM1,379.50"
                 android:textColor="@color/cp_widget_expense"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/cp_pill_income"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="9dp"
+            android:layout_marginStart="4dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/cp_ic_arrow_down"
+                    android:tint="@color/cp_widget_income" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="Income · Nov"
+                    android:textColor="@color/cp_widget_text_secondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:text="RM5,200.00"
+                android:textColor="@color/cp_widget_income"
                 android:textSize="17sp"
                 android:textStyle="bold" />
         </LinearLayout>

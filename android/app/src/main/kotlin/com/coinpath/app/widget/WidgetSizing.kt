@@ -81,11 +81,13 @@ internal object WidgetSizing {
      * Below 180 wide it is the narrow variant.
      */
     val OVERVIEW_SIZES: List<Pair<Float, Float>> = listOf(
-        110f to 60f, 140f to 60f, 140f to 100f,        // 2 x 1: label + amount
+        110f to 60f, 140f to 60f,                      // 2 x 1: label + amount
         200f to 60f, 310f to 60f, 310f to 90f,         // 4 x 1: amount + "+ Expense"
         180f to 115f, 300f to 115f,                    // 4 x 2, compact
         140f to 140f, 140f to 175f, 140f to 240f,      // 2 x 2 and taller, narrow
-        180f to 150f, 180f to 205f, 300f to 150f, 300f to 205f, 300f to 300f,
+        // 192: the first height with room for the full layout plus net and bill. Without it, a
+        // 200dp widget got the 150dp compact layout stretched.
+        180f to 150f, 180f to 192f, 300f to 150f, 300f to 192f, 300f to 205f,
     )
 
     /** What the Android launcher does with [sizes] for a widget of [widthDp] x [heightDp]. */

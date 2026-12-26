@@ -715,6 +715,18 @@ class WidgetSizingTest {
     }
 
     @Test
+    fun aTallWidgetNeverGetsTheCompactLayoutStretchedFromTheFixedList() {
+        for (w in 300..420 step 10) {
+            for (h in 192..400) {
+                val (pw, ph) = WidgetSizing.pickSize(WidgetSizing.OVERVIEW_SIZES, w.toFloat(), h.toFloat())
+                val p = WidgetSizing.overviewPlan(pw, ph, 1f, overviewText)!!
+                assertFalse("$w x $h planned as $pw x $ph", p.mini)
+                assertTrue("$w x $h lost net", p.net != WidgetSizing.NetRow.HIDDEN)
+            }
+        }
+    }
+
+    @Test
     fun netMovesUnderItsLabelOrHidesWhenItDoesNotFit() {
         fun row(width: Float, spare: Float) =
             WidgetSizing.overviewNetRow(width, spare, 1f, 1f, "Net · Dec", "-€1,998,800.10")

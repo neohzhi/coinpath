@@ -449,8 +449,8 @@ struct OverviewView: View {
                 Spacer(minLength: 6)
             }
             HStack(spacing: 8) {
-                pill(p, k, p.income, "arrow.down", "Income · \(s.month.label)", current ? s.month.income : "—", accented)
                 pill(p, k, p.expense, "arrow.up", "Spent · \(s.month.label)", current ? s.month.expense : "—", accented)
+                pill(p, k, p.income, "arrow.down", "Income · \(s.month.label)", current ? s.month.income : "—", accented)
             }
             if let text = note(s, current), large || !current {
                 Text(text).font(.system(size: 11 * k)).foregroundColor(p.secondary)
