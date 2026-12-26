@@ -141,9 +141,7 @@ void main() {
     test('undo preserves records with long notes (>10,000 chars) and never deletes unreadable snapshot', () async {
       final h = await _boot();
       final longNote = 'x' * 12000;
-      await h.ctl.addTransaction(
-        tx('long', 12).copyWith(notes: longNote),
-      );
+      await h.ctl.addTransaction(tx('long', 12).copyWith(notes: longNote));
       expect(await h.ctl.resetAll(), isTrue);
       expect(await h.ctl.undoLastRestore(), isTrue);
       expect(h.data.transactions.single.notes, longNote);

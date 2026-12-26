@@ -78,8 +78,7 @@ class PdfReportService {
         if (rune > 0x024F && !_isJoiner(rune)) {
           // Common punctuation/currency symbols are in NotoSans; load the 4 MB
           // CJK fallback for scripts/symbols outside Latin + common punctuation.
-          final isCommon =
-              (rune >= 0x2000 && rune <= 0x20CF) || rune == 0x20AC;
+          final isCommon = (rune >= 0x2000 && rune <= 0x20CF) || rune == 0x20AC;
           if (!isCommon) return true;
         }
       }
@@ -106,7 +105,9 @@ class PdfReportService {
   }
 
   /// Assets can only be read on the UI isolate.
-  static Future<_ReportFonts> _loadFonts({required bool includeFallback}) async {
+  static Future<_ReportFonts> _loadFonts({
+    required bool includeFallback,
+  }) async {
     final regular = _cachedRegular ??= await rootBundle.load(_regularFont);
     final bold = _cachedBold ??= await rootBundle.load(_boldFont);
     final fallback = includeFallback
@@ -199,7 +200,9 @@ class PdfReportService {
 
     final regularFont = pw.Font.ttf(regularData);
     final boldFont = pw.Font.ttf(boldData);
-    final fallbackFont = fallbackData == null ? null : pw.Font.ttf(fallbackData);
+    final fallbackFont = fallbackData == null
+        ? null
+        : pw.Font.ttf(fallbackData);
 
     final regularGlyphs = TtfParser(regularData).charToGlyphIndexMap;
     final boldGlyphs = TtfParser(boldData).charToGlyphIndexMap;

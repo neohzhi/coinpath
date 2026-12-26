@@ -538,8 +538,7 @@ class _AccountCard extends ConsumerWidget {
                       Flexible(
                         flex: 0,
                         child: Tooltip(
-                          message:
-                              'This account is not counted in your total balance',
+                          message: 'This account is not counted in your total balance',
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,

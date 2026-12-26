@@ -339,20 +339,23 @@ void runLedgerRepositoryContract(
       },
     );
 
-    test('clearData removes financial data and order keys but keeps settings', () async {
-      final r = await seeded();
-      await r.setSetting(SettingKeys.themeMode, 'dark');
-      await r.setSetting(SettingKeys.accountOrder, '["a","b"]');
-      await r.setSetting(SettingKeys.categoryOrder, '["food"]');
-      await r.insertTransactions([tx('t', 5)]);
-      await r.clearData();
-      final d = await r.loadData();
-      expect(d.accounts, isEmpty);
-      expect(d.transactions, isEmpty);
-      final settings = await r.loadSettings();
-      expect(settings[SettingKeys.themeMode], 'dark');
-      expect(settings[SettingKeys.accountOrder], isNull);
-      expect(settings[SettingKeys.categoryOrder], isNull);
-    });
+    test(
+      'clearData removes financial data and order keys but keeps settings',
+      () async {
+        final r = await seeded();
+        await r.setSetting(SettingKeys.themeMode, 'dark');
+        await r.setSetting(SettingKeys.accountOrder, '["a","b"]');
+        await r.setSetting(SettingKeys.categoryOrder, '["food"]');
+        await r.insertTransactions([tx('t', 5)]);
+        await r.clearData();
+        final d = await r.loadData();
+        expect(d.accounts, isEmpty);
+        expect(d.transactions, isEmpty);
+        final settings = await r.loadSettings();
+        expect(settings[SettingKeys.themeMode], 'dark');
+        expect(settings[SettingKeys.accountOrder], isNull);
+        expect(settings[SettingKeys.categoryOrder], isNull);
+      },
+    );
   });
 }

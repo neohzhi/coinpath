@@ -633,7 +633,8 @@ class _AddEditTransactionViewState
                   Expanded(
                     child: Semantics(
                       button: true,
-                      label: 'Transaction date, ${DateText.date(_selectedDate)}',
+                      label:
+                          'Transaction date, ${DateText.date(_selectedDate)}',
                       excludeSemantics: true,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),

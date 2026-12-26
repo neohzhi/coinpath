@@ -192,24 +192,18 @@ void main() {
       expect(r.warnings.first, contains('before 1990 or after 2100'));
     });
 
-    test(
-      'zero or negative transaction amounts are rejected externally but allowed when trusted',
-      () {
-        for (final badAmount in [0, -5]) {
-          final j = sampleJson();
-          ((j['transactions'] as List).first as Map)['amount'] = badAmount;
-          expectRejected(
-            asText(j),
-            mentioning: 'greater than zero',
-          );
-          final trusted = BackupCodec.decode(asText(j), trusted: true);
-          expect(trusted.data.transactions.first.amount, equals(badAmount));
-          if (badAmount < 0) {
-            expect(trusted.warnings.single, contains('negative amount'));
-          }
+    test('zero or negative transaction amounts are rejected externally but allowed when trusted', () {
+      for (final badAmount in [0, -5]) {
+        final j = sampleJson();
+        ((j['transactions'] as List).first as Map)['amount'] = badAmount;
+        expectRejected(asText(j), mentioning: 'greater than zero');
+        final trusted = BackupCodec.decode(asText(j), trusted: true);
+        expect(trusted.data.transactions.first.amount, equals(badAmount));
+        if (badAmount < 0) {
+          expect(trusted.warnings.single, contains('negative amount'));
         }
-      },
-    );
+      }
+    });
 
     test('excessive nesting depth is rejected', () {
       Object nested = 'leaf';
@@ -244,232 +238,235 @@ void main() {
       expectRejected(asText(j), mentioning: 'too many records');
     });
 
-    test('strict validators reject invalid records in remaining collections', () {
-      Map<String, dynamic> withRecord(String key, Map<String, dynamic> rec) {
-        final j = sampleJson();
-        j[key] = [rec];
-        j['counts'] = {...(j['counts'] as Map), key: 1};
-        return j;
-      }
+    test(
+      'strict validators reject invalid records in remaining collections',
+      () {
+        Map<String, dynamic> withRecord(String key, Map<String, dynamic> rec) {
+          final j = sampleJson();
+          j[key] = [rec];
+          j['counts'] = {...(j['counts'] as Map), key: 1};
+          return j;
+        }
 
-      // Account non-string name
-      final badAcc = sampleJson();
-      ((badAcc['accounts'] as List).first as Map)['name'] = 123;
-      expectRejected(asText(badAcc), mentioning: 'name must be text');
+        // Account non-string name
+        final badAcc = sampleJson();
+        ((badAcc['accounts'] as List).first as Map)['name'] = 123;
+        expectRejected(asText(badAcc), mentioning: 'name must be text');
 
-      // Category empty name
-      final badCat = sampleJson();
-      ((badCat['categories'] as List).first as Map)['name'] = '   ';
-      expectRejected(asText(badCat), mentioning: 'category name');
+        // Category empty name
+        final badCat = sampleJson();
+        ((badCat['categories'] as List).first as Map)['name'] = '   ';
+        expectRejected(asText(badCat), mentioning: 'category name');
 
-      // Transaction tags must be list of strings
-      final badTags = sampleJson();
-      ((badTags['transactions'] as List).first as Map)['tags'] = ['ok', 42];
-      expectRejected(asText(badTags), mentioning: 'list of strings');
+        // Transaction tags must be list of strings
+        final badTags = sampleJson();
+        ((badTags['transactions'] as List).first as Map)['tags'] = ['ok', 42];
+        expectRejected(asText(badTags), mentioning: 'list of strings');
 
-      // Budget invalid period & non-positive limit
-      expectRejected(
-        asText(
-          withRecord('budgets', {
-            'id': 'b1',
-            'name': 'Food',
-            'limitAmount': 0,
-            'period': 'monthly',
-            'categoryIds': ['c1'],
-            'createdAt': '2026-01-01T00:00:00.000',
-          }),
-        ),
-        mentioning: 'limitAmount',
-      );
-      expectRejected(
-        asText(
-          withRecord('budgets', {
-            'id': 'b1',
-            'name': 'Food',
-            'limitAmount': 100,
-            'period': 'decade',
-            'categoryIds': ['c1'],
-            'createdAt': '2026-01-01T00:00:00.000',
-          }),
-        ),
-        mentioning: 'unknown budget period',
-      );
+        // Budget invalid period & non-positive limit
+        expectRejected(
+          asText(
+            withRecord('budgets', {
+              'id': 'b1',
+              'name': 'Food',
+              'limitAmount': 0,
+              'period': 'monthly',
+              'categoryIds': ['c1'],
+              'createdAt': '2026-01-01T00:00:00.000',
+            }),
+          ),
+          mentioning: 'limitAmount',
+        );
+        expectRejected(
+          asText(
+            withRecord('budgets', {
+              'id': 'b1',
+              'name': 'Food',
+              'limitAmount': 100,
+              'period': 'decade',
+              'categoryIds': ['c1'],
+              'createdAt': '2026-01-01T00:00:00.000',
+            }),
+          ),
+          mentioning: 'unknown budget period',
+        );
 
-      // Goal bad contribution & negative currentAmount
-      expectRejected(
-        asText(
-          withRecord('goals', {
-            'id': 'g1',
-            'name': 'Trip',
-            'targetAmount': 500,
-            'currentAmount': -1,
-            'targetDate': '2027-01-01T00:00:00.000',
-          }),
-        ),
-        mentioning: 'currentAmount',
-      );
-      expectRejected(
-        asText(
-          withRecord('goals', {
-            'id': 'g1',
-            'name': 'Trip',
-            'targetAmount': 500,
-            'currentAmount': 10,
-            'targetDate': '2027-01-01T00:00:00.000',
-            'contributions': [
-              {'id': '', 'amount': 10, 'date': '2026-01-01T00:00:00.000'},
-            ],
-          }),
-        ),
-        mentioning: 'contribution is missing id',
-      );
+        // Goal bad contribution & negative currentAmount
+        expectRejected(
+          asText(
+            withRecord('goals', {
+              'id': 'g1',
+              'name': 'Trip',
+              'targetAmount': 500,
+              'currentAmount': -1,
+              'targetDate': '2027-01-01T00:00:00.000',
+            }),
+          ),
+          mentioning: 'currentAmount',
+        );
+        expectRejected(
+          asText(
+            withRecord('goals', {
+              'id': 'g1',
+              'name': 'Trip',
+              'targetAmount': 500,
+              'currentAmount': 10,
+              'targetDate': '2027-01-01T00:00:00.000',
+              'contributions': [
+                {'id': '', 'amount': 10, 'date': '2026-01-01T00:00:00.000'},
+              ],
+            }),
+          ),
+          mentioning: 'contribution is missing id',
+        );
 
-      // Subscription invalid cycle, billingDay, billingMonth
-      expectRejected(
-        asText(
-          withRecord('subscriptions', {
-            'id': 's1',
-            'name': 'Sub',
-            'amount': 10,
-            'cycle': 'weekly',
-            'billingDay': 5,
-            'categoryId': 'c1',
-            'accountId': 'a1',
-          }),
-        ),
-        mentioning: 'unknown billing cycle',
-      );
-      expectRejected(
-        asText(
-          withRecord('subscriptions', {
-            'id': 's1',
-            'name': 'Sub',
-            'amount': 10,
-            'cycle': 'monthly',
-            'billingDay': 32,
-            'categoryId': 'c1',
-            'accountId': 'a1',
-          }),
-        ),
-        mentioning: 'billingDay',
-      );
-      expectRejected(
-        asText(
-          withRecord('subscriptions', {
-            'id': 's1',
-            'name': 'Sub',
-            'amount': 10,
-            'cycle': 'yearly',
-            'billingDay': 10,
-            'billingMonth': 13,
-            'categoryId': 'c1',
-            'accountId': 'a1',
-          }),
-        ),
-        mentioning: 'billingMonth',
-      );
+        // Subscription invalid cycle, billingDay, billingMonth
+        expectRejected(
+          asText(
+            withRecord('subscriptions', {
+              'id': 's1',
+              'name': 'Sub',
+              'amount': 10,
+              'cycle': 'weekly',
+              'billingDay': 5,
+              'categoryId': 'c1',
+              'accountId': 'a1',
+            }),
+          ),
+          mentioning: 'unknown billing cycle',
+        );
+        expectRejected(
+          asText(
+            withRecord('subscriptions', {
+              'id': 's1',
+              'name': 'Sub',
+              'amount': 10,
+              'cycle': 'monthly',
+              'billingDay': 32,
+              'categoryId': 'c1',
+              'accountId': 'a1',
+            }),
+          ),
+          mentioning: 'billingDay',
+        );
+        expectRejected(
+          asText(
+            withRecord('subscriptions', {
+              'id': 's1',
+              'name': 'Sub',
+              'amount': 10,
+              'cycle': 'yearly',
+              'billingDay': 10,
+              'billingMonth': 13,
+              'categoryId': 'c1',
+              'accountId': 'a1',
+            }),
+          ),
+          mentioning: 'billingMonth',
+        );
 
-      // Loan invalid type & payment amount <= 0
-      expectRejected(
-        asText(
-          withRecord('loans', {
-            'id': 'l1',
-            'contactName': 'Sam',
-            'amount': 100,
-            'remainingAmount': 50,
-            'type': 'gift',
-          }),
-        ),
-        mentioning: 'unknown loan type',
-      );
-      expectRejected(
-        asText(
-          withRecord('loans', {
-            'id': 'l1',
-            'contactName': 'Sam',
-            'amount': 100,
-            'remainingAmount': 50,
-            'type': 'lent',
-            'payments': [
-              {'id': 'p1', 'amount': 0, 'date': '2026-01-01T00:00:00.000'},
-            ],
-          }),
-        ),
-        mentioning: 'payment amount',
-      );
+        // Loan invalid type & payment amount <= 0
+        expectRejected(
+          asText(
+            withRecord('loans', {
+              'id': 'l1',
+              'contactName': 'Sam',
+              'amount': 100,
+              'remainingAmount': 50,
+              'type': 'gift',
+            }),
+          ),
+          mentioning: 'unknown loan type',
+        );
+        expectRejected(
+          asText(
+            withRecord('loans', {
+              'id': 'l1',
+              'contactName': 'Sam',
+              'amount': 100,
+              'remainingAmount': 50,
+              'type': 'lent',
+              'payments': [
+                {'id': 'p1', 'amount': 0, 'date': '2026-01-01T00:00:00.000'},
+              ],
+            }),
+          ),
+          mentioning: 'payment amount',
+        );
 
-      // BillSplit invalid participant owed
-      expectRejected(
-        asText(
-          withRecord('billSplits', {
-            'id': 'bs1',
-            'title': 'Dinner',
-            'totalAmount': 50,
-            'createdAt': '2026-01-01T00:00:00.000',
-            'participants': [
-              {'id': 'p1', 'name': 'Alex', 'amountOwed': -5},
-            ],
-          }),
-        ),
-        mentioning: 'amountOwed',
-      );
+        // BillSplit invalid participant owed
+        expectRejected(
+          asText(
+            withRecord('billSplits', {
+              'id': 'bs1',
+              'title': 'Dinner',
+              'totalAmount': 50,
+              'createdAt': '2026-01-01T00:00:00.000',
+              'participants': [
+                {'id': 'p1', 'name': 'Alex', 'amountOwed': -5},
+              ],
+            }),
+          ),
+          mentioning: 'amountOwed',
+        );
 
-      // Asset unknown type & negative value
-      expectRejected(
-        asText(
-          withRecord('assets', {
-            'id': 'as1',
-            'name': 'Ring',
-            'value': 100,
-            'type': 'nft',
-            'updatedAt': '2026-01-01T00:00:00.000',
-          }),
-        ),
-        mentioning: 'unknown asset type',
-      );
-      expectRejected(
-        asText(
-          withRecord('assets', {
-            'id': 'as1',
-            'name': 'Ring',
-            'value': -10,
-            'type': 'gold',
-            'updatedAt': '2026-01-01T00:00:00.000',
-          }),
-        ),
-        mentioning: 'value',
-      );
+        // Asset unknown type & negative value
+        expectRejected(
+          asText(
+            withRecord('assets', {
+              'id': 'as1',
+              'name': 'Ring',
+              'value': 100,
+              'type': 'nft',
+              'updatedAt': '2026-01-01T00:00:00.000',
+            }),
+          ),
+          mentioning: 'unknown asset type',
+        );
+        expectRejected(
+          asText(
+            withRecord('assets', {
+              'id': 'as1',
+              'name': 'Ring',
+              'value': -10,
+              'type': 'gold',
+              'updatedAt': '2026-01-01T00:00:00.000',
+            }),
+          ),
+          mentioning: 'value',
+        );
 
-      // Template transfer type & non-positive amount
-      expectRejected(
-        asText(
-          withRecord('templates', {
-            'id': 'tp1',
-            'name': 'Move',
-            'title': 'Move',
-            'amount': 20,
-            'type': 'transfer',
-            'accountId': 'a1',
-            'categoryId': 'c1',
-          }),
-        ),
-        mentioning: 'invalid template type',
-      );
-      expectRejected(
-        asText(
-          withRecord('templates', {
-            'id': 'tp1',
-            'name': 'Coffee',
-            'title': 'Coffee',
-            'amount': 0,
-            'type': 'expense',
-            'accountId': 'a1',
-            'categoryId': 'c1',
-          }),
-        ),
-        mentioning: 'amount',
-      );
-    });
+        // Template transfer type & non-positive amount
+        expectRejected(
+          asText(
+            withRecord('templates', {
+              'id': 'tp1',
+              'name': 'Move',
+              'title': 'Move',
+              'amount': 20,
+              'type': 'transfer',
+              'accountId': 'a1',
+              'categoryId': 'c1',
+            }),
+          ),
+          mentioning: 'invalid template type',
+        );
+        expectRejected(
+          asText(
+            withRecord('templates', {
+              'id': 'tp1',
+              'name': 'Coffee',
+              'title': 'Coffee',
+              'amount': 0,
+              'type': 'expense',
+              'accountId': 'a1',
+              'categoryId': 'c1',
+            }),
+          ),
+          mentioning: 'amount',
+        );
+      },
+    );
 
     test('counts that are not a map are refused', () {
       expectRejected(

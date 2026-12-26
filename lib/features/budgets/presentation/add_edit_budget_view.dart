@@ -252,10 +252,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
               const SizedBox(height: 6),
               Text(
                 '$_removedOrphanCount missing or invalid category filter(s) were cleared and will be updated when you save.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: theme.colorScheme.error,
-                ),
+                style: TextStyle(fontSize: 12, color: theme.colorScheme.error),
               ),
             ],
             const SizedBox(height: 8),
