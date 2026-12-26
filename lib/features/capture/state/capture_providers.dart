@@ -81,4 +81,6 @@ class CaptureNotifier extends Notifier<CaptureState> {
   Future<void> remove(List<String> ids) => _apply(() => _gateway.remove(ids));
 
   Future<void> clearPending() => _apply(_gateway.clearPending);
+
+  Future<void> clearAll() => _apply(_gateway.clearAll);
 }

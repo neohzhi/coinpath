@@ -111,7 +111,7 @@ class TransactionItem {
       accountId: json['accountId'] as String,
       toAccountId: json['toAccountId'] as String?,
       categoryId: json['categoryId'] as String? ?? 'general',
-      date: DateTime.parse(json['date'] as String),
+      date: DateTime.parse(json['date'] as String).toLocal(),
       notes: json['notes'] as String? ?? '',
       tags:
           (json['tags'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??

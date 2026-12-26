@@ -6,7 +6,6 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
-import org.json.JSONArray
 import org.json.JSONObject
 import com.coinpath.app.R
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -97,11 +96,13 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         val heightDp = WidgetData.contentHeightDp(context, rawHeightDp)
         val kind = WidgetSizing.budgetsKind(widthDp.toFloat(), heightDp.toFloat())
         val count = snap?.optInt("budgetCount", 0) ?: 0
-        val budgets = snap?.optJSONArray("budgets")
-        val hasBudgets = snap != null && count > 0 && budgets != null && budgets.length() > 0
+        // A malformed entry is skipped rather than crashing the widget.
+        val raw = snap?.optJSONArray("budgets")
+        val budgets = (0 until (raw?.length() ?: 0)).mapNotNull { raw?.optJSONObject(it) }
+        val hasBudgets = count > 0 && budgets.isNotEmpty()
 
         if (kind == WidgetSizing.BudgetsKind.HERO && hasBudgets) {
-            return buildHero(context, budgets!!, count, widthDp, heightDp)
+            return buildHero(context, budgets[0], count, widthDp, heightDp)
         }
 
         // Colours come from res/values and res/values-night: the widget follows the
@@ -121,6 +122,7 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         v.setViewVisibility(R.id.cp_bd_header, if (glance) View.GONE else View.VISIBLE)
 
         if (!hasBudgets) {
+            if (!glance) WidgetScaling.padding(context, v, R.id.cp_bd_root, 16f, 14f, 12f)
             v.setTextViewText(
                 R.id.cp_bd_empty,
                 context.getString(if (snap == null) R.string.cp_open_to_load else R.string.cp_no_budgets),
@@ -135,7 +137,7 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         )
 
         val today = WidgetData.todayEpochDay()
-        val entries = (0 until budgets!!.length()).map { item(context, budgets.getJSONObject(it), today) }
+        val entries = budgets.map { item(context, it, today) }
         val texts = entries.map { rowText(context, it) }
         val fontScale = context.resources.configuration.fontScale
 
@@ -151,6 +153,8 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
             val list = WidgetSizing.budgetsList(widthDp.toFloat(), heightDp.toFloat(), fontScale, texts)
             plan = list.plan
             showLeft = list.showLeft
+            // The launcher may reuse a view padded for the one-row layout: restore the XML padding.
+            WidgetScaling.padding(context, v, R.id.cp_bd_root, 16f, 14f, 12f)
         }
         val s = plan.scale
         val rowLayout =
@@ -192,11 +196,11 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
     }
 
     /** 2 x 2: the most-used budget as a card, with a hint that there are more. */
-    private fun buildHero(context: Context, budgets: JSONArray, count: Int, widthDp: Int, heightDp: Int): RemoteViews {
+    private fun buildHero(context: Context, budget: JSONObject, count: Int, widthDp: Int, heightDp: Int): RemoteViews {
         val v = RemoteViews(context.packageName, R.layout.cp_widget_budgets_hero)
         v.setOnClickPendingIntent(R.id.cp_bh_root, WidgetData.link(context, WidgetData.LINK_BUDGETS))
 
-        val entry = item(context, budgets.getJSONObject(0), WidgetData.todayEpochDay())
+        val entry = item(context, budget, WidgetData.todayEpochDay())
         v.setTextViewText(R.id.cp_bh_name, entry.name)
         v.setTextViewText(R.id.cp_bh_pct, if (entry.stale) "—" else "${entry.pct}%")
         v.setTextViewText(R.id.cp_bh_left, entry.left)

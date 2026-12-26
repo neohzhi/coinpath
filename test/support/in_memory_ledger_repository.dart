@@ -353,6 +353,14 @@ class InMemoryLedgerRepository implements LedgerRepository {
     for (final m in _docs.values) {
       m.clear();
     }
+    for (final k in const [
+      SettingKeys.accountOrder,
+      SettingKeys.categoryOrder,
+      SettingKeys.budgetOrder,
+      SettingKeys.goalOrder,
+    ]) {
+      _settings.remove(k);
+    }
     if (undoSnapshot != null) {
       _settings[SettingKeys.preRestoreSnapshot] = undoSnapshot;
     }

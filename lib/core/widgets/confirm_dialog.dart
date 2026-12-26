@@ -84,10 +84,10 @@ Future<T> runWithProgress<T>(
   Future<T> Function() task,
 ) async {
   final navigator = Navigator.of(context, rootNavigator: true);
-  showDialog<void>(
+  final route = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
-    useRootNavigator: true,
+    themes: InheritedTheme.capture(from: context, to: navigator.context),
     builder: (_) => PopScope(
       canPop: false,
       child: AlertDialog(
@@ -105,9 +105,12 @@ Future<T> runWithProgress<T>(
       ),
     ),
   );
+  navigator.push(route);
   try {
     return await task();
   } finally {
-    navigator.pop();
+    if (navigator.mounted && route.isActive) {
+      navigator.removeRoute(route);
+    }
   }
 }

@@ -8,7 +8,9 @@ import 'package:coinpath/app/state/money_format.dart';
 import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/data/ledger_repository.dart';
+import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/features/loans/domain/loan.dart';
+import 'package:coinpath/features/transactions/domain/account_month_summary.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 
 /// The persistence implementation. Overridden in `main()` (Drift) and in tests
@@ -125,6 +127,27 @@ final currentMonthTotalsProvider = Provider((ref) {
     expense: tx.monthTotal(TransactionType.expense, today),
   );
 });
+
+final budgetStatusesProvider = Provider<Map<String, BudgetStatus>>((ref) {
+  final budgets = ref.watch(budgetsProvider);
+  final transactions = ref.watch(transactionsProvider);
+  final today = ref.watch(todayProvider);
+  return {
+    for (final b in budgets)
+      b.id: BudgetCalculator.status(b, transactions, now: today),
+  };
+});
+
+final accountMonthSummariesProvider =
+    Provider<Map<String, AccountMonthSummary>>((ref) {
+      final accounts = ref.watch(accountsProvider);
+      final transactions = ref.watch(transactionsProvider);
+      final today = ref.watch(todayProvider);
+      return {
+        for (final a in accounts)
+          a.id: summarizeAccountMonth(a.id, transactions, today),
+      };
+    });
 
 // ---------------------------------------------------------------- commands
 

@@ -40,6 +40,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   ];
 
   int _currentIndex = 0;
+  final GlobalKey _bodyKey = GlobalKey();
 
   /// Tabs are built the first time they are opened and then kept alive.
   /// (Building all five eagerly meant every data change rebuilt the charts and
@@ -136,6 +137,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     final isWide = size.width >= 720 && size.height >= 480;
 
     final body = IndexedStack(
+      key: _bodyKey,
       index: _currentIndex,
       children: [
         for (var i = 0; i < _destinations.length; i++)
@@ -150,57 +152,54 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _onTabTapped(0);
         },
-        child: isWide
-            ? Scaffold(
-                body: Row(
-                  children: [
-                    SafeArea(
-                      right: false,
-                      child: LayoutBuilder(
-                        builder: (context, constraints) =>
-                            SingleChildScrollView(
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minHeight: constraints.maxHeight,
-                                ),
-                                child: IntrinsicHeight(
-                                  child: NavigationRail(
-                                    selectedIndex: _currentIndex,
-                                    onDestinationSelected: _onTabTapped,
-                                    labelType: NavigationRailLabelType.all,
-                                    leading: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 16,
-                                      ),
-                                      child: FloatingActionButton.small(
-                                        heroTag: null,
-                                        tooltip: 'New Transaction',
-                                        onPressed: _newTransaction,
-                                        child: const Icon(Icons.add),
-                                      ),
-                                    ),
-                                    destinations: [
-                                      for (final d in _destinations)
-                                        NavigationRailDestination(
-                                          icon: Icon(d.icon),
-                                          selectedIcon: Icon(d.selectedIcon),
-                                          label: Text(d.label),
-                                        ),
-                                    ],
-                                  ),
-                                ),
+        child: Scaffold(
+          body: Row(
+            children: [
+              if (isWide) ...[
+                SafeArea(
+                  right: false,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: IntrinsicHeight(
+                          child: NavigationRail(
+                            selectedIndex: _currentIndex,
+                            onDestinationSelected: _onTabTapped,
+                            labelType: NavigationRailLabelType.all,
+                            leading: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              child: FloatingActionButton.small(
+                                heroTag: null,
+                                tooltip: 'New Transaction',
+                                onPressed: _newTransaction,
+                                child: const Icon(Icons.add),
                               ),
                             ),
+                            destinations: [
+                              for (final d in _destinations)
+                                NavigationRailDestination(
+                                  icon: Icon(d.icon),
+                                  selectedIcon: Icon(d.selectedIcon),
+                                  label: Text(d.label),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                    const VerticalDivider(thickness: 1, width: 1),
-                    Expanded(child: body),
-                  ],
+                  ),
                 ),
-              )
-            : Scaffold(
-                body: body,
-                bottomNavigationBar: NavigationBar(
+                const VerticalDivider(thickness: 1, width: 1),
+              ],
+              Expanded(child: body),
+            ],
+          ),
+          bottomNavigationBar: isWide
+              ? null
+              : NavigationBar(
                   selectedIndex: _currentIndex,
                   onDestinationSelected: _onTabTapped,
                   destinations: [
@@ -212,7 +211,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                       ),
                   ],
                 ),
-              ),
+        ),
       ),
     );
   }

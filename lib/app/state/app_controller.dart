@@ -612,23 +612,56 @@ class AppController extends Notifier<AppData> {
     return _persist(() => _repo.deleteDoc(DocKind.subscriptions, id));
   }
 
-  /// Records a subscription's charge as an expense (flagged recurring).
-  Future<TransactionItem> logSubscriptionPayment(Subscription sub) async {
-    final accountId = state.accounts.byId(sub.accountId) != null
-        ? sub.accountId
-        : state.accounts.first.id;
+  /// Records a subscription's charge as an expense (flagged recurring) and
+  /// marks the current cycle paid. Returns a [SubscriptionLogResult] reporting
+  /// validation errors or persistence failures honestly.
+  Future<SubscriptionLogResult> logSubscriptionPayment(Subscription sub) async {
+    final current =
+        state.subscriptions.where((s) => s.id == sub.id).firstOrNull ?? sub;
+    if (state.accounts.byId(current.accountId) == null) {
+      return const SubscriptionLogResult.failure(
+        'The account for this subscription no longer exists. Edit it to pick another account.',
+      );
+    }
+    final cat = state.categories.byId(current.categoryId);
+    if (cat == null || cat.isIncome) {
+      return const SubscriptionLogResult.failure(
+        'The category for this subscription is missing or not an expense category. Edit it to pick one.',
+      );
+    }
     final tx = TransactionItem(
       id: _newId(),
-      title: sub.name,
-      amount: sub.amount,
+      title: current.name,
+      amount: current.amount,
       type: TransactionType.expense,
-      accountId: accountId,
-      categoryId: sub.categoryId,
+      accountId: current.accountId,
+      categoryId: current.categoryId,
       date: _now(),
       isRecurring: true,
     );
-    await addTransaction(tx);
-    return tx;
+    final insert = _insert([tx]);
+    final saved = await insert.saved;
+    if (!saved) {
+      return const SubscriptionLogResult.failure(
+        'Could not save the subscription payment. Please try again.',
+      );
+    }
+    final updated = current.copyWith(lastPaidDate: tx.date);
+    await updateSubscription(updated);
+    return SubscriptionLogResult.success(
+      transaction: tx,
+      previousSubscription: current,
+    );
+  }
+
+  /// Reverts a logged subscription payment and restores the prior subscription
+  /// state (including its previous `lastPaidDate`).
+  Future<void> undoSubscriptionPayment(
+    String txId,
+    Subscription previousSubscription,
+  ) async {
+    await deleteTransaction(txId);
+    await updateSubscription(previousSubscription);
   }
 
   // ----------------------------------------------------------------- loans
@@ -946,8 +979,10 @@ class AppController extends Notifier<AppData> {
     bool compact = false,
   }) => Isolate.run(() => BackupCodec.encode(data, now: now, compact: compact));
 
-  static Future<BackupParseResult> _decodeInIsolate(String jsonText) =>
-      Isolate.run(() => BackupCodec.decode(jsonText));
+  static Future<BackupParseResult> _decodeInIsolate(
+    String jsonText, {
+    bool trusted = false,
+  }) => Isolate.run(() => BackupCodec.decode(jsonText, trusted: trusted));
 
   String exportBackup() => BackupCodec.encode(_snapshot(), now: _now());
 
@@ -1027,9 +1062,12 @@ class AppController extends Notifier<AppData> {
         if (snapshot == null || snapshot.isEmpty) return false;
         final BackupParseResult restored;
         try {
-          restored = await _decodeInIsolate(snapshot);
-        } on FormatException {
-          await _clearCorruptUndoSnapshot(markReplaced);
+          restored = await _decodeInIsolate(snapshot, trusted: true);
+        } on FormatException catch (e) {
+          developer.log(
+            'Coinpath: undoLastRestore snapshot unreadable: $e',
+            name: 'coinpath',
+          );
           return false;
         }
         try {
@@ -1039,8 +1077,11 @@ class AppController extends Notifier<AppData> {
             undoSnapshot: '',
           );
           markReplaced();
-        } on StateError {
-          await _clearCorruptUndoSnapshot(markReplaced);
+        } on StateError catch (e) {
+          developer.log(
+            'Coinpath: undoLastRestore snapshot inconsistent: $e',
+            name: 'coinpath',
+          );
           return false;
         }
         await _reload();
@@ -1052,23 +1093,10 @@ class AppController extends Notifier<AppData> {
     });
   }
 
-  Future<void> _clearCorruptUndoSnapshot(void Function() markReplaced) async {
-    try {
-      await _repo.setSetting(SettingKeys.preRestoreSnapshot, '');
-      markReplaced();
-      await _reload();
-    } catch (e) {
-      developer.log(
-        'Coinpath: failed to clear corrupt undo snapshot: $e',
-        name: 'coinpath',
-      );
-    }
-  }
-
   /// Clears financial data (preferences are kept). The undo copy is saved in the
-  /// same transaction as the wipe.
-  Future<void> resetAll() {
-    return _exclusive<void>((markReplaced) async {
+  /// same transaction as the wipe. Returns `true` when the reset succeeded.
+  Future<bool> resetAll() {
+    return _exclusive<bool>((markReplaced) async {
       try {
         final snapToSave = _withEffectiveCurrency(await _repo.loadData());
         final encoded = await _encodeInIsolate(
@@ -1079,6 +1107,7 @@ class AppController extends Notifier<AppData> {
         await _repo.clearData(undoSnapshot: encoded);
         markReplaced();
         await _reload(); // re-creates the essential account + categories
+        return true;
       } catch (e) {
         developer.log('Coinpath: resetAll failed: $e', name: 'coinpath');
         if (ref.mounted) {
@@ -1087,6 +1116,7 @@ class AppController extends Notifier<AppData> {
         try {
           await _reload();
         } catch (_) {}
+        return false;
       }
     });
   }
@@ -1110,6 +1140,22 @@ class TemplateLogResult {
   const TemplateLogResult.failure(String this.error) : transaction = null;
 
   final TransactionItem? transaction;
+  final String? error;
+  bool get ok => transaction != null;
+}
+
+/// Outcome of [AppController.logSubscriptionPayment].
+class SubscriptionLogResult {
+  const SubscriptionLogResult.success({
+    required TransactionItem this.transaction,
+    required Subscription this.previousSubscription,
+  }) : error = null;
+  const SubscriptionLogResult.failure(String this.error)
+    : transaction = null,
+      previousSubscription = null;
+
+  final TransactionItem? transaction;
+  final Subscription? previousSubscription;
   final String? error;
   bool get ok => transaction != null;
 }

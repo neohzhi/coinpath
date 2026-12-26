@@ -17,6 +17,7 @@ import 'package:coinpath/data/ledger_repository.dart';
 import 'package:coinpath/data/seed_data.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/goals/domain/goal.dart';
+import 'package:coinpath/features/subscriptions/domain/subscription.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 
 TransactionItem tx(
@@ -494,13 +495,18 @@ void main() {
       },
     );
 
-    test('undoLastRestore clears corrupt snapshot and returns false', () async {
-      final h = await boot();
-      await h.repo.setSetting(SettingKeys.preRestoreSnapshot, '{bad json');
-      expect(await h.ctl.undoLastRestore(), isFalse);
-      expect(await h.repo.hasSetting(SettingKeys.preRestoreSnapshot), isFalse);
-      expect(h.data.hasUndoSnapshot, isFalse);
-    });
+    test(
+      'undoLastRestore keeps unreadable snapshot instead of silently deleting it and returns false',
+      () async {
+        final h = await boot();
+        await h.repo.setSetting(SettingKeys.preRestoreSnapshot, '{bad json');
+        expect(await h.ctl.undoLastRestore(), isFalse);
+        expect(
+          await h.repo.getSetting(SettingKeys.preRestoreSnapshot),
+          '{bad json',
+        );
+      },
+    );
 
     test(
       'addTransaction deduplicates matching id without doubling balance',
@@ -533,5 +539,91 @@ void main() {
       await h.ctl.addGoal(g1, index: 0);
       expect(h.data.goals.map((g) => g.id), ['g1', 'g2']);
     });
+
+    test(
+      'logSubscriptionPayment validates refs, updates lastPaidDate, and undo reverts both',
+      () async {
+        final h = await boot();
+        const badAccount = Subscription(
+          id: 'sub_bad_acc',
+          name: 'Ghost',
+          amount: 12,
+          cycle: BillingCycle.monthly,
+          billingDay: 10,
+          categoryId: 'cat_food',
+          accountId: 'missing_acc',
+        );
+        await h.ctl.addSubscription(badAccount);
+        final badAccRes = await h.ctl.logSubscriptionPayment(badAccount);
+        expect(badAccRes.ok, isFalse);
+        expect(h.data.transactions, isEmpty);
+
+        const badCat = Subscription(
+          id: 'sub_bad_cat',
+          name: 'SalarySub',
+          amount: 12,
+          cycle: BillingCycle.monthly,
+          billingDay: 10,
+          categoryId: 'cat_salary',
+          accountId: 'acc_cash',
+        );
+        await h.ctl.addSubscription(badCat);
+        final badCatRes = await h.ctl.logSubscriptionPayment(badCat);
+        expect(badCatRes.ok, isFalse);
+        expect(h.data.transactions, isEmpty);
+
+        const valid = Subscription(
+          id: 'sub_ok',
+          name: 'Music',
+          amount: 15,
+          cycle: BillingCycle.monthly,
+          billingDay: 10,
+          categoryId: 'cat_food',
+          accountId: 'acc_cash',
+          iconName: 'music',
+        );
+        await h.ctl.addSubscription(valid);
+        final okRes = await h.ctl.logSubscriptionPayment(valid);
+        expect(okRes.ok, isTrue);
+        final logged = okRes.transaction!;
+        expect(h.data.transactions.where((t) => t.id == logged.id), hasLength(1));
+        final updatedSub = h.data.subscriptions.firstWhere(
+          (s) => s.id == 'sub_ok',
+        );
+        expect(updatedSub.lastPaidDate, logged.date);
+        expect(updatedSub.iconName, 'music');
+
+        await h.ctl.undoSubscriptionPayment(
+          logged.id,
+          okRes.previousSubscription!,
+        );
+        expect(h.data.transactions.where((t) => t.id == logged.id), isEmpty);
+        final revertedSub = h.data.subscriptions.firstWhere(
+          (s) => s.id == 'sub_ok',
+        );
+        expect(revertedSub.lastPaidDate, isNull);
+      },
+    );
+
+    test(
+      'logSubscriptionPayment returns failure and does not mark paid when insert fails',
+      () async {
+        final h = await boot(_FailingRepo());
+        const valid = Subscription(
+          id: 'sub_fail',
+          name: 'Cloud',
+          amount: 9,
+          cycle: BillingCycle.monthly,
+          billingDay: 5,
+          categoryId: 'cat_food',
+          accountId: 'acc_cash',
+        );
+        await h.ctl.addSubscription(valid);
+        final res = await h.ctl.logSubscriptionPayment(valid);
+        expect(res.ok, isFalse);
+        final sub = h.data.subscriptions.firstWhere((s) => s.id == 'sub_fail');
+        expect(sub.lastPaidDate, isNull);
+      },
+    );
   });
 }

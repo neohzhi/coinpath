@@ -104,21 +104,27 @@ class BudgetCalculator {
       carry = budget.rolloverAmount; // opening balance
       var first = periodStart(budget.period, budget.createdAt);
 
-      // Bound the history we walk (e.g. a daily budget created years ago).
-      var span = 0;
-      for (
-        var p = first;
-        p.isBefore(curStart);
-        p = nextPeriodStart(budget.period, p)
-      ) {
-        span++;
-      }
-      if (span > maxHistoryPeriods) {
-        // Drop the oldest periods, restarting from the opening balance.
-        var skip = span - maxHistoryPeriods;
-        while (skip-- > 0) {
-          first = nextPeriodStart(budget.period, first);
-        }
+      // Bound the history we walk in O(1) (e.g. a daily budget created years ago).
+      final earliest = switch (budget.period) {
+        BudgetPeriod.daily => DateTime(
+          curStart.year,
+          curStart.month,
+          curStart.day - maxHistoryPeriods,
+        ),
+        BudgetPeriod.weekly => DateTime(
+          curStart.year,
+          curStart.month,
+          curStart.day - 7 * maxHistoryPeriods,
+        ),
+        BudgetPeriod.monthly => DateTime(
+          curStart.year,
+          curStart.month - maxHistoryPeriods,
+          1,
+        ),
+        BudgetPeriod.yearly => DateTime(curStart.year - maxHistoryPeriods, 1, 1),
+      };
+      if (first.isBefore(earliest)) {
+        first = earliest;
       }
 
       if (first.isBefore(curStart)) {

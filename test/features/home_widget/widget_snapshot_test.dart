@@ -209,4 +209,44 @@ void main() {
     expect(map['nextBill'], isNull);
     expect(map.containsKey('template'), isFalse);
   });
+
+  test('rollover deficit budget (limit <= 0, spent == 0) sorts ahead of healthy budgets', () {
+    final deficit = Budget(
+      id: 'b_def',
+      name: 'Deficit',
+      limitAmount: 100,
+      rolloverEnabled: true,
+      rolloverAmount: -150,
+      categoryIds: const ['c1'],
+      createdAt: DateTime(2026, 11, 1),
+    );
+    final healthy = Budget(
+      id: 'b_ok',
+      name: 'Healthy',
+      limitAmount: 200,
+      rolloverEnabled: false,
+      categoryIds: const ['c2'],
+      createdAt: DateTime(2026, 11, 1),
+    );
+    final map = build(
+      AppData(
+        accounts: [_acct('a', 1000)],
+        budgets: [healthy, deficit],
+        transactions: [
+          TransactionItem(
+            id: 't1',
+            title: 'Snack',
+            amount: 20,
+            type: TransactionType.expense,
+            accountId: 'a',
+            categoryId: 'c2',
+            date: DateTime(2026, 11, 10),
+          ),
+        ],
+      ),
+    );
+    final budgets = map['budgets'] as List;
+    expect((budgets.first as Map)['name'], 'Deficit');
+    expect((budgets.first as Map)['state'], 'over');
+  });
 }

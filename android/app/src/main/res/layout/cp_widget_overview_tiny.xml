@@ -14,6 +14,7 @@
 
     <TextView
         android:id="@+id/cp_ov_label"
+        android:includeFontPadding="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
@@ -29,11 +30,13 @@
         android:layout_marginTop="1dp">
         <TextView
             android:id="@+id/cp_ov_balance"
+            android:includeFontPadding="false"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:autoSizeMaxTextSize="36sp"
             android:autoSizeMinTextSize="12sp"
             android:autoSizeStepGranularity="1sp"
+            android:ellipsize="end"
             android:autoSizeTextType="uniform"
             android:fontFeatureSettings="tnum"
             android:gravity="center_vertical|start"
@@ -44,11 +47,13 @@
             android:textStyle="bold" />
         <TextView
             android:id="@+id/cp_ov_balance_neg"
+            android:includeFontPadding="false"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:autoSizeMaxTextSize="36sp"
             android:autoSizeMinTextSize="12sp"
             android:autoSizeStepGranularity="1sp"
+            android:ellipsize="end"
             android:autoSizeTextType="uniform"
             android:fontFeatureSettings="tnum"
             android:gravity="center_vertical|start"

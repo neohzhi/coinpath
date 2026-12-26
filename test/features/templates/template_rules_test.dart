@@ -133,6 +133,24 @@ void main() {
         isEmpty,
       );
     });
+
+    test('distinguishes empty IDs from deleted IDs', () {
+      final emptyIssues = templateIssues(
+        tmpl(account: '', category: ''),
+        accounts: _accounts,
+        categories: _categories,
+      );
+      expect(emptyIssues[TemplateField.account], 'Pick an account');
+      expect(emptyIssues[TemplateField.category], 'Pick a category');
+
+      final deletedIssues = templateIssues(
+        tmpl(account: 'gone', category: 'gone'),
+        accounts: _accounts,
+        categories: _categories,
+      );
+      expect(deletedIssues[TemplateField.account], contains('was deleted'));
+      expect(deletedIssues[TemplateField.category], contains('was deleted'));
+    });
   });
 
   group('sortTemplates', () {

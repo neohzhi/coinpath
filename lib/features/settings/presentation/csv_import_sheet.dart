@@ -37,12 +37,30 @@ class _CsvImportSheet extends ConsumerStatefulWidget {
 
 class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
   bool _reveal = false;
+  late final ImportPreview _preview;
+  late final DateTime _first;
+  late final DateTime _last;
+  late final double _expenseTotal;
+  late final double _incomeTotal;
+  late final double _transferTotal;
+  late final String? _warning;
+
+  @override
+  void initState() {
+    super.initState();
+    _preview = ImportPreview(widget.result.transactions);
+    _first = _preview.first;
+    _last = _preview.last;
+    _expenseTotal = _preview.total(TransactionType.expense);
+    _incomeTotal = _preview.total(TransactionType.income);
+    _transferTotal = _preview.total(TransactionType.transfer);
+    _warning = ImportPreview.warningFor(widget.result.headers);
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final result = widget.result;
-    final preview = ImportPreview(result.transactions);
     final setting = ref.watch(moneyProvider);
     // Privacy Mode hides amounts, but checking a file needs them on request.
     final money = setting.hidden && _reveal
@@ -52,7 +70,11 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
       for (final a in ref.watch(accountsProvider)) a.id: a.name,
     };
     final count = result.transactions.length;
-    final warning = ImportPreview.warningFor(result.headers);
+    final totals = <(double, String)>[
+      (_expenseTotal, 'Total expenses'),
+      (_incomeTotal, 'Total income'),
+      (_transferTotal, 'Total transfers'),
+    ];
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, context.sheetBottomPadding(16)),
@@ -72,10 +94,10 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${DateText.shortDate(preview.first)} ${preview.first.year} – '
-                  '${DateText.shortDate(preview.last)} ${preview.last.year}',
+                  '${DateText.shortDate(_first)} ${_first.year} – '
+                  '${DateText.shortDate(_last)} ${_last.year}',
                 ),
-                if (warning != null) ...[
+                if (_warning != null) ...[
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -84,7 +106,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      warning,
+                      _warning,
                       style: TextStyle(
                         color: theme.colorScheme.onErrorContainer,
                       ),
@@ -92,12 +114,8 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                for (final (type, label) in const [
-                  (TransactionType.expense, 'Total expenses'),
-                  (TransactionType.income, 'Total income'),
-                  (TransactionType.transfer, 'Total transfers'),
-                ])
-                  if (preview.total(type) > 0)
+                for (final (total, label) in totals)
+                  if (total > 0)
                     MergeSemantics(
                       child: Wrap(
                         alignment: WrapAlignment.spaceBetween,
@@ -105,7 +123,10 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                         children: [
                           Text(label),
                           Text(
-                            money.format(preview.total(type)),
+                            money.format(total),
+                            semanticsLabel: money.hidden
+                                ? 'Amount hidden'
+                                : null,
                             style: theme.textTheme.titleMedium,
                           ),
                         ],
@@ -124,7 +145,12 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     dense: true,
-                    title: Text('${t.title} · ${money.format(t.amount)}'),
+                    title: Text(
+                      '${t.title} · ${money.format(t.amount)}',
+                      semanticsLabel: money.hidden
+                          ? '${t.title}, amount hidden'
+                          : null,
+                    ),
                     subtitle: Text(
                       '${DateText.shortDate(t.date)} ${t.date.year} · '
                       '${t.type.name} · ${accounts[t.accountId] ?? ''}',

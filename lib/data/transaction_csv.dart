@@ -235,9 +235,12 @@ class TransactionCsv {
       accountByKey[a.id.toLowerCase()] = a.id;
     }
     final categoryByKey = <String, String>{};
+    final categoryByKeyAndPolarity = <(String, bool), String>{};
     for (final c in categories) {
-      categoryByKey[c.name.trim().toLowerCase()] = c.id;
+      final key = c.name.trim().toLowerCase();
+      categoryByKey[key] = c.id;
       categoryByKey[c.id.toLowerCase()] = c.id;
+      categoryByKeyAndPolarity[(key, c.isIncome)] = c.id;
     }
     String? defaultCategory(bool income) {
       final preferredId = income ? 'cat_other_income' : 'cat_other';
@@ -321,13 +324,15 @@ class TransactionCsv {
         );
         continue;
       }
-      if (date == null) defaultedDate++;
+      final missingDate = date == null;
+      if (missingDate) defaultedDate++;
       date ??= DateTime.now();
       final time = _parseTime(cell(r, timeIdx));
       if (time != null &&
-          date.hour == 0 &&
-          date.minute == 0 &&
-          !dateText.contains(':')) {
+          (missingDate ||
+              (date.hour == 0 &&
+                  date.minute == 0 &&
+                  !dateText.contains(':')))) {
         date = DateTime(date.year, date.month, date.day, time.$1, time.$2);
       }
 
@@ -414,8 +419,10 @@ class TransactionCsv {
         }
       }
 
+      final catKey = _unguard(cell(r, categoryIdx)).toLowerCase();
       var categoryId =
-          categoryByKey[_unguard(cell(r, categoryIdx)).toLowerCase()];
+          categoryByKeyAndPolarity[(catKey, type == TransactionType.income)] ??
+          categoryByKey[catKey];
       if (categoryId == null) {
         categoryId =
             defaultCategory(type == TransactionType.income) ?? 'general';
@@ -505,10 +512,14 @@ class TransactionCsv {
       .toLowerCase()
       .replaceAll(RegExp(r'[\s_\-]'), '');
 
-  static List<String> _splitTags(String text) => [
-    for (final part in text.split(RegExp(r'[;,]')))
-      if (part.trim().isNotEmpty) _unguard(part.trim()),
-  ];
+  static List<String> _splitTags(String text) {
+    final seen = <String>{};
+    return [
+      for (final part in text.split(RegExp(r'[;,]')))
+        if (part.trim().isNotEmpty && seen.add(_unguard(part.trim())))
+          _unguard(part.trim()),
+    ];
+  }
 
   static String _clip(String s) =>
       s.length <= 30 ? s : '${s.substring(0, 30)}…';
@@ -520,9 +531,9 @@ class TransactionCsv {
     final iso = ImportRules.parseIsoDate(s);
     if (iso != null) return iso;
 
-    // 31/12/2026, 12-31-2026, 31.12.2026 [HH:mm]
+    // 31/12/2026, 12-31-2026, 31.12.2026 [HH:mm[:ss]]
     final m = RegExp(
-      r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:[ T](\d{1,2}):(\d{2}))?$',
+      r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$',
     ).firstMatch(s);
     if (m == null) return null;
     final a = int.parse(m.group(1)!);
@@ -541,8 +552,9 @@ class TransactionCsv {
     if (year < ImportRules.minYear || year > ImportRules.maxYear) return null;
     final hour = int.tryParse(m.group(4) ?? '') ?? 0;
     final minute = int.tryParse(m.group(5) ?? '') ?? 0;
-    if (hour > 23 || minute > 59) return null;
-    final result = DateTime(year, month, day, hour, minute);
+    final second = int.tryParse(m.group(6) ?? '') ?? 0;
+    if (hour > 23 || minute > 59 || second > 59) return null;
+    final result = DateTime(year, month, day, hour, minute, second);
     return result.month == month ? result : null; // rejects 31 Feb etc.
   }
 

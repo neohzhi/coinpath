@@ -35,21 +35,25 @@ class ExpenseNotificationListener : NotificationListenerService() {
         val name = appName(sbn)
         // `when` stays the same if the app re-posts; fall back if the app leaves it unset or odd.
         val time = sbn.notification.`when`.takeIf { it in (sbn.postTime - DAY_MS)..sbn.postTime } ?: sbn.postTime
-        store.recordPayment(sbn.packageName, name, expense, time)
+        val changed = store.recordPayment(sbn.packageName, name, expense, time, sbn.key?.hashCode())
+        if (changed) notifyChanged()
     }
 
     override fun onListenerConnected() {
-        active = WeakReference(this)
-        if (!CaptureStore(this).enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            requestUnbind()
-        } else {
-            waiters.connected()
-            onConnected?.invoke()
+        if (!CaptureStore(this).enabled) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                requestUnbind()
+            }
+            return
         }
+        active = WeakReference(this)
+        waiters.connected()
+        onConnected?.let { cb -> mainHandler.post { cb() } }
     }
 
     override fun onListenerDisconnected() {
         active = null
+        notifyChanged()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && CaptureStore(this).enabled) {
             requestRebind(ComponentName(this, ExpenseNotificationListener::class.java))
         }
@@ -85,20 +89,39 @@ class ExpenseNotificationListener : NotificationListenerService() {
         /** Tells the open app about a binding that arrives after it stopped waiting. */
         var onConnected: (() -> Unit)? = null
 
+        /** Tells the open app that connection state or pending captures changed. */
+        var onChanged: (() -> Unit)? = null
+
+        private fun notifyChanged() {
+            onChanged?.let { cb -> mainHandler.post { cb() } }
+        }
+
         val isConnected: Boolean
             get() = active?.get() != null
 
         private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
-        private val waiters = ConnectionWaiters { delayMs, task -> mainHandler.postDelayed({ task() }, delayMs) }
+        private val waitersToken = Any()
+        private val waiters = ConnectionWaiters(
+            schedule = { delayMs, task ->
+                mainHandler.postAtTime({ task() }, waitersToken, android.os.SystemClock.uptimeMillis() + delayMs)
+            },
+            cancelScheduled = { mainHandler.removeCallbacksAndMessages(waitersToken) },
+        )
 
         /** Calls [onResult] on the main thread once bound, or with false after [timeoutMs]. */
         fun awaitConnection(timeoutMs: Long, onResult: (Boolean) -> Unit) {
             if (isConnected) onResult(true) else waiters.await(timeoutMs, onResult)
         }
 
+        fun cancelWaiters() {
+            waiters.cancelAll()
+        }
+
         fun requestUnbindIfConnected() {
+            val current = active?.get()
+            active = null
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                active?.get()?.requestUnbind()
+                current?.requestUnbind()
             }
         }
 
@@ -108,6 +131,11 @@ class ExpenseNotificationListener : NotificationListenerService() {
             Notification.CATEGORY_EMAIL,
             Notification.CATEGORY_CALL,
             Notification.CATEGORY_SOCIAL,
+            Notification.CATEGORY_PROMO,
+            Notification.CATEGORY_RECOMMENDATION,
+            Notification.CATEGORY_REMINDER,
+            Notification.CATEGORY_ALARM,
+            Notification.CATEGORY_ERROR,
         )
         val MESSAGING_APPS = setOf(
             "com.google.android.gm", "com.microsoft.office.outlook", "com.yahoo.mobile.client.android.mail",

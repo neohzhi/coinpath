@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:isolate';
 
 import 'package:coinpath/app/state/app_providers.dart';
@@ -90,15 +91,31 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   }
 
   Future<void> _exportFullBackup(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
     final commands = ref.commands;
     final date = DateTime.now().toIso8601String().substring(0, 10);
-    final content = await runWithProgress(
-      context,
-      'Preparing backup…',
-      commands.exportBackupAsync,
-    );
+    final String content;
+    try {
+      content = await runWithProgress(
+        context,
+        'Preparing backup…',
+        commands.exportBackupAsync,
+      );
+    } catch (e, st) {
+      developer.log(
+        'Coinpath: backup export failed: $e',
+        name: 'coinpath',
+        stackTrace: st,
+      );
+      showNotice(
+        messenger,
+        'Could not prepare the backup file. Please try again.',
+        kind: NoticeKind.error,
+      );
+      return;
+    }
     if (!context.mounted) return;
-    FileShareService.exportTextFile(
+    await FileShareService.exportTextFile(
       context,
       title: 'Back up your data',
       fileName: 'Coinpath_Backup_$date.json',
@@ -107,16 +124,39 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     );
   }
 
-  void _exportLedgerCsv(BuildContext context, WidgetRef ref) {
+  Future<void> _exportLedgerCsv(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
     final accounts = ref.read(accountsProvider);
     final categories = ref.read(categoriesProvider);
     final transactions = ref.read(transactionsProvider);
-    final csv = TransactionCsv.exportTransactionsToCsv(
-      transactions: transactions,
-      accounts: accounts,
-      categories: categories,
-    );
-    FileShareService.exportTextFile(
+    final String csv;
+    try {
+      csv = await runWithProgress(
+        context,
+        'Preparing spreadsheet…',
+        () => Isolate.run(
+          () => TransactionCsv.exportTransactionsToCsv(
+            transactions: transactions,
+            accounts: accounts,
+            categories: categories,
+          ),
+        ),
+      );
+    } catch (e, st) {
+      developer.log(
+        'Coinpath: CSV export failed: $e',
+        name: 'coinpath',
+        stackTrace: st,
+      );
+      showNotice(
+        messenger,
+        'Could not prepare the spreadsheet. Please try again.',
+        kind: NoticeKind.error,
+      );
+      return;
+    }
+    if (!context.mounted) return;
+    await FileShareService.exportTextFile(
       context,
       title: 'Export to spreadsheet',
       fileName: 'Coinpath_Full_Ledger.csv',
@@ -170,6 +210,16 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       if (pickedFiles.isEmpty) return; // cancelled
 
       final file = pickedFiles.first;
+      final ext = file.extension?.toLowerCase();
+      if (ext != 'json' && ext != 'csv') {
+        showNotice(
+          messenger,
+          'Choose a .json backup or a .csv spreadsheet file.',
+          kind: NoticeKind.error,
+        );
+        return;
+      }
+
       // Checked before reading, so a huge file never reaches memory. The size
       // can be unknown, so what was actually read is checked too.
       if ((await file.length() ?? 0) > _maxImportBytes) {
@@ -181,25 +231,44 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         _showTooLarge(messenger);
         return;
       }
-      // allowMalformed: a stray byte in a Windows-edited CSV must not abort the import.
-      final content = utf8.decode(bytes, allowMalformed: true);
-
-      switch (file.extension?.toLowerCase()) {
-        case 'json':
-          if (!context.mounted) return;
-          await _restoreBackup(context, messenger, ref, content);
-        case 'csv':
-          if (!context.mounted) return;
-          await _importCsv(context, messenger, ref, content);
-        default:
-          showNotice(
-            messenger,
-            'Choose a .json backup or a .csv spreadsheet file.',
-            kind: NoticeKind.error,
-          );
+      if (!context.mounted) return;
+      final String content;
+      try {
+        content = await runWithProgress(
+          context,
+          'Reading file…',
+          () => Isolate.run(
+            // Strict UTF-8 for JSON backups so damaged bytes never corrupt the
+            // ledger with replacement characters; lenient for Windows CSVs.
+            () => utf8.decode(bytes, allowMalformed: ext == 'csv'),
+          ),
+        );
+      } on FormatException {
+        showNotice(
+          messenger,
+          'This backup file is corrupted or not valid UTF-8 text.',
+          kind: NoticeKind.error,
+        );
+        return;
       }
-    } catch (e) {
-      showNotice(messenger, 'Import error: $e', kind: NoticeKind.error);
+      if (!context.mounted) return;
+
+      if (ext == 'json') {
+        await _restoreBackup(context, messenger, ref, content);
+      } else {
+        await _importCsv(context, messenger, ref, content);
+      }
+    } catch (e, st) {
+      developer.log(
+        'Coinpath: import failed: $e',
+        name: 'coinpath',
+        stackTrace: st,
+      );
+      showNotice(
+        messenger,
+        'Could not import this file. Please try again.',
+        kind: NoticeKind.error,
+      );
     }
   }
 
@@ -211,7 +280,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     String content,
   ) async {
     final commands = ref.commands;
-    final prep = await commands.prepareRestore(content);
+    final prep = await runWithProgress(
+      context,
+      'Checking backup…',
+      () => commands.prepareRestore(content),
+    );
     final preview = prep.preview;
     if (preview == null) {
       showNotice(
@@ -286,6 +359,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         existing: transactions,
       ),
     );
+    if (!context.mounted) return;
 
     final notes = <String>[
       if (result.duplicates > 0)
@@ -310,11 +384,12 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             : 'No transactions to import.',
         kind: NoticeKind.info,
       );
-      if (notes.isNotEmpty) await _showDetails(context, 'Import notes', notes);
+      if (notes.isNotEmpty && context.mounted) {
+        await _showDetails(context, 'Import notes', notes);
+      }
       return;
     }
 
-    if (!context.mounted) return;
     final n = result.transactions.length;
     final ok = await showCsvImportPreview(context, result);
     if (!ok || !context.mounted) return;
@@ -408,7 +483,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   subtitle: const Text(
                     'Full backup (JSON). Use this to restore your data.',
                   ),
-                  onTap: () => _exportFullBackup(context, ref),
+                  onTap: _busy
+                      ? null
+                      : () => _runGuarded(() => _exportFullBackup(context, ref)),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -429,7 +506,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   subtitle: const Text(
                     'Transactions only (CSV). Not a full backup.',
                   ),
-                  onTap: () => _exportLedgerCsv(context, ref),
+                  onTap: _busy
+                      ? null
+                      : () => _runGuarded(() => _exportLedgerCsv(context, ref)),
                 ),
                 if (canUndoRestore) ...[
                   const Divider(height: 1),
@@ -446,7 +525,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                               message: 'This replaces your current data with what you had before it.',
                               confirmLabel: 'Undo',
                             );
-                            if (!ok || !mounted) return;
+                            if (!ok || !context.mounted) return;
                             final done = await runWithProgress(
                               context,
                               'Restoring previous data…',
@@ -505,19 +584,53 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                             'A copy is kept so you can undo this right after.',
                         confirmLabel: 'Reset All',
                       );
-                      if (!confirm || !mounted) return;
-                      await runWithProgress(
+                      if (!confirm || !context.mounted) return;
+                      final ok = await runWithProgress(
                         context,
                         'Resetting data…',
                         () async {
-                          await commands.resetAll();
-                          await capture.clearPending();
+                          final resetOk = await commands.resetAll();
+                          if (resetOk) {
+                            await capture.clearAll();
+                          }
+                          return resetOk;
                         },
                       );
+                      if (!ok) {
+                        showNotice(
+                          messenger,
+                          'Could not reset your data. Nothing was cleared.',
+                          kind: NoticeKind.error,
+                        );
+                        return;
+                      }
                       showUndoSnackBar(
                         messenger,
                         'All data has been reset.',
-                        () => commands.undoLastRestore(),
+                        () {
+                          Future<void> runUndo() async {
+                            final done = mounted
+                                ? await runWithProgress(
+                                    context,
+                                    'Restoring previous data…',
+                                    commands.undoLastRestore,
+                                  )
+                                : await commands.undoLastRestore();
+                            showNotice(
+                              messenger,
+                              done
+                                  ? 'Previous data restored.'
+                                  : 'Nothing to undo.',
+                              kind: done ? NoticeKind.success : NoticeKind.info,
+                            );
+                          }
+
+                          if (mounted) {
+                            _runGuarded(runUndo);
+                          } else {
+                            runUndo();
+                          }
+                        },
                       );
                     }),
             ),

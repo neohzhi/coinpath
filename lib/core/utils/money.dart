@@ -132,7 +132,11 @@ class Money {
   }
 
   static String? _canonical(String s) {
-    if (s.isEmpty || !RegExp(r'^[\d.,]+$').hasMatch(s)) return null;
+    if (s.isEmpty ||
+        !RegExp(r'^[\d.,]+$').hasMatch(s) ||
+        !RegExp(r'\d').hasMatch(s)) {
+      return null;
+    }
     final dots = '.'.allMatches(s).length;
     final commas = ','.allMatches(s).length;
     if (dots == 0 && commas == 0) return s;

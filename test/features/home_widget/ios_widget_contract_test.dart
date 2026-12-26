@@ -101,6 +101,22 @@ void main() {
   );
 
   test(
+    'Swift widgets use privacySensitive, dedicated systemMedium layout, and static QuickAddProvider',
+    () {
+      expect(swift, contains('.privacySensitive()'));
+      expect(swift, contains('else if family == .systemMedium'));
+      expect(swift, contains('struct QuickAddProvider: TimelineProvider'));
+      expect(swift, contains('policy: .never'));
+      expect(
+        swift,
+        contains(
+          'StaticConfiguration(kind: "CoinpathQuickAdd", provider: QuickAddProvider())',
+        ),
+      );
+    },
+  );
+
+  test(
     'Swift timeline uses Gregorian calendar math and day-based DST advance',
     () {
       expect(swift, contains('Calendar(identifier: .gregorian)'));

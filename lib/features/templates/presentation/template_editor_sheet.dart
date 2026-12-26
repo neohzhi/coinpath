@@ -125,19 +125,12 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
 
   Map<TemplateField, String> _validate() {
     final state = ref.read(appControllerProvider);
-    final errors = validateTemplate(
+    return validateTemplate(
       _draft(),
       existing: state.templates,
       accounts: state.accounts,
       categories: state.categories,
     );
-    if (_categoryId == null && !errors.containsKey(TemplateField.category)) {
-      errors[TemplateField.category] = 'Pick a category';
-    }
-    if (_accountId == null && !errors.containsKey(TemplateField.account)) {
-      errors[TemplateField.account] = 'Pick an account';
-    }
-    return errors;
   }
 
   void _revalidate() {

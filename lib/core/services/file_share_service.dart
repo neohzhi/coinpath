@@ -1,7 +1,9 @@
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:developer' as developer;
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:coinpath/core/utils/default_share_origin.dart';
@@ -16,6 +18,33 @@ class FileShareService {
 
   // A second export while the system screen is still opening would fail.
   static bool _exporting = false;
+
+  /// Removes stale temporary Coinpath export files written by share_plus.
+  static Future<void> cleanupStaleExports() async {
+    if (kIsWeb) return;
+    try {
+      final dir = Directory(
+        '${Directory.systemTemp.path}${Platform.pathSeparator}share_plus',
+      );
+      if (!await dir.exists()) return;
+      final cutoff = DateTime.now().subtract(const Duration(hours: 1));
+      await for (final entity in dir.list(followLinks: false)) {
+        if (entity is! File) continue;
+        final name = entity.uri.pathSegments.isEmpty
+            ? ''
+            : entity.uri.pathSegments.last;
+        if (!name.startsWith('Coinpath_')) continue;
+        final modified = (await entity.stat()).modified;
+        if (modified.isBefore(cutoff)) {
+          try {
+            await entity.delete();
+          } catch (_) {}
+        }
+      }
+    } catch (e) {
+      developer.log('Coinpath: export cleanup failed: $e', name: 'coinpath');
+    }
+  }
 
   static Future<void> _share(
     String fileName,
@@ -127,10 +156,15 @@ class FileShareService {
       } else {
         await _share(fileName, bytes, mimeType);
       }
-    } catch (e) {
+    } catch (e, st) {
+      developer.log(
+        'Coinpath: export failed: $e',
+        name: 'coinpath',
+        stackTrace: st,
+      );
       showNotice(
         messenger,
-        'Could not export the file: $e',
+        'Could not export the file. Please try again.',
         kind: NoticeKind.error,
       );
     }

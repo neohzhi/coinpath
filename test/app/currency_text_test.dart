@@ -15,10 +15,12 @@ Future<void> _pumpCurrency(
   Widget child, {
   String currency = 'USD',
   String symbol = r'$',
+  bool privacy = false,
 }) async {
   final repo = InMemoryLedgerRepository();
   await repo.setSetting('currency', currency);
   await repo.setSetting('currency_symbol', symbol);
+  if (privacy) await repo.setSetting('privacy_mode', 'true');
   final data = await AppBootstrap.load(repo, firstRunSeed: true);
   final container = ProviderContainer(
     overrides: [
@@ -86,5 +88,23 @@ void main() {
         expect(find.text('¥0'), findsOneWidget);
       },
     );
+
+    testWidgets('hides sign and announces amount hidden in privacy mode', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await _pumpCurrency(
+          tester,
+          const CurrencyText(amount: 42.5, showSign: true, isExpense: true),
+          privacy: true,
+        );
+        expect(find.text('••••••'), findsOneWidget);
+        expect(find.textContaining('-'), findsNothing);
+        expect(find.bySemanticsLabel('Amount hidden'), findsOneWidget);
+      } finally {
+        handle.dispose();
+      }
+    });
   });
 }

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
+import 'package:coinpath/data/seed_data.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/widgets/confirm_dialog.dart';
@@ -206,6 +208,17 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
       return;
     }
     final edit = widget.catToEdit;
+    final existing = ref.read(categoriesProvider);
+    final duplicate = existing.any(
+      (c) =>
+          c.isIncome == _isIncome &&
+          c.id != edit?.id &&
+          c.name.trim().toLowerCase() == name.toLowerCase(),
+    );
+    if (duplicate) {
+      setState(() => _nameError = 'A category with this name already exists');
+      return;
+    }
     final commands = ref.commands;
     final cat = edit != null
         ? edit.copyWith(
@@ -323,7 +336,9 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
               onPressed: _save,
               child: Text(edit != null ? 'Update Category' : 'Add Category'),
             ),
-            if (edit != null)
+            if (edit != null &&
+                edit.id != SeedData.otherExpenseId &&
+                edit.id != SeedData.otherIncomeId)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: SizedBox(
@@ -338,15 +353,22 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                       style: TextStyle(color: context.expenseColor),
                     ),
                     onPressed: () async {
+                      final categories = ref.read(categoriesProvider);
+                      final targetId = edit.isIncome
+                          ? SeedData.otherIncomeId
+                          : SeedData.otherExpenseId;
+                      final targetName =
+                          categories.byId(targetId)?.name ??
+                          (edit.isIncome ? 'Other Income' : 'Other');
                       final ok = await confirmDestructive(
                         context,
                         title: 'Delete category?',
                         message:
-                            'Transactions, budgets and templates using "${edit.name}" will be moved to "${edit.isIncome ? 'Other Income' : 'Other'}".',
+                            'Transactions, budgets, subscriptions and templates using "${edit.name}" will be moved to "$targetName".',
                       );
                       if (!ok) return;
                       final error = await commands.deleteCategory(edit.id);
-                      if (mounted) Navigator.pop(context);
+                      if (context.mounted) Navigator.pop(context);
                       if (error != null) {
                         showNotice(
                           widget.messenger,

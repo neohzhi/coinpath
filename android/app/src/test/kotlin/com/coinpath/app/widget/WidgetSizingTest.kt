@@ -727,6 +727,24 @@ class WidgetSizingTest {
     }
 
     @Test
+    fun aLoneLongAmountIsNotCutOnANarrowWidget() {
+        for (w in 140..179) {
+            val pad = WidgetSizing.overviewPillPad(w.toFloat(), true, 0.9f, 1f, "RM1,998,800.10")
+            val room = WidgetSizing.overviewPillTextWidth(w.toFloat(), false, true, 0.9f) + 2f * (12f * 0.9f - pad)
+            assertTrue("$w", WidgetSizing.textWidth("RM1,998,800.10", 10f) <= room)
+        }
+    }
+
+    @Test
+    fun narrowTwoByTwoOverviewProducesValidCompactPlan() {
+        for ((w, h) in listOf(140f to 140f, 146f to 150f)) {
+            val p = WidgetSizing.overviewPlan(w, h, 1f, overviewText)
+            assertTrue("expected non-null plan for $w x $h", p != null)
+            assertTrue("expected $w x $h not to overflow", WidgetSizing.overviewHeight(p!!, 1f) <= h)
+        }
+    }
+
+    @Test
     fun netMovesUnderItsLabelOrHidesWhenItDoesNotFit() {
         fun row(width: Float, spare: Float) =
             WidgetSizing.overviewNetRow(width, spare, 1f, 1f, "Net · Dec", "-€1,998,800.10")

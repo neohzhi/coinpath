@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:coinpath/data/transaction_csv.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 
 import '../support/ledger_fixtures.dart';
@@ -221,5 +222,49 @@ void main() {
         expect(r.transactions, hasLength(1));
       },
     );
+
+    test('parses non-ISO timestamps with seconds and applies Time when Date is empty', () {
+      const csv =
+          'Date,Time,Title,Amount,Type,Tags\n'
+          '31/12/2026 14:30:45,,Lunch,12.00,expense,Work;Work\n'
+          ',08:15,Coffee,4.00,expense, Morning ;Morning\n';
+      final r = run(csv);
+      expect(r.transactions, hasLength(2));
+      expect(r.transactions[0].date, DateTime(2026, 12, 31, 14, 30, 45));
+      expect(r.transactions[0].tags, ['Work']);
+      expect(r.transactions[1].date.hour, 8);
+      expect(r.transactions[1].date.minute, 15);
+      expect(r.transactions[1].tags, ['Morning']);
+    });
+
+    test('matches same-named expense and income categories by polarity', () {
+      const cats = [
+        Category(
+          id: 'cat_bonus_exp',
+          name: 'Bonus',
+          iconCode: 0,
+          colorValue: 0,
+          isIncome: false,
+        ),
+        Category(
+          id: 'cat_bonus_inc',
+          name: 'Bonus',
+          iconCode: 0,
+          colorValue: 0,
+          isIncome: true,
+        ),
+      ];
+      const csv =
+          'Date,Title,Amount,Type,Category\n'
+          '2026-05-01,Gift,10.00,expense,Bonus\n'
+          '2026-05-02,Award,100.00,income,Bonus\n';
+      final r = TransactionCsv.importTransactionsFromCsv(
+        csvString: csv,
+        accounts: accounts,
+        categories: cats,
+      );
+      expect(r.transactions[0].categoryId, 'cat_bonus_exp');
+      expect(r.transactions[1].categoryId, 'cat_bonus_inc');
+    });
   });
 }

@@ -162,6 +162,9 @@ class _LongPressReorderGridState<T> extends State<LongPressReorderGrid<T>> {
   @override
   Widget build(BuildContext context) {
     final shown = _shown;
+    final indexById = {
+      for (var i = 0; i < shown.length; i++) widget.idOf(shown[i]): i,
+    };
 
     return GridView.builder(
       controller: _scroll,
@@ -175,8 +178,7 @@ class _LongPressReorderGridState<T> extends State<LongPressReorderGrid<T>> {
       itemCount: shown.length,
       findChildIndexCallback: (key) {
         if (key is! ValueKey<String>) return null;
-        final index = shown.indexWhere((e) => widget.idOf(e) == key.value);
-        return index < 0 ? null : index;
+        return indexById[key.value];
       },
       itemBuilder: (context, index) {
         final item = shown[index];
@@ -185,6 +187,7 @@ class _LongPressReorderGridState<T> extends State<LongPressReorderGrid<T>> {
         return DragTarget<String>(
           key: ValueKey(id),
           onWillAcceptWithDetails: (details) {
+            if (_draggedId == null || details.data != _draggedId) return false;
             _hover(details.data, id);
             return true;
           },

@@ -87,6 +87,9 @@ class BillSplitterView extends ConsumerWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   'Total: ${money.format(bill.totalAmount)} • Collected: ${money.format(bill.totalCollected)}',
+                                  semanticsLabel: money.hidden
+                                      ? 'Total: amount hidden, Collected: amount hidden'
+                                      : null,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: theme.textTheme.bodySmall?.color,

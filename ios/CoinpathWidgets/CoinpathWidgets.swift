@@ -166,6 +166,21 @@ struct Provider: TimelineProvider {
     }
 }
 
+/// Static timeline provider for Quick Add so it never reads UserDefaults or wakes at midnight.
+struct QuickAddProvider: TimelineProvider {
+    func placeholder(in context: Context) -> Entry {
+        Entry(date: Date(), snap: nil, isSample: true)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
+        completion(Entry(date: Date(), snap: nil, isSample: context.isPreview))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+        completion(Timeline(entries: [Entry(date: Date(), snap: nil)], policy: .never))
+    }
+}
+
 // MARK: - Look (same palette as the Android widgets)
 
 private func hex(_ v: UInt32) -> Color {
@@ -354,6 +369,8 @@ struct OverviewView: View {
                 if let s = entry.snap {
                     if family == .systemSmall {
                         small(s, p, accented)
+                    } else if family == .systemMedium {
+                        medium(s, p, accented)
                     } else {
                         full(s, p, accented)
                     }
@@ -388,8 +405,9 @@ struct OverviewView: View {
             Text(s.balance.text)
                 .font(.system(size: 28, weight: .bold)).monospacedDigit()
                 .minimumScaleFactor(0.5).lineLimit(1)
-                .foregroundColor(s.balance.negative ? p.expense : p.text)
+                .foregroundColor(s.balance.negative ? (accented ? .primary : p.expense) : p.text)
                 .cpAccentable(accented && s.balance.negative)
+                .privacySensitive()
                 .padding(.top, 2)
             Spacer(minLength: 4)
             line(p.income, "arrow.down", current ? s.month.income : "—", accented)
@@ -402,15 +420,82 @@ struct OverviewView: View {
         HStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.system(size: 10, weight: .bold))
+                .foregroundColor(accented ? .primary : color)
                 .cpAccentable(accented)
             Text(value).font(.system(size: 14, weight: .bold)).monospacedDigit()
+                .foregroundColor(accented ? .primary : color)
+                .cpAccentable(accented)
                 .lineLimit(1).minimumScaleFactor(0.7)
+                .privacySensitive()
         }
-        .foregroundColor(color)
         .padding(.top, 2)
     }
 
-    // 4x2 and 4x4
+    // 4x2: compact layout matching Android's cp_widget_overview_mini.xml so nothing clips on SE/mini.
+    private func medium(_ s: Snap, _ p: Palette, _ accented: Bool) -> some View {
+        let current = monthIsCurrent(s)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Total balance").font(.system(size: 11)).foregroundColor(p.secondary)
+                    Text(s.balance.text)
+                        .font(.system(size: 26, weight: .bold)).monospacedDigit()
+                        .minimumScaleFactor(0.55).lineLimit(1)
+                        .foregroundColor(s.balance.negative ? (accented ? .primary : p.expense) : p.text)
+                        .cpAccentable(accented && s.balance.negative)
+                        .privacySensitive()
+                }
+                Spacer(minLength: 4)
+                Link(destination: link("coinpath://widget/add?type=expense")) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus").font(.system(size: 12, weight: .bold))
+                        Text("Expense").font(.system(size: 12, weight: .bold))
+                    }
+                    .foregroundColor(accented ? .primary : p.onPrimary)
+                    .cpAccentable(accented)
+                    .padding(.horizontal, 11)
+                    .frame(height: 30)
+                    .background(accented ? Color.primary.opacity(0.16) : p.primary)
+                    .clipShape(Capsule())
+                    .overlay(Capsule().stroke(accented ? Color.primary.opacity(0.45) : Color.clear, lineWidth: 1))
+                }
+            }
+            Spacer(minLength: 4)
+            if current {
+                HStack(spacing: 8) {
+                    compactPill(p, p.expense, "arrow.up", s.month.expense, accented)
+                    compactPill(p, p.income, "arrow.down", s.month.income, accented)
+                }
+            } else {
+                Text("New month · open Coinpath to refresh")
+                    .font(.system(size: 11)).foregroundColor(p.secondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func compactPill(_ p: Palette, _ color: Color, _ icon: String,
+                             _ value: String, _ accented: Bool) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundColor(accented ? .primary : color)
+                .cpAccentable(accented)
+            Text(value).font(.system(size: 14, weight: .bold)).monospacedDigit()
+                .foregroundColor(accented ? .primary : color)
+                .cpAccentable(accented)
+                .lineLimit(1).minimumScaleFactor(0.65)
+                .privacySensitive()
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(accented ? Color.primary.opacity(0.10) : color.opacity(0.14)))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(accented ? Color.primary.opacity(0.28) : color.opacity(0.2), lineWidth: 1))
+    }
+
+    // 4x4
     private func full(_ s: Snap, _ p: Palette, _ accented: Bool) -> some View {
         let current = monthIsCurrent(s)
         let large = family == .systemLarge
@@ -437,14 +522,21 @@ struct OverviewView: View {
             Text(s.balance.text)
                 .font(.system(size: 34 * k, weight: .bold)).monospacedDigit()
                 .minimumScaleFactor(0.5).lineLimit(1)
-                .foregroundColor(s.balance.negative ? p.expense : p.text)
+                .foregroundColor(s.balance.negative ? (accented ? .primary : p.expense) : p.text)
+                .cpAccentable(accented && s.balance.negative)
+                .privacySensitive()
                 .padding(.top, 2)
             Spacer(minLength: 6)
             if large && current, let net = s.month.net {
                 HStack(spacing: 8) {
-                    Text("Net · \(s.month.label)").font(.system(size: 12 * k)).foregroundColor(p.secondary)
+                    Text("Net · \(s.month.label)")
+                        .font(.system(size: 12 * k)).foregroundColor(p.secondary)
+                        .lineLimit(1)
                     Text(net).font(.system(size: 15 * k, weight: .bold)).monospacedDigit()
-                        .foregroundColor((s.month.netNegative ?? false) ? p.expense : p.income)
+                        .foregroundColor(accented ? .primary : ((s.month.netNegative ?? false) ? p.expense : p.income))
+                        .cpAccentable(accented)
+                        .lineLimit(1).minimumScaleFactor(0.65)
+                        .privacySensitive()
                 }
                 Spacer(minLength: 6)
             }
@@ -454,7 +546,9 @@ struct OverviewView: View {
             }
             if let text = note(s, current), large || !current {
                 Text(text).font(.system(size: 11 * k)).foregroundColor(p.secondary)
-                    .lineLimit(1).padding(.top, 8)
+                    .lineLimit(1)
+                    .privacySensitive(current)
+                    .padding(.top, 8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -475,6 +569,7 @@ struct OverviewView: View {
                 .foregroundColor(accented ? .primary : color)
                 .cpAccentable(accented)
                 .lineLimit(1).minimumScaleFactor(11 / (17 * k))
+                .privacySensitive()
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9 * k)
@@ -616,12 +711,17 @@ struct BudgetsView: View {
             Text(stale ? "—" : "\(pct)%")
                 .font(.system(size: 34 * k, weight: .bold)).monospacedDigit()
                 .foregroundColor(p.text).lineLimit(1)
+                .privacySensitive()
             progressBar(p, color, pct, 10 * k, accented)
+                .privacySensitive()
                 .padding(.top, 4)
             HStack(spacing: 6) {
                 Text(stale ? "New period · tap to refresh" : b.left)
                     .font(.system(size: 12 * k)).foregroundColor(p.secondary)
                     .monospacedDigit().lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .layoutPriority(1)
+                    .privacySensitive(!stale)
                 Spacer(minLength: 0)
                 if s.budgetCount > 1 {
                     Text("+\(s.budgetCount - 1) more")
@@ -657,13 +757,16 @@ struct BudgetsView: View {
                     .font(.system(size: 12 * k)).foregroundColor(p.secondary)
                     .monospacedDigit().lineLimit(1)
                     .layoutPriority(1)
+                    .privacySensitive(!stale)
             }
             HStack(spacing: 8) {
                 progressBar(p, color, pct, 10 * k, accented)
+                    .privacySensitive()
                 Text(stale ? "" : "\(pct)%")
                     .font(.system(size: 13 * k, weight: .bold)).monospacedDigit()
                     .foregroundColor(p.text)
                     .frame(width: 44 * k, alignment: .trailing)
+                    .privacySensitive()
             }
         }
     }
@@ -673,7 +776,7 @@ struct BudgetsView: View {
 
 struct CoinpathQuickAdd: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "CoinpathQuickAdd", provider: Provider()) { entry in
+        StaticConfiguration(kind: "CoinpathQuickAdd", provider: QuickAddProvider()) { entry in
             QuickAddView(entry: entry)
         }
         .configurationDisplayName("Quick Add")

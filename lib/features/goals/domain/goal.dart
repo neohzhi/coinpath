@@ -22,7 +22,7 @@ class GoalContribution {
       GoalContribution(
         id: json['id'] as String,
         amount: (json['amount'] as num).toDouble(),
-        date: DateTime.parse(json['date'] as String),
+        date: DateTime.parse(json['date'] as String).toLocal(),
         note: json['note'] as String? ?? '',
       );
 }
@@ -107,7 +107,7 @@ class SavingsGoal {
       name: json['name'] as String,
       targetAmount: (json['targetAmount'] as num).toDouble(),
       currentAmount: (json['currentAmount'] as num).toDouble(),
-      targetDate: DateTime.parse(json['targetDate'] as String),
+      targetDate: DateTime.parse(json['targetDate'] as String).toLocal(),
       colorValue: json['colorValue'] as int? ?? 0xFF00897B,
       iconCode: json['iconCode'] as int? ?? 0xe553, // Icons.savings
       notes: json['notes'] as String? ?? '',

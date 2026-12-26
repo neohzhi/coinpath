@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show compute;
@@ -12,8 +13,13 @@ import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 
 /// The bundled report fonts. Named rather than listed, so none can go missing
-/// or trade places unnoticed.
-typedef _ReportFonts = ({ByteData regular, ByteData bold, ByteData fallback});
+/// or trade places unnoticed. [fallback] is omitted when the report contains
+/// only Latin/common characters so the 4 MB CJK font is not loaded or parsed.
+typedef _ReportFonts = ({
+  TransferableTypedData regular,
+  TransferableTypedData bold,
+  TransferableTypedData? fallback,
+});
 
 /// Plain data handed to the background isolate (closures cannot be sent).
 class _PdfRequest {
@@ -53,14 +59,64 @@ class PdfReportService {
   static const String _boldFont = 'assets/fonts/NotoSans-Bold.ttf';
   static const String _fallbackFont = 'assets/fonts/DroidSansFallbackFull.ttf';
 
+  static ByteData? _cachedRegular;
+  static ByteData? _cachedBold;
+
+  static TransferableTypedData _toTransferable(ByteData data) =>
+      TransferableTypedData.fromList([
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      ]);
+
+  static bool _needsFallbackFont(
+    List<TransactionItem> transactions,
+    List<Account> accounts,
+    List<Category> categories,
+    String currencySymbol,
+  ) {
+    bool needs(String s) {
+      for (final rune in s.runes) {
+        if (rune > 0x024F && !_isJoiner(rune)) {
+          // Common punctuation/currency symbols are in NotoSans; load the 4 MB
+          // CJK fallback for scripts/symbols outside Latin + common punctuation.
+          final isCommon =
+              (rune >= 0x2000 && rune <= 0x20CF) || rune == 0x20AC;
+          if (!isCommon) return true;
+        }
+      }
+      return false;
+    }
+
+    if (needs(currencySymbol)) return true;
+    for (final a in accounts) {
+      if (needs(a.name)) return true;
+    }
+    for (final c in categories) {
+      if (needs(c.name)) return true;
+    }
+    for (final t in transactions) {
+      if (needs(t.title) ||
+          needs(t.notes) ||
+          (t.person != null && needs(t.person!)) ||
+          (t.place != null && needs(t.place!)) ||
+          t.tags.any(needs)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// Assets can only be read on the UI isolate.
-  static Future<_ReportFonts> _loadFonts() async {
-    final (regular, bold, fallback) = await (
-      rootBundle.load(_regularFont),
-      rootBundle.load(_boldFont),
-      rootBundle.load(_fallbackFont),
-    ).wait;
-    return (regular: regular, bold: bold, fallback: fallback);
+  static Future<_ReportFonts> _loadFonts({required bool includeFallback}) async {
+    final regular = _cachedRegular ??= await rootBundle.load(_regularFont);
+    final bold = _cachedBold ??= await rootBundle.load(_boldFont);
+    final fallback = includeFallback
+        ? await rootBundle.load(_fallbackFont)
+        : null;
+    return (
+      regular: _toTransferable(regular),
+      bold: _toTransferable(bold),
+      fallback: fallback == null ? null : _toTransferable(fallback),
+    );
   }
 
   /// Scripts written right to left or with reordering marks. The pdf package
@@ -97,7 +153,13 @@ class PdfReportService {
     DateTime? startDate,
     DateTime? endDate,
   }) async {
-    final fonts = await _loadFonts();
+    final includeFallback = _needsFallbackFont(
+      transactions,
+      accounts,
+      categories,
+      currencySymbol,
+    );
+    final fonts = await _loadFonts(includeFallback: includeFallback);
     // Building a multi-hundred-page PDF on the UI isolate froze the app.
     return compute(
       _buildReport,
@@ -131,9 +193,19 @@ class PdfReportService {
     final startDate = r.startDate;
     final endDate = r.endDate;
     final fonts = r.fonts;
-    final regularGlyphs = TtfParser(fonts.regular).charToGlyphIndexMap;
-    final boldGlyphs = TtfParser(fonts.bold).charToGlyphIndexMap;
-    final fallbackGlyphs = TtfParser(fonts.fallback).charToGlyphIndexMap;
+    final regularData = fonts.regular.materialize().asByteData();
+    final boldData = fonts.bold.materialize().asByteData();
+    final fallbackData = fonts.fallback?.materialize().asByteData();
+
+    final regularFont = pw.Font.ttf(regularData);
+    final boldFont = pw.Font.ttf(boldData);
+    final fallbackFont = fallbackData == null ? null : pw.Font.ttf(fallbackData);
+
+    final regularGlyphs = TtfParser(regularData).charToGlyphIndexMap;
+    final boldGlyphs = TtfParser(boldData).charToGlyphIndexMap;
+    final fallbackGlyphs = fallbackData == null
+        ? const <int, int>{}
+        : TtfParser(fallbackData).charToGlyphIndexMap;
     // Text may print in either weight, and each can only borrow from the
     // fallback, not from the other.
     bool canDraw(int rune) =>
@@ -147,9 +219,9 @@ class PdfReportService {
     );
     final pdf = pw.Document(
       theme: pw.ThemeData.withFont(
-        base: pw.Font.ttf(fonts.regular),
-        bold: pw.Font.ttf(fonts.bold),
-        fontFallback: [pw.Font.ttf(fonts.fallback)],
+        base: regularFont,
+        bold: boldFont,
+        fontFallback: [?fallbackFont],
       ),
     );
 

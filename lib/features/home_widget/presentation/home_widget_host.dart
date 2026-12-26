@@ -38,6 +38,8 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
   StreamSubscription<Uri?>? _clicks;
   String? _lastPublished;
   bool _ready = false;
+  bool _publishing = false;
+  bool _publishQueued = false;
 
   String? _lastLink;
   DateTime? _lastLinkAt;
@@ -88,10 +90,27 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
   }
 
   Future<void> _publish() async {
-    final json = WidgetSnapshotBuilder.build(ref.read(appControllerProvider));
-    if (json == _lastPublished) return;
-    _lastPublished = json;
-    await ref.read(homeWidgetGatewayProvider).publish(json);
+    if (_publishing) {
+      _publishQueued = true;
+      return;
+    }
+    _publishing = true;
+    try {
+      do {
+        _publishQueued = false;
+        if (!mounted) return;
+        final json = WidgetSnapshotBuilder.build(
+          ref.read(appControllerProvider),
+        );
+        if (json == _lastPublished) continue;
+        final ok = await ref.read(homeWidgetGatewayProvider).publish(json);
+        if (ok) {
+          _lastPublished = json;
+        }
+      } while (_publishQueued && mounted);
+    } finally {
+      _publishing = false;
+    }
   }
 
   void _onLink(Uri? uri) {
@@ -115,7 +134,20 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(appControllerProvider, (_, _) => _schedule());
+    ref.listen(
+      appControllerProvider.select(
+        (d) => (
+          d.accounts,
+          d.transactions,
+          d.budgets,
+          d.subscriptions,
+          d.currency,
+          d.currencySymbol,
+          d.isPrivacyMode,
+        ),
+      ),
+      (_, _) => _schedule(),
+    );
     ref.listen(todayProvider, (_, _) => _schedule());
     return widget.child;
   }

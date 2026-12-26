@@ -7,13 +7,17 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterActivity
 
 class MainActivity : FlutterActivity() {
+    private var captureChannel: CaptureChannel? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        CaptureChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        captureChannel?.unregister()
+        captureChannel = CaptureChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        CaptureChannel.unregister()
+        captureChannel?.unregister()
+        captureChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

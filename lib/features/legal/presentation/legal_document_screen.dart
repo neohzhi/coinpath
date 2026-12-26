@@ -168,51 +168,64 @@ String _encodeQuery(Map<String, String> params) => params.entries
     .map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
     .join('&');
 
-class _ContactCard extends StatelessWidget {
+class _ContactCard extends StatefulWidget {
   const _ContactCard();
+
+  @override
+  State<_ContactCard> createState() => _ContactCardState();
+}
+
+class _ContactCardState extends State<_ContactCard> {
+  bool _sending = false;
 
   /// Opens the user's mail app with a pre-filled message. Nothing is sent until
   /// the user sends it themselves; the body holds only the app version, OS name
   /// and policy version. If no mail app can handle it, the address is shown with
   /// a one-tap copy action instead.
   Future<void> _sendEmail(BuildContext context) async {
+    if (_sending) return;
     final messenger = ScaffoldMessenger.of(context);
-    final os = kIsWeb ? 'web' : defaultTargetPlatform.name;
-    var version = 'unknown';
+    setState(() => _sending = true);
     try {
-      final info = await PackageInfo.fromPlatform();
-      version = '${info.version}+${info.buildNumber}';
-    } catch (_) {
-      // Version is a nicety for the report; never block sending on it.
-    }
-    final uri = Uri(
-      scheme: 'mailto',
-      path: kSupportEmail,
-      query: _encodeQuery({
-        'subject': 'Coinpath - Privacy / Data Request',
-        'body':
-            'App Version: $version\n'
-            'Policy version: $kLegalPolicyVersion\n'
-            'Device OS: $os\n\n'
-            'Describe your question or request here:\n',
-      }),
-    );
+      final os = kIsWeb ? 'web' : defaultTargetPlatform.name;
+      var version = 'unknown';
+      try {
+        final info = await PackageInfo.fromPlatform();
+        version = '${info.version}+${info.buildNumber}';
+      } catch (_) {
+        // Version is a nicety for the report; never block sending on it.
+      }
+      final uri = Uri(
+        scheme: 'mailto',
+        path: kSupportEmail,
+        query: _encodeQuery({
+          'subject': 'Coinpath - Privacy / Data Request',
+          'body':
+              'App Version: $version\n'
+              'Policy version: $kLegalPolicyVersion\n'
+              'Device OS: $os\n\n'
+              'Describe your question or request here:\n',
+        }),
+      );
 
-    var launched = false;
-    try {
-      launched = await launchUrl(uri);
-    } catch (_) {
-      launched = false;
-    }
-    if (launched) return;
+      var launched = false;
+      try {
+        launched = await launchUrl(uri);
+      } catch (_) {
+        launched = false;
+      }
+      if (launched) return;
 
-    showNotice(
-      messenger,
-      'No email app found. You can write to $kSupportEmail.',
-      kind: NoticeKind.warning,
-      actionLabel: 'Copy',
-      onAction: () => _copy(messenger),
-    );
+      showNotice(
+        messenger,
+        'No email app found. You can write to $kSupportEmail.',
+        kind: NoticeKind.warning,
+        actionLabel: 'Copy',
+        onAction: () => _copy(messenger),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   Future<void> _copy(ScaffoldMessengerState messenger) async {
@@ -250,7 +263,7 @@ class _ContactCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () => _sendEmail(context),
+              onPressed: _sending ? null : () => _sendEmail(context),
               icon: const Icon(Icons.send_rounded, size: 18),
               label: const Text('Send email'),
             ),

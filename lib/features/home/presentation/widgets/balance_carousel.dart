@@ -5,14 +5,12 @@ import 'package:flutter/semantics.dart'; // CustomSemanticsAction
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/paging.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
-import 'package:coinpath/features/transactions/domain/account_month_summary.dart';
 import 'package:coinpath/features/transactions/presentation/transactions_view.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 
@@ -388,6 +386,8 @@ class _TotalCard extends ConsumerWidget {
               Expanded(
                 child: Text(
                   'Total Balance',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: isDark
                         ? AppColors.darkTextSecondary
@@ -473,16 +473,11 @@ class _AccountCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final transactions = ref.watch(transactionsProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final tint = Color(account.colorValue);
     final base = isDark ? const Color(0xFF1E222B) : Colors.white;
-    final summary = summarizeAccountMonth(
-      account.id,
-      transactions,
-      ref.watch(todayProvider),
-    );
+    final summary = ref.watch(accountMonthSummariesProvider)[account.id]!;
     final negative = account.balance < 0;
 
     // Only a *tint* of the account colour is used as the background, so the
@@ -538,8 +533,35 @@ class _AccountCard extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    if (account.isExcludedFromTotal)
-                      const SizedBox(width: 72, height: 22),
+                    if (account.isExcludedFromTotal) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        flex: 0,
+                        child: Tooltip(
+                          message:
+                              'This account is not counted in your total balance',
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.onSurface.withAlpha(20),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Text(
+                              'Not in total',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -594,28 +616,6 @@ class _AccountCard extends ConsumerWidget {
               ),
             ),
           ),
-          if (account.isExcludedFromTotal)
-            Positioned(
-              top: 20,
-              right: 20,
-              child: Tooltip(
-                message: 'This account is not counted in your total balance',
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurface.withAlpha(20),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Text(
-                    'Not in total',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );

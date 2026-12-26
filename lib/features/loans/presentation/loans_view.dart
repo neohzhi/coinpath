@@ -114,12 +114,15 @@ class _LoansViewState extends ConsumerState<LoansView>
                     children: [
                       const Text('They Owe Me', style: TextStyle(fontSize: 11)),
                       const SizedBox(height: 4),
-                      CurrencyText(
-                        amount: loans.outstanding(LoanType.lent),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: context.incomeColor,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: CurrencyText(
+                          amount: loans.outstanding(LoanType.lent),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: context.incomeColor,
+                          ),
                         ),
                       ),
                     ],
@@ -135,12 +138,15 @@ class _LoansViewState extends ConsumerState<LoansView>
                     children: [
                       const Text('I Owe Them', style: TextStyle(fontSize: 11)),
                       const SizedBox(height: 4),
-                      CurrencyText(
-                        amount: loans.outstanding(LoanType.borrowed),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: context.expenseColor,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: CurrencyText(
+                          amount: loans.outstanding(LoanType.borrowed),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: context.expenseColor,
+                          ),
                         ),
                       ),
                     ],
@@ -298,6 +304,9 @@ class _LoansViewState extends ConsumerState<LoansView>
                           isSettled
                               ? 'Settled'
                               : 'Remaining of ${money.format(loan.amount)}',
+                          semanticsLabel: (!isSettled && money.hidden)
+                              ? 'Remaining amount hidden'
+                              : null,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -488,37 +497,46 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _dueDate ?? DateTime.now(),
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(2035),
-                );
-                if (picked != null && mounted) {
-                  setState(() => _dueDate = picked);
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.calendar_today, size: 18),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _dueDate != null
-                            ? 'Due: ${DateText.date(_dueDate!)}'
-                            : 'Select Due Date',
+            Semantics(
+              button: true,
+              label: _dueDate != null
+                  ? 'Due date, ${DateText.date(_dueDate!)}'
+                  : 'Select due date',
+              excludeSemantics: true,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _dueDate ?? DateTime.now(),
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime(2035),
+                  );
+                  if (picked != null && mounted) {
+                    setState(() => _dueDate = picked);
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.calendar_today, size: 18),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _dueDate != null
+                              ? 'Due: ${DateText.date(_dueDate!)}'
+                              : 'Select Due Date',
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -597,6 +615,7 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: Text('Record Payment (${widget.loan.contactName})'),
       content: Column(
         mainAxisSize: MainAxisSize.min,

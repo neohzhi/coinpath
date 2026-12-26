@@ -21,6 +21,7 @@ void showNotice(
   Duration? duration,
   bool showCloseIcon = false,
 }) {
+  if (!messenger.mounted) return;
   final (icon, accent) = switch (kind) {
     NoticeKind.info => (Icons.info_rounded, AppColors.transferDark),
     NoticeKind.success => (Icons.check_circle_rounded, AppColors.incomeDark),

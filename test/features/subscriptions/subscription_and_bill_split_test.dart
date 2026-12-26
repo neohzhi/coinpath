@@ -95,6 +95,50 @@ void main() {
         'accountId': 'a',
       });
       expect(legacy.billingMonth, isNull);
+      expect(legacy.lastPaidDate, isNull);
+    });
+    test('lastPaidDate tracks paid cycle, advances next due date, and decodes UTC to local', () {
+      final paidMonthly = sub(day: 15).copyWith(
+        lastPaidDate: DateTime(2026, 11, 10),
+      );
+      expect(paidMonthly.isPaidForCurrentCycle(DateTime(2026, 11, 12)), isTrue);
+      expect(
+        paidMonthly.nextBillingDateFrom(DateTime(2026, 11, 12)),
+        DateTime(2026, 12, 15),
+      );
+      expect(
+        paidMonthly.isPaidForCurrentCycle(DateTime(2026, 11, 16)),
+        isFalse,
+      );
+      expect(
+        paidMonthly.copyWith(clearLastPaidDate: true).lastPaidDate,
+        isNull,
+      );
+
+      final paidYearly = sub(
+        day: 10,
+        cycle: BillingCycle.yearly,
+        month: 3,
+      ).copyWith(lastPaidDate: DateTime(2026, 3, 5));
+      expect(paidYearly.isPaidForCurrentCycle(DateTime(2026, 3, 8)), isTrue);
+      expect(
+        paidYearly.nextBillingDateFrom(DateTime(2026, 3, 8)),
+        DateTime(2027, 3, 10),
+      );
+      expect(paidYearly.isPaidForCurrentCycle(DateTime(2026, 3, 11)), isFalse);
+
+      final decodedUtc = Subscription.fromJson({
+        'id': 's',
+        'name': 'n',
+        'amount': 10,
+        'cycle': 'monthly',
+        'billingDay': 15,
+        'categoryId': 'c',
+        'accountId': 'a',
+        'lastPaidDate': '2026-06-15T12:00:00Z',
+      });
+      expect(decodedUtc.lastPaidDate, isNotNull);
+      expect(decodedUtc.lastPaidDate!.isUtc, isFalse);
     });
   });
 

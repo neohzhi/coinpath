@@ -37,7 +37,7 @@ class LoanPayment {
   factory LoanPayment.fromJson(Map<String, dynamic> json) => LoanPayment(
     id: json['id'] as String,
     amount: (json['amount'] as num).toDouble(),
-    date: DateTime.parse(json['date'] as String),
+    date: DateTime.parse(json['date'] as String).toLocal(),
     notes: json['notes'] as String? ?? '',
   );
 }
@@ -116,7 +116,7 @@ class LoanItem {
         orElse: () => LoanType.lent,
       ),
       dueDate: json['dueDate'] != null
-          ? DateTime.parse(json['dueDate'] as String)
+          ? DateTime.parse(json['dueDate'] as String).toLocal()
           : null,
       note: json['note'] as String? ?? '',
       payments:

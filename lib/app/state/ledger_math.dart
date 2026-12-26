@@ -122,8 +122,12 @@ class LabelStats {
     }
 
     for (final t in transactions) {
-      for (final tag in t.tags) {
-        tags[tag] = (tags[tag] ?? 0) + 1;
+      final seenTags = <String>{};
+      for (final rawTag in t.tags) {
+        final tag = rawTag.trim();
+        if (tag.isNotEmpty && seenTags.add(tag)) {
+          tags[tag] = (tags[tag] ?? 0) + 1;
+        }
       }
       count(people, t.person);
       count(places, t.place);

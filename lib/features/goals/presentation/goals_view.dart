@@ -306,6 +306,7 @@ class _AddFundsDialogState extends ConsumerState<_AddFundsDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: Text('Contribute to ${widget.goal.name}'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
