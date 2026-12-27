@@ -113,7 +113,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   }
 
   void _newTransaction() {
-    context.pushPage(const AddEditTransactionView());
+    context.pushPage<void>(const AddEditTransactionView());
   }
 
   @override

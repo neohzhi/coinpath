@@ -1,9 +1,8 @@
 import java.util.Properties
-import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin plugins.
+    // Flutter Gradle Plugin must be applied after the Android and Kotlin plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -12,9 +11,40 @@ val keyPropertiesFile = rootProject.file("key.properties")
 val keyProperties = Properties()
 val hasReleaseSigning = keyPropertiesFile.exists()
 
+val isCi = providers.environmentVariable("CI")
+    .map { it.equals("true", ignoreCase = true) }
+    .orElse(false)
+    .get()
+val allowDebugReleaseSigning = providers.gradleProperty("allowDebugReleaseSigning")
+    .map { it.equals("true", ignoreCase = true) }
+    .orElse(false)
+    .get()
+
 if (hasReleaseSigning) {
-    FileInputStream(keyPropertiesFile).use { keyProperties.load(it) }
+    keyPropertiesFile.inputStream().use { keyProperties.load(it) }
+    val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missingKeys = requiredKeys.filter { keyProperties.getProperty(it).isNullOrBlank() }
+    if (missingKeys.isNotEmpty()) {
+        throw GradleException(
+            "android/key.properties is missing required keys: ${missingKeys.joinToString(", ")}"
+        )
+    }
+    val keystoreFile = file(keyProperties.getProperty("storeFile"))
+    if (!keystoreFile.exists()) {
+        throw GradleException("Keystore file not found: ${keystoreFile.path}")
+    }
 } else {
+    val taskNames = gradle.startParameter.taskNames.map { it.lowercase() }
+    val isBundleRelease = taskNames.any { it.contains("bundle") && it.contains("release") }
+    val isAssembleRelease = taskNames.any { it.contains("assemble") && it.contains("release") }
+
+    if (isBundleRelease || (isAssembleRelease && (isCi || !allowDebugReleaseSigning))) {
+        throw GradleException(
+            "Release signing requires android/key.properties. " +
+                "For local testing with assembleRelease, pass -PallowDebugReleaseSigning=true."
+        )
+    }
+
     // Keep the fallback visible so an unsigned release build is not mistaken
     // for a production-ready build.
     logger.warn(
@@ -86,26 +116,10 @@ kotlin {
     }
 }
 
-dependencies {
-    testImplementation("junit:junit:4.13.2")
-}
-
 flutter {
     source = "../.."
 }
 
-gradle.taskGraph.whenReady {
-    if (System.getenv("CI") == "true" && !hasReleaseSigning) {
-        val buildsRelease = allTasks.any {
-            it.name.contains("Release") &&
-                (it.name.startsWith("assemble") ||
-                    it.name.startsWith("bundle") ||
-                    it.name.startsWith("package"))
-        }
-        if (buildsRelease) {
-            throw GradleException(
-                "Release builds on CI require android/key.properties",
-            )
-        }
-    }
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

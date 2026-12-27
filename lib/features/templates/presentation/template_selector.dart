@@ -48,7 +48,9 @@ class TemplateSelectorSheet extends ConsumerWidget {
                   final navigator = Navigator.of(context);
                   navigator.pop();
                   navigator.push(
-                    MaterialPageRoute(builder: (_) => const TemplatesView()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TemplatesView(),
+                    ),
                   );
                 },
                 icon: const Icon(Icons.tune),

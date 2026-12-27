@@ -45,7 +45,7 @@ class GoalsView extends ConsumerWidget {
             tooltip: 'New Goal',
             icon: const Icon(Icons.add),
             onPressed: () {
-              context.pushPage(const AddEditGoalView());
+              context.pushPage<void>(const AddEditGoalView());
             },
           ),
         ],
@@ -57,7 +57,7 @@ class GoalsView extends ConsumerWidget {
               subtitle: 'Set a target for an emergency fund, travel, or big purchase!',
               buttonText: 'Create Goal',
               onButtonPressed: () {
-                context.pushPage(const AddEditGoalView());
+                context.pushPage<void>(const AddEditGoalView());
               },
             )
           : LongPressReorderList<SavingsGoal>(
@@ -131,7 +131,7 @@ class GoalsView extends ConsumerWidget {
                             tooltip: 'Edit goal',
                             icon: const Icon(Icons.more_vert),
                             onPressed: () {
-                              context.pushPage(
+                              context.pushPage<void>(
                                 AddEditGoalView(goalToEdit: goal),
                               );
                             },

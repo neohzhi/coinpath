@@ -61,7 +61,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   void _showCurrencyPicker(BuildContext context, WidgetRef ref) {
     final commands = ref.commands;
     final money = ref.read(moneyProvider);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -464,7 +464,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                       'Suggest expenses from payment notifications',
                     ),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                    onTap: () => context.pushPage(const CaptureView()),
+                    onTap: () => context.pushPage<void>(const CaptureView()),
                   ),
                 ],
               ],
@@ -554,7 +554,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               leading: const Icon(Icons.info_outline),
               title: const Text('About & Legal'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-              onTap: () => context.pushPage(const AboutLegalScreen()),
+              onTap: () => context.pushPage<void>(const AboutLegalScreen()),
             ),
           ),
           const SizedBox(height: 24),

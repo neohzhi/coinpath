@@ -69,7 +69,7 @@ Future<void> main() async {
   await initializeDateFormatting();
   // Draw behind the system bars (gesture bar / 3-button bar / status bar). Every
   // screen pads its bottom edge via core/utils/insets.dart.
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
   try {
     final result = await _bootstrap();

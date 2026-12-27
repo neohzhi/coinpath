@@ -109,7 +109,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
   }
 
   void _addTransaction() {
-    context.pushPage(const AddEditTransactionView());
+    context.pushPage<void>(const AddEditTransactionView());
   }
 
   void _exportFilteredCsv(WidgetRef ref, List<TransactionItem> filtered) {

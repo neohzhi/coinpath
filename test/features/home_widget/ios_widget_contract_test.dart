@@ -175,13 +175,13 @@ void _expectSameShape(Object? swift, Object? dart, String path) {
     reason: '$path is read by the Swift but not written by Dart',
   );
   if (swift is Map) {
-    expect(dart, isA<Map>(), reason: path);
+    expect(dart, isA<Map<Object?, Object?>>(), reason: path);
     final d = dart as Map;
     for (final e in swift.entries) {
       _expectSameShape(e.value, d[e.key], '$path.${e.key}');
     }
   } else if (swift is List) {
-    expect(dart, isA<List>(), reason: path);
+    expect(dart, isA<List<Object?>>(), reason: path);
     final d = dart as List;
     if (swift.isNotEmpty) {
       expect(d, isNotEmpty, reason: '$path is empty in the Dart sample data');

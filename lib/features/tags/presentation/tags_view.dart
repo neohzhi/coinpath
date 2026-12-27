@@ -153,5 +153,5 @@ class _TagsViewState extends ConsumerState<TagsView>
     );
   }
 
-  void _open(Widget page) => context.pushPage(page);
+  void _open(Widget page) => context.pushPage<void>(page);
 }
