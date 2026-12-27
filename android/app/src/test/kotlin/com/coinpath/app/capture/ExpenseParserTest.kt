@@ -23,6 +23,13 @@ class ExpenseParserTest {
     fun readsMalaysianBanksEwalletsAndCardTapAlerts() {
         // Maybank2u Scan & Pay
         assertEquals(
+            ParsedExpense(650, "MYR", "HIDUP CERGAS UNIMAP"),
+            ExpenseParser.parse(
+                "Maybank2u: Scan & Pay",
+                "Successful payment of RM 6.50 to HIDUP CERGAS UNIMAP. REF: 175211920Q.",
+            ),
+        )
+        assertEquals(
             ParsedExpense(400, "MYR", "AFWAN TEGUH ENTERPRISE"),
             p("You've transferred RM 4.00 to AFWAN TEGUH ENTERPRISE. REF: 921467929Q.", "Maybank2u: Scan & Pay"),
         )
