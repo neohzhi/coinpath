@@ -57,7 +57,7 @@ class TransactionTile extends ConsumerWidget {
         : (account?.name ?? 'Account');
 
     void open() =>
-        context.pushPage(AddEditTransactionView(transactionToEdit: tx));
+        context.pushPage<void>(AddEditTransactionView(transactionToEdit: tx));
 
     // Read as one sentence: "Lunch, expense, $12.50, Cash, March 3 2026, Food".
     final spoken = [

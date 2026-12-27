@@ -140,7 +140,7 @@ void main() {
 
   test('budgets: worst first, all of them while under the cap, count kept', () {
     final m = build(sample());
-    final b = (m['budgets'] as List).cast<Map>();
+    final b = (m['budgets'] as List).cast<Map<Object?, Object?>>();
     expect(b, hasLength(4));
     expect(m['budgetCount'], 4);
     expect(b.first['name'], 'Food');

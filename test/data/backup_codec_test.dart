@@ -53,8 +53,8 @@ void main() {
 
     test('complete file but no accounts', () {
       final j = sampleJson()
-        ..['accounts'] = []
-        ..['transactions'] = []
+        ..['accounts'] = <Object?>[]
+        ..['transactions'] = <Object?>[]
         ..['counts'] = {'accounts': 0, 'transactions': 0};
       expectRejected(asText(j), mentioning: 'no accounts');
     });

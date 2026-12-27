@@ -30,7 +30,7 @@ class BudgetsView extends ConsumerWidget {
             tooltip: 'Add Budget',
             icon: const Icon(Icons.add),
             onPressed: () {
-              context.pushPage(const AddEditBudgetView());
+              context.pushPage<void>(const AddEditBudgetView());
             },
           ),
         ],
@@ -42,7 +42,7 @@ class BudgetsView extends ConsumerWidget {
               subtitle: 'Create a budget to stay disciplined and track spending with rollover.',
               buttonText: 'Create Budget',
               onButtonPressed: () {
-                context.pushPage(const AddEditBudgetView());
+                context.pushPage<void>(const AddEditBudgetView());
               },
             )
           : LongPressReorderList<Budget>(
@@ -69,7 +69,9 @@ class BudgetsView extends ConsumerWidget {
 
                 return AppCard(
                   onTap: () {
-                    context.pushPage(AddEditBudgetView(budgetToEdit: budget));
+                    context.pushPage<void>(
+                      AddEditBudgetView(budgetToEdit: budget),
+                    );
                   },
                   padding: const EdgeInsets.all(18),
                   child: Column(
@@ -285,7 +287,7 @@ class BudgetsView extends ConsumerWidget {
         tooltip: 'New Budget',
         child: const Icon(Icons.add),
         onPressed: () {
-          context.pushPage(const AddEditBudgetView());
+          context.pushPage<void>(const AddEditBudgetView());
         },
       ),
     );

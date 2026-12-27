@@ -423,7 +423,7 @@ class AppController extends Notifier<AppData> {
         ? SeedData.otherIncomeId
         : SeedData.otherExpenseId;
     Category? created;
-    var categories = [...state.categories];
+    final categories = [...state.categories];
     if (state.categories.byId(fallbackId) == null) {
       created = cat.isIncome ? SeedData.otherIncome() : SeedData.otherExpense();
       categories.add(created);

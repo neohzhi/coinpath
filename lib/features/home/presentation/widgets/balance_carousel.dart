@@ -104,7 +104,7 @@ class _BalanceCarouselState extends ConsumerState<BalanceCarousel> {
                   ? const _TotalCard()
                   : _AccountCard(
                       account: accounts[i - 1],
-                      onOpen: () => context.pushPage(
+                      onOpen: () => context.pushPage<void>(
                         TransactionsView(initialAccountId: accounts[i - 1].id),
                       ),
                     ),

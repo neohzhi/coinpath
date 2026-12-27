@@ -281,7 +281,7 @@ class _PendingTile extends ConsumerWidget {
   }) {
     final notifier = ref.read(captureProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
-    context.pushPage(
+    context.pushPage<void>(
       AddEditTransactionView(
         initialType: TransactionType.expense,
         draft: TransactionDraft(
@@ -420,7 +420,7 @@ class CaptureReviewCard extends ConsumerWidget {
             count == 1 ? '1 payment to review' : '$count payments to review',
           ),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.pushPage(const CaptureView()),
+          onTap: () => context.pushPage<void>(const CaptureView()),
         ),
       ),
     );

@@ -1,10 +1,11 @@
 name: coinpath
 description: "Coinpath: a private, offline-first personal finance tracker."
-publish_to: 'none' 
+publish_to: 'none'
 version: 1.0.0+1
 
 environment:
   sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
 
 dependencies:
   flutter:

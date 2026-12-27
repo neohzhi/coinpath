@@ -192,7 +192,7 @@ class HomeView extends ConsumerWidget {
             icon: Icons.remove_circle_outline,
             label: 'Expense',
             color: context.expenseColor,
-            onTap: () => context.pushPage(
+            onTap: () => context.pushPage<void>(
               const AddEditTransactionView(
                 initialType: TransactionType.expense,
               ),
@@ -205,7 +205,7 @@ class HomeView extends ConsumerWidget {
             icon: Icons.add_circle_outline,
             label: 'Income',
             color: context.incomeColor,
-            onTap: () => context.pushPage(
+            onTap: () => context.pushPage<void>(
               const AddEditTransactionView(initialType: TransactionType.income),
             ),
           ),
@@ -216,7 +216,7 @@ class HomeView extends ConsumerWidget {
             icon: Icons.swap_horiz,
             label: 'Transfer',
             color: context.transferColor,
-            onTap: () => context.pushPage(
+            onTap: () => context.pushPage<void>(
               const AddEditTransactionView(
                 initialType: TransactionType.transfer,
               ),
@@ -232,10 +232,10 @@ class HomeView extends ConsumerWidget {
             onTap: () {
               if (templates.isEmpty) {
                 // Nothing to pick: go straight to where one can be created.
-                context.pushPage(const TemplatesView());
+                context.pushPage<void>(const TemplatesView());
                 return;
               }
-              showModalBottomSheet(
+              showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
                 useSafeArea: true,

@@ -403,7 +403,7 @@ class _AddEditTransactionViewState
                 icon: const Icon(Icons.flash_on),
                 tooltip: 'Templates',
                 onPressed: () {
-                  showModalBottomSheet(
+                  showModalBottomSheet<void>(
                     context: context,
                     isScrollControlled: true,
                     useSafeArea: true,
@@ -909,7 +909,7 @@ class _AddEditTransactionViewState
                         kind: NoticeKind.success,
                         actionLabel: 'Manage',
                         onAction: () => navigator.push(
-                          MaterialPageRoute(
+                          MaterialPageRoute<void>(
                             builder: (_) => const TemplatesView(),
                           ),
                         ),

@@ -27,7 +27,7 @@ class AboutLegalScreen extends StatelessWidget {
                   leading: const Icon(Icons.privacy_tip_outlined),
                   title: const Text('Privacy Policy'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                  onTap: () => context.pushPage(
+                  onTap: () => context.pushPage<void>(
                     const LegalDocumentScreen(
                       document: LegalDocuments.privacyPolicy,
                     ),
@@ -38,7 +38,7 @@ class AboutLegalScreen extends StatelessWidget {
                   leading: const Icon(Icons.description_outlined),
                   title: const Text('Terms of Service'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                  onTap: () => context.pushPage(
+                  onTap: () => context.pushPage<void>(
                     const LegalDocumentScreen(
                       document: LegalDocuments.termsOfService,
                     ),
@@ -49,8 +49,9 @@ class AboutLegalScreen extends StatelessWidget {
                   leading: const Icon(Icons.slideshow_outlined),
                   title: const Text('Replay Intro'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                  onTap: () =>
-                      context.pushPage(const OnboardingScreen(replay: true)),
+                  onTap: () => context.pushPage<void>(
+                    const OnboardingScreen(replay: true),
+                  ),
                 ),
               ],
             ),

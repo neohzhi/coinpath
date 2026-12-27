@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,7 +33,9 @@ Future<void> runWidgetAction({
   switch (action) {
     case AddTransactionAction(:final type):
       Navigator.of(context).popUntil((route) => route.isFirst);
-      context.pushPage(AddEditTransactionView(initialType: type));
+      unawaited(
+        context.pushPage<void>(AddEditTransactionView(initialType: type)),
+      );
 
     case OpenTabAction(:final tab):
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -42,7 +46,7 @@ Future<void> runWidgetAction({
       final commands = ref.commands;
       final templates = ref.read(templatesProvider);
       if (templates.isEmpty) {
-        context.pushPage(const TemplatesView());
+        unawaited(context.pushPage<void>(const TemplatesView()));
         return;
       }
       await showModalBottomSheet<void>(
