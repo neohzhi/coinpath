@@ -8,6 +8,7 @@ import android.os.Looper
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.util.Log
 import java.lang.ref.WeakReference
 
 /**
@@ -17,7 +18,41 @@ import java.lang.ref.WeakReference
 class ExpenseNotificationListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val store = CaptureStore(this)
-        if (!store.enabled || isExcluded(sbn)) return
+        if (store.enabled && capture(store, sbn)) notifyChanged()
+    }
+
+    /** Reads payments posted while Android had the listener unbound. */
+    private fun catchUp(store: CaptureStore) {
+        val posted = try {
+            activeNotifications?.toList().orEmpty()
+        } catch (e: RuntimeException) {
+            // The system can refuse or drop this call just after binding.
+            Log.w(TAG, "Catch-up unavailable: ${e.javaClass.simpleName}")
+            return
+        }
+        val since = store.catchUpSince()
+        val now = System.currentTimeMillis()
+        var changed = false
+        // Oldest first, so a new app's preview is its first payment.
+        for (sbn in posted.sortedBy(::paymentTime)) {
+            if (!CapturePolicy.canCatchUp(sbn.postTime, paymentTime(sbn), since, now)) continue
+            try {
+                if (capture(store, sbn)) changed = true
+            } catch (e: RuntimeException) {
+                // One unreadable notification must not stop the rest. Its content is never logged.
+                Log.w(TAG, "Skipped a notification: ${e.javaClass.simpleName}")
+            }
+        }
+        if (changed) notifyChanged()
+    }
+
+    /** `when` stays the same if the app re-posts; fall back if the app leaves it unset or odd. */
+    private fun paymentTime(sbn: StatusBarNotification): Long =
+        sbn.notification.`when`.takeIf { it in (sbn.postTime - DAY_MS)..sbn.postTime } ?: sbn.postTime
+
+    /** Returns true if the stored state changed. */
+    private fun capture(store: CaptureStore, sbn: StatusBarNotification): Boolean {
+        if (isExcluded(sbn)) return false
         val extras = sbn.notification.extras
         fun text(key: String) = extras.getCharSequence(key)?.toString().orEmpty()
 
@@ -30,23 +65,28 @@ class ExpenseNotificationListener : NotificationListenerService() {
             .ifEmpty { inboxLines }
             .ifEmpty { text(Notification.EXTRA_TEXT) }
 
-        val expense = ExpenseParser.parse(title.take(200), body.take(1000)) ?: return
+        val expense = ExpenseParser.parse(title.take(200), body.take(1000)) ?: return false
 
-        val name = appName(sbn)
-        // `when` stays the same if the app re-posts; fall back if the app leaves it unset or odd.
-        val time = sbn.notification.`when`.takeIf { it in (sbn.postTime - DAY_MS)..sbn.postTime } ?: sbn.postTime
-        val changed = store.recordPayment(sbn.packageName, name, expense, time, sbn.key?.hashCode())
-        if (changed) notifyChanged()
+        return store.recordPayment(
+            sbn.packageName,
+            appName(sbn),
+            expense,
+            paymentTime(sbn),
+            sbn.key?.hashCode(),
+        )
     }
 
     override fun onListenerConnected() {
-        if (!CaptureStore(this).enabled) {
+        val store = CaptureStore(this)
+        if (!store.enabled) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 requestUnbind()
             }
             return
         }
         active = WeakReference(this)
+        // Before the waiters, so their snapshot includes what was caught up.
+        catchUp(store)
         waiters.connected()
         onConnected?.let { cb -> mainHandler.post { cb() } }
     }
@@ -125,6 +165,7 @@ class ExpenseNotificationListener : NotificationListenerService() {
             }
         }
 
+        private const val TAG = "CoinpathCapture"
         private const val DAY_MS = 24L * 60 * 60 * 1000
         val MESSAGE_CATEGORIES = setOf(
             Notification.CATEGORY_MESSAGE,

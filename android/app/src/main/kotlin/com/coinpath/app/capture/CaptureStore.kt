@@ -16,8 +16,21 @@ internal class CaptureStore(context: Context) {
     var enabled: Boolean
         get() = prefs.getBoolean("enabled", false)
         set(value) {
-            if (value) prefs.edit().putBoolean("enabled", true).apply() else prefs.edit().clear().apply()
+            if (value) {
+                prefs.edit().putBoolean("enabled", true).apply()
+                catchUpSince()
+            } else {
+                prefs.edit().clear().apply()
+            }
         }
+
+    /** Catch-up never reads anything posted before this: consent, or the last clear. */
+    fun catchUpSince(): Long {
+        if (!prefs.contains(SINCE)) restartCatchUp()
+        return prefs.getLong(SINCE, 0)
+    }
+
+    private fun restartCatchUp() = prefs.edit().putLong(SINCE, System.currentTimeMillis()).apply()
 
     fun apps(): List<Map<String, Any>> = read("apps").map {
         mapOf(
@@ -144,6 +157,7 @@ internal class CaptureStore(context: Context) {
     fun remove(ids: Collection<String>) = write("pending", read("pending").filter { it.getString("id") !in ids })
 
     fun clearPending() {
+        restartCatchUp()
         write("pending", emptyList())
         write("seen", emptyList())
         // The previews are gone unreviewed, so undecided apps may offer one again.
@@ -152,6 +166,7 @@ internal class CaptureStore(context: Context) {
 
     /** Clears captured payments, dedup hashes, and app approvals while keeping [enabled]. */
     fun clearAll() {
+        restartCatchUp()
         write("pending", emptyList())
         write("seen", emptyList())
         write("apps", emptyList())
@@ -176,6 +191,7 @@ internal class CaptureStore(context: Context) {
     }
 
     private companion object {
+        const val SINCE = "catchUpSince"
         const val MAX_APPS = 60
         const val MAX_ITEMS = 100
         const val KEEP_MS = 30L * 24 * 60 * 60 * 1000

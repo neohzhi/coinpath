@@ -189,6 +189,23 @@ class CaptureView extends ConsumerWidget {
                       ),
               ),
             ],
+            // The warning cards above cover the other states.
+            if (capture.enabled && capture.access && capture.connected) ...[
+              const SizedBox(height: 12),
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: ListTile(
+                  title: const Text('Missing payments?'),
+                  subtitle: const Text(
+                    'Some phones stop apps in the background. In App info, set '
+                    'Battery to Unrestricted. Force stop also pauses capture '
+                    'until you open Coinpath again.',
+                  ),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => _openAppDetails(context, ref),
+                ),
+              ),
+            ],
           ],
         ),
       ),
