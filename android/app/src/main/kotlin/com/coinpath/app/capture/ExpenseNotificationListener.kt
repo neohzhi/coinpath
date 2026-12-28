@@ -10,6 +10,9 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import java.lang.ref.WeakReference
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Optional, off until the user agrees in the app. Messaging, SMS and email apps are always ignored,
@@ -30,6 +33,7 @@ class ExpenseNotificationListener : NotificationListenerService() {
             Log.w(TAG, "Catch-up unavailable: ${e.javaClass.simpleName}")
             return
         }
+        note("in shade: ${posted.size}")
         val since = store.catchUpSince()
         val now = System.currentTimeMillis()
         var changed = false
@@ -94,6 +98,7 @@ class ExpenseNotificationListener : NotificationListenerService() {
             return
         }
         active = WeakReference(this)
+        note("listener connected")
         // Before the waiters, so their snapshot includes what was caught up.
         catchUp(store)
         waiters.connected()
@@ -102,6 +107,7 @@ class ExpenseNotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         active = null
+        note("listener disconnected")
         notifyChanged()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && CaptureStore(this).enabled) {
             requestRebind(ComponentName(this, ExpenseNotificationListener::class.java))
@@ -113,12 +119,15 @@ class ExpenseNotificationListener : NotificationListenerService() {
         super.onDestroy()
     }
 
-    /**
-     * Off unless enabled over adb: `setprop log.tag.CoinpathCapture DEBUG`.
-     * Works in release builds. Never pass notification text to it.
-     */
-    private inline fun trace(sbn: StatusBarNotification, outcome: () -> String) {
-        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "${sbn.packageName} ${outcome()}")
+    /** TEMPORARY diagnostic, on this device only. Never pass notification text to it. */
+    private fun trace(sbn: StatusBarNotification, outcome: () -> String) =
+        note("${sbn.packageName} ${outcome()}")
+
+    private fun note(line: String) {
+        val log = getSharedPreferences(DIAGNOSTICS, MODE_PRIVATE)
+        val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
+        val lines = log.getString("lines", "").orEmpty().lines().filter(String::isNotEmpty)
+        log.edit().putString("lines", (lines + "$time $line").takeLast(80).joinToString("\n")).apply()
     }
 
     /** Why this notification must not be read, or null if it may be. */
@@ -188,6 +197,7 @@ class ExpenseNotificationListener : NotificationListenerService() {
         }
 
         private const val TAG = "CoinpathCapture"
+        const val DIAGNOSTICS = "capture_diagnostics"
         private const val DAY_MS = 24L * 60 * 60 * 1000
         val MESSAGE_CATEGORIES = setOf(
             Notification.CATEGORY_MESSAGE,
