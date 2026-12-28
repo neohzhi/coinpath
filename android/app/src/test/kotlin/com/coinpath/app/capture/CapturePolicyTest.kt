@@ -28,6 +28,16 @@ class CapturePolicyTest {
     }
 
     @Test
+    fun readsPaymentCategoriesButNotMessagesOrMarketing() {
+        for (category in listOf("alarm", "reminder", "err", "status")) {
+            assertFalse(category in CapturePolicy.IGNORED_CATEGORIES)
+        }
+        for (category in listOf("msg", "email", "call", "social", "promo", "recommendation")) {
+            assertTrue(category in CapturePolicy.IGNORED_CATEGORIES)
+        }
+    }
+
+    @Test
     fun previewsAnUndecidedAppOnlyOnce() {
         assertEquals(CaptureAction.PREVIEW, CapturePolicy.actionFor(AppState.PENDING, false))
         assertEquals(CaptureAction.DROP, CapturePolicy.actionFor(AppState.PENDING, true))

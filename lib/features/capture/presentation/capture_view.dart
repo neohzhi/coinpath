@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -73,32 +72,6 @@ class CaptureView extends ConsumerWidget {
       messenger,
       ok ? l10n.captureReconnected : l10n.captureStillPaused,
       kind: ok ? NoticeKind.success : NoticeKind.info,
-    );
-  }
-
-  /// TEMPORARY diagnostic: remove once the Samsung capture bug is found.
-  Future<void> _showDiagnostics(BuildContext context) async {
-    const channel = MethodChannel('com.coinpath.app/capture');
-    final log = await channel.invokeMethod<String>('diagnostics') ?? '';
-    if (!context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Capture log'),
-        content: SingleChildScrollView(
-          child: SelectableText(log.isEmpty ? 'Nothing recorded yet.' : log),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Clipboard.setData(ClipboardData(text: log)),
-            child: const Text('Copy'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
     );
   }
 
@@ -188,11 +161,6 @@ class CaptureView extends ConsumerWidget {
                       ),
               ),
             ],
-            if (capture.enabled)
-              TextButton(
-                onPressed: () => _showDiagnostics(context),
-                child: const Text('Show capture log'),
-              ),
             // The warning cards above cover the other states.
             if (capture.enabled && capture.access && capture.connected) ...[
               const SizedBox(height: 12),

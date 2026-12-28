@@ -7,6 +7,12 @@ internal enum class CaptureAction { QUEUE, PREVIEW, DROP }
 
 /** The rules for what is kept from each app. Pure, so they can be unit tested. */
 internal object CapturePolicy {
+    /**
+     * Personal messages and marketing, as `Notification.CATEGORY_*` values. Alarm, reminder and
+     * the like stay readable: banks use them for payments (MAE posts "alarm").
+     */
+    val IGNORED_CATEGORIES = setOf("msg", "email", "call", "social", "promo", "recommendation")
+
     private const val CATCH_UP_MS = 24L * 60 * 60 * 1000
 
     /**

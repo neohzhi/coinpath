@@ -10,9 +10,6 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import java.lang.ref.WeakReference
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Optional, off until the user agrees in the app. Messaging, SMS and email apps are always ignored,
@@ -33,7 +30,6 @@ class ExpenseNotificationListener : NotificationListenerService() {
             Log.w(TAG, "Catch-up unavailable: ${e.javaClass.simpleName}")
             return
         }
-        note("in shade: ${posted.size}")
         val since = store.catchUpSince()
         val now = System.currentTimeMillis()
         var changed = false
@@ -56,10 +52,7 @@ class ExpenseNotificationListener : NotificationListenerService() {
 
     /** Returns true if the stored state changed. */
     private fun capture(store: CaptureStore, sbn: StatusBarNotification): Boolean {
-        exclusionReason(sbn)?.let {
-            trace(sbn) { "skipped: $it" }
-            return false
-        }
+        if (isExcluded(sbn)) return false
         val extras = sbn.notification.extras
         fun text(key: String) = extras.getCharSequence(key)?.toString().orEmpty()
 
@@ -72,21 +65,15 @@ class ExpenseNotificationListener : NotificationListenerService() {
             .ifEmpty { inboxLines }
             .ifEmpty { text(Notification.EXTRA_TEXT) }
 
-        val expense = ExpenseParser.parse(title.take(200), body.take(1000))
-        if (expense == null) {
-            trace(sbn) { "skipped: no payment found, title=${title.length} body=${body.length} chars" }
-            return false
-        }
+        val expense = ExpenseParser.parse(title.take(200), body.take(1000)) ?: return false
 
-        val stored = store.recordPayment(
+        return store.recordPayment(
             sbn.packageName,
             appName(sbn),
             expense,
             paymentTime(sbn),
             sbn.key?.hashCode(),
         )
-        trace(sbn) { if (stored) "stored" else "not stored: duplicate, or app not switched on" }
-        return stored
     }
 
     override fun onListenerConnected() {
@@ -98,7 +85,6 @@ class ExpenseNotificationListener : NotificationListenerService() {
             return
         }
         active = WeakReference(this)
-        note("listener connected")
         // Before the waiters, so their snapshot includes what was caught up.
         catchUp(store)
         waiters.connected()
@@ -107,7 +93,6 @@ class ExpenseNotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         active = null
-        note("listener disconnected")
         notifyChanged()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && CaptureStore(this).enabled) {
             requestRebind(ComponentName(this, ExpenseNotificationListener::class.java))
@@ -119,31 +104,15 @@ class ExpenseNotificationListener : NotificationListenerService() {
         super.onDestroy()
     }
 
-    /** TEMPORARY diagnostic, on this device only. Never pass notification text to it. */
-    private fun trace(sbn: StatusBarNotification, outcome: () -> String) =
-        note("${sbn.packageName} ${outcome()}")
-
-    private fun note(line: String) {
-        val log = getSharedPreferences(DIAGNOSTICS, MODE_PRIVATE)
-        val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
-        val lines = log.getString("lines", "").orEmpty().lines().filter(String::isNotEmpty)
-        log.edit().putString("lines", (lines + "$time $line").takeLast(80).joinToString("\n")).apply()
-    }
-
-    /** Why this notification must not be read, or null if it may be. */
-    private fun exclusionReason(sbn: StatusBarNotification): String? {
+    private fun isExcluded(sbn: StatusBarNotification): Boolean {
         val n = sbn.notification
-        return when {
-            sbn.packageName == packageName -> "own notification"
+        return sbn.packageName == packageName ||
             sbn.packageName in MESSAGING_APPS ||
-                sbn.packageName == Telephony.Sms.getDefaultSmsPackage(this) -> "messaging app"
-            sbn.isOngoing -> "ongoing"
-            n.flags and Notification.FLAG_GROUP_SUMMARY != 0 -> "group summary"
-            n.category in MESSAGE_CATEGORIES -> "category ${n.category}"
-            n.extras.getString(Notification.EXTRA_TEMPLATE)?.endsWith("MessagingStyle") == true ->
-                "messaging style"
-            else -> null
-        }
+            sbn.packageName == Telephony.Sms.getDefaultSmsPackage(this) ||
+            sbn.isOngoing ||
+            n.flags and Notification.FLAG_GROUP_SUMMARY != 0 ||
+            n.category in CapturePolicy.IGNORED_CATEGORIES ||
+            n.extras.getString(Notification.EXTRA_TEMPLATE)?.endsWith("MessagingStyle") == true
     }
 
     /** The notification carries its app's info, so no package-visibility permission is needed. */
@@ -197,19 +166,7 @@ class ExpenseNotificationListener : NotificationListenerService() {
         }
 
         private const val TAG = "CoinpathCapture"
-        const val DIAGNOSTICS = "capture_diagnostics"
         private const val DAY_MS = 24L * 60 * 60 * 1000
-        val MESSAGE_CATEGORIES = setOf(
-            Notification.CATEGORY_MESSAGE,
-            Notification.CATEGORY_EMAIL,
-            Notification.CATEGORY_CALL,
-            Notification.CATEGORY_SOCIAL,
-            Notification.CATEGORY_PROMO,
-            Notification.CATEGORY_RECOMMENDATION,
-            Notification.CATEGORY_REMINDER,
-            Notification.CATEGORY_ALARM,
-            Notification.CATEGORY_ERROR,
-        )
         val MESSAGING_APPS = setOf(
             "com.google.android.gm", "com.microsoft.office.outlook", "com.yahoo.mobile.client.android.mail",
             "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "org.thoughtcrime.securesms",

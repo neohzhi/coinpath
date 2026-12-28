@@ -68,11 +68,6 @@ class CaptureChannel(
                 "openAccessSettings" -> result.success(openSettings(activity))
                 "openAppDetails" -> result.success(openAppDetails(activity))
                 "apps" -> result.success(store.apps())
-                "diagnostics" -> result.success(
-                    activity
-                        .getSharedPreferences(ExpenseNotificationListener.DIAGNOSTICS, Activity.MODE_PRIVATE)
-                        .getString("lines", ""),
-                )
                 "setAllowed" -> {
                     store.setAllowed(call.argument<String>("id")!!, call.argument<Boolean>("allowed")!!)
                     result.success(null)
