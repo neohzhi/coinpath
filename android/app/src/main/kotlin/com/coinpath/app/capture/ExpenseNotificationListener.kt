@@ -52,7 +52,10 @@ class ExpenseNotificationListener : NotificationListenerService() {
 
     /** Returns true if the stored state changed. */
     private fun capture(store: CaptureStore, sbn: StatusBarNotification): Boolean {
-        if (isExcluded(sbn)) return false
+        exclusionReason(sbn)?.let {
+            trace(sbn) { "skipped: $it" }
+            return false
+        }
         val extras = sbn.notification.extras
         fun text(key: String) = extras.getCharSequence(key)?.toString().orEmpty()
 
@@ -65,15 +68,21 @@ class ExpenseNotificationListener : NotificationListenerService() {
             .ifEmpty { inboxLines }
             .ifEmpty { text(Notification.EXTRA_TEXT) }
 
-        val expense = ExpenseParser.parse(title.take(200), body.take(1000)) ?: return false
+        val expense = ExpenseParser.parse(title.take(200), body.take(1000))
+        if (expense == null) {
+            trace(sbn) { "skipped: no payment found, title=${title.length} body=${body.length} chars" }
+            return false
+        }
 
-        return store.recordPayment(
+        val stored = store.recordPayment(
             sbn.packageName,
             appName(sbn),
             expense,
             paymentTime(sbn),
             sbn.key?.hashCode(),
         )
+        trace(sbn) { if (stored) "stored" else "not stored: duplicate, or app not switched on" }
+        return stored
     }
 
     override fun onListenerConnected() {
@@ -104,15 +113,28 @@ class ExpenseNotificationListener : NotificationListenerService() {
         super.onDestroy()
     }
 
-    private fun isExcluded(sbn: StatusBarNotification): Boolean {
+    /**
+     * Off unless enabled over adb: `setprop log.tag.CoinpathCapture DEBUG`.
+     * Works in release builds. Never pass notification text to it.
+     */
+    private inline fun trace(sbn: StatusBarNotification, outcome: () -> String) {
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "${sbn.packageName} ${outcome()}")
+    }
+
+    /** Why this notification must not be read, or null if it may be. */
+    private fun exclusionReason(sbn: StatusBarNotification): String? {
         val n = sbn.notification
-        return sbn.packageName == packageName ||
+        return when {
+            sbn.packageName == packageName -> "own notification"
             sbn.packageName in MESSAGING_APPS ||
-            sbn.packageName == Telephony.Sms.getDefaultSmsPackage(this) ||
-            sbn.isOngoing ||
-            n.flags and Notification.FLAG_GROUP_SUMMARY != 0 ||
-            n.category in MESSAGE_CATEGORIES ||
-            n.extras.getString(Notification.EXTRA_TEMPLATE)?.endsWith("MessagingStyle") == true
+                sbn.packageName == Telephony.Sms.getDefaultSmsPackage(this) -> "messaging app"
+            sbn.isOngoing -> "ongoing"
+            n.flags and Notification.FLAG_GROUP_SUMMARY != 0 -> "group summary"
+            n.category in MESSAGE_CATEGORIES -> "category ${n.category}"
+            n.extras.getString(Notification.EXTRA_TEMPLATE)?.endsWith("MessagingStyle") == true ->
+                "messaging style"
+            else -> null
+        }
     }
 
     /** The notification carries its app's info, so no package-visibility permission is needed. */
