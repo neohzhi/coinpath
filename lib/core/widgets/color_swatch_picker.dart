@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Horizontally scrolling row of colour swatches from [AppColors.categoryPalette].
 ///
@@ -27,7 +28,7 @@ class ColorSwatchPicker extends StatelessWidget {
           for (var i = 0; i < palette.length; i++)
             _Swatch(
               color: palette[i],
-              label: 'Color ${i + 1} of ${palette.length}',
+              label: context.l10n.colorSwatchLabel(i + 1, palette.length),
               isSelected: selected == palette[i].toARGB32(),
               onTap: () => onChanged(palette[i].toARGB32()),
             ),

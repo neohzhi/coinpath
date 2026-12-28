@@ -3,20 +3,14 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/widgets.dart' show BuildContext, MediaQuery;
 import 'package:intl/intl.dart';
 
-/// Dates and times written the way the phone writes them: its language for
-/// month names and order, and its 12/24-hour clock setting for times.
-///
-/// The app's own text is English, but a date such as "2 Nov 2026" or "14:05" is
-/// part of the phone's regional formatting, and the system time picker already
-/// follows the 24-hour setting. Formatting here with fixed US patterns made the
-/// picker and the text beside it disagree.
+import 'package:coinpath/l10n/locale_config.dart';
+
+/// Dates and times formatted with an explicit locale tag (or the device locale
+/// when omitted) and the phone's 12/24-hour clock setting for times.
 ///
 /// Locale data for every language must be loaded once at start-up with
 /// `initializeDateFormatting()` (see `main()`). Without it, or for a language
 /// Intl has no data for, formats fall back to US English instead of throwing.
-///
-/// Every formatter takes an optional [locale] so tests can pin one; leave it
-/// out in the app to follow the phone.
 class DateText {
   DateText._();
 
@@ -24,13 +18,15 @@ class DateText {
   static final Map<(String, String), DateFormat> _formatCache = {};
 
   static DateFormat _format(String skeleton, String? locale) {
-    final name = locale ?? deviceLocale();
+    final name = locale == null ? deviceLocale() : resolveLocale(locale);
     return _formatCache.putIfAbsent((name, skeleton), () {
       switch (skeleton) {
         case 'yMMMd':
           return DateFormat.yMMMd(name);
         case 'yMMMMd':
           return DateFormat.yMMMMd(name);
+        case 'yMMMM':
+          return DateFormat.yMMMM(name);
         case 'MMMd':
           return DateFormat.MMMd(name);
         case 'MMM':
@@ -50,25 +46,26 @@ class DateText {
   static String deviceLocale() =>
       resolveLocale(PlatformDispatcher.instance.locale.toString());
 
-  /// Maps a platform locale such as `ms_MY` or `zh_Hant_TW` to the closest
-  /// locale Intl has date data for, or `en_US`.
+  /// Maps a platform or BCP-47 locale such as `ms-MY`, `zh-Hans`, or
+  /// `zh_Hant_TW` to the closest locale Intl has date data for, or `en_US`.
   static String resolveLocale(String platformLocale) {
-    final cached = _localeCache[platformLocale];
+    final normalized = intlLocaleTag(platformLocale);
+    final cached = _localeCache[normalized];
     if (cached != null) return cached;
-    if (DateFormat.localeExists(platformLocale)) {
-      _localeCache[platformLocale] = platformLocale;
-      return platformLocale;
+    if (DateFormat.localeExists(normalized)) {
+      _localeCache[normalized] = normalized;
+      return normalized;
     }
     final resolved =
         Intl.verifiedLocale(
-          platformLocale,
+          normalized,
           DateFormat.localeExists,
           onFailure: (_) => 'en_US',
         ) ??
         'en_US';
     // Only cache fallbacks once date formatting data is actually initialized.
     if (DateFormat.localeExists(resolved)) {
-      _localeCache[platformLocale] = resolved;
+      _localeCache[normalized] = resolved;
     }
     return resolved;
   }
@@ -80,6 +77,10 @@ class DateText {
   /// "November 2, 2026"
   static String longDate(DateTime value, {String? locale}) =>
       _format('yMMMMd', locale).format(value);
+
+  /// "November 2026"
+  static String yearMonth(DateTime value, {String? locale}) =>
+      _format('yMMMM', locale).format(value);
 
   /// "Nov 2": a date without its year, for lists where the year is obvious.
   static String shortDate(DateTime value, {String? locale}) =>

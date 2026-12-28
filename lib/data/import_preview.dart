@@ -1,5 +1,9 @@
+import 'dart:ui' show Locale;
+
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// What an import would add, for the confirmation screen.
 class ImportPreview {
@@ -36,10 +40,10 @@ class ImportPreview {
 
   /// A warning when the column names suggest this is not a list of
   /// transactions, or `null`. [headers] are normalised column names.
-  static String? warningFor(List<String> headers) {
+  static String? warningFor(List<String> headers, {AppLocalizations? l10n}) {
+    final loc = l10n ?? lookupSafeAppLocalizations(const Locale('en'));
     if (headers.any(_foreign.contains)) {
-      return 'This looks like an invoice or order list, not your transactions. '
-          'Check the rows below before importing.';
+      return loc.csvWarnInvoiceList;
     }
     const ledger = {
       'type',
@@ -49,8 +53,7 @@ class ImportPreview {
       'categoryname',
     };
     if (!headers.any(ledger.contains)) {
-      return 'This file has no Type, Account or Category column. '
-          'Check that these are your transactions.';
+      return loc.csvWarnMissingColumns;
     }
     return null;
   }

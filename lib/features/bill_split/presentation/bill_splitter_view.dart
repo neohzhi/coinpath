@@ -13,6 +13,7 @@ import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_progress_bar.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class BillSplitterView extends ConsumerWidget {
   const BillSplitterView({super.key});
@@ -31,6 +32,7 @@ class BillSplitterView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final commands = ref.commands;
     final billSplits = ref.watch(billSplitsProvider);
     final money = ref.watch(moneyProvider);
@@ -38,10 +40,10 @@ class BillSplitterView extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bill Splitter'),
+        title: Text(l10n.billsTitle),
         actions: [
           IconButton(
-            tooltip: 'New Bill Split',
+            tooltip: l10n.billsNewTooltip,
             icon: const Icon(Icons.add),
             onPressed: () => _showNewBillDialog(context, ref),
           ),
@@ -50,9 +52,9 @@ class BillSplitterView extends ConsumerWidget {
       body: billSplits.isEmpty
           ? EmptyState(
               icon: Icons.pie_chart_outline,
-              title: 'No Shared Bills',
-              subtitle: 'Split restaurant checks, group trips, and groceries with friends.',
-              buttonText: 'Split a Bill',
+              title: l10n.billsEmptyTitle,
+              subtitle: l10n.billsEmptySubtitle,
+              buttonText: l10n.billsSplitAction,
               onButtonPressed: () => _showNewBillDialog(context, ref),
             )
           : ListView.separated(
@@ -86,9 +88,12 @@ class BillSplitterView extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Total: ${money.format(bill.totalAmount)} • Collected: ${money.format(bill.totalCollected)}',
+                                  l10n.billsSummary(
+                                    money.format(bill.totalAmount),
+                                    money.format(bill.totalCollected),
+                                  ),
                                   semanticsLabel: money.hidden
-                                      ? 'Total: amount hidden, Collected: amount hidden'
+                                      ? l10n.billsSummaryHiddenA11y
                                       : null,
                                   style: TextStyle(
                                     fontSize: 12,
@@ -99,22 +104,23 @@ class BillSplitterView extends ConsumerWidget {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Delete',
+                            tooltip: l10n.actionDelete,
                             icon: const Icon(Icons.delete_outline, size: 20),
                             onPressed: () async {
                               final messenger = ScaffoldMessenger.of(context);
                               final ok = await confirmDestructive(
                                 context,
-                                title: 'Delete this bill?',
-                                message:
-                                    '"${bill.title}" and its payment status will be removed.',
+                                title: l10n.billsDeleteTitle,
+                                message: l10n.billsDeleteMessage(bill.title),
+                                confirmLabel: l10n.actionDelete,
                               );
                               if (!ok) return;
                               await commands.deleteBillSplit(bill.id);
                               showUndoSnackBar(
                                 messenger,
-                                'Bill deleted',
+                                l10n.billsDeleted,
                                 () => commands.addBillSplit(bill),
+                                actionLabel: l10n.actionUndo,
                               );
                             },
                           ),
@@ -126,12 +132,12 @@ class BillSplitterView extends ConsumerWidget {
                         color: bill.isSettled
                             ? context.incomeColor
                             : theme.colorScheme.primary,
-                        semanticsLabel: '${bill.title} collected',
+                        semanticsLabel: l10n.billsCollectedA11y(bill.title),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Participants:',
-                        style: TextStyle(
+                      Text(
+                        l10n.billsParticipantsLabel,
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
                         ),
@@ -144,8 +150,8 @@ class BillSplitterView extends ConsumerWidget {
                             children: [
                               IconButton(
                                 tooltip: p.hasPaid
-                                    ? 'Mark ${p.name} as unpaid'
-                                    : 'Mark ${p.name} as paid',
+                                    ? l10n.billsMarkUnpaid(p.name)
+                                    : l10n.billsMarkPaid(p.name),
                                 visualDensity: VisualDensity.compact,
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(
@@ -198,7 +204,7 @@ class BillSplitterView extends ConsumerWidget {
             ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
-        tooltip: 'Split a Bill',
+        tooltip: l10n.billsSplitAction,
         child: const Icon(Icons.add),
         onPressed: () => _showNewBillDialog(context, ref),
       ),
@@ -240,6 +246,7 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final title = _titleController.text.trim();
     final total = _totalController.amount ?? 0.0;
     final rawNames = _namesController.text
@@ -248,9 +255,9 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
         .where((e) => e.isNotEmpty)
         .toList();
 
-    final titleErr = title.isEmpty ? 'Please enter a bill title' : null;
-    final totalErr = total <= 0 ? 'Enter an amount greater than 0' : null;
-    final namesErr = rawNames.isEmpty ? 'Enter at least one participant' : null;
+    final titleErr = title.isEmpty ? l10n.billsErrTitle : null;
+    final totalErr = total <= 0 ? l10n.errAmountGtZero : null;
+    final namesErr = rawNames.isEmpty ? l10n.billsErrNames : null;
     if (titleErr != null || totalErr != null || namesErr != null) {
       setState(() {
         _titleError = titleErr;
@@ -294,10 +301,11 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
         top: 24,
         bottom: context.sheetBottomPadding(),
       ),
@@ -306,9 +314,9 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Split a New Bill',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.billsNewSheetTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -317,15 +325,15 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
                 if (_titleError != null) setState(() => _titleError = null);
               },
               decoration: InputDecoration(
-                labelText: 'Bill Title',
-                hintText: 'e.g. Dinner with Friends, Airbnb, Road Trip',
+                labelText: l10n.billsTitleLabel,
+                hintText: l10n.billsTitleHint,
                 errorText: _titleError,
               ),
             ),
             const SizedBox(height: 12),
             MoneyField(
               controller: _totalController,
-              label: 'Total bill',
+              label: l10n.billsTotalLabel,
               errorText: _totalError,
               onChanged: (_) {
                 if (_totalError != null) setState(() => _totalError = null);
@@ -338,15 +346,15 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
                 if (_namesError != null) setState(() => _namesError = null);
               },
               decoration: InputDecoration(
-                labelText: 'Participants (comma-separated)',
-                hintText: 'e.g. Alex, Maria, David, Me',
+                labelText: l10n.billsNamesLabel,
+                hintText: l10n.billsNamesHint,
                 errorText: _namesError,
               ),
             ),
             const SizedBox(height: 24),
             PrimaryButton(
               onPressed: _save,
-              child: const Text('Split Evenly & Create'),
+              child: Text(l10n.billsCreateButton),
             ),
           ],
         ),

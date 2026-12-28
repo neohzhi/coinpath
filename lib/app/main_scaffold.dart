@@ -1,20 +1,21 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/state/today.dart';
+import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/features/analytics/presentation/analytics_view.dart';
 import 'package:coinpath/features/budgets/presentation/budgets_view.dart';
 import 'package:coinpath/features/home/presentation/home_view.dart';
+import 'package:coinpath/features/home_widget/presentation/widget_action_runner.dart';
+import 'package:coinpath/features/home_widget/state/widget_providers.dart';
 import 'package:coinpath/features/more/presentation/more_view.dart';
 import 'package:coinpath/features/transactions/presentation/add_edit_transaction_view.dart';
 import 'package:coinpath/features/transactions/presentation/transactions_view.dart';
-import 'package:coinpath/core/widgets/app_notice.dart';
-import 'package:coinpath/core/utils/navigation.dart';
-import 'package:coinpath/features/home_widget/presentation/widget_action_runner.dart';
-import 'package:coinpath/features/home_widget/state/widget_providers.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class MainScaffold extends ConsumerStatefulWidget {
   const MainScaffold({super.key});
@@ -31,20 +32,9 @@ class _Dest {
 }
 
 class _MainScaffoldState extends ConsumerState<MainScaffold> {
-  static const _destinations = [
-    _Dest('Home', Icons.home_outlined, Icons.home),
-    _Dest('Activity', Icons.receipt_long_outlined, Icons.receipt_long),
-    _Dest('Budgets', Icons.pie_chart_outline, Icons.pie_chart),
-    _Dest('Analytics', Icons.bar_chart_outlined, Icons.bar_chart),
-    _Dest('More', Icons.grid_view_outlined, Icons.grid_view),
-  ];
-
   int _currentIndex = 0;
   final GlobalKey _bodyKey = GlobalKey();
 
-  /// Tabs are built the first time they are opened and then kept alive.
-  /// (Building all five eagerly meant every data change rebuilt the charts and
-  /// long lists of tabs the user could not even see.)
   final Set<int> _visited = {0};
 
   @override
@@ -62,17 +52,13 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
         showCloseIcon: true,
       );
     });
-    // A widget tap that cold-started the app is already waiting.
     WidgetsBinding.instance.addPostFrameCallback((_) => _drainWidgetAction());
   }
 
-  /// Carries out the pending home-screen widget tap, if there is a fresh one.
   void _drainWidgetAction() {
     if (!mounted) return;
     final action = ref.read(pendingWidgetActionProvider.notifier).take();
     if (action == null) return;
-    // Not awaited, so a failure would otherwise vanish and the tap would look
-    // dead. Say so instead.
     runWidgetAction(
       context: context,
       ref: ref,
@@ -83,7 +69,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       if (!mounted) return;
       showNotice(
         ScaffoldMessenger.of(context),
-        'Could not complete that widget action.',
+        context.l10n.widgetActionFailed,
         kind: NoticeKind.error,
       );
     });
@@ -118,17 +104,24 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    // A widget tap while the app is already open.
+    final l10n = context.l10n;
+    final destinations = [
+      _Dest(l10n.navHome, Icons.home_outlined, Icons.home),
+      _Dest(l10n.navActivity, Icons.receipt_long_outlined, Icons.receipt_long),
+      _Dest(l10n.navBudgets, Icons.pie_chart_outline, Icons.pie_chart),
+      _Dest(l10n.navAnalytics, Icons.bar_chart_outlined, Icons.bar_chart),
+      _Dest(l10n.navMore, Icons.grid_view_outlined, Icons.grid_view),
+    ];
+
     ref.listen(pendingWidgetActionProvider, (_, next) {
       if (next != null) _drainWidgetAction();
     });
     ref.listen(saveFailureProvider, (_, _) {
-      // Deferred so it replaces the caller's own "saved" notice.
       Timer.run(() {
         if (!context.mounted) return;
         showNotice(
           ScaffoldMessenger.of(context),
-          'Could not save your last change. Showing what is stored on this device.',
+          context.l10n.saveFailedNotice,
           kind: NoticeKind.error,
         );
       });
@@ -140,12 +133,11 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       key: _bodyKey,
       index: _currentIndex,
       children: [
-        for (var i = 0; i < _destinations.length; i++)
+        for (var i = 0; i < destinations.length; i++)
           _visited.contains(i) ? _page(i) : const SizedBox.shrink(),
       ],
     );
 
-    // System back from any tab returns to Home before leaving the app.
     return DayWatcher(
       child: PopScope(
         canPop: _currentIndex == 0,
@@ -173,17 +165,21 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               child: FloatingActionButton.small(
                                 heroTag: null,
-                                tooltip: 'New Transaction',
+                                tooltip: l10n.newTransactionTooltip,
                                 onPressed: _newTransaction,
                                 child: const Icon(Icons.add),
                               ),
                             ),
                             destinations: [
-                              for (final d in _destinations)
+                              for (final d in destinations)
                                 NavigationRailDestination(
                                   icon: Icon(d.icon),
                                   selectedIcon: Icon(d.selectedIcon),
-                                  label: Text(d.label),
+                                  label: Text(
+                                    d.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                             ],
                           ),
@@ -203,11 +199,12 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                   selectedIndex: _currentIndex,
                   onDestinationSelected: _onTabTapped,
                   destinations: [
-                    for (final d in _destinations)
+                    for (final d in destinations)
                       NavigationDestination(
                         icon: Icon(d.icon),
                         selectedIcon: Icon(d.selectedIcon),
                         label: d.label,
+                        tooltip: d.label,
                       ),
                   ],
                 ),

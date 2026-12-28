@@ -7,6 +7,7 @@ import 'package:coinpath/features/legal/presentation/consent_checkbox.dart';
 import 'package:coinpath/features/legal/presentation/legal_document_screen.dart';
 import 'package:coinpath/features/legal/state/consent_state.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Shown once when the Privacy Policy / Terms changed since the user agreed
 /// (their stored version is lower than [kLegalPolicyVersion]). Deliberately
@@ -25,16 +26,13 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
   Future<void> _accept() async {
     if (!_agreed || _saving) return;
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     setState(() => _saving = true);
     final ok = await ref.read(consentProvider.notifier).accept();
     if (!mounted) return; // success swaps this screen away in AppGate
     if (!ok) {
       setState(() => _saving = false);
-      showNotice(
-        messenger,
-        'Could not save your choice. Please try again.',
-        kind: NoticeKind.error,
-      );
+      showNotice(messenger, l10n.reconsentSaveFailed, kind: NoticeKind.error);
     }
   }
 
@@ -42,6 +40,7 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -50,7 +49,7 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 8),
+                  padding: const EdgeInsetsDirectional.fromSTEB(28, 24, 28, 8),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight > 32
@@ -79,7 +78,7 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
                         Semantics(
                           header: true,
                           child: Text(
-                            'We’ve updated our terms',
+                            l10n.reconsentTitle,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -88,8 +87,7 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Please review the updated Terms of Service and Privacy Policy to keep using Coinpath. '
-                          'The records on your device are not affected.',
+                          l10n.reconsentBody,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge?.copyWith(
                             height: 1.45,
@@ -109,7 +107,7 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
                                 context,
                                 LegalDocuments.termsOfService,
                               ),
-                              child: const Text('Read Terms of Service'),
+                              child: Text(l10n.reconsentReadTerms),
                             ),
                             TextButton(
                               style: TextButton.styleFrom(
@@ -119,7 +117,7 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
                                 context,
                                 LegalDocuments.privacyPolicy,
                               ),
-                              child: const Text('Read Privacy Policy'),
+                              child: Text(l10n.reconsentReadPrivacy),
                             ),
                           ],
                         ),
@@ -130,7 +128,7 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -152,7 +150,7 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Accept and continue'),
+                        : Text(l10n.reconsentAccept),
                   ),
                 ],
               ),

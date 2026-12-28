@@ -12,6 +12,7 @@ import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/features/loans/domain/loan.dart';
 import 'package:coinpath/features/transactions/domain/account_month_summary.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/l10n/locale_controller.dart';
 
 /// The persistence implementation. Overridden in `main()` (Drift) and in tests
 /// (in-memory), so nothing in the app constructs a database by itself.
@@ -78,7 +79,13 @@ final moneyProvider = Provider((ref) {
       (d) => (d.currency, d.currencySymbol, d.isPrivacyMode),
     ),
   );
-  return MoneyFormat(code: code, symbol: symbol, hidden: hidden);
+  final locale = ref.watch(resolvedLocaleProvider);
+  return MoneyFormat(
+    code: code,
+    symbol: symbol,
+    hidden: hidden,
+    locale: locale.toLanguageTag(),
+  );
 });
 
 // ----------------------------------------------------------------- derived

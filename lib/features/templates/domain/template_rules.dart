@@ -1,7 +1,11 @@
+import 'dart:ui' show Locale;
+
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// The fields a template editor can show an error on.
 enum TemplateField { name, amount, type, account, category }
@@ -19,32 +23,37 @@ Map<TemplateField, String> validateTemplate(
   required Iterable<TransactionTemplate> existing,
   required Iterable<Account> accounts,
   required Iterable<Category> categories,
+  AppLocalizations? l10n,
 }) {
+  final loc = l10n ?? lookupSafeAppLocalizations(const Locale('en'));
   final errors = <TemplateField, String>{};
 
   final name = t.name.trim();
   if (name.isEmpty) {
-    errors[TemplateField.name] = 'Give the template a name';
+    errors[TemplateField.name] = loc.templateErrNameEmpty;
   } else if (name.length > kMaxTemplateNameLength) {
-    errors[TemplateField.name] =
-        'Keep the name under $kMaxTemplateNameLength characters';
+    errors[TemplateField.name] = loc.templateErrNameTooLong(
+      kMaxTemplateNameLength,
+    );
   } else if (existing.any(
     (e) => e.id != t.id && e.name.trim().toLowerCase() == name.toLowerCase(),
   )) {
-    errors[TemplateField.name] = 'You already have a template called "$name"';
+    errors[TemplateField.name] = loc.templateErrNameDuplicate(name);
   }
 
   if (!t.amount.isFinite || t.amount <= 0) {
-    errors[TemplateField.amount] = 'Enter an amount greater than 0';
+    errors[TemplateField.amount] = loc.errAmountGtZero;
   } else if (t.amount > kMaxTemplateAmount) {
-    errors[TemplateField.amount] = 'That amount is too large';
+    errors[TemplateField.amount] = loc.templateErrAmountTooLarge;
   }
 
   if (t.type == TransactionType.transfer) {
-    errors[TemplateField.type] = 'Transfers can\'t be saved as templates';
+    errors[TemplateField.type] = loc.templateErrNoTransfer;
   }
 
-  errors.addAll(templateIssues(t, accounts: accounts, categories: categories));
+  errors.addAll(
+    templateIssues(t, accounts: accounts, categories: categories, l10n: loc),
+  );
   return errors;
 }
 
@@ -55,31 +64,31 @@ Map<TemplateField, String> templateIssues(
   TransactionTemplate t, {
   required Iterable<Account> accounts,
   required Iterable<Category> categories,
+  AppLocalizations? l10n,
 }) {
+  final loc = l10n ?? lookupSafeAppLocalizations(const Locale('en'));
   final issues = <TemplateField, String>{};
 
   if (t.accountId.trim().isEmpty) {
-    issues[TemplateField.account] = 'Pick an account';
+    issues[TemplateField.account] = loc.templateIssuePickAccount;
   } else if (!accounts.any((a) => a.id == t.accountId)) {
-    issues[TemplateField.account] =
-        'The account for this template was deleted. Pick another.';
+    issues[TemplateField.account] = loc.templateIssueAccountDeleted;
   }
 
   if (t.categoryId.trim().isEmpty) {
-    issues[TemplateField.category] = 'Pick a category';
+    issues[TemplateField.category] = loc.templateIssuePickCategory;
   } else {
     Category? category;
     for (final c in categories) {
       if (c.id == t.categoryId) category = c;
     }
     if (category == null) {
-      issues[TemplateField.category] =
-          'The category for this template was deleted. Pick another.';
+      issues[TemplateField.category] = loc.templateIssueCategoryDeleted;
     } else if (t.type != TransactionType.transfer &&
         category.isIncome != (t.type == TransactionType.income)) {
       issues[TemplateField.category] = t.type == TransactionType.income
-          ? 'Pick an income category'
-          : 'Pick an expense category';
+          ? loc.templateIssuePickIncomeCategory
+          : loc.templateIssuePickExpenseCategory;
     }
   }
   return issues;

@@ -1,9 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/money_format.dart';
 import 'package:coinpath/core/utils/money_entry.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class CurrencyText extends ConsumerWidget {
   final double amount;
@@ -23,19 +24,38 @@ class CurrencyText extends ConsumerWidget {
     this.hideInPrivacy = true,
   });
 
+  static TextStyle _withTabularFigures(TextStyle? base) {
+    final resolved = base ?? const TextStyle();
+    final existing = resolved.fontFeatures;
+    if (existing == null || existing.isEmpty) {
+      return resolved.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+    }
+    final hasTabular = existing.any((f) => f.feature == 'tnum' && f.value == 1);
+    if (hasTabular) return resolved;
+    return resolved.copyWith(
+      fontFeatures: [...existing, const FontFeature.tabularFigures()],
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final money = ref.watch(moneyProvider);
+    final effectiveStyle = _withTabularFigures(style);
     if (hideInPrivacy && money.hidden) {
       return Text(
         MoneyFormat.mask,
-        semanticsLabel: 'Amount hidden', // not "bullet bullet bullet..."
-        style: (style ?? const TextStyle()).copyWith(letterSpacing: 2),
+        semanticsLabel: context.l10n.amountHidden,
+        style: effectiveStyle.copyWith(letterSpacing: 2),
       );
     }
 
     if (!showSign) {
-      return Text(money.format(amount, hideInPrivacy: false), style: style);
+      return Text(
+        money.format(amount, hideInPrivacy: false),
+        style: effectiveStyle,
+      );
     }
 
     final scaled = amount.abs() * MoneyEntry.scale(money.decimals);
@@ -54,6 +74,6 @@ class CurrencyText extends ConsumerWidget {
     }
 
     final formatted = money.format(amount.abs(), hideInPrivacy: false);
-    return Text('$sign$formatted', style: style);
+    return Text('$sign$formatted', style: effectiveStyle);
   }
 }

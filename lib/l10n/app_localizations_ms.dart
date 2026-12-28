@@ -1,0 +1,2919 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Malay (`ms`).
+class AppLocalizationsMs extends AppLocalizations {
+  AppLocalizationsMs([String locale = 'ms']) : super(locale);
+
+  @override
+  String get appTitle => 'Coinpath';
+
+  @override
+  String get actionCancel => 'Batal';
+
+  @override
+  String get actionDelete => 'Padam';
+
+  @override
+  String get actionEdit => 'Sunting';
+
+  @override
+  String get actionDuplicate => 'Salin';
+
+  @override
+  String get actionSave => 'Simpan';
+
+  @override
+  String get actionSaveChanges => 'Simpan Perubahan';
+
+  @override
+  String get actionOk => 'OK';
+
+  @override
+  String get actionClose => 'Tutup';
+
+  @override
+  String get actionUndo => 'Buat asal';
+
+  @override
+  String get actionFix => 'Betulkan';
+
+  @override
+  String get actionManage => 'Urus';
+
+  @override
+  String get actionExport => 'Eksport';
+
+  @override
+  String get actionWorking => 'Sedang diproses…';
+
+  @override
+  String get actionSaving => 'Menyimpan';
+
+  @override
+  String get actionReset => 'Tetap semula';
+
+  @override
+  String get actionClearAll => 'Kosongkan semua';
+
+  @override
+  String get actionCopy => 'Salin';
+
+  @override
+  String get actionAdd => 'Tambah';
+
+  @override
+  String get actionDiscard => 'Buang';
+
+  @override
+  String get amountHidden => 'Amaun disembunyikan';
+
+  @override
+  String get fieldAmount => 'Amaun';
+
+  @override
+  String get makePositive => 'Jadikan positif';
+
+  @override
+  String get makeNegative => 'Jadikan negatif';
+
+  @override
+  String clearField(String label) {
+    return 'Kosongkan $label';
+  }
+
+  @override
+  String colorSwatchLabel(int index, int total) {
+    return 'Warna $index daripada $total';
+  }
+
+  @override
+  String iconOptionLabel(int index, int total) {
+    return 'Ikon $index daripada $total';
+  }
+
+  @override
+  String get bootstrapErrorTitle =>
+      'Tidak dapat membuka pangkalan data tempatan';
+
+  @override
+  String get bootstrapErrorBody =>
+      'Coinpath tidak dapat memuatkan data anda daripada peranti ini. Semak ruang storan yang tersedia dan cuba lagi.';
+
+  @override
+  String get bootstrapErrorBodyRetry =>
+      'Masih tidak dapat membuka storan tempatan. Semak ruang storan yang tersedia dan cuba lagi.';
+
+  @override
+  String get bootstrapRetry => 'Cuba lagi';
+
+  @override
+  String get bootstrapRetrying => 'Mencuba semula…';
+
+  @override
+  String get navHome => 'Utama';
+
+  @override
+  String get navActivity => 'Aktiviti';
+
+  @override
+  String get navBudgets => 'Bajet';
+
+  @override
+  String get navAnalytics => 'Analitik';
+
+  @override
+  String get navMore => 'Lagi';
+
+  @override
+  String get newTransactionTooltip => 'Transaksi Baharu';
+
+  @override
+  String get widgetActionFailed =>
+      'Tidak dapat melengkapkan tindakan widget tersebut.';
+
+  @override
+  String get saveFailedNotice =>
+      'Perubahan terakhir tidak dapat disimpan. Memaparkan data yang tersimpan di peranti ini.';
+
+  @override
+  String get languageSettingsTitle => 'Bahasa';
+
+  @override
+  String settingsLanguageRowSubtitleSystem(String language) {
+    return 'Lalai sistem ($language)';
+  }
+
+  @override
+  String get languageSectionAutomatic => 'Automatik';
+
+  @override
+  String get languageSectionLanguages => 'Bahasa';
+
+  @override
+  String get languageSystemDefault => 'Lalai sistem';
+
+  @override
+  String languageSystemDefaultSubtitle(String language) {
+    return 'Mengikut peranti semasa: $language';
+  }
+
+  @override
+  String get languagePreviewTitle => 'Pratonton Langsung';
+
+  @override
+  String get languagePreviewDateLabel => 'Contoh tarikh';
+
+  @override
+  String get languagePreviewAmountLabel => 'Contoh amaun';
+
+  @override
+  String languageCurrencyIndependenceNote(String code, String symbol) {
+    return 'Bahasa paparan tidak menukar mata wang pilihan anda ($code · $symbol).';
+  }
+
+  @override
+  String languageSelectedA11y(String language) {
+    return '$language, dipilih';
+  }
+
+  @override
+  String get languageNameEn => 'Bahasa Inggeris';
+
+  @override
+  String get languageNameMs => 'Bahasa Melayu';
+
+  @override
+  String get languageNameTa => 'Bahasa Tamil';
+
+  @override
+  String get languageNameZhHans => 'Bahasa Cina (Ringkas)';
+
+  @override
+  String get languageNameZhHant => 'Bahasa Cina (Tradisional)';
+
+  @override
+  String get txTypeExpense => 'Perbelanjaan';
+
+  @override
+  String get txTypeIncome => 'Pendapatan';
+
+  @override
+  String get txTypeTransfer => 'Pindahan';
+
+  @override
+  String get accountTypeBank => 'Akaun Bank';
+
+  @override
+  String get accountTypeCash => 'Tunai';
+
+  @override
+  String get accountTypeCreditCard => 'Kad Kredit';
+
+  @override
+  String get accountTypeWallet => 'Dompet Digital';
+
+  @override
+  String get accountTypeSavings => 'Simpanan';
+
+  @override
+  String get accountTypeInvestment => 'Pelaburan';
+
+  @override
+  String get accountDefaultCash => 'Tunai';
+
+  @override
+  String get budgetPeriodDaily => 'Harian';
+
+  @override
+  String get budgetPeriodWeekly => 'Mingguan';
+
+  @override
+  String get budgetPeriodMonthly => 'Bulanan';
+
+  @override
+  String get budgetPeriodYearly => 'Tahunan';
+
+  @override
+  String get billingCycleMonthly => 'Bulanan';
+
+  @override
+  String get billingCycleYearly => 'Tahunan';
+
+  @override
+  String get loanTypeLent => 'Dipinjamkan (Mereka berhutang)';
+
+  @override
+  String get loanTypeBorrowed => 'Dipinjam (Saya berhutang)';
+
+  @override
+  String get assetTypeStocks => 'Saham & ETF';
+
+  @override
+  String get assetTypeCrypto => 'Mata Wang Kripto';
+
+  @override
+  String get assetTypeRealEstate => 'Hartanah';
+
+  @override
+  String get assetTypeCashEquivalent => 'Simpanan Tetap / Bon';
+
+  @override
+  String get assetTypeVehicle => 'Kenderaan';
+
+  @override
+  String get assetTypeGold => 'Emas & Komoditi';
+
+  @override
+  String get assetTypeOther => 'Aset Lain';
+
+  @override
+  String get catFood => 'Makan & Minum';
+
+  @override
+  String get catGroceries => 'Barangan Dapur';
+
+  @override
+  String get catTransport => 'Pengangkutan & Minyak';
+
+  @override
+  String get catShopping => 'Membeli-belah';
+
+  @override
+  String get catEntertainment => 'Hiburan';
+
+  @override
+  String get catUtilities => 'Bil & Utiliti';
+
+  @override
+  String get catHealth => 'Kesihatan & Perubatan';
+
+  @override
+  String get catOther => 'Lain-lain';
+
+  @override
+  String get catSalary => 'Gaji';
+
+  @override
+  String get catFreelance => 'Kerja Bebas & Sampingan';
+
+  @override
+  String get catInvestment => 'Dividen & Faedah';
+
+  @override
+  String get catOtherIncome => 'Pendapatan Lain';
+
+  @override
+  String get currencyUsd => 'Dolar AS';
+
+  @override
+  String get currencyEur => 'Euro';
+
+  @override
+  String get currencyGbp => 'Paun British';
+
+  @override
+  String get currencyInr => 'Rupee India';
+
+  @override
+  String get currencyJpy => 'Yen Jepun';
+
+  @override
+  String get currencyCad => 'Dolar Kanada';
+
+  @override
+  String get currencyAud => 'Dolar Australia';
+
+  @override
+  String get currencySgd => 'Dolar Singapura';
+
+  @override
+  String get currencyMyr => 'Ringgit Malaysia';
+
+  @override
+  String get currencyIdr => 'Rupiah Indonesia';
+
+  @override
+  String get currencyBrl => 'Real Brazil';
+
+  @override
+  String get collectionAccounts => 'akaun';
+
+  @override
+  String get collectionCategories => 'kategori';
+
+  @override
+  String get collectionTransactions => 'transaksi';
+
+  @override
+  String get collectionBudgets => 'bajet';
+
+  @override
+  String get collectionGoals => 'matlamat';
+
+  @override
+  String get collectionSubscriptions => 'langganan';
+
+  @override
+  String get collectionLoans => 'pinjaman';
+
+  @override
+  String get collectionBillSplits => 'bil kongsi';
+
+  @override
+  String get collectionAssets => 'aset';
+
+  @override
+  String get collectionTemplates => 'templat';
+
+  @override
+  String countAccounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count akaun',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countCategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kategori',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countTransactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transaksi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bajet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matlamat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countSubscriptions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count langganan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pinjaman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countBillSplits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bil kongsi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countAssets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countTemplates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count templat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeDisablePrivacy => 'Matikan Mod Privasi';
+
+  @override
+  String get homeEnablePrivacy => 'Aktifkan Mod Privasi';
+
+  @override
+  String get homeBudgetHealth => 'Status Bajet';
+
+  @override
+  String get homeViewAll => 'Lihat Semua';
+
+  @override
+  String get homeRecentTransactions => 'Transaksi Terkini';
+
+  @override
+  String get homeSeeAll => 'Lihat Semua';
+
+  @override
+  String get homeNoTransactions =>
+      'Tiada transaksi lagi. Gunakan tindakan pantas di atas untuk merekod!';
+
+  @override
+  String get homeQuickTemplate => 'Templat';
+
+  @override
+  String homeLoggedTemplate(String name) {
+    return '\"$name\" direkodkan';
+  }
+
+  @override
+  String get homeTemplateLogError => 'Tidak dapat merekod templat ini.';
+
+  @override
+  String homeRolloverLabel(String amount) {
+    return 'Bawa ke hadapan: $amount';
+  }
+
+  @override
+  String get homeRolloverHiddenA11y => 'Bawa ke hadapan: amaun disembunyikan';
+
+  @override
+  String homeBudgetUsedA11y(String name) {
+    return 'Bajet $name digunakan';
+  }
+
+  @override
+  String homeSpentLabel(String amount) {
+    return 'Dibelanja: $amount';
+  }
+
+  @override
+  String get homeSpentHiddenA11y => 'Dibelanja: amaun disembunyikan';
+
+  @override
+  String homeLimitLabel(String amount) {
+    return 'Had: $amount';
+  }
+
+  @override
+  String get homeLimitHiddenA11y => 'Had: amaun disembunyikan';
+
+  @override
+  String get homeEstimatedNetWorth => 'Anggaran Nilai Bersih';
+
+  @override
+  String get homeNetWorthFormula => 'Aset + Baki - Hutang';
+
+  @override
+  String get carouselTotalBalance => 'Jumlah Baki';
+
+  @override
+  String get carouselAllAccounts => 'Semua akaun';
+
+  @override
+  String carouselCardOf(String title, int index, int count) {
+    return '$title, kad $index daripada $count';
+  }
+
+  @override
+  String get carouselNextCard => 'Kad seterusnya';
+
+  @override
+  String get carouselPrevCard => 'Kad sebelumnya';
+
+  @override
+  String carouselShowTitle(String title) {
+    return 'Papar $title';
+  }
+
+  @override
+  String carouselExcludedSuffix(int count) {
+    return ' · $count dikecualikan';
+  }
+
+  @override
+  String get carouselMoneyIn => 'Wang masuk';
+
+  @override
+  String get carouselMoneyOut => 'Wang keluar';
+
+  @override
+  String get carouselNotInTotal => 'Tidak termasuk';
+
+  @override
+  String get carouselNotInTotalTooltip =>
+      'Akaun ini tidak dikira dalam jumlah baki anda';
+
+  @override
+  String carouselOpenAccountHint(String name) {
+    return 'Membuka aktiviti untuk $name';
+  }
+
+  @override
+  String get txTitle => 'Aktiviti';
+
+  @override
+  String get txAddTooltip => 'Tambah transaksi';
+
+  @override
+  String get txExportTooltip => 'Eksport transaksi ditapis ke hamparan';
+
+  @override
+  String get txExportEmpty => 'Tiada transaksi untuk dieksport';
+
+  @override
+  String get txExportTitle => 'Eksport transaksi';
+
+  @override
+  String get txSearchLabel => 'Cari transaksi';
+
+  @override
+  String get txSearchHint => 'Cari tajuk, label, orang, tempat, kategori...';
+
+  @override
+  String get txClearSearch => 'Kosongkan carian';
+
+  @override
+  String txRemoveFilterTooltip(String label) {
+    return 'Buang penapis: $label';
+  }
+
+  @override
+  String txResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Keputusan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get txInPrefix => 'Masuk: ';
+
+  @override
+  String get txOutPrefix => 'Keluar: ';
+
+  @override
+  String get txNoMatchingTitle => 'Tiada transaksi sepadan';
+
+  @override
+  String get txNoMatchingSubtitle =>
+      'Tiada rekod yang sepadan dengan carian dan penapis semasa.';
+
+  @override
+  String get txClearSearchAndFilters => 'Kosongkan carian dan penapis';
+
+  @override
+  String get txEmptyTitle => 'Tiada transaksi lagi';
+
+  @override
+  String get txEmptySubtitle =>
+      'Tambah transaksi pertama anda dengan butang + di atas.';
+
+  @override
+  String get txOpenFilters => 'Buka penapis';
+
+  @override
+  String txOpenFiltersApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Penapis, $count aktif. Buka penapis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get txTileAccountFallback => 'Akaun';
+
+  @override
+  String get txTileCategoryFallback => 'Kategori';
+
+  @override
+  String get txTileTo => 'ke';
+
+  @override
+  String get txTileRecurring => 'berulang';
+
+  @override
+  String get txTileOpenHint => 'Membuka transaksi untuk disunting';
+
+  @override
+  String get sortNewest => 'Terbaharu dahulu';
+
+  @override
+  String get sortOldest => 'Terlama dahulu';
+
+  @override
+  String get sortHighest => 'Amaun tertinggi';
+
+  @override
+  String get sortLowest => 'Amaun terendah';
+
+  @override
+  String get datePresetAllTime => 'Sepanjang masa';
+
+  @override
+  String get datePresetToday => 'Hari ini';
+
+  @override
+  String get datePresetThisWeek => 'Minggu ini';
+
+  @override
+  String get datePresetThisMonth => 'Bulan ini';
+
+  @override
+  String get datePresetLastMonth => 'Bulan lepas';
+
+  @override
+  String get datePresetLast3Months => '3 bulan lepas';
+
+  @override
+  String get datePresetThisYear => 'Tahun ini';
+
+  @override
+  String get datePresetCustom => 'Julat tersuai';
+
+  @override
+  String get filterRecurringChip => 'Berulang';
+
+  @override
+  String get filterAttachmentChip => 'Ada lampiran';
+
+  @override
+  String get filterTitle => 'Penapis';
+
+  @override
+  String get filterCloseTooltip => 'Tutup tanpa menggunakan';
+
+  @override
+  String get filterSortBy => 'Susun ikut';
+
+  @override
+  String get filterType => 'Jenis';
+
+  @override
+  String get filterTypeHint => 'Biarkan kosong untuk melihat semua jenis.';
+
+  @override
+  String get filterDate => 'Tarikh';
+
+  @override
+  String get filterSelectDates => 'Pilih tarikh';
+
+  @override
+  String get filterChangeDates => 'Tukar tarikh';
+
+  @override
+  String get filterAmount => 'Amaun';
+
+  @override
+  String get filterAmountHint => 'Biarkan kotak kosong jika tiada had.';
+
+  @override
+  String get filterMinimum => 'Minimum';
+
+  @override
+  String get filterMaximum => 'Maksimum';
+
+  @override
+  String get filterMinGtMaxError => 'Minimum melebihi maksimum';
+
+  @override
+  String get filterAccounts => 'Akaun';
+
+  @override
+  String get filterCategories => 'Kategori';
+
+  @override
+  String get filterLabels => 'Label';
+
+  @override
+  String get filterPeople => 'Orang';
+
+  @override
+  String get filterPlaces => 'Tempat';
+
+  @override
+  String get filterMore => 'Lagi';
+
+  @override
+  String get filterRecurringOnly => 'Berulang sahaja';
+
+  @override
+  String get filterRecurringOnlySubtitle =>
+      'Transaksi yang ditanda sebagai berulang';
+
+  @override
+  String get filterAttachmentOnly => 'Ada lampiran sahaja';
+
+  @override
+  String get filterNoMatches => 'Tiada rekod sepadan dengan penapis ini.';
+
+  @override
+  String filterShowResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Papar $count keputusan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get txFormNewTitle => 'Transaksi Baharu';
+
+  @override
+  String get txFormEditTitle => 'Sunting Transaksi';
+
+  @override
+  String get txFormDeleteTooltip => 'Padam transaksi';
+
+  @override
+  String get txFormDeleteTitle => 'Padam Transaksi?';
+
+  @override
+  String get txFormDeleteMessage =>
+      'Tindakan ini tidak boleh dibuat asal dan akan memulihkan baki akaun.';
+
+  @override
+  String get txFormDeleted => 'Transaksi dipadamkan';
+
+  @override
+  String get txFormDiscardTitle => 'Buang Perubahan?';
+
+  @override
+  String get txFormDiscardMessage =>
+      'Butiran transaksi yang belum disimpan akan hilang.';
+
+  @override
+  String get txFormTitlePayee => 'Tajuk / Penerima';
+
+  @override
+  String get txFormTitlePayeeA11y => 'Tajuk atau penerima';
+
+  @override
+  String get txFormTitleHint => 'cth. Kopi, Gaji, Pasar raya';
+
+  @override
+  String get txFormCategory => 'Kategori';
+
+  @override
+  String get txFormAccount => 'Akaun';
+
+  @override
+  String get txFormSourceAccount => 'Akaun Sumber';
+
+  @override
+  String get txFormDestAccount => 'Akaun Destinasi';
+
+  @override
+  String txFormDateA11y(String date) {
+    return 'Tarikh transaksi, $date';
+  }
+
+  @override
+  String txFormTimeA11y(String time) {
+    return 'Masa transaksi, $time';
+  }
+
+  @override
+  String get txFormAdditionalDetails =>
+      'Butiran Tambahan (Orang, Tempat, Label, Nota)';
+
+  @override
+  String get txFormNotes => 'Nota';
+
+  @override
+  String get txFormNotesHint => 'Tambah penerangan atau nota...';
+
+  @override
+  String get txFormPerson => 'Orang';
+
+  @override
+  String get txFormPersonHint => 'Orang (cth. Ali)';
+
+  @override
+  String get txFormPlace => 'Tempat';
+
+  @override
+  String get txFormPlaceHint => 'Tempat (cth. Lapangan terbang)';
+
+  @override
+  String get txFormNewTag => 'Label baharu';
+
+  @override
+  String get txFormAddTagHint => 'Tambah label (cth. Kerja, Cuti)';
+
+  @override
+  String get txFormAddTagTooltip => 'Tambah label';
+
+  @override
+  String get txFormHasAttachment => 'Ada Lampiran / Resit';
+
+  @override
+  String get txFormRapidTitle => 'Mod Rekod Pantas';
+
+  @override
+  String get txFormRapidSubtitle =>
+      'Kekalkan tarikh, akaun dan kategori untuk rekod berangkai';
+
+  @override
+  String get txFormSaveAsTemplate => 'Simpan sebagai Templat';
+
+  @override
+  String get txFormTemplateSaved => 'Templat disimpan';
+
+  @override
+  String get txFormSaveAndAdd => 'Simpan & Tambah Lagi';
+
+  @override
+  String get txFormSaveTransaction => 'Simpan Transaksi';
+
+  @override
+  String get txFormSavedNext => 'Transaksi disimpan. Sedia untuk seterusnya.';
+
+  @override
+  String txFormTypeA11y(String type) {
+    return 'Jenis transaksi $type';
+  }
+
+  @override
+  String get txErrEnterTitle => 'Sila masukkan tajuk / penerima';
+
+  @override
+  String get txErrInvalidCalc =>
+      'Pengiraan tidak sah (semak pembahagian dengan sifar)';
+
+  @override
+  String get txErrEnterAmount => 'Sila masukkan amaun lebih daripada 0';
+
+  @override
+  String get txErrSelectAccount => 'Sila pilih satu akaun';
+
+  @override
+  String get txErrSelectDestAccount => 'Sila pilih akaun destinasi';
+
+  @override
+  String get txErrSameAccount => 'Akaun sumber dan destinasi mestilah berbeza';
+
+  @override
+  String get calcNextNumber => 'Nombor seterusnya';
+
+  @override
+  String get calcRemoveLast => 'Buang langkah terakhir';
+
+  @override
+  String get calcClearAmount => 'Kosongkan amaun';
+
+  @override
+  String get calcResultPrefix => 'Hasil: ';
+
+  @override
+  String get calcInvalid => 'Pengiraan tidak sah';
+
+  @override
+  String calcCalculationA11y(String expr) {
+    return 'Pengiraan: $expr';
+  }
+
+  @override
+  String calcThenOp(String op) {
+    return 'Kemudian $op';
+  }
+
+  @override
+  String get calcEqualsA11y => 'Kira hasil';
+
+  @override
+  String calcAddAmountA11y(int value) {
+    return 'Tambah $value';
+  }
+
+  @override
+  String get budgetsTitle => 'Bajet';
+
+  @override
+  String get budgetsAddTooltip => 'Tambah Bajet';
+
+  @override
+  String get budgetsNewTooltip => 'Bajet Baharu';
+
+  @override
+  String get budgetsEmptyTitle => 'Tiada Bajet Ditetapkan';
+
+  @override
+  String get budgetsEmptySubtitle =>
+      'Cipta bajet untuk mengawal perbelanjaan dengan baki bawa ke hadapan.';
+
+  @override
+  String get budgetsCreate => 'Cipta Bajet';
+
+  @override
+  String get budgetsEditTitle => 'Sunting Bajet';
+
+  @override
+  String get budgetsDeleteTooltip => 'Padam bajet';
+
+  @override
+  String get budgetsDeleteTitle => 'Padam bajet?';
+
+  @override
+  String budgetsDeleteMessage(String name) {
+    return '\"$name\" akan dibuang. Transaksi anda tidak terjejas.';
+  }
+
+  @override
+  String get budgetsDeleted => 'Bajet dipadamkan';
+
+  @override
+  String get budgetsOverBudget => 'Melebihi bajet';
+
+  @override
+  String get budgetsSpent => 'Dibelanja';
+
+  @override
+  String get budgetsRemaining => 'Baki';
+
+  @override
+  String get budgetsEffectiveLimit => 'Had Berkesan';
+
+  @override
+  String budgetsCarriedOver(String amount) {
+    return 'Dibawa ke hadapan: $amount';
+  }
+
+  @override
+  String get budgetsCarriedOverHiddenA11y =>
+      'Dibawa ke hadapan: amaun disembunyikan';
+
+  @override
+  String budgetsOverspentLast(String amount) {
+    return 'Terlebih belanja tempoh lalu: $amount';
+  }
+
+  @override
+  String get budgetsOverspentLastHiddenA11y =>
+      'Terlebih belanja tempoh lalu: amaun disembunyikan';
+
+  @override
+  String get budgetsNameLabel => 'Nama Bajet';
+
+  @override
+  String get budgetsNameHint => 'cth. Makan Luar, Hiburan, Barangan Dapur';
+
+  @override
+  String get budgetsLimitLabel => 'Had Perbelanjaan';
+
+  @override
+  String get budgetsPeriodLabel => 'Tempoh Kitaran Bajet';
+
+  @override
+  String get budgetsRolloverTitle => 'Aktifkan Bawa ke Hadapan';
+
+  @override
+  String get budgetsRolloverSubtitle =>
+      'Membawa baki tidak digunakan atau menolak lebihan belanja';
+
+  @override
+  String get budgetsInitialRollover => 'Baki awal bawa ke hadapan (+ atau -)';
+
+  @override
+  String get budgetsIncludedCategories => 'Kategori Disertakan';
+
+  @override
+  String get budgetsAllCategoriesHint =>
+      'Biarkan tidak dipilih untuk menyertakan semua kategori perbelanjaan';
+
+  @override
+  String budgetsOrphanCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count penapis kategori yang tiada telah dikosongkan dan akan dikemas kini apabila anda menyimpan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetsErrName => 'Sila masukkan nama bajet';
+
+  @override
+  String get budgetsErrLimit => 'Sila masukkan had bajet lebih daripada 0';
+
+  @override
+  String get analyticsTitle => 'Analitik & Laporan';
+
+  @override
+  String get analyticsExportPdfTooltip => 'Eksport Penyata PDF';
+
+  @override
+  String get analyticsCreatingPdf => 'Menjana PDF';
+
+  @override
+  String get analyticsPdfFailed => 'Tidak dapat menjana PDF. Sila cuba lagi.';
+
+  @override
+  String get analyticsExportPdfTitle => 'Eksport penyata PDF';
+
+  @override
+  String get analyticsPeriodThisMonth => 'Bulan Ini';
+
+  @override
+  String get analyticsPeriodLast3Months => '3 Bulan Lepas';
+
+  @override
+  String get analyticsPeriodThisYear => 'Tahun Ini';
+
+  @override
+  String get analyticsPeriodAllTime => 'Sepanjang Masa';
+
+  @override
+  String get analyticsTotalIncome => 'Jumlah Pendapatan';
+
+  @override
+  String get analyticsTotalExpense => 'Jumlah Perbelanjaan';
+
+  @override
+  String get analyticsNetCashFlow => 'Aliran Tunai Bersih';
+
+  @override
+  String get analyticsTrendTitle => 'Pendapatan lwn Perbelanjaan';
+
+  @override
+  String get analyticsLegendIn => 'Masuk';
+
+  @override
+  String get analyticsLegendOut => 'Keluar';
+
+  @override
+  String analyticsTrendA11y(String summary) {
+    return 'Pendapatan berbanding perbelanjaan, 6 bulan lepas. $summary';
+  }
+
+  @override
+  String analyticsTrendMonthHidden(String month) {
+    return '$month: pendapatan disembunyikan, perbelanjaan disembunyikan';
+  }
+
+  @override
+  String analyticsTrendMonth(String month, String income, String expense) {
+    return '$month: pendapatan $income, perbelanjaan $expense';
+  }
+
+  @override
+  String get analyticsSpendingByCategory => 'Perbelanjaan ikut Kategori';
+
+  @override
+  String get analyticsNoExpenses =>
+      'Tiada perbelanjaan direkodkan untuk tempoh ini.';
+
+  @override
+  String get analyticsPdfBannerTitle => 'Eksport Penyata Kewangan';
+
+  @override
+  String get analyticsPdfBannerSubtitle =>
+      'Jana PDF boleh cetak dengan baki akaun dan lejar transaksi.';
+
+  @override
+  String get moreTitle => 'Lagi Ciri';
+
+  @override
+  String get moreAccounts => 'Akaun';
+
+  @override
+  String moreAccountsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bank, tunai & kad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreCategories => 'Kategori';
+
+  @override
+  String moreCategoriesSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kategori tersuai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreGoals => 'Matlamat Simpanan';
+
+  @override
+  String moreGoalsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sasaran simpanan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreSubscriptions => 'Langganan & Bil';
+
+  @override
+  String moreSubscriptionsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perkhidmatan berulang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreTemplates => 'Templat';
+
+  @override
+  String get moreTemplatesEmptySub => 'Rekod item berulang dengan sekali ketik';
+
+  @override
+  String moreTemplatesSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pintasan pantas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moreTemplatesAttentionSub(int total, int broken) {
+    return '$total pintasan • $broken perlu perhatian';
+  }
+
+  @override
+  String get moreLoans => 'Pinjaman & Hutang';
+
+  @override
+  String moreLoansSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baki aktif',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreBillSplitter => 'Pembahagi Bil';
+
+  @override
+  String moreBillSplitterSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perbelanjaan kumpulan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreAssets => 'Aset & Nilai Bersih';
+
+  @override
+  String moreAssetsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aset portfolio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreTags => 'Label, Orang & Tempat';
+
+  @override
+  String moreTagsSub(int tags, int people) {
+    return '$tags label • $people orang';
+  }
+
+  @override
+  String get moreWidgets => 'Widget Skrin Utama';
+
+  @override
+  String get moreSettings => 'Tetapan';
+
+  @override
+  String get settingsTitle => 'Tetapan';
+
+  @override
+  String get settingsSectionAppearance => 'Penampilan';
+
+  @override
+  String get settingsThemeSystem => 'Sistem';
+
+  @override
+  String get settingsThemeLight => 'Cerah';
+
+  @override
+  String get settingsThemeDark => 'Gelap';
+
+  @override
+  String get settingsSectionPreferences => 'Keutamaan';
+
+  @override
+  String get settingsPrimaryCurrency => 'Mata Wang Utama';
+
+  @override
+  String get settingsPrivacyMode => 'Mod Privasi';
+
+  @override
+  String get settingsExpenseCapture => 'Kesan perbelanjaan';
+
+  @override
+  String get settingsExpenseCaptureSub =>
+      'Cadangkan perbelanjaan daripada pemberitahuan bayaran';
+
+  @override
+  String get settingsSectionBackup => 'Sandaran & Pulihkan';
+
+  @override
+  String get settingsBackupData => 'Sandarkan Data Saya';
+
+  @override
+  String get settingsBackupDataSub =>
+      'Sandaran penuh (JSON). Gunakan ini untuk memulihkan data anda.';
+
+  @override
+  String get settingsRestoreData => 'Pulihkan Dari Sandaran';
+
+  @override
+  String get settingsRestoreDataSub =>
+      'Sandaran JSON menggantikan data anda. Fail CSV menambah transaksi.';
+
+  @override
+  String get settingsExportCsv => 'Eksport ke Hamparan';
+
+  @override
+  String get settingsExportCsvSub =>
+      'Transaksi sahaja (CSV). Bukan sandaran penuh.';
+
+  @override
+  String get settingsUndoRestore => 'Buat Asal Pemulihan / Tetap Semula';
+
+  @override
+  String get settingsUndoRestoreTitle =>
+      'Buat asal pemulihan / tetap semula terakhir?';
+
+  @override
+  String get settingsUndoRestoreMessage =>
+      'Ini akan menggantikan data semasa dengan data sebelumnya.';
+
+  @override
+  String get settingsRestoringPrev => 'Memulihkan data sebelumnya…';
+
+  @override
+  String get settingsPrevRestored => 'Data sebelumnya dipulihkan.';
+
+  @override
+  String get settingsNothingToUndo => 'Tiada apa untuk dibuat asal.';
+
+  @override
+  String get settingsSectionAbout => 'Perihal';
+
+  @override
+  String get settingsAboutLegal => 'Perihal & Perundangan';
+
+  @override
+  String get settingsSectionDanger => 'Zon Bahaya';
+
+  @override
+  String get settingsResetAll => 'Tetap Semula Semua Data';
+
+  @override
+  String get settingsResetTitle => 'Tetap semula semuanya?';
+
+  @override
+  String get settingsResetMessage =>
+      'Semua akaun, transaksi, bajet, matlamat dan rekod lain akan dipadamkan. Satu salinan disimpan supaya anda boleh buat asal selepas ini.';
+
+  @override
+  String get settingsResetConfirm => 'Tetap Semula';
+
+  @override
+  String get settingsResetting => 'Menetapkan semula data…';
+
+  @override
+  String get settingsResetFailed =>
+      'Tidak dapat menetapkan semula data. Tiada apa yang dipadam.';
+
+  @override
+  String get settingsResetDone => 'Semua data telah ditetapkan semula.';
+
+  @override
+  String get settingsPreparingBackup => 'Menyediakan sandaran…';
+
+  @override
+  String get settingsBackupFailed =>
+      'Tidak dapat menyediakan fail sandaran. Sila cuba lagi.';
+
+  @override
+  String get settingsBackupShareTitle => 'Sandarkan data anda';
+
+  @override
+  String get settingsPreparingCsv => 'Menyediakan hamparan…';
+
+  @override
+  String get settingsCsvFailed =>
+      'Tidak dapat menyediakan hamparan. Sila cuba lagi.';
+
+  @override
+  String get settingsCsvShareTitle => 'Eksport ke hamparan';
+
+  @override
+  String settingsAndMore(int count) {
+    return '…dan $count lagi';
+  }
+
+  @override
+  String get settingsFileTooLarge =>
+      'Fail tersebut terlalu besar untuk diimport (melebihi 30 MB).';
+
+  @override
+  String get settingsInvalidFileExt =>
+      'Pilih fail sandaran .json atau fail hamparan .csv.';
+
+  @override
+  String get settingsReadingFile => 'Membaca fail…';
+
+  @override
+  String get settingsCorruptUtf8 =>
+      'Fail sandaran ini rosak atau bukan teks UTF-8 yang sah.';
+
+  @override
+  String get settingsImportFailed =>
+      'Tidak dapat mengimport fail ini. Sila cuba lagi.';
+
+  @override
+  String get settingsCheckingBackup => 'Menyemak sandaran…';
+
+  @override
+  String settingsRestoreFailed(String error) {
+    return 'Pemulihan gagal: $error';
+  }
+
+  @override
+  String get settingsReplaceAllTitle => 'Gantikan semua data?';
+
+  @override
+  String get settingsRestoreConfirm => 'Pulihkan';
+
+  @override
+  String get settingsRestoring => 'Memulihkan data anda…';
+
+  @override
+  String get settingsRestoreSuccess => 'Sandaran berjaya dipulihkan.';
+
+  @override
+  String get settingsRestoredWithNotes => 'Dipulihkan dengan nota';
+
+  @override
+  String get settingsReadingCsv => 'Membaca CSV…';
+
+  @override
+  String settingsCsvDupes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baris sudah wujud dan ditinggalkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsCsvDefaultAccount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baris menggunakan akaun pertama (nama tidak dikenali).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsCsvDefaultCategory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baris menggunakan kategori lalai (nama tidak dikenali).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsCsvDefaultDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baris tiada tarikh dan ditarikhkan hari ini.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsCsvSignInferred(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count baris tiada Jenis; pendapatan/perbelanjaan diambil daripada tanda +/-.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsCsvSignUnavailable =>
+      'Sesetengah baris tiada Jenis dan semua amaun mempunyai tanda sama, jadi dimasukkan sebagai perbelanjaan.';
+
+  @override
+  String get settingsCsvNothingNew =>
+      'Tiada data baharu untuk diimport: baris tersebut sudah ada dalam aplikasi.';
+
+  @override
+  String get settingsCsvEmpty => 'Tiada transaksi untuk diimport.';
+
+  @override
+  String get settingsImportNotes => 'Nota import';
+
+  @override
+  String get settingsImporting => 'Mengimport…';
+
+  @override
+  String get settingsImportSaveFailed =>
+      'Tidak dapat menyimpan transaksi import, jadi tiada apa ditambah. Sila cuba lagi.';
+
+  @override
+  String settingsImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transaksi berjaya diimport.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreSummaryContains => 'Sandaran ini mengandungi:';
+
+  @override
+  String restoreSummaryContainsDate(String date) {
+    return 'Sandaran ini, dibuat pada $date, mengandungi:';
+  }
+
+  @override
+  String get restoreSummaryReplace => 'Ini akan MENGGANTIKAN data semasa anda:';
+
+  @override
+  String restoreSummaryCarriedOver(String items) {
+    return 'Sandaran lama ini tidak mengandungi $items, jadi rekod semasa anda dikekalkan.';
+  }
+
+  @override
+  String get restoreSummaryUndoNote =>
+      'Data semasa anda disimpan dahulu supaya anda boleh membuat asal dari Tetapan.';
+
+  @override
+  String get restoreSummaryNothing => 'tiada';
+
+  @override
+  String csvPreviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count transaksi?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get csvTotalExpenses => 'Jumlah perbelanjaan';
+
+  @override
+  String get csvTotalIncome => 'Jumlah pendapatan';
+
+  @override
+  String get csvTotalTransfers => 'Jumlah pindahan';
+
+  @override
+  String get csvHideAmounts => 'Sembunyikan amaun';
+
+  @override
+  String get csvShowAmounts => 'Papar amaun';
+
+  @override
+  String csvPreviewHiddenA11y(String title) {
+    return '$title, amaun disembunyikan';
+  }
+
+  @override
+  String csvSkippedNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baris akan dilangkau.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvDupesLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendua telah ditinggalkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvNoDateNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baris tiada tarikh dan akan ditarikhkan hari ini.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvDefaultAccNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baris menggunakan akaun pertama (nama tidak dikenali).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvDefaultCatNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count baris menggunakan kategori lalai.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get csvNoTypeExpense =>
+      'Baris tanpa Jenis dimasukkan sebagai perbelanjaan.';
+
+  @override
+  String get csvUndoRightAfter => 'Anda boleh buat asal selepas ini.';
+
+  @override
+  String csvImportButton(int count) {
+    return 'Import $count';
+  }
+
+  @override
+  String get accountsTitle => 'Akaun';
+
+  @override
+  String get accountsAddTooltip => 'Tambah Akaun';
+
+  @override
+  String get accountsExcludedBadge => '• Dikecualikan';
+
+  @override
+  String get accountsDeleteTitle => 'Padam akaun?';
+
+  @override
+  String accountsDeleteMessage(String name) {
+    return '\"$name\" akan dibuang. Akaun yang masih mempunyai transaksi tidak boleh dipadamkan.';
+  }
+
+  @override
+  String get accountsDeleted => 'Akaun dipadamkan';
+
+  @override
+  String get accountsEditTitle => 'Sunting Akaun';
+
+  @override
+  String get accountsNewTitle => 'Akaun Baharu';
+
+  @override
+  String get accountsNameLabel => 'Nama Akaun';
+
+  @override
+  String get accountsNameHint => 'cth. Akaun Semasa, Dompet Tunai';
+
+  @override
+  String get accountsErrName => 'Sila masukkan nama akaun';
+
+  @override
+  String get accountsCurrentBalance => 'Baki semasa';
+
+  @override
+  String get accountsInitialBalance => 'Baki awal';
+
+  @override
+  String get accountsTypeLabel => 'Jenis Akaun';
+
+  @override
+  String get accountsColorAccent => 'Warna Aksen';
+
+  @override
+  String get accountsExcludeSwitch => 'Kecualikan daripada Jumlah Baki';
+
+  @override
+  String get accountsUpdateButton => 'Kemas Kini Akaun';
+
+  @override
+  String get accountsMinOneRequired =>
+      'Sekurang-kurangnya satu akaun diperlukan.';
+
+  @override
+  String accountsStillInUse(String usage) {
+    return 'Akaun ini masih digunakan oleh $usage. Alihkan atau padam rekod tersebut dahulu.';
+  }
+
+  @override
+  String get categoriesTitle => 'Kategori';
+
+  @override
+  String get categoriesAddTooltip => 'Tambah Kategori';
+
+  @override
+  String get categoriesEditTitle => 'Sunting Kategori';
+
+  @override
+  String get categoriesNewTitle => 'Kategori Baharu';
+
+  @override
+  String get categoriesNameLabel => 'Nama Kategori';
+
+  @override
+  String get categoriesNameHint => 'cth. Barangan Dapur, Gim, Gaji';
+
+  @override
+  String get categoriesErrName => 'Sila masukkan nama kategori';
+
+  @override
+  String get categoriesErrDuplicate => 'Kategori dengan nama ini sudah wujud';
+
+  @override
+  String get categoriesSelectIcon => 'Pilih Ikon';
+
+  @override
+  String get categoriesColorPalette => 'Palet Warna';
+
+  @override
+  String get categoriesUpdateButton => 'Kemas Kini Kategori';
+
+  @override
+  String get categoriesDeleteAction => 'Padam kategori';
+
+  @override
+  String get categoriesDeleteTitle => 'Padam kategori?';
+
+  @override
+  String categoriesDeleteMessage(String name, String fallback) {
+    return 'Transaksi, bajet, langganan dan templat menggunakan \"$name\" akan dipindahkan ke \"$fallback\".';
+  }
+
+  @override
+  String get categoriesCannotDeleteDefault =>
+      'Ini ialah kategori umum dan tidak boleh dipadamkan.';
+
+  @override
+  String get goalsTitle => 'Matlamat Simpanan';
+
+  @override
+  String get goalsNewTooltip => 'Matlamat Baharu';
+
+  @override
+  String get goalsEmptyTitle => 'Tiada Matlamat Simpanan';
+
+  @override
+  String get goalsEmptySubtitle =>
+      'Tetapkan sasaran untuk dana kecemasan, percutian atau pembelian besar!';
+
+  @override
+  String get goalsCreate => 'Cipta Matlamat';
+
+  @override
+  String get goalsEditTitle => 'Sunting Matlamat';
+
+  @override
+  String get goalsNewTitle => 'Matlamat Simpanan Baharu';
+
+  @override
+  String get goalsDeleteTooltip => 'Padam matlamat';
+
+  @override
+  String get goalsDeleteTitle => 'Padam Matlamat?';
+
+  @override
+  String goalsDeleteMessage(String name) {
+    return 'Padam \"$name\"? Anda boleh buat asal selepas ini.';
+  }
+
+  @override
+  String goalsDeleted(String name) {
+    return '\"$name\" dipadamkan';
+  }
+
+  @override
+  String goalsDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hari lagi',
+      zero: 'Tamat hari ini',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsPastDue => 'Tarikh sasaran telah lepas';
+
+  @override
+  String get goalsEditTooltip => 'Sunting matlamat';
+
+  @override
+  String goalsSavedA11y(String name) {
+    return '$name disimpan';
+  }
+
+  @override
+  String get goalsSavedLabel => 'Terkumpul';
+
+  @override
+  String get goalsTargetLabel => 'Sasaran';
+
+  @override
+  String get goalsAddFunds => 'Tambah Dana';
+
+  @override
+  String goalsContributeTitle(String name) {
+    return 'Sumbang ke $name';
+  }
+
+  @override
+  String get goalsAmountToAdd => 'Amaun untuk ditambah';
+
+  @override
+  String get goalsNoteOptional => 'Nota (pilihan)';
+
+  @override
+  String goalsAddedFunds(String amount, String name) {
+    return '$amount ditambah ke $name! 🎉';
+  }
+
+  @override
+  String get goalsNameLabel => 'Nama Matlamat';
+
+  @override
+  String get goalsNameHint => 'cth. Dana Kecemasan, Komputer Riba, Percutian';
+
+  @override
+  String get goalsTargetAmount => 'Amaun Sasaran';
+
+  @override
+  String get goalsCurrentSaved => 'Simpanan Semasa';
+
+  @override
+  String get goalsStartingAmount => 'Amaun Permulaan';
+
+  @override
+  String get goalsTargetDate => 'Tarikh Sasaran';
+
+  @override
+  String goalsTargetDateA11y(String date) {
+    return 'Tarikh sasaran, $date';
+  }
+
+  @override
+  String get goalsNotesHint => 'Nota atau motivasi...';
+
+  @override
+  String get goalsErrName => 'Sila masukkan nama matlamat';
+
+  @override
+  String get goalsErrTarget => 'Amaun sasaran mestilah lebih daripada 0';
+
+  @override
+  String get errAmountGtZero => 'Masukkan amaun lebih daripada 0';
+
+  @override
+  String get subsTitle => 'Langganan & Bil';
+
+  @override
+  String get subsAddTooltip => 'Tambah Langganan';
+
+  @override
+  String get subsMonthlyBurnRate => 'Kos Bulanan';
+
+  @override
+  String subsActiveCount(int count) {
+    return '$count Aktif';
+  }
+
+  @override
+  String get subsEmptyTitle => 'Tiada Langganan';
+
+  @override
+  String get subsEmptySubtitle =>
+      'Jejak penstriman, keahlian gim dan peringatan pembaharuan di satu tempat.';
+
+  @override
+  String subsDueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tamat dalam $count hari',
+      one: 'Tamat esok',
+      zero: 'Tamat hari ini',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsPaidCycle => 'Dibayar untuk kitaran ini';
+
+  @override
+  String get subsNeedsAttention =>
+      'Perlu perhatian: akaun atau kategori perbelanjaan tiada. Ketik untuk baiki.';
+
+  @override
+  String subsActiveA11y(String name) {
+    return '$name aktif';
+  }
+
+  @override
+  String get subsPausedTooltip => 'Langganan dijeda tidak boleh direkod';
+
+  @override
+  String get subsFixFirstTooltip =>
+      'Baiki akaun atau kategori yang hilang dahulu';
+
+  @override
+  String get subsLogExpenseTooltip => 'Rekod bayaran ini sebagai perbelanjaan';
+
+  @override
+  String get subsLogAgainTitle => 'Rekod lagi?';
+
+  @override
+  String subsLogAgainMessage(String name) {
+    return '\"$name\" telah direkodkan untuk kitaran bil ini. Rekod bayaran lain?';
+  }
+
+  @override
+  String get subsLogAnyway => 'Rekod juga';
+
+  @override
+  String get subsLogFailed => 'Tidak dapat merekod bayaran langganan ini.';
+
+  @override
+  String subsLoggedNotice(String name) {
+    return '$name direkodkan sebagai perbelanjaan';
+  }
+
+  @override
+  String get subsDeleteTitle => 'Padam langganan?';
+
+  @override
+  String subsDeleteMessage(String name) {
+    return '\"$name\" tidak lagi akan dijejak.';
+  }
+
+  @override
+  String get subsDeleted => 'Langganan dipadamkan';
+
+  @override
+  String get subsEditTitle => 'Sunting Langganan';
+
+  @override
+  String get subsNewTitle => 'Langganan Baharu';
+
+  @override
+  String get subsServiceName => 'Nama Perkhidmatan';
+
+  @override
+  String get subsServiceHint => 'cth. Netflix, Spotify, Gim, iCloud';
+
+  @override
+  String get subsErrName => 'Sila masukkan nama perkhidmatan';
+
+  @override
+  String get subsBillingCycle => 'Kitaran Bil';
+
+  @override
+  String subsBillingDay(int day) {
+    return 'Hari Bil Bulanan: $day';
+  }
+
+  @override
+  String subsBillingDayA11y(int day) {
+    return 'Hari bil $day setiap bulan';
+  }
+
+  @override
+  String get subsBillingMonth => 'Bulan Bil';
+
+  @override
+  String get subsUpdateButton => 'Kemas Kini Langganan';
+
+  @override
+  String get loansTitle => 'Pinjaman & Wang Kongsi';
+
+  @override
+  String loansTabLent(int count) {
+    return 'Dipinjamkan ($count)';
+  }
+
+  @override
+  String loansTabBorrowed(int count) {
+    return 'Dipinjam ($count)';
+  }
+
+  @override
+  String get loansAddTooltip => 'Tambah Pinjaman';
+
+  @override
+  String get loansTheyOweMe => 'Mereka Berhutang';
+
+  @override
+  String get loansIOweThem => 'Saya Berhutang';
+
+  @override
+  String get loansEmptyLentTitle => 'Tiada Wang Dipinjamkan';
+
+  @override
+  String get loansEmptyBorrowedTitle => 'Tiada Wang Dipinjam';
+
+  @override
+  String get loansEmptyLentSub =>
+      'Jejak wang yang dipinjamkan kepada rakan atau keluarga.';
+
+  @override
+  String get loansEmptyBorrowedSub => 'Jejak wang yang anda pinjam.';
+
+  @override
+  String get loansLogLent => 'Rekod Wang Dipinjamkan';
+
+  @override
+  String get loansLogBorrowed => 'Rekod Wang Dipinjam';
+
+  @override
+  String loansDueDatePrefix(String date) {
+    return 'Tarikh akhir $date';
+  }
+
+  @override
+  String get loansSettled => 'Selesai';
+
+  @override
+  String loansRemainingOf(String amount) {
+    return 'Baki daripada $amount';
+  }
+
+  @override
+  String get loansRemainingHiddenA11y => 'Baki amaun disembunyikan';
+
+  @override
+  String loansRepaymentA11y(String name) {
+    return 'Kemajuan bayaran balik dengan $name';
+  }
+
+  @override
+  String get loansDeleteTitle => 'Padam pinjaman ini?';
+
+  @override
+  String loansDeleteMessage(String name) {
+    return 'Pinjaman dengan $name dan sejarah bayarannya akan dibuang.';
+  }
+
+  @override
+  String get loansDeleted => 'Pinjaman dipadamkan';
+
+  @override
+  String get loansRecordPayment => 'Rekod Bayaran';
+
+  @override
+  String get loansNewTitle => 'Pinjaman / Hutang Baharu';
+
+  @override
+  String get loansSegLent => 'Saya Pinjamkan';
+
+  @override
+  String get loansSegBorrowed => 'Saya Pinjam';
+
+  @override
+  String get loansContactName => 'Nama Kenalan';
+
+  @override
+  String get loansContactHint => 'cth. Ahmad, Ali, Ibu';
+
+  @override
+  String get loansErrContact => 'Sila masukkan nama kenalan';
+
+  @override
+  String get loansNotesReason => 'Nota / Sebab (pilihan)';
+
+  @override
+  String loansDueDateA11y(String date) {
+    return 'Tarikh akhir, $date';
+  }
+
+  @override
+  String get loansSelectDueDate => 'Pilih Tarikh Akhir';
+
+  @override
+  String loansDueLabel(String date) {
+    return 'Tarikh akhir: $date';
+  }
+
+  @override
+  String loansRecordTitle(String name) {
+    return 'Rekod Bayaran ($name)';
+  }
+
+  @override
+  String get loansPaymentAmount => 'Amaun bayaran';
+
+  @override
+  String get loansPaymentNoteHint => 'Nota (cth. DuitNow, Tunai)';
+
+  @override
+  String get loansConfirmPayment => 'Sahkan Bayaran';
+
+  @override
+  String loansCappedNotice(String amount) {
+    return '$amount direkodkan, iaitu jumlah yang masih terhutang.';
+  }
+
+  @override
+  String get billsTitle => 'Pembahagi Bil';
+
+  @override
+  String get billsNewTooltip => 'Pembahagi Bil Baharu';
+
+  @override
+  String get billsEmptyTitle => 'Tiada Bil Kongsi';
+
+  @override
+  String get billsEmptySubtitle =>
+      'Bahagikan bil makan, percutian berkumpulan dan barangan dapur bersama rakan.';
+
+  @override
+  String get billsSplitAction => 'Bahagi Bil';
+
+  @override
+  String billsSummary(String total, String collected) {
+    return 'Jumlah: $total • Terkumpul: $collected';
+  }
+
+  @override
+  String get billsSummaryHiddenA11y =>
+      'Jumlah: amaun disembunyikan, Terkumpul: amaun disembunyikan';
+
+  @override
+  String get billsDeleteTitle => 'Padam bil ini?';
+
+  @override
+  String billsDeleteMessage(String title) {
+    return '\"$title\" dan status bayarannya akan dibuang.';
+  }
+
+  @override
+  String get billsDeleted => 'Bil dipadamkan';
+
+  @override
+  String billsCollectedA11y(String title) {
+    return '$title terkumpul';
+  }
+
+  @override
+  String get billsParticipantsLabel => 'Peserta:';
+
+  @override
+  String billsMarkUnpaid(String name) {
+    return 'Tandakan $name belum bayar';
+  }
+
+  @override
+  String billsMarkPaid(String name) {
+    return 'Tandakan $name sudah bayar';
+  }
+
+  @override
+  String get billsNewSheetTitle => 'Bahagikan Bil Baharu';
+
+  @override
+  String get billsTitleLabel => 'Tajuk Bil';
+
+  @override
+  String get billsTitleHint => 'cth. Makan Malam, Penginapan, Percutian';
+
+  @override
+  String get billsTotalLabel => 'Jumlah bil';
+
+  @override
+  String get billsNamesLabel => 'Peserta (dipisahkan dengan koma)';
+
+  @override
+  String get billsNamesHint => 'cth. Ali, Mei, Ravi, Saya';
+
+  @override
+  String get billsErrTitle => 'Sila masukkan tajuk bil';
+
+  @override
+  String get billsErrNames => 'Masukkan sekurang-kurangnya seorang peserta';
+
+  @override
+  String get billsCreateButton => 'Bahagi Sama Rata & Cipta';
+
+  @override
+  String get assetsTitle => 'Aset & Nilai Bersih';
+
+  @override
+  String get assetsAddTooltip => 'Tambah Aset';
+
+  @override
+  String get assetsTotalNetWorth => 'Jumlah Nilai Bersih';
+
+  @override
+  String get assetsBankAndCash => 'Bank & Tunai';
+
+  @override
+  String get assetsTrackedAssets => 'Aset Dijejak';
+
+  @override
+  String get assetsMoneyLent => 'Wang Dipinjamkan';
+
+  @override
+  String get assetsDebtsOwed => 'Baki Hutang';
+
+  @override
+  String get assetsEmptyTitle => 'Tiada Aset Direkod';
+
+  @override
+  String get assetsEmptySubtitle =>
+      'Jejak pelaburan, hartanah, emas dan portfolio kripto bersama perbelanjaan harian.';
+
+  @override
+  String get assetsAddFirst => 'Tambah Aset Pertama';
+
+  @override
+  String assetsUpdatedMeta(String type, String date) {
+    return '$type • Dikemas kini $date';
+  }
+
+  @override
+  String get assetsEditTooltip => 'Sunting aset';
+
+  @override
+  String get assetsDeleteTooltip => 'Padam aset';
+
+  @override
+  String get assetsDeleteTitle => 'Padam aset?';
+
+  @override
+  String assetsDeleteMessage(String name) {
+    return '\"$name\" akan dibuang daripada nilai bersih anda.';
+  }
+
+  @override
+  String get assetsDeleted => 'Aset dipadamkan';
+
+  @override
+  String get assetsEditTitle => 'Sunting Aset';
+
+  @override
+  String get assetsNewTitle => 'Aset Baharu';
+
+  @override
+  String get assetsNameLabel => 'Nama Aset';
+
+  @override
+  String get assetsNameHint => 'cth. Indeks Saham, Bitcoin, Pangsapuri';
+
+  @override
+  String get assetsErrName => 'Sila masukkan nama aset';
+
+  @override
+  String get assetsErrValue => 'Masukkan nilai lebih daripada 0';
+
+  @override
+  String get assetsCurrentValue => 'Nilai semasa';
+
+  @override
+  String get assetsCategoryLabel => 'Kategori Aset';
+
+  @override
+  String get assetsUpdateButton => 'Kemas Kini Aset';
+
+  @override
+  String get tagsTitle => 'Label, Orang & Tempat';
+
+  @override
+  String tagsTabLabels(int count) {
+    return 'Label ($count)';
+  }
+
+  @override
+  String tagsTabPeople(int count) {
+    return 'Orang ($count)';
+  }
+
+  @override
+  String tagsTabPlaces(int count) {
+    return 'Tempat ($count)';
+  }
+
+  @override
+  String get tagsEmpty => 'Tiada rekod ditemui lagi.';
+
+  @override
+  String tagsTxBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templatesTitle => 'Templat';
+
+  @override
+  String get templatesAddTooltip => 'Cipta templat baharu';
+
+  @override
+  String get templatesEmptyTitle => 'Tiada templat lagi';
+
+  @override
+  String get templatesEmptySubtitle =>
+      'Simpan perkara yang kerap direkod seperti kopi atau makan tengah hari untuk ditambah sekali ketik.';
+
+  @override
+  String get templatesCreate => 'Cipta templat';
+
+  @override
+  String templatesAttentionBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count templat perlu perhatian. Akaun atau kategorinya telah dipadamkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templatesNoAccount => 'Tiada akaun';
+
+  @override
+  String get templatesNoCategory => 'Tiada kategori';
+
+  @override
+  String templatesNeedsAttentionPrefix(String issue) {
+    return 'Perlu perhatian: $issue';
+  }
+
+  @override
+  String templatesMoreActions(String name) {
+    return 'Tindakan lain untuk $name';
+  }
+
+  @override
+  String get templatesFixButton => 'Baiki templat ini';
+
+  @override
+  String templatesLogNow(String name) {
+    return 'Rekod \"$name\" sekarang';
+  }
+
+  @override
+  String templatesDuplicated(String name) {
+    return '\"$name\" disalin';
+  }
+
+  @override
+  String get templatesDeleteTitle => 'Padam templat?';
+
+  @override
+  String templatesDeleteMessage(String name) {
+    return '\"$name\" akan dibuang. Transaksi yang telah direkod dengannya tidak terjejas.';
+  }
+
+  @override
+  String get templatesDeleted => 'Templat dipadamkan';
+
+  @override
+  String get templatesEditTitle => 'Sunting templat';
+
+  @override
+  String get templatesNewTitle => 'Templat baharu';
+
+  @override
+  String get templatesEditorHint =>
+      'Templat mengisi transaksi untuk anda supaya boleh direkod dengan sekali ketik.';
+
+  @override
+  String templatesIssueBanner(String issues) {
+    return 'Templat ini perlu perhatian sebelum boleh digunakan: $issues';
+  }
+
+  @override
+  String get templatesNameLabel => 'Nama templat';
+
+  @override
+  String get templatesNameHint => 'cth. Kopi pagi';
+
+  @override
+  String get templatesTypeA11y => 'Jenis transaksi';
+
+  @override
+  String get templatesPayeeLabel => 'Penerima atau penerangan (pilihan)';
+
+  @override
+  String get templatesPayeeHelper =>
+      'Dipaparkan pada transaksi. Lalai kepada nama templat.';
+
+  @override
+  String get templatesNotesLabel => 'Nota (pilihan)';
+
+  @override
+  String get templatesSaveChanges => 'Simpan perubahan';
+
+  @override
+  String get templatesSaveButton => 'Simpan templat';
+
+  @override
+  String get templatesSelectorEmpty => 'Tiada templat disimpan lagi.';
+
+  @override
+  String get templatesSelectorBroken =>
+      'Perlu perhatian. Buka Urus untuk membaikinya.';
+
+  @override
+  String templatesSelectorHiddenA11y(String title) {
+    return '$title, amaun disembunyikan';
+  }
+
+  @override
+  String get captureTitle => 'Kesan perbelanjaan';
+
+  @override
+  String get captureDisclosureTitle => 'Baca pemberitahuan bayaran?';
+
+  @override
+  String get captureDisclosureBody =>
+      'Untuk mencadangkan perbelanjaan, Coinpath membaca pemberitahuan baharu pada telefon ini, termasuk semasa aplikasi ditutup, bagi mencari bayaran.\n\n• Daripada aplikasi yang anda aktifkan, ia menyimpan amaun, peniaga, nama aplikasi dan masa untuk semakan anda.\n• Daripada aplikasi bayaran baharu, ia menyimpan bayaran pertama sahaja supaya anda boleh menyemak dan memilih untuk mengaktifkannya.\n• Aplikasi mesej, SMS dan e-mel diabaikan.\n• Segalanya kekal di telefon ini. Teks pemberitahuan tidak pernah disimpan atau dihantar ke mana-mana.\n\nAnda boleh mematikannya pada bila-bila masa.';
+
+  @override
+  String get captureNotNow => 'Bukan sekarang';
+
+  @override
+  String get captureAgree => 'Setuju';
+
+  @override
+  String get captureNoAccessSettings =>
+      'Telefon ini tidak menyediakan akses pemberitahuan.';
+
+  @override
+  String get captureNoAppInfo =>
+      'Tidak dapat membuka tetapan maklumat aplikasi.';
+
+  @override
+  String get captureReconnected => 'Pendengar disambung semula.';
+
+  @override
+  String get captureStillPaused =>
+      'Masih dijeda. Matikan dan hidupkan semula akses pemberitahuan.';
+
+  @override
+  String get captureToggleTitle => 'Baca pemberitahuan bayaran';
+
+  @override
+  String get captureToggleSubtitle =>
+      'Mencadangkan perbelanjaan untuk disemak. Tiada apa ditambah secara automatik.';
+
+  @override
+  String get captureNeedAccessMsg =>
+      'Benarkan akses pemberitahuan untuk melengkapkan. Jika suis kelabu, buka Maklumat aplikasi, ketik ⋮, kemudian “Benarkan tetapan terhad”.';
+
+  @override
+  String get captureOpenSettings => 'Buka tetapan';
+
+  @override
+  String get captureAppInfo => 'Maklumat aplikasi';
+
+  @override
+  String get capturePausedMsg =>
+      'Pendengar dijeda oleh Android. Ketik Sambung semula, atau tetapkan Bateri kepada Tanpa had dalam Maklumat aplikasi.';
+
+  @override
+  String get captureReconnect => 'Sambung semula';
+
+  @override
+  String captureToReviewHeader(int count) {
+    return 'Untuk disemak ($count)';
+  }
+
+  @override
+  String get captureAppsHeader => 'Aplikasi untuk dikesan';
+
+  @override
+  String get captureNoAppsTitle => 'Tiada aplikasi lagi';
+
+  @override
+  String get captureNoAppsSubtitle =>
+      'Selepas bank atau e-dompet menghantar pemberitahuan bayaran, bayaran pertamanya muncul di “Untuk disemak” dan disenaraikan di sini.';
+
+  @override
+  String get captureMissingTitle => 'Bayaran tercicir?';
+
+  @override
+  String get captureMissingSubtitle =>
+      'Sesetengah telefon menghentikan aplikasi di latar belakang. Dalam Maklumat aplikasi, tetapkan Bateri kepada Tanpa had.';
+
+  @override
+  String captureSavedEnabled(String app) {
+    return 'Disimpan dan $app diaktifkan.';
+  }
+
+  @override
+  String captureSavedStillOff(String app) {
+    return 'Disimpan. $app masih dimatikan; aktifkannya di bawah.';
+  }
+
+  @override
+  String captureIgnoredApp(String app) {
+    return '$app diabaikan. Anda boleh mengaktifkannya di bawah bila-bila masa.';
+  }
+
+  @override
+  String get captureNewApp => 'Aplikasi baharu';
+
+  @override
+  String get captureMaybeRecorded => 'Mungkin sudah direkod';
+
+  @override
+  String get captureOtherCurrency => 'Mata wang lain: masukkan amaun sendiri';
+
+  @override
+  String captureDismissTooltip(String title) {
+    return 'Ketepikan $title';
+  }
+
+  @override
+  String get captureReviewAndAllow => 'Semak & benarkan';
+
+  @override
+  String captureReviewAndAllowA11y(String app) {
+    return 'Semak dan benarkan $app';
+  }
+
+  @override
+  String get captureIgnoreApp => 'Abaikan aplikasi';
+
+  @override
+  String captureIgnoreAppA11y(String app) {
+    return 'Abaikan aplikasi $app';
+  }
+
+  @override
+  String captureReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bayaran untuk disemak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetQuickAdd => 'Tambah Pantas';
+
+  @override
+  String get widgetOverview => 'Ringkasan';
+
+  @override
+  String get widgetBudgets => 'Bajet';
+
+  @override
+  String get widgetsTitle => 'Widget Skrin Utama';
+
+  @override
+  String get widgetsPinFallback =>
+      'Tekan dan tahan skrin utama anda, kemudian pilih Widget.';
+
+  @override
+  String get widgetsIosHint =>
+      'Tekan dan tahan skrin utama anda, ketik +, kemudian cari Coinpath.';
+
+  @override
+  String get widgetsAdded => 'Ditambah';
+
+  @override
+  String widgetsAddedA11y(String title) {
+    return 'Widget $title berada di skrin utama anda';
+  }
+
+  @override
+  String widgetsConfirmingA11y(String title) {
+    return 'Mengesahkan widget $title';
+  }
+
+  @override
+  String widgetsAddA11y(String title) {
+    return 'Tambah widget $title ke skrin utama';
+  }
+
+  @override
+  String get exportTitleDefault => 'Eksport fail';
+
+  @override
+  String get exportSaveDevice => 'Simpan ke peranti ini';
+
+  @override
+  String get exportShare => 'Kongsi';
+
+  @override
+  String exportSavedNotice(String fileName) {
+    return '$fileName disimpan';
+  }
+
+  @override
+  String get exportFailedNotice =>
+      'Tidak dapat mengeksport fail. Sila cuba lagi.';
+
+  @override
+  String get aboutLegalTitle => 'Perihal & Perundangan';
+
+  @override
+  String get aboutPrivacyPolicy => 'Dasar Privasi';
+
+  @override
+  String get aboutTermsOfService => 'Syarat Perkhidmatan';
+
+  @override
+  String get aboutReplayIntro => 'Ulang Pengenalan';
+
+  @override
+  String legalMeta(String date, int version) {
+    return 'Kemas kini terakhir $date  ·  Versi $version';
+  }
+
+  @override
+  String get legalContactTitle =>
+      'Soalan, permintaan privasi atau pemadaman data';
+
+  @override
+  String get legalSendEmail => 'Hantar e-mel';
+
+  @override
+  String get legalCopyEmail => 'Salin alamat e-mel';
+
+  @override
+  String legalNoEmailApp(String email) {
+    return 'Tiada aplikasi e-mel ditemui. Anda boleh menulis ke $email.';
+  }
+
+  @override
+  String get legalEmailCopied => 'Alamat e-mel disalin';
+
+  @override
+  String get reconsentTitle => 'Kami telah mengemas kini syarat kami';
+
+  @override
+  String get reconsentBody =>
+      'Sila semak Syarat Perkhidmatan dan Dasar Privasi yang dikemas kini untuk terus menggunakan Coinpath. Rekod di peranti anda tidak terjejas.';
+
+  @override
+  String get reconsentReadTerms => 'Baca Syarat Perkhidmatan';
+
+  @override
+  String get reconsentReadPrivacy => 'Baca Dasar Privasi';
+
+  @override
+  String get reconsentAccept => 'Terima dan teruskan';
+
+  @override
+  String get reconsentSaveFailed =>
+      'Tidak dapat menyimpan pilihan anda. Sila cuba lagi.';
+
+  @override
+  String get onboardingSlide1Title => 'Wang anda, sepintas lalu';
+
+  @override
+  String get onboardingSlide1Body =>
+      'Coinpath menghimpunkan akaun, perbelanjaan, bajet dan matlamat simpanan di satu tempat yang tenang.';
+
+  @override
+  String get onboardingSlide1PreviewLabel =>
+      'Contoh skrin utama: kad baki dengan pendapatan dan perbelanjaan, serta transaksi terkini';
+
+  @override
+  String get onboardingSlide2Title => 'Rekod dalam beberapa saat';
+
+  @override
+  String get onboardingSlide2Body =>
+      'Taip kiraan terus dalam ruangan amaun, seperti 12.50 + 3.20. Simpan perbelanjaan kerap sebagai templat.';
+
+  @override
+  String get onboardingSlide2PreviewLabel =>
+      'Contoh ruangan amaun menambah dua nilai dan pintasan templat';
+
+  @override
+  String get onboardingSlide3Title => 'Peribadi sejak awal';
+
+  @override
+  String get onboardingSlide3Body =>
+      'Rekod anda hanya disimpan di peranti ini.';
+
+  @override
+  String get onboardingSlide3Point1 => 'Tiada akaun, iklan atau penjejakan.';
+
+  @override
+  String get onboardingSlide3Point2 =>
+      'Tiada kebenaran khas diperlukan. Coinpath tidak meminta kamera, kenalan atau lokasi anda.';
+
+  @override
+  String get onboardingSlide3Point3 =>
+      'Fail hanya disimpan atau dikongsi apabila anda memilih untuk menyandarkan atau mengeksport.';
+
+  @override
+  String get onboardingSlide3Point4 =>
+      'Anda boleh mengeksport atau menetapkan semula data pada bila-bila masa di Tetapan.';
+
+  @override
+  String get onboardingSkip => 'Langkau';
+
+  @override
+  String get onboardingNext => 'Seterusnya';
+
+  @override
+  String get onboardingDone => 'Selesai';
+
+  @override
+  String get onboardingGetStarted => 'Mulakan';
+
+  @override
+  String get onboardingTickToContinue =>
+      'Tandakan kotak di atas untuk meneruskan.';
+
+  @override
+  String onboardingPageOf(int index, int count) {
+    return 'Halaman $index daripada $count';
+  }
+
+  @override
+  String get onboardingReplayAgreed =>
+      'Anda telah bersetuju dengan syarat semasa.';
+
+  @override
+  String onboardingReplayAgreedOn(String date) {
+    return 'Anda telah bersetuju dengan syarat semasa pada $date.';
+  }
+
+  @override
+  String get onboardingSampleBadge => 'CONTOH';
+
+  @override
+  String get onboardingSampleBreakfast => 'Sarapan';
+
+  @override
+  String get onboardingSampleTrain => 'Kereta api';
+
+  @override
+  String get onboardingSampleCoffee => 'Kopi';
+
+  @override
+  String get onboardingSampleScreen => 'Skrin contoh';
+
+  @override
+  String get reorderMoveEarlier => 'Gerak ke awal';
+
+  @override
+  String get reorderMoveLater => 'Gerak ke kemudian';
+
+  @override
+  String get calcOpPlus => 'tambah';
+
+  @override
+  String get calcOpMinus => 'tolak';
+
+  @override
+  String get calcOpTimes => 'darab';
+
+  @override
+  String get calcOpDividedBy => 'bahagi';
+
+  @override
+  String get templateErrNameEmpty => 'Berikan nama untuk templat';
+
+  @override
+  String templateErrNameTooLong(int max) {
+    return 'Pastikan nama tidak melebihi $max aksara';
+  }
+
+  @override
+  String templateErrNameDuplicate(String name) {
+    return 'Anda sudah mempunyai templat bernama \"$name\"';
+  }
+
+  @override
+  String get templateErrAmountTooLarge => 'Amaun tersebut terlalu besar';
+
+  @override
+  String get templateErrNoTransfer =>
+      'Pindahan tidak boleh disimpan sebagai templat';
+
+  @override
+  String get templateIssuePickAccount => 'Pilih satu akaun';
+
+  @override
+  String get templateIssueAccountDeleted =>
+      'Akaun bagi templat ini telah dipadamkan. Pilih akaun lain.';
+
+  @override
+  String get templateIssuePickCategory => 'Pilih satu kategori';
+
+  @override
+  String get templateIssueCategoryDeleted =>
+      'Kategori bagi templat ini telah dipadamkan. Pilih kategori lain.';
+
+  @override
+  String get templateIssuePickIncomeCategory => 'Pilih kategori pendapatan';
+
+  @override
+  String get templateIssuePickExpenseCategory => 'Pilih kategori perbelanjaan';
+
+  @override
+  String get subsErrAccountMissing =>
+      'Akaun untuk langganan ini tidak lagi wujud. Sunting untuk memilih akaun lain.';
+
+  @override
+  String get subsErrCategoryInvalid =>
+      'Kategori untuk langganan ini tiada atau bukan kategori perbelanjaan. Sunting untuk memilih kategori.';
+
+  @override
+  String get subsErrSaveFailed =>
+      'Tidak dapat menyimpan bayaran langganan. Sila cuba lagi.';
+
+  @override
+  String get templatesErrNotFound => 'Templat tersebut tidak lagi wujud.';
+
+  @override
+  String templatesErrNeedsAttention(String name, String issue) {
+    return '\"$name\" perlu perhatian: $issue';
+  }
+
+  @override
+  String get templatesErrSaveFailed =>
+      'Tidak dapat menyimpan transaksi ini, jadi tiada apa direkodkan.';
+
+  @override
+  String restoreErrInconsistent(String reason) {
+    return 'Sandaran ini tidak konsisten: $reason. Tiada apa yang diubah.';
+  }
+
+  @override
+  String get restoreErrSaveFailed =>
+      'Sandaran tidak dapat disimpan ke peranti ini, jadi tiada apa yang diubah.';
+
+  @override
+  String get csvWarnInvoiceList =>
+      'Fail ini kelihatan seperti senarai invois atau pesanan, bukan transaksi anda. Semak baris di bawah sebelum mengimport.';
+
+  @override
+  String get csvWarnMissingColumns =>
+      'Fail ini tiada lajur Jenis, Akaun atau Kategori. Pastikan ini ialah transaksi anda.';
+
+  @override
+  String get pdfReportTitle => 'Laporan Kewangan Coinpath';
+
+  @override
+  String get pdfAllTimeStatement => 'Penyata Kewangan Sepanjang Masa';
+
+  @override
+  String pdfGeneratedOn(String date) {
+    return 'Dijana: $date';
+  }
+
+  @override
+  String get pdfNetSavings => 'Simpanan Bersih';
+
+  @override
+  String get pdfAccountBalances => 'Baki Akaun';
+
+  @override
+  String get pdfColAccountName => 'Nama Akaun';
+
+  @override
+  String get pdfColCurrentBalance => 'Baki Semasa';
+
+  @override
+  String pdfTransactionLedger(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lejar Transaksi ($count rekod)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfColDescription => 'Penerangan';
+
+  @override
+  String consentAgreementText(String terms, String privacy) {
+    return 'Saya telah membaca dan bersetuju dengan $terms dan $privacy.';
+  }
+}

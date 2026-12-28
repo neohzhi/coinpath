@@ -5,10 +5,13 @@ import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/features/transactions/domain/transaction_filter.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Opens the filter sheet. Completes with the new filter when the user taps
 /// "Show N results", or `null` if they dismiss it (changes are discarded).
@@ -71,7 +74,7 @@ class _TransactionFilterSheetState
     final lo = _min.amount;
     final hi = _max.amount;
     final error = (lo != null && hi != null && lo > hi)
-        ? 'Minimum is higher than maximum'
+        ? context.l10n.filterMinGtMaxError
         : null;
     setState(() {
       _amountError = error;
@@ -99,10 +102,10 @@ class _TransactionFilterSheetState
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
       initialDateRange: initial,
-      helpText: 'Select dates',
+      helpText: context.l10n.filterSelectDates,
     );
     if (picked == null || !mounted) {
-      return; // cancelled: keep whatever was selected before
+      return;
     }
     _update(
       _draft.copyWith(
@@ -111,24 +114,6 @@ class _TransactionFilterSheetState
         customEnd: picked.end,
       ),
     );
-  }
-
-  String _day(DateTime d) {
-    const m = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${d.day} ${m[d.month - 1]} ${d.year}';
   }
 
   // ----------------------------------------------------------------- pieces
@@ -192,14 +177,20 @@ class _TransactionFilterSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final theme = Theme.of(context);
     final accounts = ref.watch(accountsProvider);
     final categories = ref.watch(categoriesProvider);
     final transactions = ref.watch(transactionsProvider);
     final labels = ref.watch(labelStatsProvider);
     final today = ref.watch(todayProvider);
-    final categoryNames = {for (final c in categories) c.id: c.name};
-    final accountNames = {for (final a in accounts) a.id: a.name};
+    final categoryNames = {
+      for (final c in categories) c.id: localizedCategoryName(c, l10n),
+    };
+    final accountNames = {
+      for (final a in accounts) a.id: localizedAccountName(a, l10n),
+    };
     final count = _draft.count(
       transactions,
       now: today,
@@ -237,7 +228,7 @@ class _TransactionFilterSheetState
             _wrap([
               for (final c in categories)
                 _pill(
-                  c.name,
+                  localizedCategoryName(c, l10n),
                   _draft.categoryIds.contains(c.id),
                   () => _update(
                     _draft.copyWith(
@@ -257,20 +248,18 @@ class _TransactionFilterSheetState
     }
 
     return Padding(
-      // Lift the whole sheet (including the bottom button) above the keyboard.
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: Column(
         children: [
-          // ---------------------------------------------------------- header
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 4),
             child: Row(
               children: [
                 Expanded(
                   child: Semantics(
                     header: true,
                     child: Text(
-                      'Filters',
+                      l10n.filterTitle,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -286,10 +275,10 @@ class _TransactionFilterSheetState
                           _amountError = null;
                         })
                       : null,
-                  child: const Text('Reset'),
+                  child: Text(l10n.actionReset),
                 ),
                 IconButton(
-                  tooltip: 'Close without applying',
+                  tooltip: l10n.filterCloseTooltip,
                   icon: const Icon(Icons.close),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -297,31 +286,29 @@ class _TransactionFilterSheetState
             ),
           ),
           const Divider(height: 1),
-
-          // ------------------------------------------------------------ body
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _section(
-                    'Sort by',
+                    l10n.filterSortBy,
                     _wrap([
                       for (final s in TransactionSort.values)
                         _pill(
-                          s.label,
+                          s.localized(l10n),
                           _draft.sort == s,
                           () => _update(_draft.copyWith(sort: s)),
                         ),
                     ]),
                   ),
                   _section(
-                    'Type',
+                    l10n.filterType,
                     _wrap([
                       _pill(
-                        'Expense',
+                        l10n.txTypeExpense,
                         _draft.types.contains(TransactionType.expense),
                         () => _update(
                           _draft.copyWith(
@@ -334,7 +321,7 @@ class _TransactionFilterSheetState
                         color: context.expenseColor,
                       ),
                       _pill(
-                        'Income',
+                        l10n.txTypeIncome,
                         _draft.types.contains(TransactionType.income),
                         () => _update(
                           _draft.copyWith(
@@ -347,7 +334,7 @@ class _TransactionFilterSheetState
                         color: context.incomeColor,
                       ),
                       _pill(
-                        'Transfer',
+                        l10n.txTypeTransfer,
                         _draft.types.contains(TransactionType.transfer),
                         () => _update(
                           _draft.copyWith(
@@ -360,21 +347,17 @@ class _TransactionFilterSheetState
                         color: context.transferColor,
                       ),
                     ]),
-                    hint: 'Pick none to see every type.',
+                    hint: l10n.filterTypeHint,
                   ),
                   _section(
-                    'Date',
+                    l10n.filterDate,
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _wrap([
                           for (final p in DatePreset.values)
                             _pill(
-                              p == DatePreset.custom &&
-                                      _draft.datePreset == DatePreset.custom &&
-                                      _draft.hasDate
-                                  ? 'Custom range'
-                                  : p.label,
+                              p.localized(l10n),
                               _draft.datePreset == p,
                               () => p == DatePreset.custom
                                   ? _pickCustomRange()
@@ -391,7 +374,7 @@ class _TransactionFilterSheetState
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${_day(_draft.customStart!)} – ${_day(_draft.customEnd!)}',
+                                  '${DateText.date(_draft.customStart!, locale: tag)} – ${DateText.date(_draft.customEnd!, locale: tag)}',
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -399,7 +382,7 @@ class _TransactionFilterSheetState
                               ),
                               TextButton(
                                 onPressed: _pickCustomRange,
-                                child: const Text('Change dates'),
+                                child: Text(l10n.filterChangeDates),
                               ),
                             ],
                           ),
@@ -408,15 +391,19 @@ class _TransactionFilterSheetState
                     ),
                   ),
                   _section(
-                    'Amount',
+                    l10n.filterAmount,
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Expanded(child: _amountField(_min, 'Minimum')),
+                            Expanded(
+                              child: _amountField(_min, l10n.filterMinimum),
+                            ),
                             const SizedBox(width: 12),
-                            Expanded(child: _amountField(_max, 'Maximum')),
+                            Expanded(
+                              child: _amountField(_max, l10n.filterMaximum),
+                            ),
                           ],
                         ),
                         if (_amountError != null)
@@ -434,15 +421,15 @@ class _TransactionFilterSheetState
                           ),
                       ],
                     ),
-                    hint: 'Leave a box empty for no limit.',
+                    hint: l10n.filterAmountHint,
                   ),
                   if (accounts.length > 1)
                     _section(
-                      'Accounts',
+                      l10n.filterAccounts,
                       _wrap([
                         for (final a in accounts)
                           _pill(
-                            a.name,
+                            localizedAccountName(a, l10n),
                             _draft.accountIds.contains(a.id),
                             () => _update(
                               _draft.copyWith(
@@ -458,18 +445,18 @@ class _TransactionFilterSheetState
                       ]),
                     ),
                   _section(
-                    'Categories',
+                    l10n.filterCategories,
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        categoryGroup('Expense', expenseCats),
-                        categoryGroup('Income', incomeCats),
+                        categoryGroup(l10n.txTypeExpense, expenseCats),
+                        categoryGroup(l10n.txTypeIncome, incomeCats),
                       ],
                     ),
                   ),
                   if (tags.isNotEmpty)
                     _section(
-                      'Labels',
+                      l10n.filterLabels,
                       _wrap([
                         for (final t in tags)
                           _pill(
@@ -483,7 +470,7 @@ class _TransactionFilterSheetState
                     ),
                   if (people.isNotEmpty)
                     _section(
-                      'People',
+                      l10n.filterPeople,
                       _wrap([
                         for (final p in people)
                           _pill(
@@ -499,7 +486,7 @@ class _TransactionFilterSheetState
                     ),
                   if (places.isNotEmpty)
                     _section(
-                      'Places',
+                      l10n.filterPlaces,
                       _wrap([
                         for (final p in places)
                           _pill(
@@ -514,22 +501,20 @@ class _TransactionFilterSheetState
                       ]),
                     ),
                   _section(
-                    'More',
+                    l10n.filterMore,
                     Column(
                       children: [
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Recurring only'),
-                          subtitle: const Text(
-                            'Transactions marked as repeating',
-                          ),
+                          title: Text(l10n.filterRecurringOnly),
+                          subtitle: Text(l10n.filterRecurringOnlySubtitle),
                           value: _draft.recurringOnly,
                           onChanged: (v) =>
                               _update(_draft.copyWith(recurringOnly: v)),
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('With attachment only'),
+                          title: Text(l10n.filterAttachmentOnly),
                           value: _draft.attachmentOnly,
                           onChanged: (v) =>
                               _update(_draft.copyWith(attachmentOnly: v)),
@@ -541,8 +526,6 @@ class _TransactionFilterSheetState
               ),
             ),
           ),
-
-          // ------------------------------------------------------ apply bar
           Container(
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
@@ -550,7 +533,7 @@ class _TransactionFilterSheetState
                 top: BorderSide(color: theme.colorScheme.outlineVariant),
               ),
             ),
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               20,
               12,
               20,
@@ -566,7 +549,7 @@ class _TransactionFilterSheetState
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
-                        'Nothing matches these filters yet.',
+                        l10n.filterNoMatches,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: context.warningColor,
@@ -580,9 +563,7 @@ class _TransactionFilterSheetState
                   onPressed: _amountError != null
                       ? null
                       : () => Navigator.pop(context, _draft),
-                  child: Text(
-                    count == 1 ? 'Show 1 result' : 'Show $count results',
-                  ),
+                  child: Text(l10n.filterShowResults(count)),
                 ),
               ],
             ),

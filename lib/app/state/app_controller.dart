@@ -28,6 +28,9 @@ import 'package:coinpath/features/transactions/domain/balance_effects.dart';
 import 'package:coinpath/features/templates/domain/template_rules.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
+import 'package:coinpath/l10n/locale_config.dart';
+import 'package:coinpath/l10n/locale_controller.dart';
 
 /// Commands only. `state` is an immutable [AppData]; every command builds a new
 /// one (so Riverpod notifies and `select` works), then persists the *targeted*
@@ -37,6 +40,8 @@ class AppController extends Notifier<AppData> {
   late final LedgerRepository _repo = ref.read(ledgerRepositoryProvider);
   late final String Function() _newId = ref.read(idGeneratorProvider);
   DateTime _now() => ref.read(clockProvider)();
+  AppLocalizations get _l10n =>
+      lookupSafeAppLocalizations(ref.read(resolvedLocaleProvider));
 
   @override
   AppData build() => ref.read(initialAppDataProvider);
@@ -348,7 +353,8 @@ class AppController extends Notifier<AppData> {
 
   /// Returns `null` on success or a message explaining why it was refused.
   Future<String?> deleteAccount(String id) async {
-    if (state.accounts.length <= 1) return 'At least one account is required.';
+    final l10n = _l10n;
+    if (state.accounts.length <= 1) return l10n.accountsMinOneRequired;
     final txCount = state.transactions
         .where((t) => t.accountId == id || t.toAccountId == id)
         .length;
@@ -356,11 +362,11 @@ class AppController extends Notifier<AppData> {
     final tmplCount = state.templates.where((t) => t.accountId == id).length;
     if (txCount + subCount + tmplCount > 0) {
       final parts = [
-        if (txCount > 0) '$txCount transaction(s)',
-        if (subCount > 0) '$subCount subscription(s)',
-        if (tmplCount > 0) '$tmplCount template(s)',
+        if (txCount > 0) l10n.countTransactions(txCount),
+        if (subCount > 0) l10n.countSubscriptions(subCount),
+        if (tmplCount > 0) l10n.countTemplates(tmplCount),
       ];
-      return 'This account is still used by ${parts.join(', ')}. Move or delete those first.';
+      return l10n.accountsStillInUse(parts.join(', '));
     }
     state = state.copyWith(
       accounts: state.accounts.where((a) => a.id != id).toList(),
@@ -417,7 +423,7 @@ class AppController extends Notifier<AppData> {
     final cat = state.categories.byId(id);
     if (cat == null) return null;
     if (id == SeedData.otherExpenseId || id == SeedData.otherIncomeId) {
-      return 'This is the catch-all category and cannot be deleted.';
+      return _l10n.categoriesCannotDeleteDefault;
     }
     final fallbackId = cat.isIncome
         ? SeedData.otherIncomeId
@@ -616,18 +622,15 @@ class AppController extends Notifier<AppData> {
   /// marks the current cycle paid. Returns a [SubscriptionLogResult] reporting
   /// validation errors or persistence failures honestly.
   Future<SubscriptionLogResult> logSubscriptionPayment(Subscription sub) async {
+    final l10n = _l10n;
     final current =
         state.subscriptions.where((s) => s.id == sub.id).firstOrNull ?? sub;
     if (state.accounts.byId(current.accountId) == null) {
-      return const SubscriptionLogResult.failure(
-        'The account for this subscription no longer exists. Edit it to pick another account.',
-      );
+      return SubscriptionLogResult.failure(l10n.subsErrAccountMissing);
     }
     final cat = state.categories.byId(current.categoryId);
     if (cat == null || cat.isIncome) {
-      return const SubscriptionLogResult.failure(
-        'The category for this subscription is missing or not an expense category. Edit it to pick one.',
-      );
+      return SubscriptionLogResult.failure(l10n.subsErrCategoryInvalid);
     }
     final tx = TransactionItem(
       id: _newId(),
@@ -642,9 +645,7 @@ class AppController extends Notifier<AppData> {
     final insert = _insert([tx]);
     final saved = await insert.saved;
     if (!saved) {
-      return const SubscriptionLogResult.failure(
-        'Could not save the subscription payment. Please try again.',
-      );
+      return SubscriptionLogResult.failure(l10n.subsErrSaveFailed);
     }
     final updated = current.copyWith(lastPaidDate: tx.date);
     await updateSubscription(updated);
@@ -839,6 +840,7 @@ class AppController extends Notifier<AppData> {
       existing: state.templates,
       accounts: state.accounts,
       categories: state.categories,
+      l10n: _l10n,
     );
     if (errors.isNotEmpty) {
       final first =
@@ -881,7 +883,7 @@ class AppController extends Notifier<AppData> {
   /// Copies a template right below the original. Returns an error message or `null`.
   Future<String?> duplicateTemplate(String id) async {
     final index = state.templates.indexWhere((t) => t.id == id);
-    if (index == -1) return 'That template no longer exists.';
+    if (index == -1) return _l10n.templatesErrNotFound;
     final original = state.templates[index];
     final copy = original.copyWith(
       id: _newId(),
@@ -908,19 +910,21 @@ class AppController extends Notifier<AppData> {
   /// Logs a template as a real transaction dated now. The returned transaction
   /// carries its id, so callers can offer "Undo" with [deleteTransaction].
   Future<TemplateLogResult> logTemplate(String id) async {
+    final l10n = _l10n;
     final index = state.templates.indexWhere((t) => t.id == id);
     if (index == -1) {
-      return const TemplateLogResult.failure('That template no longer exists.');
+      return TemplateLogResult.failure(l10n.templatesErrNotFound);
     }
     final t = state.templates[index];
     final issues = templateIssues(
       t,
       accounts: state.accounts,
       categories: state.categories,
+      l10n: l10n,
     );
     if (issues.isNotEmpty) {
       return TemplateLogResult.failure(
-        '"${t.name}" needs attention: ${issues.values.first}',
+        l10n.templatesErrNeedsAttention(t.name, issues.values.first),
       );
     }
     final tx = TransactionItem(
@@ -934,9 +938,7 @@ class AppController extends Notifier<AppData> {
       notes: t.notes,
     );
     if (!await _insert([tx]).saved) {
-      return const TemplateLogResult.failure(
-        'Could not save this transaction, so nothing was logged.',
-      );
+      return TemplateLogResult.failure(l10n.templatesErrSaveFailed);
     }
     return TemplateLogResult.success(tx);
   }
@@ -1029,10 +1031,10 @@ class AppController extends Notifier<AppData> {
         await _repo.replaceAll(data, undoSnapshot: encoded);
         markReplaced();
       } on StateError catch (e) {
-        return 'This backup is inconsistent: ${e.message}. Nothing was changed.';
+        return _l10n.restoreErrInconsistent(e.message);
       } catch (e) {
         developer.log('Coinpath: restore failed: $e', name: 'coinpath');
-        return 'The backup could not be saved to this device, so nothing was changed.';
+        return _l10n.restoreErrSaveFailed;
       }
       await _reload();
       warningsOut?.addAll(preview.warnings);

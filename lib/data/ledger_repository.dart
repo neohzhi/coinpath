@@ -84,6 +84,7 @@ class SettingKeys {
   static const currencySymbol = 'currency_symbol';
   static const privacyMode = 'privacy_mode';
   static const themeMode = 'theme_mode';
+  static const locale = 'app_locale';
   static const accountOrder = 'account_order';
   static const budgetOrder = 'budget_order';
   static const goalOrder = 'goal_order';

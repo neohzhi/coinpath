@@ -6,6 +6,7 @@ import 'package:coinpath/core/utils/money_entry.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/features/transactions/domain/amount_expression.dart';
 import 'package:coinpath/features/transactions/presentation/widgets/amount_expression_controller.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// The main amount of a transaction: wallet-style entry (digits enter from the
 /// right) plus a small calculator.
@@ -67,6 +68,7 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final c = widget.controller;
     final total = c.total;
@@ -87,19 +89,22 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The finished part of the calculation, e.g. "12.50 + 3.00 ×".
               if (c.hasExpression)
                 Row(
                   children: [
                     Expanded(
                       child: Semantics(
                         liveRegion: true,
-                        label:
-                            'Calculation: ${c.expression.describeSpoken(_fmt)}',
+                        label: l10n.calcCalculationA11y(
+                          c.expression.describeSpoken(
+                            _fmt,
+                            opSpoken: (op) => op.localizedSpoken(l10n),
+                          ),
+                        ),
                         child: ExcludeSemantics(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerStart,
                             child: Text(
                               c.expression.describe(_fmt),
                               style: theme.textTheme.titleMedium?.copyWith(
@@ -111,7 +116,7 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Remove the last step',
+                      tooltip: l10n.calcRemoveLast,
                       icon: const Icon(Icons.backspace_outlined, size: 20),
                       onPressed: c.undoOperation,
                     ),
@@ -123,16 +128,16 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                     child: MoneyField(
                       controller: c,
                       hero: true,
-                      label: c.hasExpression ? 'Next number' : 'Amount',
-                      onChanged: (
-                        _,
-                      ) {}, // the controller listener reports the total
+                      label: c.hasExpression
+                          ? l10n.calcNextNumber
+                          : l10n.fieldAmount,
+                      onChanged: (_) {},
                     ),
                   ),
                   if (c.text != MoneyEntry.format(0, decimals: c.decimals) ||
                       c.hasExpression)
                     IconButton(
-                      tooltip: 'Clear amount',
+                      tooltip: l10n.calcClearAmount,
                       icon: const Icon(Icons.clear, size: 20),
                       onPressed: c.reset,
                     ),
@@ -146,7 +151,7 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        'Result: ',
+                        l10n.calcResultPrefix,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.textTheme.bodySmall?.color,
                         ),
@@ -157,7 +162,7 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                           alignment: AlignmentDirectional.centerEnd,
                           child: total == null
                               ? Text(
-                                  'Invalid calculation',
+                                  l10n.calcInvalid,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: theme.colorScheme.error,
@@ -185,8 +190,6 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
           ),
         ),
         const SizedBox(height: 8),
-
-        // Operators, equals, and quick additions
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -194,14 +197,14 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
               for (final op in CalcOp.values)
                 _chip(
                   op.symbol,
-                  'Then ${op.spoken}',
+                  l10n.calcThenOp(op.localizedSpoken(l10n)),
                   () => c.pressOperator(op),
                   bold: true,
                 ),
               if (c.hasExpression)
                 _chip(
                   '=',
-                  'Calculate the result',
+                  l10n.calcEqualsA11y,
                   (total == null || (!c.allowNegative && total < 0))
                       ? null
                       : () => c.equals(),
@@ -209,7 +212,11 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                 ),
               const SizedBox(width: 8),
               for (final v in const [10, 50, 100, 500])
-                _chip('+$v', 'Add $v', () => c.addAmount(v.toDouble())),
+                _chip(
+                  '+$v',
+                  l10n.calcAddAmountA11y(v),
+                  () => c.addAmount(v.toDouble()),
+                ),
             ],
           ),
         ),
@@ -224,7 +231,7 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
     bool bold = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(right: 6),
+      padding: const EdgeInsetsDirectional.only(end: 6),
       child: Semantics(
         label: semanticLabel,
         button: true,

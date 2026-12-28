@@ -1,28 +1,32 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:file_picker/file_picker.dart';
-
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:isolate';
 
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:coinpath/app/state/app_providers.dart';
-import 'package:coinpath/core/theme/app_colors.dart';
-import 'package:coinpath/data/transaction_csv.dart';
-import 'package:coinpath/features/accounts/domain/account.dart';
-import 'package:coinpath/features/categories/domain/category.dart';
-import 'package:coinpath/features/transactions/domain/transaction_item.dart';
-import 'package:coinpath/core/services/file_share_service.dart';
-import 'package:coinpath/core/widgets/confirm_dialog.dart';
-import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/app/state/theme_mode_x.dart';
+import 'package:coinpath/core/services/file_share_service.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/utils/insets.dart';
+import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
-import 'package:coinpath/features/settings/presentation/about_legal_screen.dart';
-import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/core/widgets/confirm_dialog.dart';
+import 'package:coinpath/data/transaction_csv.dart';
+import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/capture/presentation/capture_view.dart';
 import 'package:coinpath/features/capture/state/capture_providers.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
+import 'package:coinpath/features/settings/presentation/about_legal_screen.dart';
 import 'package:coinpath/features/settings/presentation/csv_import_sheet.dart';
+import 'package:coinpath/features/settings/presentation/language_settings_page.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
+import 'package:coinpath/l10n/locale_controller.dart';
 
 class SettingsView extends ConsumerStatefulWidget {
   const SettingsView({super.key});
@@ -44,18 +48,18 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     }
   }
 
-  static const List<Map<String, String>> _currencies = [
-    {'code': 'USD', 'symbol': '\$', 'name': 'US Dollar'},
-    {'code': 'EUR', 'symbol': '€', 'name': 'Euro'},
-    {'code': 'GBP', 'symbol': '£', 'name': 'British Pound'},
-    {'code': 'INR', 'symbol': '₹', 'name': 'Indian Rupee'},
-    {'code': 'JPY', 'symbol': '¥', 'name': 'Japanese Yen'},
-    {'code': 'CAD', 'symbol': 'CA\$', 'name': 'Canadian Dollar'},
-    {'code': 'AUD', 'symbol': 'AU\$', 'name': 'Australian Dollar'},
-    {'code': 'SGD', 'symbol': 'SG\$', 'name': 'Singapore Dollar'},
-    {'code': 'MYR', 'symbol': 'RM', 'name': 'Malaysian Ringgit'},
-    {'code': 'IDR', 'symbol': 'Rp', 'name': 'Indonesian Rupiah'},
-    {'code': 'BRL', 'symbol': 'R\$', 'name': 'Brazilian Real'},
+  static const List<(String, String)> _currencies = [
+    ('USD', '\$'),
+    ('EUR', '€'),
+    ('GBP', '£'),
+    ('INR', '₹'),
+    ('JPY', '¥'),
+    ('CAD', 'CA\$'),
+    ('AUD', 'AU\$'),
+    ('SGD', 'SG\$'),
+    ('MYR', 'RM'),
+    ('IDR', 'Rp'),
+    ('BRL', 'R\$'),
   ];
 
   void _showCurrencyPicker(BuildContext context, WidgetRef ref) {
@@ -66,31 +70,43 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => ListView.separated(
-        padding: EdgeInsets.fromLTRB(20, 16, 20, ctx.sheetBottomPadding(16)),
-        itemCount: _currencies.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (context, index) {
-          final c = _currencies[index];
-          final isSelected = money.code == c['code'];
-          return ListTile(
-            title: Text('${c['name']} (${c['code']})'),
-            trailing: Text(
-              c['symbol']!,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            selected: isSelected,
-            onTap: () {
-              commands.setCurrency(c['code']!, c['symbol']!);
-              Navigator.pop(ctx);
-            },
-          );
-        },
-      ),
+      builder: (ctx) {
+        final l10n = ctx.l10n;
+        return ListView.separated(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            20,
+            16,
+            20,
+            ctx.sheetBottomPadding(16),
+          ),
+          itemCount: _currencies.length,
+          separatorBuilder: (_, _) => const Divider(height: 1),
+          itemBuilder: (context, index) {
+            final (code, symbol) = _currencies[index];
+            final isSelected = money.code == code;
+            return ListTile(
+              title: Text('${localizedCurrencyName(code, l10n)} ($code)'),
+              trailing: Text(
+                symbol,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+              selected: isSelected,
+              onTap: () {
+                commands.setCurrency(code, symbol);
+                Navigator.pop(ctx);
+              },
+            );
+          },
+        );
+      },
     );
   }
 
   Future<void> _exportFullBackup(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.commands;
     final date = DateTime.now().toIso8601String().substring(0, 10);
@@ -98,7 +114,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     try {
       content = await runWithProgress(
         context,
-        'Preparing backup…',
+        l10n.settingsPreparingBackup,
         commands.exportBackupAsync,
       );
     } catch (e, st) {
@@ -107,17 +123,13 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         name: 'coinpath',
         stackTrace: st,
       );
-      showNotice(
-        messenger,
-        'Could not prepare the backup file. Please try again.',
-        kind: NoticeKind.error,
-      );
+      showNotice(messenger, l10n.settingsBackupFailed, kind: NoticeKind.error);
       return;
     }
     if (!context.mounted) return;
     await FileShareService.exportTextFile(
       context,
-      title: 'Back up your data',
+      title: l10n.settingsBackupShareTitle,
       fileName: 'Coinpath_Backup_$date.json',
       content: content,
       mimeType: 'application/json',
@@ -125,6 +137,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   }
 
   Future<void> _exportLedgerCsv(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final accounts = ref.read(accountsProvider);
     final categories = ref.read(categoriesProvider);
@@ -133,7 +146,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     try {
       csv = await runWithProgress(
         context,
-        'Preparing spreadsheet…',
+        l10n.settingsPreparingCsv,
         () => Isolate.run(
           () => TransactionCsv.exportTransactionsToCsv(
             transactions: transactions,
@@ -148,17 +161,13 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         name: 'coinpath',
         stackTrace: st,
       );
-      showNotice(
-        messenger,
-        'Could not prepare the spreadsheet. Please try again.',
-        kind: NoticeKind.error,
-      );
+      showNotice(messenger, l10n.settingsCsvFailed, kind: NoticeKind.error);
       return;
     }
     if (!context.mounted) return;
     await FileShareService.exportTextFile(
       context,
-      title: 'Export to spreadsheet',
+      title: l10n.settingsCsvShareTitle,
       fileName: 'Coinpath_Full_Ledger.csv',
       content: csv,
       mimeType: 'text/csv',
@@ -174,61 +183,63 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     final extra = lines.length - shown.length;
     return showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: SingleChildScrollView(
-          child: Text(
-            '${shown.join('\n')}${extra > 0 ? '\n…and $extra more' : ''}',
+      builder: (ctx) {
+        final l10n = ctx.l10n;
+        return AlertDialog(
+          title: Text(title),
+          content: SingleChildScrollView(
+            child: Text(
+              '${shown.join('\n')}${extra > 0 ? '\n${l10n.settingsAndMore(extra)}' : ''}',
+            ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.actionOk),
+            ),
+          ],
+        );
+      },
     );
   }
 
-  /// Largest file we will read into memory (a backup of ~100k transactions is ~25 MB).
   static const _maxImportBytes = 30 * 1024 * 1024;
 
-  void _showTooLarge(ScaffoldMessengerState messenger) => showNotice(
-    messenger,
-    'That file is too large to import (over 30 MB).',
-    kind: NoticeKind.error,
-  );
+  void _showTooLarge(BuildContext context, ScaffoldMessengerState messenger) =>
+      showNotice(
+        messenger,
+        context.l10n.settingsFileTooLarge,
+        kind: NoticeKind.error,
+      );
 
   Future<void> _importBackupFile(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     try {
       final pickedFiles = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['json', 'csv'],
       );
-      if (pickedFiles.isEmpty) return; // cancelled
+      if (pickedFiles.isEmpty) return;
 
       final file = pickedFiles.first;
       final ext = file.extension?.toLowerCase();
       if (ext != 'json' && ext != 'csv') {
         showNotice(
           messenger,
-          'Choose a .json backup or a .csv spreadsheet file.',
+          l10n.settingsInvalidFileExt,
           kind: NoticeKind.error,
         );
         return;
       }
 
-      // Checked before reading, so a huge file never reaches memory. The size
-      // can be unknown, so what was actually read is checked too.
       if ((await file.length() ?? 0) > _maxImportBytes) {
-        _showTooLarge(messenger);
+        if (context.mounted) _showTooLarge(context, messenger);
         return;
       }
       final bytes = await file.readAsBytes();
       if (bytes.length > _maxImportBytes) {
-        _showTooLarge(messenger);
+        if (context.mounted) _showTooLarge(context, messenger);
         return;
       }
       if (!context.mounted) return;
@@ -236,19 +247,13 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       try {
         content = await runWithProgress(
           context,
-          'Reading file…',
+          l10n.settingsReadingFile,
           () => Isolate.run(
-            // Strict UTF-8 for JSON backups so damaged bytes never corrupt the
-            // ledger with replacement characters; lenient for Windows CSVs.
             () => utf8.decode(bytes, allowMalformed: ext == 'csv'),
           ),
         );
       } on FormatException {
-        showNotice(
-          messenger,
-          'This backup file is corrupted or not valid UTF-8 text.',
-          kind: NoticeKind.error,
-        );
+        showNotice(messenger, l10n.settingsCorruptUtf8, kind: NoticeKind.error);
         return;
       }
       if (!context.mounted) return;
@@ -264,32 +269,29 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         name: 'coinpath',
         stackTrace: st,
       );
-      showNotice(
-        messenger,
-        'Could not import this file. Please try again.',
-        kind: NoticeKind.error,
-      );
+      showNotice(messenger, l10n.settingsImportFailed, kind: NoticeKind.error);
     }
   }
 
-  /// Backup file: validate and show what is inside FIRST, then confirm, then replace.
   Future<void> _restoreBackup(
     BuildContext context,
     ScaffoldMessengerState messenger,
     WidgetRef ref,
     String content,
   ) async {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final commands = ref.commands;
     final prep = await runWithProgress(
       context,
-      'Checking backup…',
+      l10n.settingsCheckingBackup,
       () => commands.prepareRestore(content),
     );
     final preview = prep.preview;
     if (preview == null) {
       showNotice(
         messenger,
-        'Restore failed: ${prep.error}',
+        l10n.settingsRestoreFailed(prep.error ?? ''),
         kind: NoticeKind.error,
       );
       return;
@@ -297,30 +299,34 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     if (!context.mounted) return;
     final ok = await confirmDestructive(
       context,
-      title: 'Replace all data?',
-      message: preview.summary(),
-      confirmLabel: 'Restore',
+      title: l10n.settingsReplaceAllTitle,
+      message: preview.summaryLocalized(l10n, tag),
+      confirmLabel: l10n.settingsRestoreConfirm,
     );
     if (!ok || !context.mounted) return;
 
     final warnings = <String>[];
     final error = await runWithProgress(
       context,
-      'Restoring your data…',
+      l10n.settingsRestoring,
       () => commands.applyRestore(preview, warningsOut: warnings),
     );
     if (!context.mounted) return;
     if (error != null) {
-      showNotice(messenger, 'Restore failed: $error', kind: NoticeKind.error);
+      showNotice(
+        messenger,
+        l10n.settingsRestoreFailed(error),
+        kind: NoticeKind.error,
+      );
       return;
     }
     showNotice(
       messenger,
-      'Backup restored successfully.',
+      l10n.settingsRestoreSuccess,
       kind: NoticeKind.success,
     );
     if (warnings.isNotEmpty) {
-      await _showDetails(context, 'Restored with notes', warnings);
+      await _showDetails(context, l10n.settingsRestoredWithNotes, warnings);
     }
   }
 
@@ -338,20 +344,20 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     ),
   );
 
-  /// Spreadsheet: parse, show what would happen, confirm, import, offer Undo.
   Future<void> _importCsv(
     BuildContext context,
     ScaffoldMessengerState messenger,
     WidgetRef ref,
     String content,
   ) async {
+    final l10n = context.l10n;
     final commands = ref.commands;
     final accounts = ref.read(accountsProvider);
     final categories = ref.read(categoriesProvider);
     final transactions = ref.read(transactionsProvider);
     final result = await runWithProgress(
       context,
-      'Reading CSV…',
+      l10n.settingsReadingCsv,
       () => _parseCsvInIsolate(
         csvString: content,
         accounts: accounts,
@@ -362,17 +368,16 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     if (!context.mounted) return;
 
     final notes = <String>[
-      if (result.duplicates > 0)
-        '${result.duplicates} row(s) are already in the app and were left out.',
+      if (result.duplicates > 0) l10n.settingsCsvDupes(result.duplicates),
       if (result.defaultedAccount > 0)
-        '${result.defaultedAccount} row(s) used the first account (name not recognised).',
+        l10n.settingsCsvDefaultAccount(result.defaultedAccount),
       if (result.defaultedCategory > 0)
-        '${result.defaultedCategory} row(s) used a default category (name not recognised).',
+        l10n.settingsCsvDefaultCategory(result.defaultedCategory),
       if (result.defaultedDate > 0)
-        '${result.defaultedDate} row(s) had no date and will be dated today.',
+        l10n.settingsCsvDefaultDate(result.defaultedDate),
       if (result.signInferred > 0)
-        '${result.signInferred} row(s) had no Type; income/expense was taken from the +/- sign.',
-      if (result.signInferenceUnavailable) 'Some rows have no Type and all amounts have the same sign, so they were added as expenses.',
+        l10n.settingsCsvSignInferred(result.signInferred),
+      if (result.signInferenceUnavailable) l10n.settingsCsvSignUnavailable,
       ...result.skipped,
     ];
 
@@ -380,12 +385,12 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       showNotice(
         messenger,
         result.duplicates > 0
-            ? 'Nothing new to import: those rows are already in the app.'
-            : 'No transactions to import.',
+            ? l10n.settingsCsvNothingNew
+            : l10n.settingsCsvEmpty,
         kind: NoticeKind.info,
       );
       if (notes.isNotEmpty && context.mounted) {
-        await _showDetails(context, 'Import notes', notes);
+        await _showDetails(context, l10n.settingsImportNotes, notes);
       }
       return;
     }
@@ -396,54 +401,76 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
 
     final outcome = await runWithProgress(
       context,
-      'Importing…',
+      l10n.settingsImporting,
       () => commands.importTransactions(result.transactions),
     );
     if (!context.mounted) return;
     if (!outcome.saved) {
       showNotice(
         messenger,
-        'Could not save the imported transactions, so nothing was added. Please try again.',
+        l10n.settingsImportSaveFailed,
         kind: NoticeKind.error,
       );
       return;
     }
-    // Notes first: the Undo notice times out, so it must not start behind them.
-    if (notes.isNotEmpty) await _showDetails(context, 'Import notes', notes);
+    if (notes.isNotEmpty) {
+      await _showDetails(context, l10n.settingsImportNotes, notes);
+    }
     showUndoSnackBar(
       messenger,
-      'Imported $n transaction${n == 1 ? '' : 's'}.',
+      l10n.settingsImportedCount(n),
       () => commands.removeTransactions(outcome.ids),
+      actionLabel: l10n.actionUndo,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final commands = ref.commands;
     final money = ref.watch(moneyProvider);
     final themeMode = ref.watch(themeModeProvider);
     final canUndoRestore = ref.watch(canUndoRestoreProvider);
+    final localeState = ref.watch(localeControllerProvider);
+    final languageSubtitle = localeState.isSystemDefault
+        ? l10n.settingsLanguageRowSubtitleSystem(
+            nativeEndonymFor(localeState.systemResolvedLocale),
+          )
+        : nativeEndonymFor(localeState.overrideLocale!);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         padding: context.scrollPadding(),
         children: [
-          _sectionHeader(context, 'Appearance'),
+          _sectionHeader(context, l10n.settingsSectionAppearance),
           _AppearanceSelector(
             selected: themeMode.material,
             onChanged: (mode) => commands.setThemeMode(mode.app),
           ),
           const SizedBox(height: 24),
 
-          _sectionHeader(context, 'Preferences'),
+          _sectionHeader(context, l10n.settingsSectionPreferences),
           AppCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.language_outlined),
+                  title: Text(l10n.languageSettingsTitle),
+                  subtitle: Text(
+                    languageSubtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                  onTap: () =>
+                      context.pushPage<void>(const LanguageSettingsPage()),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.currency_exchange),
-                  title: const Text('Primary Currency'),
+                  title: Text(l10n.settingsPrimaryCurrency),
                   subtitle: Text('${money.code} (${money.symbol})'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                   onTap: () => _showCurrencyPicker(context, ref),
@@ -451,7 +478,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 const Divider(height: 1),
                 SwitchListTile(
                   secondary: const Icon(Icons.visibility_off_outlined),
-                  title: const Text('Privacy Mode'),
+                  title: Text(l10n.settingsPrivacyMode),
                   value: money.hidden,
                   onChanged: (_) => commands.togglePrivacyMode(),
                 ),
@@ -459,10 +486,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.notifications_active_outlined),
-                    title: const Text('Expense capture'),
-                    subtitle: const Text(
-                      'Suggest expenses from payment notifications',
-                    ),
+                    title: Text(l10n.settingsExpenseCapture),
+                    subtitle: Text(l10n.settingsExpenseCaptureSub),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                     onTap: () => context.pushPage<void>(const CaptureView()),
                   ),
@@ -472,17 +497,15 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           ),
           const SizedBox(height: 24),
 
-          _sectionHeader(context, 'Backup & Restore'),
+          _sectionHeader(context, l10n.settingsSectionBackup),
           AppCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 ListTile(
                   leading: const Icon(Icons.cloud_upload_outlined),
-                  title: const Text('Back Up My Data'),
-                  subtitle: const Text(
-                    'Full backup (JSON). Use this to restore your data.',
-                  ),
+                  title: Text(l10n.settingsBackupData),
+                  subtitle: Text(l10n.settingsBackupDataSub),
                   onTap: _busy
                       ? null
                       : () =>
@@ -491,10 +514,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.cloud_download_outlined),
-                  title: const Text('Restore From Backup'),
-                  subtitle: const Text(
-                    'A JSON backup replaces your data. A CSV file adds transactions.',
-                  ),
+                  title: Text(l10n.settingsRestoreData),
+                  subtitle: Text(l10n.settingsRestoreDataSub),
                   onTap: _busy
                       ? null
                       : () =>
@@ -503,10 +524,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.table_chart_outlined),
-                  title: const Text('Export to Spreadsheet'),
-                  subtitle: const Text(
-                    'Transactions only (CSV). Not a full backup.',
-                  ),
+                  title: Text(l10n.settingsExportCsv),
+                  subtitle: Text(l10n.settingsExportCsvSub),
                   onTap: _busy
                       ? null
                       : () => _runGuarded(() => _exportLedgerCsv(context, ref)),
@@ -515,28 +534,28 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.undo),
-                    title: const Text('Undo Last Restore / Reset'),
+                    title: Text(l10n.settingsUndoRestore),
                     onTap: _busy
                         ? null
                         : () => _runGuarded(() async {
                             final messenger = ScaffoldMessenger.of(context);
                             final ok = await confirmDestructive(
                               context,
-                              title: 'Undo last restore / reset?',
-                              message: 'This replaces your current data with what you had before it.',
-                              confirmLabel: 'Undo',
+                              title: l10n.settingsUndoRestoreTitle,
+                              message: l10n.settingsUndoRestoreMessage,
+                              confirmLabel: l10n.actionUndo,
                             );
                             if (!ok || !context.mounted) return;
                             final done = await runWithProgress(
                               context,
-                              'Restoring previous data…',
+                              l10n.settingsRestoringPrev,
                               commands.undoLastRestore,
                             );
                             showNotice(
                               messenger,
                               done
-                                  ? 'Previous data restored.'
-                                  : 'Nothing to undo.',
+                                  ? l10n.settingsPrevRestored
+                                  : l10n.settingsNothingToUndo,
                               kind: done ? NoticeKind.success : NoticeKind.info,
                             );
                           }),
@@ -547,26 +566,26 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           ),
           const SizedBox(height: 24),
 
-          _sectionHeader(context, 'About'),
+          _sectionHeader(context, l10n.settingsSectionAbout),
           AppCard(
             padding: EdgeInsets.zero,
             child: ListTile(
               leading: const Icon(Icons.info_outline),
-              title: const Text('About & Legal'),
+              title: Text(l10n.settingsAboutLegal),
               trailing: const Icon(Icons.arrow_forward_ios, size: 14),
               onTap: () => context.pushPage<void>(const AboutLegalScreen()),
             ),
           ),
           const SizedBox(height: 24),
 
-          _sectionHeader(context, 'Danger Zone'),
+          _sectionHeader(context, l10n.settingsSectionDanger),
           AppCard(
             padding: EdgeInsets.zero,
             borderColor: context.expenseColor.withAlpha(50),
             child: ListTile(
               leading: Icon(Icons.delete_forever, color: context.expenseColor),
               title: Text(
-                'Reset All Data',
+                l10n.settingsResetAll,
                 style: TextStyle(
                   color: context.expenseColor,
                   fontWeight: FontWeight.bold,
@@ -579,16 +598,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                       final capture = ref.read(captureProvider.notifier);
                       final confirm = await confirmDestructive(
                         context,
-                        title: 'Reset everything?',
-                        message:
-                            'All accounts, transactions, budgets, goals and other records will be cleared. '
-                            'A copy is kept so you can undo this right after.',
-                        confirmLabel: 'Reset All',
+                        title: l10n.settingsResetTitle,
+                        message: l10n.settingsResetMessage,
+                        confirmLabel: l10n.settingsResetConfirm,
                       );
                       if (!confirm || !context.mounted) return;
                       final ok = await runWithProgress(
                         context,
-                        'Resetting data…',
+                        l10n.settingsResetting,
                         () async {
                           final resetOk = await commands.resetAll();
                           if (resetOk) {
@@ -600,39 +617,35 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                       if (!ok) {
                         showNotice(
                           messenger,
-                          'Could not reset your data. Nothing was cleared.',
+                          l10n.settingsResetFailed,
                           kind: NoticeKind.error,
                         );
                         return;
                       }
-                      showUndoSnackBar(
-                        messenger,
-                        'All data has been reset.',
-                        () {
-                          Future<void> runUndo() async {
-                            final done = mounted
-                                ? await runWithProgress(
-                                    context,
-                                    'Restoring previous data…',
-                                    commands.undoLastRestore,
-                                  )
-                                : await commands.undoLastRestore();
-                            showNotice(
-                              messenger,
-                              done
-                                  ? 'Previous data restored.'
-                                  : 'Nothing to undo.',
-                              kind: done ? NoticeKind.success : NoticeKind.info,
-                            );
-                          }
+                      showUndoSnackBar(messenger, l10n.settingsResetDone, () {
+                        Future<void> runUndo() async {
+                          final done = mounted
+                              ? await runWithProgress(
+                                  context,
+                                  l10n.settingsRestoringPrev,
+                                  commands.undoLastRestore,
+                                )
+                              : await commands.undoLastRestore();
+                          showNotice(
+                            messenger,
+                            done
+                                ? l10n.settingsPrevRestored
+                                : l10n.settingsNothingToUndo,
+                            kind: done ? NoticeKind.success : NoticeKind.info,
+                          );
+                        }
 
-                          if (mounted) {
-                            _runGuarded(runUndo);
-                          } else {
-                            runUndo();
-                          }
-                        },
-                      );
+                        if (mounted) {
+                          _runGuarded(runUndo);
+                        } else {
+                          runUndo();
+                        }
+                      }, actionLabel: l10n.actionUndo);
                     }),
             ),
           ),
@@ -644,7 +657,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
 
   Widget _sectionHeader(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
+      padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
       child: Text(
         title,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -656,32 +669,31 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   }
 }
 
-// --------------------------------------------------------------- appearance
-
-/// System / Light / Dark chooser. Each option is at least 48dp tall; when the
-/// user's text size is large the icons are dropped, and at very large sizes
-/// the options stack vertically so the labels never get cut off.
 class _AppearanceSelector extends StatelessWidget {
   const _AppearanceSelector({required this.selected, required this.onChanged});
 
   final ThemeMode selected;
   final ValueChanged<ThemeMode> onChanged;
 
-  static const _options = <(ThemeMode, String, IconData)>[
-    (ThemeMode.system, 'System', Icons.brightness_auto_outlined),
-    (ThemeMode.light, 'Light', Icons.light_mode_outlined),
-    (ThemeMode.dark, 'Dark', Icons.dark_mode_outlined),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final options = <(ThemeMode, String, IconData)>[
+      (
+        ThemeMode.system,
+        l10n.settingsThemeSystem,
+        Icons.brightness_auto_outlined,
+      ),
+      (ThemeMode.light, l10n.settingsThemeLight, Icons.light_mode_outlined),
+      (ThemeMode.dark, l10n.settingsThemeDark, Icons.dark_mode_outlined),
+    ];
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final showIcons = scale <= 1.3;
     final stacked = scale > 1.8;
     final animate = !MediaQuery.disableAnimationsOf(context);
 
     final segments = [
-      for (final (mode, label, icon) in _options)
+      for (final (mode, label, icon) in options)
         _AppearanceSegment(
           label: label,
           icon: showIcons ? icon : null,
@@ -693,7 +705,7 @@ class _AppearanceSelector extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Appearance',
+      label: l10n.settingsSectionAppearance,
       child: AppCard(
         padding: const EdgeInsets.all(6),
         radius: 28,
@@ -738,7 +750,6 @@ class _AppearanceSegment extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      // Material (not a decorated container) so the ink splash is drawn on top of the fill.
       child: Material(
         animationDuration: animate
             ? const Duration(milliseconds: 180)
@@ -751,7 +762,10 @@ class _AppearanceSegment extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 8,
+                vertical: 10,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -762,6 +776,8 @@ class _AppearanceSegment extends StatelessWidget {
                   Flexible(
                     child: Text(
                       label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,

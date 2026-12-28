@@ -1,18 +1,21 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/ledger_math.dart';
-import 'package:coinpath/data/seed_data.dart';
-import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
-import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
-import 'package:coinpath/core/widgets/color_swatch_picker.dart';
-import 'package:coinpath/core/widgets/long_press_reorder_grid.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/core/widgets/color_swatch_picker.dart';
+import 'package:coinpath/core/widgets/confirm_dialog.dart';
+import 'package:coinpath/core/widgets/long_press_reorder_grid.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/data/seed_data.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class CategoriesView extends ConsumerStatefulWidget {
   const CategoriesView({super.key});
@@ -66,6 +69,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final categories = ref.watch(categoriesProvider);
 
     final expenseCategories = categories.where((c) => !c.isIncome).toList();
@@ -73,12 +77,12 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Categories'),
+        title: Text(l10n.categoriesTitle),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(text: 'Expense'),
-            Tab(text: 'Income'),
+          tabs: [
+            Tab(text: l10n.txTypeExpense),
+            Tab(text: l10n.txTypeIncome),
           ],
         ),
       ),
@@ -91,7 +95,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
-        tooltip: 'Add Category',
+        tooltip: l10n.categoriesAddTooltip,
         child: const Icon(Icons.add),
         onPressed: () =>
             _showAddEditCategoryDialog(context, ref, _tabController.index == 1),
@@ -105,6 +109,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
     List<Category> list, {
     required bool isIncome,
   }) {
+    final l10n = context.l10n;
     final commands = ref.commands;
     final screenW = MediaQuery.sizeOf(context).width;
     final tileW = ((screenW - 40 - 12) / 2).clamp(100.0, 600.0);
@@ -144,7 +149,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  cat.name,
+                  localizedCategoryName(cat, l10n),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -179,7 +184,8 @@ class _CategoryFormSheet extends ConsumerStatefulWidget {
 }
 
 class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
-  late final TextEditingController _nameController;
+  TextEditingController? _nameController;
+  String? _initialShownName;
   late int _selectedIcon;
   late int _selectedColor;
   late bool _isIncome;
@@ -189,46 +195,69 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
   void initState() {
     super.initState();
     final edit = widget.catToEdit;
-    _nameController = TextEditingController(text: edit?.name ?? '');
     _selectedIcon = edit?.iconCode ?? AppIcons.pickable.first.codePoint;
     _selectedColor = edit?.colorValue ?? 0xFF00897B;
     _isIncome = edit?.isIncome ?? widget.isIncomeTab;
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_nameController == null) {
+      final edit = widget.catToEdit;
+      final shown = edit == null
+          ? ''
+          : localizedCategoryName(edit, context.l10n);
+      _initialShownName = shown;
+      _nameController = TextEditingController(text: shown);
+    }
+  }
+
+  @override
   void dispose() {
-    _nameController.dispose();
+    _nameController?.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      setState(() => _nameError = 'Please enter a category name');
+    final l10n = context.l10n;
+    final typed = _nameController!.text.trim();
+    if (typed.isEmpty) {
+      setState(() => _nameError = l10n.categoriesErrName);
       return;
     }
     final edit = widget.catToEdit;
+    // Never write a translated default name into the database when the user
+    // only changed icon/color without renaming the category.
+    final unchangedDefault =
+        edit != null && edit.isDefault && typed == _initialShownName;
+    final persistedName = unchangedDefault ? edit.name : typed;
+    final persistedIsDefault = unchangedDefault;
+
     final existing = ref.read(categoriesProvider);
     final duplicate = existing.any(
       (c) =>
           c.isIncome == _isIncome &&
           c.id != edit?.id &&
-          c.name.trim().toLowerCase() == name.toLowerCase(),
+          (c.name.trim().toLowerCase() == persistedName.toLowerCase() ||
+              localizedCategoryName(c, l10n).trim().toLowerCase() ==
+                  typed.toLowerCase()),
     );
     if (duplicate) {
-      setState(() => _nameError = 'A category with this name already exists');
+      setState(() => _nameError = l10n.categoriesErrDuplicate);
       return;
     }
     final commands = ref.commands;
     final cat = edit != null
         ? edit.copyWith(
-            name: name,
+            name: persistedName,
             iconCode: _selectedIcon,
             colorValue: _selectedColor,
+            isDefault: persistedIsDefault,
           )
         : Category(
             id: '',
-            name: name,
+            name: persistedName,
             iconCode: _selectedIcon,
             colorValue: _selectedColor,
             isIncome: _isIncome,
@@ -244,13 +273,14 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final edit = widget.catToEdit;
     final theme = Theme.of(context);
     final commands = ref.commands;
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
         top: 24,
         bottom: context.sheetBottomPadding(),
       ),
@@ -260,7 +290,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              edit != null ? 'Edit Category' : 'New Category',
+              edit != null ? l10n.categoriesEditTitle : l10n.categoriesNewTitle,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -270,15 +300,15 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                 if (_nameError != null) setState(() => _nameError = null);
               },
               decoration: InputDecoration(
-                labelText: 'Category Name',
-                hintText: 'e.g. Groceries, Gym, Salary',
+                labelText: l10n.categoriesNameLabel,
+                hintText: l10n.categoriesNameHint,
                 errorText: _nameError,
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Select Icon',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            Text(
+              l10n.categoriesSelectIcon,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -292,7 +322,10 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                 return Semantics(
                   button: true,
                   selected: isSelected,
-                  label: 'Icon ${idx + 1} of ${widget.iconOptions.length}',
+                  label: l10n.iconOptionLabel(
+                    idx + 1,
+                    widget.iconOptions.length,
+                  ),
                   excludeSemantics: true,
                   onTap: selectIcon,
                   child: Material(
@@ -301,7 +334,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                       borderRadius: BorderRadius.circular(12),
                       onTap: selectIcon,
                       child: Container(
-                        padding: const EdgeInsets.all(13), // 22 + 26 = 48dp
+                        padding: const EdgeInsets.all(13),
                         decoration: BoxDecoration(
                           color: isSelected
                               ? theme.colorScheme.primary
@@ -322,9 +355,9 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
               }).toList(),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Color Palette',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            Text(
+              l10n.categoriesColorPalette,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             const SizedBox(height: 8),
             ColorSwatchPicker(
@@ -334,7 +367,11 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
             const SizedBox(height: 24),
             PrimaryButton(
               onPressed: _save,
-              child: Text(edit != null ? 'Update Category' : 'Add Category'),
+              child: Text(
+                edit != null
+                    ? l10n.categoriesUpdateButton
+                    : l10n.categoriesAddTooltip,
+              ),
             ),
             if (edit != null &&
                 edit.id != SeedData.otherExpenseId &&
@@ -349,7 +386,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                       color: context.expenseColor,
                     ),
                     label: Text(
-                      'Delete category',
+                      l10n.categoriesDeleteAction,
                       style: TextStyle(color: context.expenseColor),
                     ),
                     onPressed: () async {
@@ -357,14 +394,21 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                       final targetId = edit.isIncome
                           ? SeedData.otherIncomeId
                           : SeedData.otherExpenseId;
-                      final targetName =
-                          categories.byId(targetId)?.name ??
-                          (edit.isIncome ? 'Other Income' : 'Other');
+                      final targetCat = categories.byId(targetId);
+                      final targetName = targetCat != null
+                          ? localizedCategoryName(targetCat, l10n)
+                          : (edit.isIncome
+                                ? l10n.catOtherIncome
+                                : l10n.catOther);
+                      final shownName = localizedCategoryName(edit, l10n);
                       final ok = await confirmDestructive(
                         context,
-                        title: 'Delete category?',
-                        message:
-                            'Transactions, budgets, subscriptions and templates using "${edit.name}" will be moved to "$targetName".',
+                        title: l10n.categoriesDeleteTitle,
+                        message: l10n.categoriesDeleteMessage(
+                          shownName,
+                          targetName,
+                        ),
+                        confirmLabel: l10n.actionDelete,
                       );
                       if (!ok) return;
                       final error = await commands.deleteCategory(edit.id);

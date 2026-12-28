@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 
+import 'package:coinpath/l10n/locale_config.dart';
+
 /// Grid whose items are rearranged by pressing and holding, then dragging,
 /// like icons on a phone home screen. Grid twin of [LongPressReorderList]; the
 /// cards look exactly as they do in a plain grid, with no drag handles.
@@ -34,7 +36,7 @@ class LongPressReorderGrid<T> extends StatefulWidget {
   final String Function(T item) idOf;
   final Widget Function(BuildContext context, T item) itemBuilder;
   final void Function(int oldIndex, int newIndex) onReorder;
-  final EdgeInsets? padding;
+  final EdgeInsetsGeometry? padding;
   final int crossAxisCount;
 
   /// Gap between columns and between rows.
@@ -161,6 +163,7 @@ class _LongPressReorderGridState<T> extends State<LongPressReorderGrid<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final shown = _shown;
     final indexById = {
       for (var i = 0; i < shown.length; i++) widget.idOf(shown[i]): i,
@@ -196,10 +199,10 @@ class _LongPressReorderGridState<T> extends State<LongPressReorderGrid<T>> {
               final tile = Semantics(
                 customSemanticsActions: {
                   if (index > 0)
-                    const CustomSemanticsAction(label: 'Move earlier'): () =>
+                    CustomSemanticsAction(label: l10n.reorderMoveEarlier): () =>
                         widget.onReorder(index, index - 1),
                   if (index < shown.length - 1)
-                    const CustomSemanticsAction(label: 'Move later'): () =>
+                    CustomSemanticsAction(label: l10n.reorderMoveLater): () =>
                         widget.onReorder(index, index + 1),
                 },
                 child: widget.itemBuilder(context, item),

@@ -25,9 +25,9 @@ Future<T?> showFormSheet<T>(
     ),
     builder: (_) => StatefulBuilder(
       builder: (sheetContext, setSheetState) => Padding(
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
+        padding: EdgeInsetsDirectional.only(
+          start: 20,
+          end: 20,
           top: 24,
           bottom: sheetContext.sheetBottomPadding(),
         ),

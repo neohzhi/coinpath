@@ -1,0 +1,2950 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Coinpath';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get actionEdit => 'Edit';
+
+  @override
+  String get actionDuplicate => 'Duplicate';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get actionSaveChanges => 'Save Changes';
+
+  @override
+  String get actionOk => 'OK';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String get actionUndo => 'Undo';
+
+  @override
+  String get actionFix => 'Fix';
+
+  @override
+  String get actionManage => 'Manage';
+
+  @override
+  String get actionExport => 'Export';
+
+  @override
+  String get actionWorking => 'Working…';
+
+  @override
+  String get actionSaving => 'Saving';
+
+  @override
+  String get actionReset => 'Reset';
+
+  @override
+  String get actionClearAll => 'Clear all';
+
+  @override
+  String get actionCopy => 'Copy';
+
+  @override
+  String get actionAdd => 'Add';
+
+  @override
+  String get actionDiscard => 'Discard';
+
+  @override
+  String get amountHidden => 'Amount hidden';
+
+  @override
+  String get fieldAmount => 'Amount';
+
+  @override
+  String get makePositive => 'Make positive';
+
+  @override
+  String get makeNegative => 'Make negative';
+
+  @override
+  String clearField(String label) {
+    return 'Clear $label';
+  }
+
+  @override
+  String colorSwatchLabel(int index, int total) {
+    return 'Color $index of $total';
+  }
+
+  @override
+  String iconOptionLabel(int index, int total) {
+    return 'Icon $index of $total';
+  }
+
+  @override
+  String get bootstrapErrorTitle => 'Could not open your local database';
+
+  @override
+  String get bootstrapErrorBody =>
+      'Coinpath could not load your data from this device. Check available storage space and try again.';
+
+  @override
+  String get bootstrapErrorBodyRetry =>
+      'Still unable to open local storage. Check available storage space and try again.';
+
+  @override
+  String get bootstrapRetry => 'Retry';
+
+  @override
+  String get bootstrapRetrying => 'Retrying…';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navActivity => 'Activity';
+
+  @override
+  String get navBudgets => 'Budgets';
+
+  @override
+  String get navAnalytics => 'Analytics';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get newTransactionTooltip => 'New Transaction';
+
+  @override
+  String get widgetActionFailed => 'Could not complete that widget action.';
+
+  @override
+  String get saveFailedNotice =>
+      'Could not save your last change. Showing what is stored on this device.';
+
+  @override
+  String get languageSettingsTitle => 'Language';
+
+  @override
+  String settingsLanguageRowSubtitleSystem(String language) {
+    return 'System default ($language)';
+  }
+
+  @override
+  String get languageSectionAutomatic => 'Automatic';
+
+  @override
+  String get languageSectionLanguages => 'Languages';
+
+  @override
+  String get languageSystemDefault => 'System default';
+
+  @override
+  String languageSystemDefaultSubtitle(String language) {
+    return 'Currently follows device: $language';
+  }
+
+  @override
+  String get languagePreviewTitle => 'Live Preview';
+
+  @override
+  String get languagePreviewDateLabel => 'Sample date';
+
+  @override
+  String get languagePreviewAmountLabel => 'Sample amount';
+
+  @override
+  String languageCurrencyIndependenceNote(String code, String symbol) {
+    return 'Display language does not alter your chosen currency ($code · $symbol).';
+  }
+
+  @override
+  String languageSelectedA11y(String language) {
+    return '$language, selected';
+  }
+
+  @override
+  String get languageNameEn => 'English';
+
+  @override
+  String get languageNameMs => 'Malay';
+
+  @override
+  String get languageNameTa => 'Tamil';
+
+  @override
+  String get languageNameZhHans => 'Chinese (Simplified)';
+
+  @override
+  String get languageNameZhHant => 'Chinese (Traditional)';
+
+  @override
+  String get txTypeExpense => 'Expense';
+
+  @override
+  String get txTypeIncome => 'Income';
+
+  @override
+  String get txTypeTransfer => 'Transfer';
+
+  @override
+  String get accountTypeBank => 'Bank Account';
+
+  @override
+  String get accountTypeCash => 'Cash';
+
+  @override
+  String get accountTypeCreditCard => 'Credit Card';
+
+  @override
+  String get accountTypeWallet => 'Digital Wallet';
+
+  @override
+  String get accountTypeSavings => 'Savings';
+
+  @override
+  String get accountTypeInvestment => 'Investment';
+
+  @override
+  String get accountDefaultCash => 'Cash';
+
+  @override
+  String get budgetPeriodDaily => 'Daily';
+
+  @override
+  String get budgetPeriodWeekly => 'Weekly';
+
+  @override
+  String get budgetPeriodMonthly => 'Monthly';
+
+  @override
+  String get budgetPeriodYearly => 'Yearly';
+
+  @override
+  String get billingCycleMonthly => 'Monthly';
+
+  @override
+  String get billingCycleYearly => 'Yearly';
+
+  @override
+  String get loanTypeLent => 'Lent (They owe me)';
+
+  @override
+  String get loanTypeBorrowed => 'Borrowed (I owe them)';
+
+  @override
+  String get assetTypeStocks => 'Stocks & ETFs';
+
+  @override
+  String get assetTypeCrypto => 'Cryptocurrency';
+
+  @override
+  String get assetTypeRealEstate => 'Real Estate';
+
+  @override
+  String get assetTypeCashEquivalent => 'Fixed Deposit / Bonds';
+
+  @override
+  String get assetTypeVehicle => 'Vehicles';
+
+  @override
+  String get assetTypeGold => 'Gold & Commodities';
+
+  @override
+  String get assetTypeOther => 'Other Asset';
+
+  @override
+  String get catFood => 'Food & Dining';
+
+  @override
+  String get catGroceries => 'Groceries';
+
+  @override
+  String get catTransport => 'Transport & Fuel';
+
+  @override
+  String get catShopping => 'Shopping';
+
+  @override
+  String get catEntertainment => 'Entertainment';
+
+  @override
+  String get catUtilities => 'Bills & Utilities';
+
+  @override
+  String get catHealth => 'Health & Medical';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get catSalary => 'Salary';
+
+  @override
+  String get catFreelance => 'Freelance & Side Hustle';
+
+  @override
+  String get catInvestment => 'Dividends & Interest';
+
+  @override
+  String get catOtherIncome => 'Other Income';
+
+  @override
+  String get currencyUsd => 'US Dollar';
+
+  @override
+  String get currencyEur => 'Euro';
+
+  @override
+  String get currencyGbp => 'British Pound';
+
+  @override
+  String get currencyInr => 'Indian Rupee';
+
+  @override
+  String get currencyJpy => 'Japanese Yen';
+
+  @override
+  String get currencyCad => 'Canadian Dollar';
+
+  @override
+  String get currencyAud => 'Australian Dollar';
+
+  @override
+  String get currencySgd => 'Singapore Dollar';
+
+  @override
+  String get currencyMyr => 'Malaysian Ringgit';
+
+  @override
+  String get currencyIdr => 'Indonesian Rupiah';
+
+  @override
+  String get currencyBrl => 'Brazilian Real';
+
+  @override
+  String get collectionAccounts => 'accounts';
+
+  @override
+  String get collectionCategories => 'categories';
+
+  @override
+  String get collectionTransactions => 'transactions';
+
+  @override
+  String get collectionBudgets => 'budgets';
+
+  @override
+  String get collectionGoals => 'goals';
+
+  @override
+  String get collectionSubscriptions => 'subscriptions';
+
+  @override
+  String get collectionLoans => 'loans';
+
+  @override
+  String get collectionBillSplits => 'bill splits';
+
+  @override
+  String get collectionAssets => 'assets';
+
+  @override
+  String get collectionTemplates => 'templates';
+
+  @override
+  String countAccounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countCategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories',
+      one: '1 category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countTransactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions',
+      one: '1 transaction',
+      zero: '0 transactions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count budgets',
+      one: '1 budget',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countSubscriptions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subscriptions',
+      one: '1 subscription',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans',
+      one: '1 loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countBillSplits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bill splits',
+      one: '1 bill split',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countAssets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count assets',
+      one: '1 asset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countTemplates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count templates',
+      one: '1 template',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeDisablePrivacy => 'Disable Privacy Mode';
+
+  @override
+  String get homeEnablePrivacy => 'Enable Privacy Mode';
+
+  @override
+  String get homeBudgetHealth => 'Budget Health';
+
+  @override
+  String get homeViewAll => 'View All';
+
+  @override
+  String get homeRecentTransactions => 'Recent Transactions';
+
+  @override
+  String get homeSeeAll => 'See All';
+
+  @override
+  String get homeNoTransactions =>
+      'No transactions yet. Use the quick actions above to log one!';
+
+  @override
+  String get homeQuickTemplate => 'Template';
+
+  @override
+  String homeLoggedTemplate(String name) {
+    return 'Logged \"$name\"';
+  }
+
+  @override
+  String get homeTemplateLogError => 'Could not log this template.';
+
+  @override
+  String homeRolloverLabel(String amount) {
+    return 'Rollover: $amount';
+  }
+
+  @override
+  String get homeRolloverHiddenA11y => 'Rollover: amount hidden';
+
+  @override
+  String homeBudgetUsedA11y(String name) {
+    return '$name budget used';
+  }
+
+  @override
+  String homeSpentLabel(String amount) {
+    return 'Spent: $amount';
+  }
+
+  @override
+  String get homeSpentHiddenA11y => 'Spent: amount hidden';
+
+  @override
+  String homeLimitLabel(String amount) {
+    return 'Limit: $amount';
+  }
+
+  @override
+  String get homeLimitHiddenA11y => 'Limit: amount hidden';
+
+  @override
+  String get homeEstimatedNetWorth => 'Estimated Net Worth';
+
+  @override
+  String get homeNetWorthFormula => 'Assets + Balance - Debts';
+
+  @override
+  String get carouselTotalBalance => 'Total Balance';
+
+  @override
+  String get carouselAllAccounts => 'All accounts';
+
+  @override
+  String carouselCardOf(String title, int index, int count) {
+    return '$title, card $index of $count';
+  }
+
+  @override
+  String get carouselNextCard => 'Next card';
+
+  @override
+  String get carouselPrevCard => 'Previous card';
+
+  @override
+  String carouselShowTitle(String title) {
+    return 'Show $title';
+  }
+
+  @override
+  String carouselExcludedSuffix(int count) {
+    return ' · $count excluded';
+  }
+
+  @override
+  String get carouselMoneyIn => 'Money in';
+
+  @override
+  String get carouselMoneyOut => 'Money out';
+
+  @override
+  String get carouselNotInTotal => 'Not in total';
+
+  @override
+  String get carouselNotInTotalTooltip =>
+      'This account is not counted in your total balance';
+
+  @override
+  String carouselOpenAccountHint(String name) {
+    return 'Opens the activity for $name';
+  }
+
+  @override
+  String get txTitle => 'Activity';
+
+  @override
+  String get txAddTooltip => 'Add transaction';
+
+  @override
+  String get txExportTooltip => 'Export filtered transactions to a spreadsheet';
+
+  @override
+  String get txExportEmpty => 'No transactions to export';
+
+  @override
+  String get txExportTitle => 'Export transactions';
+
+  @override
+  String get txSearchLabel => 'Search transactions';
+
+  @override
+  String get txSearchHint => 'Search title, tag, person, place, category...';
+
+  @override
+  String get txClearSearch => 'Clear search';
+
+  @override
+  String txRemoveFilterTooltip(String label) {
+    return 'Remove filter: $label';
+  }
+
+  @override
+  String txResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Results',
+      one: '1 Result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get txInPrefix => 'In: ';
+
+  @override
+  String get txOutPrefix => 'Out: ';
+
+  @override
+  String get txNoMatchingTitle => 'No matching transactions';
+
+  @override
+  String get txNoMatchingSubtitle =>
+      'Nothing fits the current search and filters.';
+
+  @override
+  String get txClearSearchAndFilters => 'Clear search and filters';
+
+  @override
+  String get txEmptyTitle => 'No transactions yet';
+
+  @override
+  String get txEmptySubtitle =>
+      'Add your first transaction with the + button above.';
+
+  @override
+  String get txOpenFilters => 'Open filters';
+
+  @override
+  String txOpenFiltersApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Filters, $count applied. Open filters',
+      one: 'Filters, 1 applied. Open filters',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get txTileAccountFallback => 'Account';
+
+  @override
+  String get txTileCategoryFallback => 'Category';
+
+  @override
+  String get txTileTo => 'to';
+
+  @override
+  String get txTileRecurring => 'recurring';
+
+  @override
+  String get txTileOpenHint => 'Opens the transaction for editing';
+
+  @override
+  String get sortNewest => 'Newest first';
+
+  @override
+  String get sortOldest => 'Oldest first';
+
+  @override
+  String get sortHighest => 'Highest amount';
+
+  @override
+  String get sortLowest => 'Lowest amount';
+
+  @override
+  String get datePresetAllTime => 'All time';
+
+  @override
+  String get datePresetToday => 'Today';
+
+  @override
+  String get datePresetThisWeek => 'This week';
+
+  @override
+  String get datePresetThisMonth => 'This month';
+
+  @override
+  String get datePresetLastMonth => 'Last month';
+
+  @override
+  String get datePresetLast3Months => 'Last 3 months';
+
+  @override
+  String get datePresetThisYear => 'This year';
+
+  @override
+  String get datePresetCustom => 'Custom range';
+
+  @override
+  String get filterRecurringChip => 'Recurring';
+
+  @override
+  String get filterAttachmentChip => 'With attachment';
+
+  @override
+  String get filterTitle => 'Filters';
+
+  @override
+  String get filterCloseTooltip => 'Close without applying';
+
+  @override
+  String get filterSortBy => 'Sort by';
+
+  @override
+  String get filterType => 'Type';
+
+  @override
+  String get filterTypeHint => 'Pick none to see every type.';
+
+  @override
+  String get filterDate => 'Date';
+
+  @override
+  String get filterSelectDates => 'Select dates';
+
+  @override
+  String get filterChangeDates => 'Change dates';
+
+  @override
+  String get filterAmount => 'Amount';
+
+  @override
+  String get filterAmountHint => 'Leave a box empty for no limit.';
+
+  @override
+  String get filterMinimum => 'Minimum';
+
+  @override
+  String get filterMaximum => 'Maximum';
+
+  @override
+  String get filterMinGtMaxError => 'Minimum is higher than maximum';
+
+  @override
+  String get filterAccounts => 'Accounts';
+
+  @override
+  String get filterCategories => 'Categories';
+
+  @override
+  String get filterLabels => 'Labels';
+
+  @override
+  String get filterPeople => 'People';
+
+  @override
+  String get filterPlaces => 'Places';
+
+  @override
+  String get filterMore => 'More';
+
+  @override
+  String get filterRecurringOnly => 'Recurring only';
+
+  @override
+  String get filterRecurringOnlySubtitle => 'Transactions marked as repeating';
+
+  @override
+  String get filterAttachmentOnly => 'With attachment only';
+
+  @override
+  String get filterNoMatches => 'Nothing matches these filters yet.';
+
+  @override
+  String filterShowResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count results',
+      one: 'Show 1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get txFormNewTitle => 'New Transaction';
+
+  @override
+  String get txFormEditTitle => 'Edit Transaction';
+
+  @override
+  String get txFormDeleteTooltip => 'Delete transaction';
+
+  @override
+  String get txFormDeleteTitle => 'Delete Transaction?';
+
+  @override
+  String get txFormDeleteMessage =>
+      'This action cannot be undone and will restore account balances.';
+
+  @override
+  String get txFormDeleted => 'Transaction deleted';
+
+  @override
+  String get txFormDiscardTitle => 'Discard Changes?';
+
+  @override
+  String get txFormDiscardMessage =>
+      'Your unsaved transaction details will be lost.';
+
+  @override
+  String get txFormTitlePayee => 'Title / Payee';
+
+  @override
+  String get txFormTitlePayeeA11y => 'Title or payee';
+
+  @override
+  String get txFormTitleHint => 'e.g. Starbucks, Salary, Supermarket';
+
+  @override
+  String get txFormCategory => 'Category';
+
+  @override
+  String get txFormAccount => 'Account';
+
+  @override
+  String get txFormSourceAccount => 'Source Account';
+
+  @override
+  String get txFormDestAccount => 'Destination Account';
+
+  @override
+  String txFormDateA11y(String date) {
+    return 'Transaction date, $date';
+  }
+
+  @override
+  String txFormTimeA11y(String time) {
+    return 'Transaction time, $time';
+  }
+
+  @override
+  String get txFormAdditionalDetails =>
+      'Additional Details (Person, Place, Tags, Notes)';
+
+  @override
+  String get txFormNotes => 'Notes';
+
+  @override
+  String get txFormNotesHint => 'Add description or notes...';
+
+  @override
+  String get txFormPerson => 'Person';
+
+  @override
+  String get txFormPersonHint => 'Person (e.g. Alex)';
+
+  @override
+  String get txFormPlace => 'Place';
+
+  @override
+  String get txFormPlaceHint => 'Place (e.g. Airport)';
+
+  @override
+  String get txFormNewTag => 'New tag';
+
+  @override
+  String get txFormAddTagHint => 'Add Tag (e.g. Work, Vacation)';
+
+  @override
+  String get txFormAddTagTooltip => 'Add tag';
+
+  @override
+  String get txFormHasAttachment => 'Has Attachment / Receipt';
+
+  @override
+  String get txFormRapidTitle => 'Rapid Multi-Entry Mode';
+
+  @override
+  String get txFormRapidSubtitle =>
+      'Keep date, account and category for fast batch logging';
+
+  @override
+  String get txFormSaveAsTemplate => 'Save as Template';
+
+  @override
+  String get txFormTemplateSaved => 'Template saved';
+
+  @override
+  String get txFormSaveAndAdd => 'Log & Add Another';
+
+  @override
+  String get txFormSaveTransaction => 'Save Transaction';
+
+  @override
+  String get txFormSavedNext => 'Transaction saved. Ready for next.';
+
+  @override
+  String txFormTypeA11y(String type) {
+    return '$type transaction type';
+  }
+
+  @override
+  String get txErrEnterTitle => 'Please enter a title / payee';
+
+  @override
+  String get txErrInvalidCalc =>
+      'The calculation is not valid (check for a division by zero)';
+
+  @override
+  String get txErrEnterAmount => 'Please enter an amount greater than 0';
+
+  @override
+  String get txErrSelectAccount => 'Please select an account';
+
+  @override
+  String get txErrSelectDestAccount => 'Please select a destination account';
+
+  @override
+  String get txErrSameAccount =>
+      'Transfer origin and destination must be different';
+
+  @override
+  String get calcNextNumber => 'Next number';
+
+  @override
+  String get calcRemoveLast => 'Remove the last step';
+
+  @override
+  String get calcClearAmount => 'Clear amount';
+
+  @override
+  String get calcResultPrefix => 'Result: ';
+
+  @override
+  String get calcInvalid => 'Invalid calculation';
+
+  @override
+  String calcCalculationA11y(String expr) {
+    return 'Calculation: $expr';
+  }
+
+  @override
+  String calcThenOp(String op) {
+    return 'Then $op';
+  }
+
+  @override
+  String get calcEqualsA11y => 'Calculate the result';
+
+  @override
+  String calcAddAmountA11y(int value) {
+    return 'Add $value';
+  }
+
+  @override
+  String get budgetsTitle => 'Budgets';
+
+  @override
+  String get budgetsAddTooltip => 'Add Budget';
+
+  @override
+  String get budgetsNewTooltip => 'New Budget';
+
+  @override
+  String get budgetsEmptyTitle => 'No Budgets Configured';
+
+  @override
+  String get budgetsEmptySubtitle =>
+      'Create a budget to stay disciplined and track spending with rollover.';
+
+  @override
+  String get budgetsCreate => 'Create Budget';
+
+  @override
+  String get budgetsEditTitle => 'Edit Budget';
+
+  @override
+  String get budgetsDeleteTooltip => 'Delete budget';
+
+  @override
+  String get budgetsDeleteTitle => 'Delete budget?';
+
+  @override
+  String budgetsDeleteMessage(String name) {
+    return '\"$name\" will be removed. Your transactions are not affected.';
+  }
+
+  @override
+  String get budgetsDeleted => 'Budget deleted';
+
+  @override
+  String get budgetsOverBudget => 'Over budget';
+
+  @override
+  String get budgetsSpent => 'Spent';
+
+  @override
+  String get budgetsRemaining => 'Remaining';
+
+  @override
+  String get budgetsEffectiveLimit => 'Effective Limit';
+
+  @override
+  String budgetsCarriedOver(String amount) {
+    return 'Carried over: $amount';
+  }
+
+  @override
+  String get budgetsCarriedOverHiddenA11y => 'Carried over: amount hidden';
+
+  @override
+  String budgetsOverspentLast(String amount) {
+    return 'Overspent last period: $amount';
+  }
+
+  @override
+  String get budgetsOverspentLastHiddenA11y =>
+      'Overspent last period: amount hidden';
+
+  @override
+  String get budgetsNameLabel => 'Budget Name';
+
+  @override
+  String get budgetsNameHint => 'e.g. Dining Out, Entertainment, Groceries';
+
+  @override
+  String get budgetsLimitLabel => 'Spending Limit';
+
+  @override
+  String get budgetsPeriodLabel => 'Budget Cycle Period';
+
+  @override
+  String get budgetsRolloverTitle => 'Enable Rollover';
+
+  @override
+  String get budgetsRolloverSubtitle =>
+      'Carries unused money forward or deducts overspent amounts';
+
+  @override
+  String get budgetsInitialRollover => 'Initial rollover balance (+ or -)';
+
+  @override
+  String get budgetsIncludedCategories => 'Included Categories';
+
+  @override
+  String get budgetsAllCategoriesHint =>
+      'Leave unselected to include all expense categories';
+
+  @override
+  String budgetsOrphanCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count missing or invalid category filters were cleared and will be updated when you save.',
+      one: '1 missing or invalid category filter was cleared and will be updated when you save.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetsErrName => 'Please enter a budget name';
+
+  @override
+  String get budgetsErrLimit => 'Please enter a budget limit greater than 0';
+
+  @override
+  String get analyticsTitle => 'Analytics & Reports';
+
+  @override
+  String get analyticsExportPdfTooltip => 'Export PDF Statement';
+
+  @override
+  String get analyticsCreatingPdf => 'Creating PDF';
+
+  @override
+  String get analyticsPdfFailed =>
+      'Could not create the PDF. Please try again.';
+
+  @override
+  String get analyticsExportPdfTitle => 'Export PDF statement';
+
+  @override
+  String get analyticsPeriodThisMonth => 'This Month';
+
+  @override
+  String get analyticsPeriodLast3Months => 'Last 3 Months';
+
+  @override
+  String get analyticsPeriodThisYear => 'This Year';
+
+  @override
+  String get analyticsPeriodAllTime => 'All Time';
+
+  @override
+  String get analyticsTotalIncome => 'Total Income';
+
+  @override
+  String get analyticsTotalExpense => 'Total Expense';
+
+  @override
+  String get analyticsNetCashFlow => 'Net Cash Flow';
+
+  @override
+  String get analyticsTrendTitle => 'Income vs Expense';
+
+  @override
+  String get analyticsLegendIn => 'In';
+
+  @override
+  String get analyticsLegendOut => 'Out';
+
+  @override
+  String analyticsTrendA11y(String summary) {
+    return 'Income versus expense, last 6 months. $summary';
+  }
+
+  @override
+  String analyticsTrendMonthHidden(String month) {
+    return '$month: income hidden, expense hidden';
+  }
+
+  @override
+  String analyticsTrendMonth(String month, String income, String expense) {
+    return '$month: income $income, expense $expense';
+  }
+
+  @override
+  String get analyticsSpendingByCategory => 'Spending by Category';
+
+  @override
+  String get analyticsNoExpenses => 'No expenses recorded for this period.';
+
+  @override
+  String get analyticsPdfBannerTitle => 'Export Financial Statement';
+
+  @override
+  String get analyticsPdfBannerSubtitle =>
+      'Generate printable PDF with account balances & transactions ledger.';
+
+  @override
+  String get moreTitle => 'More Features';
+
+  @override
+  String get moreAccounts => 'Accounts';
+
+  @override
+  String moreAccountsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bank, cash & cards',
+      one: '1 bank, cash & card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreCategories => 'Categories';
+
+  @override
+  String moreCategoriesSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count custom categories',
+      one: '1 custom category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreGoals => 'Savings Goals';
+
+  @override
+  String moreGoalsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count target milestones',
+      one: '1 target milestone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreSubscriptions => 'Subscriptions & Bills';
+
+  @override
+  String moreSubscriptionsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recurring services',
+      one: '1 recurring service',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreTemplates => 'Templates';
+
+  @override
+  String get moreTemplatesEmptySub => 'Log repeat items in one tap';
+
+  @override
+  String moreTemplatesSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quick-add shortcuts',
+      one: '1 quick-add shortcut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moreTemplatesAttentionSub(int total, int broken) {
+    return '$total shortcuts • $broken need attention';
+  }
+
+  @override
+  String get moreLoans => 'Loans & Debts';
+
+  @override
+  String moreLoansSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active balances',
+      one: '1 active balance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreBillSplitter => 'Bill Splitter';
+
+  @override
+  String moreBillSplitterSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count group expenses',
+      one: '1 group expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreAssets => 'Assets & Net Worth';
+
+  @override
+  String moreAssetsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count portfolio assets',
+      one: '1 portfolio asset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreTags => 'Labels, People & Places';
+
+  @override
+  String moreTagsSub(int tags, int people) {
+    return '$tags tags • $people people';
+  }
+
+  @override
+  String get moreWidgets => 'Home Screen Widgets';
+
+  @override
+  String get moreSettings => 'Settings';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSectionAppearance => 'Appearance';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsSectionPreferences => 'Preferences';
+
+  @override
+  String get settingsPrimaryCurrency => 'Primary Currency';
+
+  @override
+  String get settingsPrivacyMode => 'Privacy Mode';
+
+  @override
+  String get settingsExpenseCapture => 'Expense capture';
+
+  @override
+  String get settingsExpenseCaptureSub =>
+      'Suggest expenses from payment notifications';
+
+  @override
+  String get settingsSectionBackup => 'Backup & Restore';
+
+  @override
+  String get settingsBackupData => 'Back Up My Data';
+
+  @override
+  String get settingsBackupDataSub =>
+      'Full backup (JSON). Use this to restore your data.';
+
+  @override
+  String get settingsRestoreData => 'Restore From Backup';
+
+  @override
+  String get settingsRestoreDataSub =>
+      'A JSON backup replaces your data. A CSV file adds transactions.';
+
+  @override
+  String get settingsExportCsv => 'Export to Spreadsheet';
+
+  @override
+  String get settingsExportCsvSub =>
+      'Transactions only (CSV). Not a full backup.';
+
+  @override
+  String get settingsUndoRestore => 'Undo Last Restore / Reset';
+
+  @override
+  String get settingsUndoRestoreTitle => 'Undo last restore / reset?';
+
+  @override
+  String get settingsUndoRestoreMessage =>
+      'This replaces your current data with what you had before it.';
+
+  @override
+  String get settingsRestoringPrev => 'Restoring previous data…';
+
+  @override
+  String get settingsPrevRestored => 'Previous data restored.';
+
+  @override
+  String get settingsNothingToUndo => 'Nothing to undo.';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsAboutLegal => 'About & Legal';
+
+  @override
+  String get settingsSectionDanger => 'Danger Zone';
+
+  @override
+  String get settingsResetAll => 'Reset All Data';
+
+  @override
+  String get settingsResetTitle => 'Reset everything?';
+
+  @override
+  String get settingsResetMessage =>
+      'All accounts, transactions, budgets, goals and other records will be cleared. A copy is kept so you can undo this right after.';
+
+  @override
+  String get settingsResetConfirm => 'Reset All';
+
+  @override
+  String get settingsResetting => 'Resetting data…';
+
+  @override
+  String get settingsResetFailed =>
+      'Could not reset your data. Nothing was cleared.';
+
+  @override
+  String get settingsResetDone => 'All data has been reset.';
+
+  @override
+  String get settingsPreparingBackup => 'Preparing backup…';
+
+  @override
+  String get settingsBackupFailed =>
+      'Could not prepare the backup file. Please try again.';
+
+  @override
+  String get settingsBackupShareTitle => 'Back up your data';
+
+  @override
+  String get settingsPreparingCsv => 'Preparing spreadsheet…';
+
+  @override
+  String get settingsCsvFailed =>
+      'Could not prepare the spreadsheet. Please try again.';
+
+  @override
+  String get settingsCsvShareTitle => 'Export to spreadsheet';
+
+  @override
+  String settingsAndMore(int count) {
+    return '…and $count more';
+  }
+
+  @override
+  String get settingsFileTooLarge =>
+      'That file is too large to import (over 30 MB).';
+
+  @override
+  String get settingsInvalidFileExt =>
+      'Choose a .json backup or a .csv spreadsheet file.';
+
+  @override
+  String get settingsReadingFile => 'Reading file…';
+
+  @override
+  String get settingsCorruptUtf8 =>
+      'This backup file is corrupted or not valid UTF-8 text.';
+
+  @override
+  String get settingsImportFailed =>
+      'Could not import this file. Please try again.';
+
+  @override
+  String get settingsCheckingBackup => 'Checking backup…';
+
+  @override
+  String settingsRestoreFailed(String error) {
+    return 'Restore failed: $error';
+  }
+
+  @override
+  String get settingsReplaceAllTitle => 'Replace all data?';
+
+  @override
+  String get settingsRestoreConfirm => 'Restore';
+
+  @override
+  String get settingsRestoring => 'Restoring your data…';
+
+  @override
+  String get settingsRestoreSuccess => 'Backup restored successfully.';
+
+  @override
+  String get settingsRestoredWithNotes => 'Restored with notes';
+
+  @override
+  String get settingsReadingCsv => 'Reading CSV…';
+
+  @override
+  String settingsCsvDupes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows are already in the app and were left out.',
+      one: '1 row is already in the app and was left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsCsvDefaultAccount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows used the first account (name not recognised).',
+      one: '1 row used the first account (name not recognised).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsCsvDefaultCategory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows used a default category (name not recognised).',
+      one: '1 row used a default category (name not recognised).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsCsvDefaultDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows had no date and will be dated today.',
+      one: '1 row had no date and will be dated today.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsCsvSignInferred(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count rows had no Type; income/expense was taken from the +/- sign.',
+      one: '1 row had no Type; income/expense was taken from the +/- sign.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsCsvSignUnavailable =>
+      'Some rows have no Type and all amounts have the same sign, so they were added as expenses.';
+
+  @override
+  String get settingsCsvNothingNew =>
+      'Nothing new to import: those rows are already in the app.';
+
+  @override
+  String get settingsCsvEmpty => 'No transactions to import.';
+
+  @override
+  String get settingsImportNotes => 'Import notes';
+
+  @override
+  String get settingsImporting => 'Importing…';
+
+  @override
+  String get settingsImportSaveFailed =>
+      'Could not save the imported transactions, so nothing was added. Please try again.';
+
+  @override
+  String settingsImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imported $count transactions.',
+      one: 'Imported 1 transaction.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreSummaryContains => 'This backup contains:';
+
+  @override
+  String restoreSummaryContainsDate(String date) {
+    return 'This backup, made $date, contains:';
+  }
+
+  @override
+  String get restoreSummaryReplace => 'It will REPLACE your current data:';
+
+  @override
+  String restoreSummaryCarriedOver(String items) {
+    return 'This older backup has no $items, so yours are kept.';
+  }
+
+  @override
+  String get restoreSummaryUndoNote =>
+      'Your current data is saved first, so you can undo this from Settings.';
+
+  @override
+  String get restoreSummaryNothing => 'nothing';
+
+  @override
+  String csvPreviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count transactions?',
+      one: 'Import 1 transaction?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get csvTotalExpenses => 'Total expenses';
+
+  @override
+  String get csvTotalIncome => 'Total income';
+
+  @override
+  String get csvTotalTransfers => 'Total transfers';
+
+  @override
+  String get csvHideAmounts => 'Hide amounts';
+
+  @override
+  String get csvShowAmounts => 'Show amounts';
+
+  @override
+  String csvPreviewHiddenA11y(String title) {
+    return '$title, amount hidden';
+  }
+
+  @override
+  String csvSkippedNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows will be skipped.',
+      one: '1 row will be skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvDupesLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duplicates were left out.',
+      one: '1 duplicate was left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvNoDateNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows have no date and will be dated today.',
+      one: '1 row has no date and will be dated today.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvDefaultAccNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows use your first account (name not recognised).',
+      one: '1 row uses your first account (name not recognised).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvDefaultCatNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows use a default category.',
+      one: '1 row uses a default category.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get csvNoTypeExpense => 'Rows with no Type are added as expenses.';
+
+  @override
+  String get csvUndoRightAfter => 'You can undo right after.';
+
+  @override
+  String csvImportButton(int count) {
+    return 'Import $count';
+  }
+
+  @override
+  String get accountsTitle => 'Accounts';
+
+  @override
+  String get accountsAddTooltip => 'Add Account';
+
+  @override
+  String get accountsExcludedBadge => '• Excluded';
+
+  @override
+  String get accountsDeleteTitle => 'Delete account?';
+
+  @override
+  String accountsDeleteMessage(String name) {
+    return '\"$name\" will be removed. Accounts that still have transactions cannot be deleted.';
+  }
+
+  @override
+  String get accountsDeleted => 'Account deleted';
+
+  @override
+  String get accountsEditTitle => 'Edit Account';
+
+  @override
+  String get accountsNewTitle => 'New Account';
+
+  @override
+  String get accountsNameLabel => 'Account Name';
+
+  @override
+  String get accountsNameHint => 'e.g. Chase Checking, Cash Wallet';
+
+  @override
+  String get accountsErrName => 'Please enter an account name';
+
+  @override
+  String get accountsCurrentBalance => 'Current balance';
+
+  @override
+  String get accountsInitialBalance => 'Initial balance';
+
+  @override
+  String get accountsTypeLabel => 'Account Type';
+
+  @override
+  String get accountsColorAccent => 'Color Accent';
+
+  @override
+  String get accountsExcludeSwitch => 'Exclude from Total Balance';
+
+  @override
+  String get accountsUpdateButton => 'Update Account';
+
+  @override
+  String get accountsMinOneRequired => 'At least one account is required.';
+
+  @override
+  String accountsStillInUse(String usage) {
+    return 'This account is still used by $usage. Move or delete those first.';
+  }
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get categoriesAddTooltip => 'Add Category';
+
+  @override
+  String get categoriesEditTitle => 'Edit Category';
+
+  @override
+  String get categoriesNewTitle => 'New Category';
+
+  @override
+  String get categoriesNameLabel => 'Category Name';
+
+  @override
+  String get categoriesNameHint => 'e.g. Groceries, Gym, Salary';
+
+  @override
+  String get categoriesErrName => 'Please enter a category name';
+
+  @override
+  String get categoriesErrDuplicate =>
+      'A category with this name already exists';
+
+  @override
+  String get categoriesSelectIcon => 'Select Icon';
+
+  @override
+  String get categoriesColorPalette => 'Color Palette';
+
+  @override
+  String get categoriesUpdateButton => 'Update Category';
+
+  @override
+  String get categoriesDeleteAction => 'Delete category';
+
+  @override
+  String get categoriesDeleteTitle => 'Delete category?';
+
+  @override
+  String categoriesDeleteMessage(String name, String fallback) {
+    return 'Transactions, budgets, subscriptions and templates using \"$name\" will be moved to \"$fallback\".';
+  }
+
+  @override
+  String get categoriesCannotDeleteDefault =>
+      'This is the catch-all category and cannot be deleted.';
+
+  @override
+  String get goalsTitle => 'Savings Goals';
+
+  @override
+  String get goalsNewTooltip => 'New Goal';
+
+  @override
+  String get goalsEmptyTitle => 'No Savings Goals';
+
+  @override
+  String get goalsEmptySubtitle =>
+      'Set a target for an emergency fund, travel, or big purchase!';
+
+  @override
+  String get goalsCreate => 'Create Goal';
+
+  @override
+  String get goalsEditTitle => 'Edit Goal';
+
+  @override
+  String get goalsNewTitle => 'New Savings Goal';
+
+  @override
+  String get goalsDeleteTooltip => 'Delete goal';
+
+  @override
+  String get goalsDeleteTitle => 'Delete Goal?';
+
+  @override
+  String goalsDeleteMessage(String name) {
+    return 'Delete \"$name\"? You can undo right after.';
+  }
+
+  @override
+  String goalsDeleted(String name) {
+    return 'Deleted \"$name\"';
+  }
+
+  @override
+  String goalsDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+      zero: 'Due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsPastDue => 'Due date passed';
+
+  @override
+  String get goalsEditTooltip => 'Edit goal';
+
+  @override
+  String goalsSavedA11y(String name) {
+    return '$name saved';
+  }
+
+  @override
+  String get goalsSavedLabel => 'Saved';
+
+  @override
+  String get goalsTargetLabel => 'Target';
+
+  @override
+  String get goalsAddFunds => 'Add Funds';
+
+  @override
+  String goalsContributeTitle(String name) {
+    return 'Contribute to $name';
+  }
+
+  @override
+  String get goalsAmountToAdd => 'Amount to add';
+
+  @override
+  String get goalsNoteOptional => 'Note (optional)';
+
+  @override
+  String goalsAddedFunds(String amount, String name) {
+    return 'Added $amount to $name! 🎉';
+  }
+
+  @override
+  String get goalsNameLabel => 'Goal Name';
+
+  @override
+  String get goalsNameHint => 'e.g. Emergency Fund, New Laptop, Vacation';
+
+  @override
+  String get goalsTargetAmount => 'Target Amount';
+
+  @override
+  String get goalsCurrentSaved => 'Current Saved';
+
+  @override
+  String get goalsStartingAmount => 'Starting Amount';
+
+  @override
+  String get goalsTargetDate => 'Target Date';
+
+  @override
+  String goalsTargetDateA11y(String date) {
+    return 'Target date, $date';
+  }
+
+  @override
+  String get goalsNotesHint => 'Notes or motivations...';
+
+  @override
+  String get goalsErrName => 'Please enter goal name';
+
+  @override
+  String get goalsErrTarget => 'Target amount must be greater than 0';
+
+  @override
+  String get errAmountGtZero => 'Enter an amount greater than 0';
+
+  @override
+  String get subsTitle => 'Subscriptions & Bills';
+
+  @override
+  String get subsAddTooltip => 'Add Subscription';
+
+  @override
+  String get subsMonthlyBurnRate => 'Monthly Burn Rate';
+
+  @override
+  String subsActiveCount(int count) {
+    return '$count Active';
+  }
+
+  @override
+  String get subsEmptyTitle => 'No Subscriptions';
+
+  @override
+  String get subsEmptySubtitle =>
+      'Track Netflix, Spotify, gym memberships, and renewal alerts in one place.';
+
+  @override
+  String subsDueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Due in $count days',
+      one: 'Due tomorrow',
+      zero: 'Due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subsPaidCycle => 'Paid for this cycle';
+
+  @override
+  String get subsNeedsAttention =>
+      'Needs attention: missing account or expense category. Tap to fix.';
+
+  @override
+  String subsActiveA11y(String name) {
+    return '$name active';
+  }
+
+  @override
+  String get subsPausedTooltip => 'Paused subscription cannot be logged';
+
+  @override
+  String get subsFixFirstTooltip => 'Fix missing account or category first';
+
+  @override
+  String get subsLogExpenseTooltip => 'Log this payment as an expense';
+
+  @override
+  String get subsLogAgainTitle => 'Log again?';
+
+  @override
+  String subsLogAgainMessage(String name) {
+    return '\"$name\" was already logged for this billing cycle. Log another payment?';
+  }
+
+  @override
+  String get subsLogAnyway => 'Log anyway';
+
+  @override
+  String get subsLogFailed => 'Could not log this subscription payment.';
+
+  @override
+  String subsLoggedNotice(String name) {
+    return 'Logged $name as an expense';
+  }
+
+  @override
+  String get subsDeleteTitle => 'Delete subscription?';
+
+  @override
+  String subsDeleteMessage(String name) {
+    return '\"$name\" will stop being tracked.';
+  }
+
+  @override
+  String get subsDeleted => 'Subscription deleted';
+
+  @override
+  String get subsEditTitle => 'Edit Subscription';
+
+  @override
+  String get subsNewTitle => 'New Subscription';
+
+  @override
+  String get subsServiceName => 'Service Name';
+
+  @override
+  String get subsServiceHint => 'e.g. Netflix, Spotify, Gym, iCloud';
+
+  @override
+  String get subsErrName => 'Please enter a service name';
+
+  @override
+  String get subsBillingCycle => 'Billing Cycle';
+
+  @override
+  String subsBillingDay(int day) {
+    return 'Billing Day of Month: $day';
+  }
+
+  @override
+  String subsBillingDayA11y(int day) {
+    return 'Billing day $day of the month';
+  }
+
+  @override
+  String get subsBillingMonth => 'Billing Month';
+
+  @override
+  String get subsUpdateButton => 'Update Subscription';
+
+  @override
+  String get loansTitle => 'Loans & Shared Money';
+
+  @override
+  String loansTabLent(int count) {
+    return 'Lent ($count)';
+  }
+
+  @override
+  String loansTabBorrowed(int count) {
+    return 'Borrowed ($count)';
+  }
+
+  @override
+  String get loansAddTooltip => 'Add Loan';
+
+  @override
+  String get loansTheyOweMe => 'They Owe Me';
+
+  @override
+  String get loansIOweThem => 'I Owe Them';
+
+  @override
+  String get loansEmptyLentTitle => 'No Lent Money';
+
+  @override
+  String get loansEmptyBorrowedTitle => 'No Borrowed Money';
+
+  @override
+  String get loansEmptyLentSub =>
+      'Keep track of money lent to friends or coworkers.';
+
+  @override
+  String get loansEmptyBorrowedSub => 'Keep track of money you borrowed.';
+
+  @override
+  String get loansLogLent => 'Log Lent Money';
+
+  @override
+  String get loansLogBorrowed => 'Log Borrowed Money';
+
+  @override
+  String loansDueDatePrefix(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get loansSettled => 'Settled';
+
+  @override
+  String loansRemainingOf(String amount) {
+    return 'Remaining of $amount';
+  }
+
+  @override
+  String get loansRemainingHiddenA11y => 'Remaining amount hidden';
+
+  @override
+  String loansRepaymentA11y(String name) {
+    return 'Repayment progress with $name';
+  }
+
+  @override
+  String get loansDeleteTitle => 'Delete this loan?';
+
+  @override
+  String loansDeleteMessage(String name) {
+    return 'The loan with $name and its payment history will be removed.';
+  }
+
+  @override
+  String get loansDeleted => 'Loan deleted';
+
+  @override
+  String get loansRecordPayment => 'Record Payment';
+
+  @override
+  String get loansNewTitle => 'New Loan / Debt';
+
+  @override
+  String get loansSegLent => 'I Lent (They owe me)';
+
+  @override
+  String get loansSegBorrowed => 'I Borrowed (I owe)';
+
+  @override
+  String get loansContactName => 'Contact Name';
+
+  @override
+  String get loansContactHint => 'e.g. John Doe, Alex, Mom';
+
+  @override
+  String get loansErrContact => 'Please enter a contact name';
+
+  @override
+  String get loansNotesReason => 'Notes / Reason (optional)';
+
+  @override
+  String loansDueDateA11y(String date) {
+    return 'Due date, $date';
+  }
+
+  @override
+  String get loansSelectDueDate => 'Select Due Date';
+
+  @override
+  String loansDueLabel(String date) {
+    return 'Due: $date';
+  }
+
+  @override
+  String loansRecordTitle(String name) {
+    return 'Record Payment ($name)';
+  }
+
+  @override
+  String get loansPaymentAmount => 'Payment amount';
+
+  @override
+  String get loansPaymentNoteHint => 'Note (e.g. Venmo, Cash)';
+
+  @override
+  String get loansConfirmPayment => 'Confirm Payment';
+
+  @override
+  String loansCappedNotice(String amount) {
+    return 'Recorded $amount, the amount still owed.';
+  }
+
+  @override
+  String get billsTitle => 'Bill Splitter';
+
+  @override
+  String get billsNewTooltip => 'New Bill Split';
+
+  @override
+  String get billsEmptyTitle => 'No Shared Bills';
+
+  @override
+  String get billsEmptySubtitle =>
+      'Split restaurant checks, group trips, and groceries with friends.';
+
+  @override
+  String get billsSplitAction => 'Split a Bill';
+
+  @override
+  String billsSummary(String total, String collected) {
+    return 'Total: $total • Collected: $collected';
+  }
+
+  @override
+  String get billsSummaryHiddenA11y =>
+      'Total: amount hidden, Collected: amount hidden';
+
+  @override
+  String get billsDeleteTitle => 'Delete this bill?';
+
+  @override
+  String billsDeleteMessage(String title) {
+    return '\"$title\" and its payment status will be removed.';
+  }
+
+  @override
+  String get billsDeleted => 'Bill deleted';
+
+  @override
+  String billsCollectedA11y(String title) {
+    return '$title collected';
+  }
+
+  @override
+  String get billsParticipantsLabel => 'Participants:';
+
+  @override
+  String billsMarkUnpaid(String name) {
+    return 'Mark $name as unpaid';
+  }
+
+  @override
+  String billsMarkPaid(String name) {
+    return 'Mark $name as paid';
+  }
+
+  @override
+  String get billsNewSheetTitle => 'Split a New Bill';
+
+  @override
+  String get billsTitleLabel => 'Bill Title';
+
+  @override
+  String get billsTitleHint => 'e.g. Dinner with Friends, Airbnb, Road Trip';
+
+  @override
+  String get billsTotalLabel => 'Total bill';
+
+  @override
+  String get billsNamesLabel => 'Participants (comma-separated)';
+
+  @override
+  String get billsNamesHint => 'e.g. Alex, Maria, David, Me';
+
+  @override
+  String get billsErrTitle => 'Please enter a bill title';
+
+  @override
+  String get billsErrNames => 'Enter at least one participant';
+
+  @override
+  String get billsCreateButton => 'Split Evenly & Create';
+
+  @override
+  String get assetsTitle => 'Assets & Net Worth';
+
+  @override
+  String get assetsAddTooltip => 'Add Asset';
+
+  @override
+  String get assetsTotalNetWorth => 'Total Net Worth';
+
+  @override
+  String get assetsBankAndCash => 'Bank & Cash';
+
+  @override
+  String get assetsTrackedAssets => 'Tracked Assets';
+
+  @override
+  String get assetsMoneyLent => 'Money Lent';
+
+  @override
+  String get assetsDebtsOwed => 'Debts Owed';
+
+  @override
+  String get assetsEmptyTitle => 'No Assets Logged';
+
+  @override
+  String get assetsEmptySubtitle =>
+      'Track your investments, real estate, gold, and crypto portfolios alongside daily spending.';
+
+  @override
+  String get assetsAddFirst => 'Add First Asset';
+
+  @override
+  String assetsUpdatedMeta(String type, String date) {
+    return '$type • Updated $date';
+  }
+
+  @override
+  String get assetsEditTooltip => 'Edit asset';
+
+  @override
+  String get assetsDeleteTooltip => 'Delete asset';
+
+  @override
+  String get assetsDeleteTitle => 'Delete asset?';
+
+  @override
+  String assetsDeleteMessage(String name) {
+    return '\"$name\" will be removed from your net worth.';
+  }
+
+  @override
+  String get assetsDeleted => 'Asset deleted';
+
+  @override
+  String get assetsEditTitle => 'Edit Asset';
+
+  @override
+  String get assetsNewTitle => 'New Asset';
+
+  @override
+  String get assetsNameLabel => 'Asset Name';
+
+  @override
+  String get assetsNameHint => 'e.g. S&P 500 Index, Bitcoin, Apartment 4B';
+
+  @override
+  String get assetsErrName => 'Please enter an asset name';
+
+  @override
+  String get assetsErrValue => 'Enter a value greater than 0';
+
+  @override
+  String get assetsCurrentValue => 'Current value';
+
+  @override
+  String get assetsCategoryLabel => 'Asset Category';
+
+  @override
+  String get assetsUpdateButton => 'Update Asset';
+
+  @override
+  String get tagsTitle => 'Labels, People & Places';
+
+  @override
+  String tagsTabLabels(int count) {
+    return 'Labels ($count)';
+  }
+
+  @override
+  String tagsTabPeople(int count) {
+    return 'People ($count)';
+  }
+
+  @override
+  String tagsTabPlaces(int count) {
+    return 'Places ($count)';
+  }
+
+  @override
+  String get tagsEmpty => 'No entries found yet.';
+
+  @override
+  String tagsTxBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tx',
+      one: '1 tx',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templatesTitle => 'Templates';
+
+  @override
+  String get templatesAddTooltip => 'Create a new template';
+
+  @override
+  String get templatesEmptyTitle => 'No templates yet';
+
+  @override
+  String get templatesEmptySubtitle =>
+      'Save the things you log again and again, like coffee or lunch, and add them in one tap.';
+
+  @override
+  String get templatesCreate => 'Create a template';
+
+  @override
+  String templatesAttentionBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count templates need attention. Their account or category was deleted.',
+      one: '1 template needs attention. Its account or category was deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templatesNoAccount => 'No account';
+
+  @override
+  String get templatesNoCategory => 'No category';
+
+  @override
+  String templatesNeedsAttentionPrefix(String issue) {
+    return 'Needs attention: $issue';
+  }
+
+  @override
+  String templatesMoreActions(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String get templatesFixButton => 'Fix this template';
+
+  @override
+  String templatesLogNow(String name) {
+    return 'Log \"$name\" now';
+  }
+
+  @override
+  String templatesDuplicated(String name) {
+    return 'Duplicated \"$name\"';
+  }
+
+  @override
+  String get templatesDeleteTitle => 'Delete template?';
+
+  @override
+  String templatesDeleteMessage(String name) {
+    return '\"$name\" will be removed. Transactions you already logged with it are not affected.';
+  }
+
+  @override
+  String get templatesDeleted => 'Template deleted';
+
+  @override
+  String get templatesEditTitle => 'Edit template';
+
+  @override
+  String get templatesNewTitle => 'New template';
+
+  @override
+  String get templatesEditorHint =>
+      'A template fills in a transaction for you so you can log it in one tap.';
+
+  @override
+  String templatesIssueBanner(String issues) {
+    return 'This template needs attention before it can be used: $issues';
+  }
+
+  @override
+  String get templatesNameLabel => 'Template name';
+
+  @override
+  String get templatesNameHint => 'e.g. Morning coffee';
+
+  @override
+  String get templatesTypeA11y => 'Transaction type';
+
+  @override
+  String get templatesPayeeLabel => 'Payee or description (optional)';
+
+  @override
+  String get templatesPayeeHelper =>
+      'Shown on the transaction. Defaults to the template name.';
+
+  @override
+  String get templatesNotesLabel => 'Notes (optional)';
+
+  @override
+  String get templatesSaveChanges => 'Save changes';
+
+  @override
+  String get templatesSaveButton => 'Save template';
+
+  @override
+  String get templatesSelectorEmpty => 'No templates saved yet.';
+
+  @override
+  String get templatesSelectorBroken =>
+      'Needs attention. Open Manage to fix it.';
+
+  @override
+  String templatesSelectorHiddenA11y(String title) {
+    return '$title, amount hidden';
+  }
+
+  @override
+  String get captureTitle => 'Expense capture';
+
+  @override
+  String get captureDisclosureTitle => 'Read payment notifications?';
+
+  @override
+  String get captureDisclosureBody =>
+      'To suggest expenses, Coinpath reads new notifications on this phone, including while the app is closed, and looks for payments.\n\n• From apps you switch on, it saves the amount, merchant, app name and time for you to review.\n• From a new payment app, it holds only the first payment so you can review it and choose whether to switch that app on.\n• Messaging, SMS and email apps are ignored.\n• Everything stays on this phone. Notification text is never saved or sent anywhere.\n\nYou can turn this off at any time.';
+
+  @override
+  String get captureNotNow => 'Not now';
+
+  @override
+  String get captureAgree => 'Agree';
+
+  @override
+  String get captureNoAccessSettings =>
+      'This phone does not offer notification access.';
+
+  @override
+  String get captureNoAppInfo => 'Could not open app info settings.';
+
+  @override
+  String get captureReconnected => 'Listener reconnected.';
+
+  @override
+  String get captureStillPaused =>
+      'Still paused. Turn notification access off and on again.';
+
+  @override
+  String get captureToggleTitle => 'Read payment notifications';
+
+  @override
+  String get captureToggleSubtitle =>
+      'Suggests expenses for you to review. Nothing is added by itself.';
+
+  @override
+  String get captureNeedAccessMsg =>
+      'Allow notification access to finish. If the switch is greyed out, open App info, tap ⋮, then “Allow restricted settings”.';
+
+  @override
+  String get captureOpenSettings => 'Open settings';
+
+  @override
+  String get captureAppInfo => 'App info';
+
+  @override
+  String get capturePausedMsg =>
+      'Listener is paused by Android. Tap Reconnect, or set Battery to Unrestricted in App info if this keeps happening.';
+
+  @override
+  String get captureReconnect => 'Reconnect';
+
+  @override
+  String captureToReviewHeader(int count) {
+    return 'To review ($count)';
+  }
+
+  @override
+  String get captureAppsHeader => 'Apps to capture from';
+
+  @override
+  String get captureNoAppsTitle => 'No apps yet';
+
+  @override
+  String get captureNoAppsSubtitle =>
+      'After a bank or e-wallet sends a payment notification, its first payment appears in “To review” and the app is listed here.';
+
+  @override
+  String get captureMissingTitle => 'Missing payments?';
+
+  @override
+  String get captureMissingSubtitle =>
+      'Some phones stop apps in the background. In App info, set Battery to Unrestricted. Force stop also pauses capture until you open Coinpath again.';
+
+  @override
+  String captureSavedEnabled(String app) {
+    return 'Saved and enabled $app.';
+  }
+
+  @override
+  String captureSavedStillOff(String app) {
+    return 'Saved. $app is still off; switch it on below.';
+  }
+
+  @override
+  String captureIgnoredApp(String app) {
+    return 'Ignored $app. You can switch it on below anytime.';
+  }
+
+  @override
+  String get captureNewApp => 'New app';
+
+  @override
+  String get captureMaybeRecorded => 'May already be recorded';
+
+  @override
+  String get captureOtherCurrency =>
+      'Other currency: enter the amount yourself';
+
+  @override
+  String captureDismissTooltip(String title) {
+    return 'Dismiss $title';
+  }
+
+  @override
+  String get captureReviewAndAllow => 'Review & allow';
+
+  @override
+  String captureReviewAndAllowA11y(String app) {
+    return 'Review and allow $app';
+  }
+
+  @override
+  String get captureIgnoreApp => 'Ignore app';
+
+  @override
+  String captureIgnoreAppA11y(String app) {
+    return 'Ignore app $app';
+  }
+
+  @override
+  String captureReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments to review',
+      one: '1 payment to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetQuickAdd => 'Quick Add';
+
+  @override
+  String get widgetOverview => 'Overview';
+
+  @override
+  String get widgetBudgets => 'Budgets';
+
+  @override
+  String get widgetsTitle => 'Home Screen Widgets';
+
+  @override
+  String get widgetsPinFallback =>
+      'Press and hold your home screen, then choose Widgets.';
+
+  @override
+  String get widgetsIosHint =>
+      'Press and hold your home screen, tap +, then search Coinpath.';
+
+  @override
+  String get widgetsAdded => 'Added';
+
+  @override
+  String widgetsAddedA11y(String title) {
+    return '$title widget is on your home screen';
+  }
+
+  @override
+  String widgetsConfirmingA11y(String title) {
+    return 'Confirming $title widget';
+  }
+
+  @override
+  String widgetsAddA11y(String title) {
+    return 'Add $title widget to home screen';
+  }
+
+  @override
+  String get exportTitleDefault => 'Export file';
+
+  @override
+  String get exportSaveDevice => 'Save to this device';
+
+  @override
+  String get exportShare => 'Share';
+
+  @override
+  String exportSavedNotice(String fileName) {
+    return 'Saved $fileName';
+  }
+
+  @override
+  String get exportFailedNotice =>
+      'Could not export the file. Please try again.';
+
+  @override
+  String get aboutLegalTitle => 'About & Legal';
+
+  @override
+  String get aboutPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get aboutTermsOfService => 'Terms of Service';
+
+  @override
+  String get aboutReplayIntro => 'Replay Intro';
+
+  @override
+  String legalMeta(String date, int version) {
+    return 'Last updated $date  ·  Version $version';
+  }
+
+  @override
+  String get legalContactTitle =>
+      'Questions, privacy requests or data deletion';
+
+  @override
+  String get legalSendEmail => 'Send email';
+
+  @override
+  String get legalCopyEmail => 'Copy email address';
+
+  @override
+  String legalNoEmailApp(String email) {
+    return 'No email app found. You can write to $email.';
+  }
+
+  @override
+  String get legalEmailCopied => 'Email address copied';
+
+  @override
+  String get reconsentTitle => 'We’ve updated our terms';
+
+  @override
+  String get reconsentBody =>
+      'Please review the updated Terms of Service and Privacy Policy to keep using Coinpath. The records on your device are not affected.';
+
+  @override
+  String get reconsentReadTerms => 'Read Terms of Service';
+
+  @override
+  String get reconsentReadPrivacy => 'Read Privacy Policy';
+
+  @override
+  String get reconsentAccept => 'Accept and continue';
+
+  @override
+  String get reconsentSaveFailed =>
+      'Could not save your choice. Please try again.';
+
+  @override
+  String get onboardingSlide1Title => 'Your money, at a glance';
+
+  @override
+  String get onboardingSlide1Body =>
+      'Coinpath brings your accounts, spending, budgets and savings goals into one calm place, so you always know where you stand.';
+
+  @override
+  String get onboardingSlide1PreviewLabel =>
+      'Sample of the home screen: a balance card with income and expenses, and recent transactions';
+
+  @override
+  String get onboardingSlide2Title => 'Log it in seconds';
+
+  @override
+  String get onboardingSlide2Body =>
+      'Type sums straight into the amount field, like 12.50 + 3.20. Save things you buy often as templates and add them again with one tap.';
+
+  @override
+  String get onboardingSlide2PreviewLabel =>
+      'Sample of the amount field adding two typed amounts, and template shortcuts';
+
+  @override
+  String get onboardingSlide3Title => 'Private by design';
+
+  @override
+  String get onboardingSlide3Body =>
+      'Your records are stored only on this device.';
+
+  @override
+  String get onboardingSlide3Point1 => 'No account, ads or tracking.';
+
+  @override
+  String get onboardingSlide3Point2 =>
+      'No special permissions needed. Coinpath never asks for your camera, contacts or location.';
+
+  @override
+  String get onboardingSlide3Point3 =>
+      'Files are saved or shared only when you choose to back up or export, using your phone’s own file picker.';
+
+  @override
+  String get onboardingSlide3Point4 =>
+      'You can export or reset your data any time in Settings.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingDone => 'Done';
+
+  @override
+  String get onboardingGetStarted => 'Get Started';
+
+  @override
+  String get onboardingTickToContinue => 'Tick the box above to continue.';
+
+  @override
+  String onboardingPageOf(int index, int count) {
+    return 'Page $index of $count';
+  }
+
+  @override
+  String get onboardingReplayAgreed => 'You agreed to the current terms.';
+
+  @override
+  String onboardingReplayAgreedOn(String date) {
+    return 'You agreed to the current terms on $date.';
+  }
+
+  @override
+  String get onboardingSampleBadge => 'SAMPLE';
+
+  @override
+  String get onboardingSampleBreakfast => 'Breakfast';
+
+  @override
+  String get onboardingSampleTrain => 'Train';
+
+  @override
+  String get onboardingSampleCoffee => 'Coffee';
+
+  @override
+  String get onboardingSampleScreen => 'Sample screen';
+
+  @override
+  String get reorderMoveEarlier => 'Move earlier';
+
+  @override
+  String get reorderMoveLater => 'Move later';
+
+  @override
+  String get calcOpPlus => 'plus';
+
+  @override
+  String get calcOpMinus => 'minus';
+
+  @override
+  String get calcOpTimes => 'times';
+
+  @override
+  String get calcOpDividedBy => 'divided by';
+
+  @override
+  String get templateErrNameEmpty => 'Give the template a name';
+
+  @override
+  String templateErrNameTooLong(int max) {
+    return 'Keep the name under $max characters';
+  }
+
+  @override
+  String templateErrNameDuplicate(String name) {
+    return 'You already have a template called \"$name\"';
+  }
+
+  @override
+  String get templateErrAmountTooLarge => 'That amount is too large';
+
+  @override
+  String get templateErrNoTransfer => 'Transfers can\'t be saved as templates';
+
+  @override
+  String get templateIssuePickAccount => 'Pick an account';
+
+  @override
+  String get templateIssueAccountDeleted =>
+      'The account for this template was deleted. Pick another.';
+
+  @override
+  String get templateIssuePickCategory => 'Pick a category';
+
+  @override
+  String get templateIssueCategoryDeleted =>
+      'The category for this template was deleted. Pick another.';
+
+  @override
+  String get templateIssuePickIncomeCategory => 'Pick an income category';
+
+  @override
+  String get templateIssuePickExpenseCategory => 'Pick an expense category';
+
+  @override
+  String get subsErrAccountMissing =>
+      'The account for this subscription no longer exists. Edit it to pick another account.';
+
+  @override
+  String get subsErrCategoryInvalid =>
+      'The category for this subscription is missing or not an expense category. Edit it to pick one.';
+
+  @override
+  String get subsErrSaveFailed =>
+      'Could not save the subscription payment. Please try again.';
+
+  @override
+  String get templatesErrNotFound => 'That template no longer exists.';
+
+  @override
+  String templatesErrNeedsAttention(String name, String issue) {
+    return '\"$name\" needs attention: $issue';
+  }
+
+  @override
+  String get templatesErrSaveFailed =>
+      'Could not save this transaction, so nothing was logged.';
+
+  @override
+  String restoreErrInconsistent(String reason) {
+    return 'This backup is inconsistent: $reason. Nothing was changed.';
+  }
+
+  @override
+  String get restoreErrSaveFailed =>
+      'The backup could not be saved to this device, so nothing was changed.';
+
+  @override
+  String get csvWarnInvoiceList =>
+      'This looks like an invoice or order list, not your transactions. Check the rows below before importing.';
+
+  @override
+  String get csvWarnMissingColumns =>
+      'This file has no Type, Account or Category column. Check that these are your transactions.';
+
+  @override
+  String get pdfReportTitle => 'Coinpath Financial Report';
+
+  @override
+  String get pdfAllTimeStatement => 'All-Time Financial Statement';
+
+  @override
+  String pdfGeneratedOn(String date) {
+    return 'Generated: $date';
+  }
+
+  @override
+  String get pdfNetSavings => 'Net Savings';
+
+  @override
+  String get pdfAccountBalances => 'Account Balances';
+
+  @override
+  String get pdfColAccountName => 'Account Name';
+
+  @override
+  String get pdfColCurrentBalance => 'Current Balance';
+
+  @override
+  String pdfTransactionLedger(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Transaction Ledger ($count entries)',
+      one: 'Transaction Ledger (1 entry)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfColDescription => 'Description';
+
+  @override
+  String consentAgreementText(String terms, String privacy) {
+    return 'I have read and agree to the $terms and $privacy.';
+  }
+}

@@ -30,7 +30,7 @@ class LongPressReorderList<T> extends StatelessWidget {
   final String Function(T item) idOf;
   final Widget Function(BuildContext context, T item) itemBuilder;
   final void Function(int oldIndex, int newIndex) onReorder;
-  final EdgeInsets? padding;
+  final EdgeInsetsGeometry? padding;
 
   /// Gap below every item (included in the draggable area).
   final double spacing;
@@ -41,7 +41,7 @@ class LongPressReorderList<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ReorderableListView.builder(
-      padding: padding,
+      padding: padding?.resolve(Directionality.of(context)),
       buildDefaultDragHandles: false,
       itemCount: items.length,
       proxyDecorator: _liftedCard,

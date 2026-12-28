@@ -1,0 +1,4812 @@
+// ignore_for_file: deprecated_member_use
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ms.dart';
+import 'app_localizations_ta.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ms'),
+    Locale('ta'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+  ];
+
+  /// Application title
+  ///
+  /// In en, this message translates to:
+  /// **'Coinpath'**
+  String get appTitle;
+
+  /// Cancel button label
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// Delete button label
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get actionDelete;
+
+  /// Edit button label
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get actionEdit;
+
+  /// Duplicate button label
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get actionDuplicate;
+
+  /// Save button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
+
+  /// Save changes button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get actionSaveChanges;
+
+  /// OK confirmation button label
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get actionOk;
+
+  /// Close button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get actionClose;
+
+  /// Undo snackbar action label
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get actionUndo;
+
+  /// Fix error action label
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get actionFix;
+
+  /// Manage button label
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get actionManage;
+
+  /// Export button label
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get actionExport;
+
+  /// Busy action label
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get actionWorking;
+
+  /// Saving progress accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get actionSaving;
+
+  /// Reset button label
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get actionReset;
+
+  /// Clear all filters button label
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get actionClearAll;
+
+  /// Copy button label
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get actionCopy;
+
+  /// Add button label
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get actionAdd;
+
+  /// Discard unsaved changes button label
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get actionDiscard;
+
+  /// Accessibility label when privacy mode masks an amount
+  ///
+  /// In en, this message translates to:
+  /// **'Amount hidden'**
+  String get amountHidden;
+
+  /// Generic amount field label
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get fieldAmount;
+
+  /// Tooltip to toggle negative amount to positive
+  ///
+  /// In en, this message translates to:
+  /// **'Make positive'**
+  String get makePositive;
+
+  /// Tooltip to toggle positive amount to negative
+  ///
+  /// In en, this message translates to:
+  /// **'Make negative'**
+  String get makeNegative;
+
+  /// Tooltip to clear an optional field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {label}'**
+  String clearField(String label);
+
+  /// Accessibility label for color swatch button
+  ///
+  /// In en, this message translates to:
+  /// **'Color {index} of {total}'**
+  String colorSwatchLabel(int index, int total);
+
+  /// Accessibility label for icon option button
+  ///
+  /// In en, this message translates to:
+  /// **'Icon {index} of {total}'**
+  String iconOptionLabel(int index, int total);
+
+  /// Startup error heading
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your local database'**
+  String get bootstrapErrorTitle;
+
+  /// Startup error body
+  ///
+  /// In en, this message translates to:
+  /// **'Coinpath could not load your data from this device. Check available storage space and try again.'**
+  String get bootstrapErrorBody;
+
+  /// Startup retry error body
+  ///
+  /// In en, this message translates to:
+  /// **'Still unable to open local storage. Check available storage space and try again.'**
+  String get bootstrapErrorBodyRetry;
+
+  /// Retry button on startup error screen
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get bootstrapRetry;
+
+  /// Retrying state label
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying…'**
+  String get bootstrapRetrying;
+
+  /// Home tab label
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Activity/transactions tab label
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get navActivity;
+
+  /// Budgets tab label
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get navBudgets;
+
+  /// Analytics tab label
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get navAnalytics;
+
+  /// More features tab label
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// New transaction FAB tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'New Transaction'**
+  String get newTransactionTooltip;
+
+  /// Notice when home widget action fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete that widget action.'**
+  String get widgetActionFailed;
+
+  /// Notice when saving a ledger change fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your last change. Showing what is stored on this device.'**
+  String get saveFailedNotice;
+
+  /// Language settings page title
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageSettingsTitle;
+
+  /// Subtitle on settings language row when System Default is active
+  ///
+  /// In en, this message translates to:
+  /// **'System default ({language})'**
+  String settingsLanguageRowSubtitleSystem(String language);
+
+  /// Section header for automatic system default language
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get languageSectionAutomatic;
+
+  /// Section header for manual language list
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get languageSectionLanguages;
+
+  /// Label for System Default language option
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get languageSystemDefault;
+
+  /// Subtitle explaining which language System Default resolves to
+  ///
+  /// In en, this message translates to:
+  /// **'Currently follows device: {language}'**
+  String languageSystemDefaultSubtitle(String language);
+
+  /// Heading of the live preview card on LanguageSettingsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Live Preview'**
+  String get languagePreviewTitle;
+
+  /// Label for sample localized date in language preview card
+  ///
+  /// In en, this message translates to:
+  /// **'Sample date'**
+  String get languagePreviewDateLabel;
+
+  /// Label for sample formatted amount in language preview card
+  ///
+  /// In en, this message translates to:
+  /// **'Sample amount'**
+  String get languagePreviewAmountLabel;
+
+  /// Reassures users that changing display language never changes their selected currency
+  ///
+  /// In en, this message translates to:
+  /// **'Display language does not alter your chosen currency ({code} · {symbol}).'**
+  String languageCurrencyIndependenceNote(String code, String symbol);
+
+  /// Accessibility suffix for selected language option
+  ///
+  /// In en, this message translates to:
+  /// **'{language}, selected'**
+  String languageSelectedA11y(String language);
+
+  /// Localized name of English
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageNameEn;
+
+  /// Localized name of Malay
+  ///
+  /// In en, this message translates to:
+  /// **'Malay'**
+  String get languageNameMs;
+
+  /// Localized name of Tamil
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil'**
+  String get languageNameTa;
+
+  /// Localized name of Simplified Chinese
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese (Simplified)'**
+  String get languageNameZhHans;
+
+  /// Localized name of Traditional Chinese
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese (Traditional)'**
+  String get languageNameZhHant;
+
+  /// Expense transaction type
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get txTypeExpense;
+
+  /// Income transaction type
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get txTypeIncome;
+
+  /// Transfer transaction type
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get txTypeTransfer;
+
+  /// Bank account type
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Account'**
+  String get accountTypeBank;
+
+  /// Cash account type
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get accountTypeCash;
+
+  /// Credit card account type
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Card'**
+  String get accountTypeCreditCard;
+
+  /// Digital wallet account type
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Wallet'**
+  String get accountTypeWallet;
+
+  /// Savings account type
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get accountTypeSavings;
+
+  /// Investment account type
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get accountTypeInvestment;
+
+  /// Default starter Cash account name
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get accountDefaultCash;
+
+  /// Daily budget period
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get budgetPeriodDaily;
+
+  /// Weekly budget period
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get budgetPeriodWeekly;
+
+  /// Monthly budget period
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get budgetPeriodMonthly;
+
+  /// Yearly budget period
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get budgetPeriodYearly;
+
+  /// Monthly billing cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get billingCycleMonthly;
+
+  /// Yearly billing cycle
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get billingCycleYearly;
+
+  /// Lent loan type display name
+  ///
+  /// In en, this message translates to:
+  /// **'Lent (They owe me)'**
+  String get loanTypeLent;
+
+  /// Borrowed loan type display name
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed (I owe them)'**
+  String get loanTypeBorrowed;
+
+  /// Stocks asset type
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks & ETFs'**
+  String get assetTypeStocks;
+
+  /// Cryptocurrency asset type
+  ///
+  /// In en, this message translates to:
+  /// **'Cryptocurrency'**
+  String get assetTypeCrypto;
+
+  /// Real estate asset type
+  ///
+  /// In en, this message translates to:
+  /// **'Real Estate'**
+  String get assetTypeRealEstate;
+
+  /// Fixed deposit / bonds asset type
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed Deposit / Bonds'**
+  String get assetTypeCashEquivalent;
+
+  /// Vehicles asset type
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get assetTypeVehicle;
+
+  /// Gold and commodities asset type
+  ///
+  /// In en, this message translates to:
+  /// **'Gold & Commodities'**
+  String get assetTypeGold;
+
+  /// Other asset type
+  ///
+  /// In en, this message translates to:
+  /// **'Other Asset'**
+  String get assetTypeOther;
+
+  /// Default category Food & Dining
+  ///
+  /// In en, this message translates to:
+  /// **'Food & Dining'**
+  String get catFood;
+
+  /// Default category Groceries
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get catGroceries;
+
+  /// Default category Transport & Fuel
+  ///
+  /// In en, this message translates to:
+  /// **'Transport & Fuel'**
+  String get catTransport;
+
+  /// Default category Shopping
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get catShopping;
+
+  /// Default category Entertainment
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get catEntertainment;
+
+  /// Default category Bills & Utilities
+  ///
+  /// In en, this message translates to:
+  /// **'Bills & Utilities'**
+  String get catUtilities;
+
+  /// Default category Health & Medical
+  ///
+  /// In en, this message translates to:
+  /// **'Health & Medical'**
+  String get catHealth;
+
+  /// Default catch-all expense category
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get catOther;
+
+  /// Default income category Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get catSalary;
+
+  /// Default income category Freelance
+  ///
+  /// In en, this message translates to:
+  /// **'Freelance & Side Hustle'**
+  String get catFreelance;
+
+  /// Default income category Dividends & Interest
+  ///
+  /// In en, this message translates to:
+  /// **'Dividends & Interest'**
+  String get catInvestment;
+
+  /// Default catch-all income category
+  ///
+  /// In en, this message translates to:
+  /// **'Other Income'**
+  String get catOtherIncome;
+
+  /// USD currency name
+  ///
+  /// In en, this message translates to:
+  /// **'US Dollar'**
+  String get currencyUsd;
+
+  /// EUR currency name
+  ///
+  /// In en, this message translates to:
+  /// **'Euro'**
+  String get currencyEur;
+
+  /// GBP currency name
+  ///
+  /// In en, this message translates to:
+  /// **'British Pound'**
+  String get currencyGbp;
+
+  /// INR currency name
+  ///
+  /// In en, this message translates to:
+  /// **'Indian Rupee'**
+  String get currencyInr;
+
+  /// JPY currency name
+  ///
+  /// In en, this message translates to:
+  /// **'Japanese Yen'**
+  String get currencyJpy;
+
+  /// CAD currency name
+  ///
+  /// In en, this message translates to:
+  /// **'Canadian Dollar'**
+  String get currencyCad;
+
+  /// AUD currency name
+  ///
+  /// In en, this message translates to:
+  /// **'Australian Dollar'**
+  String get currencyAud;
+
+  /// SGD currency name
+  ///
+  /// In en, this message translates to:
+  /// **'Singapore Dollar'**
+  String get currencySgd;
+
+  /// MYR currency name
+  ///
+  /// In en, this message translates to:
+  /// **'Malaysian Ringgit'**
+  String get currencyMyr;
+
+  /// IDR currency name
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesian Rupiah'**
+  String get currencyIdr;
+
+  /// BRL currency name
+  ///
+  /// In en, this message translates to:
+  /// **'Brazilian Real'**
+  String get currencyBrl;
+
+  /// Plural name for accounts collection
+  ///
+  /// In en, this message translates to:
+  /// **'accounts'**
+  String get collectionAccounts;
+
+  /// Plural name for categories collection
+  ///
+  /// In en, this message translates to:
+  /// **'categories'**
+  String get collectionCategories;
+
+  /// Plural name for transactions collection
+  ///
+  /// In en, this message translates to:
+  /// **'transactions'**
+  String get collectionTransactions;
+
+  /// Plural name for budgets collection
+  ///
+  /// In en, this message translates to:
+  /// **'budgets'**
+  String get collectionBudgets;
+
+  /// Plural name for goals collection
+  ///
+  /// In en, this message translates to:
+  /// **'goals'**
+  String get collectionGoals;
+
+  /// Plural name for subscriptions collection
+  ///
+  /// In en, this message translates to:
+  /// **'subscriptions'**
+  String get collectionSubscriptions;
+
+  /// Plural name for loans collection
+  ///
+  /// In en, this message translates to:
+  /// **'loans'**
+  String get collectionLoans;
+
+  /// Plural name for bill splits collection
+  ///
+  /// In en, this message translates to:
+  /// **'bill splits'**
+  String get collectionBillSplits;
+
+  /// Plural name for assets collection
+  ///
+  /// In en, this message translates to:
+  /// **'assets'**
+  String get collectionAssets;
+
+  /// Plural name for templates collection
+  ///
+  /// In en, this message translates to:
+  /// **'templates'**
+  String get collectionTemplates;
+
+  /// Account count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 account} other{{count} accounts}}'**
+  String countAccounts(int count);
+
+  /// Category count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 category} other{{count} categories}}'**
+  String countCategories(int count);
+
+  /// Transaction count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 transactions} =1{1 transaction} other{{count} transactions}}'**
+  String countTransactions(int count);
+
+  /// Budget count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 budget} other{{count} budgets}}'**
+  String countBudgets(int count);
+
+  /// Goal count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 goal} other{{count} goals}}'**
+  String countGoals(int count);
+
+  /// Subscription count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subscription} other{{count} subscriptions}}'**
+  String countSubscriptions(int count);
+
+  /// Loan count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan} other{{count} loans}}'**
+  String countLoans(int count);
+
+  /// Bill split count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill split} other{{count} bill splits}}'**
+  String countBillSplits(int count);
+
+  /// Asset count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 asset} other{{count} assets}}'**
+  String countAssets(int count);
+
+  /// Template count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 template} other{{count} templates}}'**
+  String countTemplates(int count);
+
+  /// Tooltip to disable privacy mode
+  ///
+  /// In en, this message translates to:
+  /// **'Disable Privacy Mode'**
+  String get homeDisablePrivacy;
+
+  /// Tooltip to enable privacy mode
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Privacy Mode'**
+  String get homeEnablePrivacy;
+
+  /// Section title for budgets on home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Health'**
+  String get homeBudgetHealth;
+
+  /// View all button
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get homeViewAll;
+
+  /// Recent transactions heading on home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Transactions'**
+  String get homeRecentTransactions;
+
+  /// See all button
+  ///
+  /// In en, this message translates to:
+  /// **'See All'**
+  String get homeSeeAll;
+
+  /// Empty state for recent transactions on home
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet. Use the quick actions above to log one!'**
+  String get homeNoTransactions;
+
+  /// Quick action label for template
+  ///
+  /// In en, this message translates to:
+  /// **'Template'**
+  String get homeQuickTemplate;
+
+  /// Snackbar after logging template
+  ///
+  /// In en, this message translates to:
+  /// **'Logged \"{name}\"'**
+  String homeLoggedTemplate(String name);
+
+  /// Error when template fails to log
+  ///
+  /// In en, this message translates to:
+  /// **'Could not log this template.'**
+  String get homeTemplateLogError;
+
+  /// Rollover chip text
+  ///
+  /// In en, this message translates to:
+  /// **'Rollover: {amount}'**
+  String homeRolloverLabel(String amount);
+
+  /// Accessibility label when rollover is masked
+  ///
+  /// In en, this message translates to:
+  /// **'Rollover: amount hidden'**
+  String get homeRolloverHiddenA11y;
+
+  /// Progress bar semantics label
+  ///
+  /// In en, this message translates to:
+  /// **'{name} budget used'**
+  String homeBudgetUsedA11y(String name);
+
+  /// Spent amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Spent: {amount}'**
+  String homeSpentLabel(String amount);
+
+  /// Spent hidden accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Spent: amount hidden'**
+  String get homeSpentHiddenA11y;
+
+  /// Limit amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: {amount}'**
+  String homeLimitLabel(String amount);
+
+  /// Limit hidden accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: amount hidden'**
+  String get homeLimitHiddenA11y;
+
+  /// Net worth strip title
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Net Worth'**
+  String get homeEstimatedNetWorth;
+
+  /// Net worth strip subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Assets + Balance - Debts'**
+  String get homeNetWorthFormula;
+
+  /// Hero balance card title
+  ///
+  /// In en, this message translates to:
+  /// **'Total Balance'**
+  String get carouselTotalBalance;
+
+  /// Accessibility name of total balance card
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts'**
+  String get carouselAllAccounts;
+
+  /// Screen reader label for carousel indicator
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, card {index} of {count}'**
+  String carouselCardOf(String title, int index, int count);
+
+  /// Tooltip and semantics action for next balance card
+  ///
+  /// In en, this message translates to:
+  /// **'Next card'**
+  String get carouselNextCard;
+
+  /// Tooltip and semantics action for previous balance card
+  ///
+  /// In en, this message translates to:
+  /// **'Previous card'**
+  String get carouselPrevCard;
+
+  /// Accessibility label for carousel dot
+  ///
+  /// In en, this message translates to:
+  /// **'Show {title}'**
+  String carouselShowTitle(String title);
+
+  /// Suffix showing excluded account count
+  ///
+  /// In en, this message translates to:
+  /// **' · {count} excluded'**
+  String carouselExcludedSuffix(int count);
+
+  /// Account card inflow label
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get carouselMoneyIn;
+
+  /// Account card outflow label
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get carouselMoneyOut;
+
+  /// Badge for excluded account
+  ///
+  /// In en, this message translates to:
+  /// **'Not in total'**
+  String get carouselNotInTotal;
+
+  /// Tooltip for excluded account badge
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not counted in your total balance'**
+  String get carouselNotInTotalTooltip;
+
+  /// Semantics hint for account card
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the activity for {name}'**
+  String carouselOpenAccountHint(String name);
+
+  /// Activity screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get txTitle;
+
+  /// Add transaction button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add transaction'**
+  String get txAddTooltip;
+
+  /// Export filtered CSV tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Export filtered transactions to a spreadsheet'**
+  String get txExportTooltip;
+
+  /// Notice when exporting empty transaction list
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions to export'**
+  String get txExportEmpty;
+
+  /// Export sheet title for filtered transactions
+  ///
+  /// In en, this message translates to:
+  /// **'Export transactions'**
+  String get txExportTitle;
+
+  /// Accessibility label for transaction search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search transactions'**
+  String get txSearchLabel;
+
+  /// Placeholder for transaction search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search title, tag, person, place, category...'**
+  String get txSearchHint;
+
+  /// Tooltip to clear search text
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get txClearSearch;
+
+  /// Tooltip to remove an active filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter: {label}'**
+  String txRemoveFilterTooltip(String label);
+
+  /// Filtered transaction result count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Result} other{{count} Results}}'**
+  String txResultCount(int count);
+
+  /// Summary bar income prefix
+  ///
+  /// In en, this message translates to:
+  /// **'In: '**
+  String get txInPrefix;
+
+  /// Summary bar expense prefix
+  ///
+  /// In en, this message translates to:
+  /// **'Out: '**
+  String get txOutPrefix;
+
+  /// Empty filter results title
+  ///
+  /// In en, this message translates to:
+  /// **'No matching transactions'**
+  String get txNoMatchingTitle;
+
+  /// Empty filter results subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing fits the current search and filters.'**
+  String get txNoMatchingSubtitle;
+
+  /// Button to clear search and filters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get txClearSearchAndFilters;
+
+  /// Empty transactions list title
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get txEmptyTitle;
+
+  /// Empty transactions list subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first transaction with the + button above.'**
+  String get txEmptySubtitle;
+
+  /// Filters FAB tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Open filters'**
+  String get txOpenFilters;
+
+  /// Filters FAB tooltip with badge count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Filters, 1 applied. Open filters} other{Filters, {count} applied. Open filters}}'**
+  String txOpenFiltersApplied(int count);
+
+  /// Fallback account label
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get txTileAccountFallback;
+
+  /// Fallback category label
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get txTileCategoryFallback;
+
+  /// Spoken word replacing transfer arrow
+  ///
+  /// In en, this message translates to:
+  /// **'to'**
+  String get txTileTo;
+
+  /// Spoken label for recurring transaction
+  ///
+  /// In en, this message translates to:
+  /// **'recurring'**
+  String get txTileRecurring;
+
+  /// Semantics hint for transaction row
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the transaction for editing'**
+  String get txTileOpenHint;
+
+  /// Sort option newest first
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get sortNewest;
+
+  /// Sort option oldest first
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get sortOldest;
+
+  /// Sort option highest amount
+  ///
+  /// In en, this message translates to:
+  /// **'Highest amount'**
+  String get sortHighest;
+
+  /// Sort option lowest amount
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest amount'**
+  String get sortLowest;
+
+  /// Date filter preset all time
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get datePresetAllTime;
+
+  /// Date filter preset today
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get datePresetToday;
+
+  /// Date filter preset this week
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get datePresetThisWeek;
+
+  /// Date filter preset this month
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get datePresetThisMonth;
+
+  /// Date filter preset last month
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get datePresetLastMonth;
+
+  /// Date filter preset last 3 months
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 months'**
+  String get datePresetLast3Months;
+
+  /// Date filter preset this year
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get datePresetThisYear;
+
+  /// Date filter preset custom range
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get datePresetCustom;
+
+  /// Active filter chip for recurring transactions
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring'**
+  String get filterRecurringChip;
+
+  /// Active filter chip for transactions with attachment
+  ///
+  /// In en, this message translates to:
+  /// **'With attachment'**
+  String get filterAttachmentChip;
+
+  /// Filter sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filterTitle;
+
+  /// Close filter sheet tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Close without applying'**
+  String get filterCloseTooltip;
+
+  /// Sort by section title
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get filterSortBy;
+
+  /// Type section title
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterType;
+
+  /// Type filter hint
+  ///
+  /// In en, this message translates to:
+  /// **'Pick none to see every type.'**
+  String get filterTypeHint;
+
+  /// Date section title
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get filterDate;
+
+  /// Date range picker help text
+  ///
+  /// In en, this message translates to:
+  /// **'Select dates'**
+  String get filterSelectDates;
+
+  /// Button to change custom date range
+  ///
+  /// In en, this message translates to:
+  /// **'Change dates'**
+  String get filterChangeDates;
+
+  /// Amount section title
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get filterAmount;
+
+  /// Amount filter hint
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a box empty for no limit.'**
+  String get filterAmountHint;
+
+  /// Minimum amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum'**
+  String get filterMinimum;
+
+  /// Maximum amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get filterMaximum;
+
+  /// Validation error when min > max
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum is higher than maximum'**
+  String get filterMinGtMaxError;
+
+  /// Accounts filter section title
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get filterAccounts;
+
+  /// Categories filter section title
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get filterCategories;
+
+  /// Labels/tags filter section title
+  ///
+  /// In en, this message translates to:
+  /// **'Labels'**
+  String get filterLabels;
+
+  /// People filter section title
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get filterPeople;
+
+  /// Places filter section title
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get filterPlaces;
+
+  /// More filters section title
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get filterMore;
+
+  /// Recurring filter switch title
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring only'**
+  String get filterRecurringOnly;
+
+  /// Recurring filter switch subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions marked as repeating'**
+  String get filterRecurringOnlySubtitle;
+
+  /// Attachment filter switch title
+  ///
+  /// In en, this message translates to:
+  /// **'With attachment only'**
+  String get filterAttachmentOnly;
+
+  /// Live zero results message in filter sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches these filters yet.'**
+  String get filterNoMatches;
+
+  /// Apply filters button with live count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 result} other{Show {count} results}}'**
+  String filterShowResults(int count);
+
+  /// New transaction screen title
+  ///
+  /// In en, this message translates to:
+  /// **'New Transaction'**
+  String get txFormNewTitle;
+
+  /// Edit transaction screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Transaction'**
+  String get txFormEditTitle;
+
+  /// Delete transaction tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transaction'**
+  String get txFormDeleteTooltip;
+
+  /// Delete transaction confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Transaction?'**
+  String get txFormDeleteTitle;
+
+  /// Delete transaction confirmation message
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone and will restore account balances.'**
+  String get txFormDeleteMessage;
+
+  /// Notice after deleting a transaction
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted'**
+  String get txFormDeleted;
+
+  /// Discard unsaved transaction dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Changes?'**
+  String get txFormDiscardTitle;
+
+  /// Discard unsaved transaction dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Your unsaved transaction details will be lost.'**
+  String get txFormDiscardMessage;
+
+  /// Transaction title/payee label
+  ///
+  /// In en, this message translates to:
+  /// **'Title / Payee'**
+  String get txFormTitlePayee;
+
+  /// Transaction title accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Title or payee'**
+  String get txFormTitlePayeeA11y;
+
+  /// Transaction title hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Starbucks, Salary, Supermarket'**
+  String get txFormTitleHint;
+
+  /// Category field label
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get txFormCategory;
+
+  /// Account field label
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get txFormAccount;
+
+  /// Transfer source account label
+  ///
+  /// In en, this message translates to:
+  /// **'Source Account'**
+  String get txFormSourceAccount;
+
+  /// Transfer destination account label
+  ///
+  /// In en, this message translates to:
+  /// **'Destination Account'**
+  String get txFormDestAccount;
+
+  /// Transaction date accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction date, {date}'**
+  String txFormDateA11y(String date);
+
+  /// Transaction time accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction time, {time}'**
+  String txFormTimeA11y(String time);
+
+  /// Optional metadata accordion title
+  ///
+  /// In en, this message translates to:
+  /// **'Additional Details (Person, Place, Tags, Notes)'**
+  String get txFormAdditionalDetails;
+
+  /// Notes field label
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get txFormNotes;
+
+  /// Notes field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Add description or notes...'**
+  String get txFormNotesHint;
+
+  /// Person field label
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get txFormPerson;
+
+  /// Person field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Person (e.g. Alex)'**
+  String get txFormPersonHint;
+
+  /// Place field label
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get txFormPlace;
+
+  /// Place field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Place (e.g. Airport)'**
+  String get txFormPlaceHint;
+
+  /// New tag accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get txFormNewTag;
+
+  /// Add tag hint
+  ///
+  /// In en, this message translates to:
+  /// **'Add Tag (e.g. Work, Vacation)'**
+  String get txFormAddTagHint;
+
+  /// Add tag tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get txFormAddTagTooltip;
+
+  /// Attachment switch label
+  ///
+  /// In en, this message translates to:
+  /// **'Has Attachment / Receipt'**
+  String get txFormHasAttachment;
+
+  /// Rapid multi-entry checkbox title
+  ///
+  /// In en, this message translates to:
+  /// **'Rapid Multi-Entry Mode'**
+  String get txFormRapidTitle;
+
+  /// Rapid multi-entry checkbox subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Keep date, account and category for fast batch logging'**
+  String get txFormRapidSubtitle;
+
+  /// Save as template button
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Template'**
+  String get txFormSaveAsTemplate;
+
+  /// Notice when template saved from tx form
+  ///
+  /// In en, this message translates to:
+  /// **'Template saved'**
+  String get txFormTemplateSaved;
+
+  /// Save button in rapid multi-entry mode
+  ///
+  /// In en, this message translates to:
+  /// **'Log & Add Another'**
+  String get txFormSaveAndAdd;
+
+  /// Save new transaction button
+  ///
+  /// In en, this message translates to:
+  /// **'Save Transaction'**
+  String get txFormSaveTransaction;
+
+  /// Notice after rapid multi-entry save
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved. Ready for next.'**
+  String get txFormSavedNext;
+
+  /// Accessibility label for transaction type tab
+  ///
+  /// In en, this message translates to:
+  /// **'{type} transaction type'**
+  String txFormTypeA11y(String type);
+
+  /// Validation error for empty title
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title / payee'**
+  String get txErrEnterTitle;
+
+  /// Validation error for invalid expression
+  ///
+  /// In en, this message translates to:
+  /// **'The calculation is not valid (check for a division by zero)'**
+  String get txErrInvalidCalc;
+
+  /// Validation error for zero amount
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an amount greater than 0'**
+  String get txErrEnterAmount;
+
+  /// Validation error for missing account
+  ///
+  /// In en, this message translates to:
+  /// **'Please select an account'**
+  String get txErrSelectAccount;
+
+  /// Validation error for missing transfer destination
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a destination account'**
+  String get txErrSelectDestAccount;
+
+  /// Validation error when source and dest accounts match
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer origin and destination must be different'**
+  String get txErrSameAccount;
+
+  /// Amount field label during calculation
+  ///
+  /// In en, this message translates to:
+  /// **'Next number'**
+  String get calcNextNumber;
+
+  /// Undo calculation step tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the last step'**
+  String get calcRemoveLast;
+
+  /// Clear amount tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Clear amount'**
+  String get calcClearAmount;
+
+  /// Calculation result prefix
+  ///
+  /// In en, this message translates to:
+  /// **'Result: '**
+  String get calcResultPrefix;
+
+  /// Invalid calculation text
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid calculation'**
+  String get calcInvalid;
+
+  /// Calculation live region label
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation: {expr}'**
+  String calcCalculationA11y(String expr);
+
+  /// Operator chip accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Then {op}'**
+  String calcThenOp(String op);
+
+  /// Equals chip accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate the result'**
+  String get calcEqualsA11y;
+
+  /// Quick add chip accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Add {value}'**
+  String calcAddAmountA11y(int value);
+
+  /// Budgets screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get budgetsTitle;
+
+  /// Add budget app bar tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add Budget'**
+  String get budgetsAddTooltip;
+
+  /// New budget FAB tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'New Budget'**
+  String get budgetsNewTooltip;
+
+  /// Empty budgets title
+  ///
+  /// In en, this message translates to:
+  /// **'No Budgets Configured'**
+  String get budgetsEmptyTitle;
+
+  /// Empty budgets subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Create a budget to stay disciplined and track spending with rollover.'**
+  String get budgetsEmptySubtitle;
+
+  /// Create budget button
+  ///
+  /// In en, this message translates to:
+  /// **'Create Budget'**
+  String get budgetsCreate;
+
+  /// Edit budget screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Budget'**
+  String get budgetsEditTitle;
+
+  /// Delete budget tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete budget'**
+  String get budgetsDeleteTooltip;
+
+  /// Delete budget dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete budget?'**
+  String get budgetsDeleteTitle;
+
+  /// Delete budget dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed. Your transactions are not affected.'**
+  String budgetsDeleteMessage(String name);
+
+  /// Notice after deleting budget
+  ///
+  /// In en, this message translates to:
+  /// **'Budget deleted'**
+  String get budgetsDeleted;
+
+  /// Over budget status label
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget'**
+  String get budgetsOverBudget;
+
+  /// Spent column label
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get budgetsSpent;
+
+  /// Remaining column label
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get budgetsRemaining;
+
+  /// Effective limit column label
+  ///
+  /// In en, this message translates to:
+  /// **'Effective Limit'**
+  String get budgetsEffectiveLimit;
+
+  /// Positive rollover text
+  ///
+  /// In en, this message translates to:
+  /// **'Carried over: {amount}'**
+  String budgetsCarriedOver(String amount);
+
+  /// Hidden rollover accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Carried over: amount hidden'**
+  String get budgetsCarriedOverHiddenA11y;
+
+  /// Negative rollover text
+  ///
+  /// In en, this message translates to:
+  /// **'Overspent last period: {amount}'**
+  String budgetsOverspentLast(String amount);
+
+  /// Hidden negative rollover accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Overspent last period: amount hidden'**
+  String get budgetsOverspentLastHiddenA11y;
+
+  /// Budget name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Name'**
+  String get budgetsNameLabel;
+
+  /// Budget name hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Dining Out, Entertainment, Groceries'**
+  String get budgetsNameHint;
+
+  /// Budget spending limit label
+  ///
+  /// In en, this message translates to:
+  /// **'Spending Limit'**
+  String get budgetsLimitLabel;
+
+  /// Budget period label
+  ///
+  /// In en, this message translates to:
+  /// **'Budget Cycle Period'**
+  String get budgetsPeriodLabel;
+
+  /// Enable rollover switch title
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Rollover'**
+  String get budgetsRolloverTitle;
+
+  /// Enable rollover switch subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Carries unused money forward or deducts overspent amounts'**
+  String get budgetsRolloverSubtitle;
+
+  /// Initial rollover input label
+  ///
+  /// In en, this message translates to:
+  /// **'Initial rollover balance (+ or -)'**
+  String get budgetsInitialRollover;
+
+  /// Included categories heading
+  ///
+  /// In en, this message translates to:
+  /// **'Included Categories'**
+  String get budgetsIncludedCategories;
+
+  /// All categories hint
+  ///
+  /// In en, this message translates to:
+  /// **'Leave unselected to include all expense categories'**
+  String get budgetsAllCategoriesHint;
+
+  /// Warning when deleted category IDs are cleared from budget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 missing or invalid category filter was cleared and will be updated when you save.} other{{count} missing or invalid category filters were cleared and will be updated when you save.}}'**
+  String budgetsOrphanCleared(int count);
+
+  /// Validation error for empty budget name
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a budget name'**
+  String get budgetsErrName;
+
+  /// Validation error for zero budget limit
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a budget limit greater than 0'**
+  String get budgetsErrLimit;
+
+  /// Analytics screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics & Reports'**
+  String get analyticsTitle;
+
+  /// Export PDF icon tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF Statement'**
+  String get analyticsExportPdfTooltip;
+
+  /// PDF spinner accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Creating PDF'**
+  String get analyticsCreatingPdf;
+
+  /// PDF export error notice
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the PDF. Please try again.'**
+  String get analyticsPdfFailed;
+
+  /// Export PDF share sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF statement'**
+  String get analyticsExportPdfTitle;
+
+  /// Analytics period chip
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get analyticsPeriodThisMonth;
+
+  /// Analytics period chip
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 Months'**
+  String get analyticsPeriodLast3Months;
+
+  /// Analytics period chip
+  ///
+  /// In en, this message translates to:
+  /// **'This Year'**
+  String get analyticsPeriodThisYear;
+
+  /// Analytics period chip
+  ///
+  /// In en, this message translates to:
+  /// **'All Time'**
+  String get analyticsPeriodAllTime;
+
+  /// Cashflow KPI income label
+  ///
+  /// In en, this message translates to:
+  /// **'Total Income'**
+  String get analyticsTotalIncome;
+
+  /// Cashflow KPI expense label
+  ///
+  /// In en, this message translates to:
+  /// **'Total Expense'**
+  String get analyticsTotalExpense;
+
+  /// Cashflow KPI net label
+  ///
+  /// In en, this message translates to:
+  /// **'Net Cash Flow'**
+  String get analyticsNetCashFlow;
+
+  /// 6-month bar chart title
+  ///
+  /// In en, this message translates to:
+  /// **'Income vs Expense'**
+  String get analyticsTrendTitle;
+
+  /// Short legend label for income
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get analyticsLegendIn;
+
+  /// Short legend label for expense
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get analyticsLegendOut;
+
+  /// Bar chart accessibility description
+  ///
+  /// In en, this message translates to:
+  /// **'Income versus expense, last 6 months. {summary}'**
+  String analyticsTrendA11y(String summary);
+
+  /// Privacy mode bar chart summary item
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: income hidden, expense hidden'**
+  String analyticsTrendMonthHidden(String month);
+
+  /// Bar chart summary item
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: income {income}, expense {expense}'**
+  String analyticsTrendMonth(String month, String income, String expense);
+
+  /// Category donut chart title
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by Category'**
+  String get analyticsSpendingByCategory;
+
+  /// Empty state for spending chart
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses recorded for this period.'**
+  String get analyticsNoExpenses;
+
+  /// PDF banner title
+  ///
+  /// In en, this message translates to:
+  /// **'Export Financial Statement'**
+  String get analyticsPdfBannerTitle;
+
+  /// PDF banner subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Generate printable PDF with account balances & transactions ledger.'**
+  String get analyticsPdfBannerSubtitle;
+
+  /// More screen title
+  ///
+  /// In en, this message translates to:
+  /// **'More Features'**
+  String get moreTitle;
+
+  /// More hub item accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get moreAccounts;
+
+  /// More hub accounts subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bank, cash & card} other{{count} bank, cash & cards}}'**
+  String moreAccountsSub(int count);
+
+  /// More hub item categories
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get moreCategories;
+
+  /// More hub categories subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 custom category} other{{count} custom categories}}'**
+  String moreCategoriesSub(int count);
+
+  /// More hub item savings goals
+  ///
+  /// In en, this message translates to:
+  /// **'Savings Goals'**
+  String get moreGoals;
+
+  /// More hub goals subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 target milestone} other{{count} target milestones}}'**
+  String moreGoalsSub(int count);
+
+  /// More hub item subscriptions
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions & Bills'**
+  String get moreSubscriptions;
+
+  /// More hub subscriptions subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recurring service} other{{count} recurring services}}'**
+  String moreSubscriptionsSub(int count);
+
+  /// More hub item templates
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get moreTemplates;
+
+  /// More hub templates empty subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Log repeat items in one tap'**
+  String get moreTemplatesEmptySub;
+
+  /// More hub templates subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 quick-add shortcut} other{{count} quick-add shortcuts}}'**
+  String moreTemplatesSub(int count);
+
+  /// More hub templates subtitle when some need fixing
+  ///
+  /// In en, this message translates to:
+  /// **'{total} shortcuts • {broken} need attention'**
+  String moreTemplatesAttentionSub(int total, int broken);
+
+  /// More hub item loans
+  ///
+  /// In en, this message translates to:
+  /// **'Loans & Debts'**
+  String get moreLoans;
+
+  /// More hub loans subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active balance} other{{count} active balances}}'**
+  String moreLoansSub(int count);
+
+  /// More hub item bill splitter
+  ///
+  /// In en, this message translates to:
+  /// **'Bill Splitter'**
+  String get moreBillSplitter;
+
+  /// More hub bill splitter subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 group expense} other{{count} group expenses}}'**
+  String moreBillSplitterSub(int count);
+
+  /// More hub item assets
+  ///
+  /// In en, this message translates to:
+  /// **'Assets & Net Worth'**
+  String get moreAssets;
+
+  /// More hub assets subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 portfolio asset} other{{count} portfolio assets}}'**
+  String moreAssetsSub(int count);
+
+  /// More hub item tags
+  ///
+  /// In en, this message translates to:
+  /// **'Labels, People & Places'**
+  String get moreTags;
+
+  /// More hub tags subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{tags} tags • {people} people'**
+  String moreTagsSub(int tags, int people);
+
+  /// More hub item widgets
+  ///
+  /// In en, this message translates to:
+  /// **'Home Screen Widgets'**
+  String get moreWidgets;
+
+  /// More hub item settings
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get moreSettings;
+
+  /// Settings screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Appearance section title
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsSectionAppearance;
+
+  /// System theme segment
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// Light theme segment
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// Dark theme segment
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Preferences section title
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get settingsSectionPreferences;
+
+  /// Primary currency row title
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Currency'**
+  String get settingsPrimaryCurrency;
+
+  /// Privacy mode switch title
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Mode'**
+  String get settingsPrivacyMode;
+
+  /// Expense capture row title
+  ///
+  /// In en, this message translates to:
+  /// **'Expense capture'**
+  String get settingsExpenseCapture;
+
+  /// Expense capture row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest expenses from payment notifications'**
+  String get settingsExpenseCaptureSub;
+
+  /// Backup section title
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & Restore'**
+  String get settingsSectionBackup;
+
+  /// Backup action title
+  ///
+  /// In en, this message translates to:
+  /// **'Back Up My Data'**
+  String get settingsBackupData;
+
+  /// Backup action subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Full backup (JSON). Use this to restore your data.'**
+  String get settingsBackupDataSub;
+
+  /// Restore action title
+  ///
+  /// In en, this message translates to:
+  /// **'Restore From Backup'**
+  String get settingsRestoreData;
+
+  /// Restore action subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'A JSON backup replaces your data. A CSV file adds transactions.'**
+  String get settingsRestoreDataSub;
+
+  /// CSV export title
+  ///
+  /// In en, this message translates to:
+  /// **'Export to Spreadsheet'**
+  String get settingsExportCsv;
+
+  /// CSV export subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions only (CSV). Not a full backup.'**
+  String get settingsExportCsvSub;
+
+  /// Undo last restore/reset title
+  ///
+  /// In en, this message translates to:
+  /// **'Undo Last Restore / Reset'**
+  String get settingsUndoRestore;
+
+  /// Undo restore confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last restore / reset?'**
+  String get settingsUndoRestoreTitle;
+
+  /// Undo restore confirmation message
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces your current data with what you had before it.'**
+  String get settingsUndoRestoreMessage;
+
+  /// Progress label for undo restore
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring previous data…'**
+  String get settingsRestoringPrev;
+
+  /// Notice when undo restore succeeds
+  ///
+  /// In en, this message translates to:
+  /// **'Previous data restored.'**
+  String get settingsPrevRestored;
+
+  /// Notice when nothing to undo
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to undo.'**
+  String get settingsNothingToUndo;
+
+  /// About section title
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// About & Legal row title
+  ///
+  /// In en, this message translates to:
+  /// **'About & Legal'**
+  String get settingsAboutLegal;
+
+  /// Danger zone section title
+  ///
+  /// In en, this message translates to:
+  /// **'Danger Zone'**
+  String get settingsSectionDanger;
+
+  /// Reset all data row title
+  ///
+  /// In en, this message translates to:
+  /// **'Reset All Data'**
+  String get settingsResetAll;
+
+  /// Reset confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Reset everything?'**
+  String get settingsResetTitle;
+
+  /// Reset confirmation message
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts, transactions, budgets, goals and other records will be cleared. A copy is kept so you can undo this right after.'**
+  String get settingsResetMessage;
+
+  /// Reset confirmation button
+  ///
+  /// In en, this message translates to:
+  /// **'Reset All'**
+  String get settingsResetConfirm;
+
+  /// Progress label while resetting
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting data…'**
+  String get settingsResetting;
+
+  /// Notice when reset fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset your data. Nothing was cleared.'**
+  String get settingsResetFailed;
+
+  /// Notice when reset succeeds
+  ///
+  /// In en, this message translates to:
+  /// **'All data has been reset.'**
+  String get settingsResetDone;
+
+  /// Backup export progress
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing backup…'**
+  String get settingsPreparingBackup;
+
+  /// Backup export failure notice
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the backup file. Please try again.'**
+  String get settingsBackupFailed;
+
+  /// Backup share sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your data'**
+  String get settingsBackupShareTitle;
+
+  /// CSV export progress
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing spreadsheet…'**
+  String get settingsPreparingCsv;
+
+  /// CSV export failure notice
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the spreadsheet. Please try again.'**
+  String get settingsCsvFailed;
+
+  /// CSV export share sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Export to spreadsheet'**
+  String get settingsCsvShareTitle;
+
+  /// Suffix for truncated details list
+  ///
+  /// In en, this message translates to:
+  /// **'…and {count} more'**
+  String settingsAndMore(int count);
+
+  /// Import file too large error
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too large to import (over 30 MB).'**
+  String get settingsFileTooLarge;
+
+  /// Invalid import extension error
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a .json backup or a .csv spreadsheet file.'**
+  String get settingsInvalidFileExt;
+
+  /// Progress while reading import file
+  ///
+  /// In en, this message translates to:
+  /// **'Reading file…'**
+  String get settingsReadingFile;
+
+  /// Invalid UTF-8 error
+  ///
+  /// In en, this message translates to:
+  /// **'This backup file is corrupted or not valid UTF-8 text.'**
+  String get settingsCorruptUtf8;
+
+  /// Generic import failure notice
+  ///
+  /// In en, this message translates to:
+  /// **'Could not import this file. Please try again.'**
+  String get settingsImportFailed;
+
+  /// Progress while checking backup
+  ///
+  /// In en, this message translates to:
+  /// **'Checking backup…'**
+  String get settingsCheckingBackup;
+
+  /// Restore error message
+  ///
+  /// In en, this message translates to:
+  /// **'Restore failed: {error}'**
+  String settingsRestoreFailed(String error);
+
+  /// Restore confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all data?'**
+  String get settingsReplaceAllTitle;
+
+  /// Restore confirmation button
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get settingsRestoreConfirm;
+
+  /// Progress while restoring backup
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring your data…'**
+  String get settingsRestoring;
+
+  /// Restore success notice
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored successfully.'**
+  String get settingsRestoreSuccess;
+
+  /// Restore warnings dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Restored with notes'**
+  String get settingsRestoredWithNotes;
+
+  /// Progress while reading CSV
+  ///
+  /// In en, this message translates to:
+  /// **'Reading CSV…'**
+  String get settingsReadingCsv;
+
+  /// CSV duplicate note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row is already in the app and was left out.} other{{count} rows are already in the app and were left out.}}'**
+  String settingsCsvDupes(int count);
+
+  /// CSV default account note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row used the first account (name not recognised).} other{{count} rows used the first account (name not recognised).}}'**
+  String settingsCsvDefaultAccount(int count);
+
+  /// CSV default category note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row used a default category (name not recognised).} other{{count} rows used a default category (name not recognised).}}'**
+  String settingsCsvDefaultCategory(int count);
+
+  /// CSV default date note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row had no date and will be dated today.} other{{count} rows had no date and will be dated today.}}'**
+  String settingsCsvDefaultDate(int count);
+
+  /// CSV sign inference note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row had no Type; income/expense was taken from the +/- sign.} other{{count} rows had no Type; income/expense was taken from the +/- sign.}}'**
+  String settingsCsvSignInferred(int count);
+
+  /// CSV sign inference unavailable note
+  ///
+  /// In en, this message translates to:
+  /// **'Some rows have no Type and all amounts have the same sign, so they were added as expenses.'**
+  String get settingsCsvSignUnavailable;
+
+  /// CSV all duplicates notice
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to import: those rows are already in the app.'**
+  String get settingsCsvNothingNew;
+
+  /// CSV no valid rows notice
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions to import.'**
+  String get settingsCsvEmpty;
+
+  /// Import notes dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Import notes'**
+  String get settingsImportNotes;
+
+  /// Progress while importing CSV
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get settingsImporting;
+
+  /// CSV save failed notice
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the imported transactions, so nothing was added. Please try again.'**
+  String get settingsImportSaveFailed;
+
+  /// Notice after CSV import succeeds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Imported 1 transaction.} other{Imported {count} transactions.}}'**
+  String settingsImportedCount(int count);
+
+  /// Restore preview intro without timestamp
+  ///
+  /// In en, this message translates to:
+  /// **'This backup contains:'**
+  String get restoreSummaryContains;
+
+  /// Restore preview intro with timestamp
+  ///
+  /// In en, this message translates to:
+  /// **'This backup, made {date}, contains:'**
+  String restoreSummaryContainsDate(String date);
+
+  /// Restore preview replacement heading
+  ///
+  /// In en, this message translates to:
+  /// **'It will REPLACE your current data:'**
+  String get restoreSummaryReplace;
+
+  /// Restore preview carried over note
+  ///
+  /// In en, this message translates to:
+  /// **'This older backup has no {items}, so yours are kept.'**
+  String restoreSummaryCarriedOver(String items);
+
+  /// Restore preview undo note
+  ///
+  /// In en, this message translates to:
+  /// **'Your current data is saved first, so you can undo this from Settings.'**
+  String get restoreSummaryUndoNote;
+
+  /// Restore preview empty collection text
+  ///
+  /// In en, this message translates to:
+  /// **'nothing'**
+  String get restoreSummaryNothing;
+
+  /// CSV preview sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 transaction?} other{Import {count} transactions?}}'**
+  String csvPreviewTitle(int count);
+
+  /// CSV preview total expenses
+  ///
+  /// In en, this message translates to:
+  /// **'Total expenses'**
+  String get csvTotalExpenses;
+
+  /// CSV preview total income
+  ///
+  /// In en, this message translates to:
+  /// **'Total income'**
+  String get csvTotalIncome;
+
+  /// CSV preview total transfers
+  ///
+  /// In en, this message translates to:
+  /// **'Total transfers'**
+  String get csvTotalTransfers;
+
+  /// Button to hide amounts in CSV preview
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get csvHideAmounts;
+
+  /// Button to reveal amounts in CSV preview
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get csvShowAmounts;
+
+  /// Hidden CSV row accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, amount hidden'**
+  String csvPreviewHiddenA11y(String title);
+
+  /// CSV preview skipped rows note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row will be skipped.} other{{count} rows will be skipped.}}'**
+  String csvSkippedNote(int count);
+
+  /// CSV preview duplicates note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 duplicate was left out.} other{{count} duplicates were left out.}}'**
+  String csvDupesLeftOut(int count);
+
+  /// CSV preview defaulted date note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row has no date and will be dated today.} other{{count} rows have no date and will be dated today.}}'**
+  String csvNoDateNote(int count);
+
+  /// CSV preview defaulted account note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row uses your first account (name not recognised).} other{{count} rows use your first account (name not recognised).}}'**
+  String csvDefaultAccNote(int count);
+
+  /// CSV preview defaulted category note
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row uses a default category.} other{{count} rows use a default category.}}'**
+  String csvDefaultCatNote(int count);
+
+  /// CSV preview no type note
+  ///
+  /// In en, this message translates to:
+  /// **'Rows with no Type are added as expenses.'**
+  String get csvNoTypeExpense;
+
+  /// CSV preview undo note
+  ///
+  /// In en, this message translates to:
+  /// **'You can undo right after.'**
+  String get csvUndoRightAfter;
+
+  /// CSV preview confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Import {count}'**
+  String csvImportButton(int count);
+
+  /// Accounts screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get accountsTitle;
+
+  /// Add account tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add Account'**
+  String get accountsAddTooltip;
+
+  /// Excluded account label
+  ///
+  /// In en, this message translates to:
+  /// **'• Excluded'**
+  String get accountsExcludedBadge;
+
+  /// Delete account dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account?'**
+  String get accountsDeleteTitle;
+
+  /// Delete account dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed. Accounts that still have transactions cannot be deleted.'**
+  String accountsDeleteMessage(String name);
+
+  /// Notice after account deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get accountsDeleted;
+
+  /// Edit account sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Account'**
+  String get accountsEditTitle;
+
+  /// New account sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'New Account'**
+  String get accountsNewTitle;
+
+  /// Account name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Account Name'**
+  String get accountsNameLabel;
+
+  /// Account name hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Chase Checking, Cash Wallet'**
+  String get accountsNameHint;
+
+  /// Validation error for empty account name
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an account name'**
+  String get accountsErrName;
+
+  /// Balance field when editing account
+  ///
+  /// In en, this message translates to:
+  /// **'Current balance'**
+  String get accountsCurrentBalance;
+
+  /// Balance field when adding account
+  ///
+  /// In en, this message translates to:
+  /// **'Initial balance'**
+  String get accountsInitialBalance;
+
+  /// Account type label
+  ///
+  /// In en, this message translates to:
+  /// **'Account Type'**
+  String get accountsTypeLabel;
+
+  /// Color accent label
+  ///
+  /// In en, this message translates to:
+  /// **'Color Accent'**
+  String get accountsColorAccent;
+
+  /// Exclude from total switch
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude from Total Balance'**
+  String get accountsExcludeSwitch;
+
+  /// Update account button
+  ///
+  /// In en, this message translates to:
+  /// **'Update Account'**
+  String get accountsUpdateButton;
+
+  /// Error when deleting last account
+  ///
+  /// In en, this message translates to:
+  /// **'At least one account is required.'**
+  String get accountsMinOneRequired;
+
+  /// Error when deleting account in use
+  ///
+  /// In en, this message translates to:
+  /// **'This account is still used by {usage}. Move or delete those first.'**
+  String accountsStillInUse(String usage);
+
+  /// Categories screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesTitle;
+
+  /// Add category tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add Category'**
+  String get categoriesAddTooltip;
+
+  /// Edit category sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Category'**
+  String get categoriesEditTitle;
+
+  /// New category sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'New Category'**
+  String get categoriesNewTitle;
+
+  /// Category name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Category Name'**
+  String get categoriesNameLabel;
+
+  /// Category name hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Groceries, Gym, Salary'**
+  String get categoriesNameHint;
+
+  /// Empty category name error
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a category name'**
+  String get categoriesErrName;
+
+  /// Duplicate category name error
+  ///
+  /// In en, this message translates to:
+  /// **'A category with this name already exists'**
+  String get categoriesErrDuplicate;
+
+  /// Select icon label
+  ///
+  /// In en, this message translates to:
+  /// **'Select Icon'**
+  String get categoriesSelectIcon;
+
+  /// Color palette label
+  ///
+  /// In en, this message translates to:
+  /// **'Color Palette'**
+  String get categoriesColorPalette;
+
+  /// Update category button
+  ///
+  /// In en, this message translates to:
+  /// **'Update Category'**
+  String get categoriesUpdateButton;
+
+  /// Delete category button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category'**
+  String get categoriesDeleteAction;
+
+  /// Delete category dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category?'**
+  String get categoriesDeleteTitle;
+
+  /// Delete category dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions, budgets, subscriptions and templates using \"{name}\" will be moved to \"{fallback}\".'**
+  String categoriesDeleteMessage(String name, String fallback);
+
+  /// Error when deleting catch-all category
+  ///
+  /// In en, this message translates to:
+  /// **'This is the catch-all category and cannot be deleted.'**
+  String get categoriesCannotDeleteDefault;
+
+  /// Goals screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Savings Goals'**
+  String get goalsTitle;
+
+  /// New goal tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'New Goal'**
+  String get goalsNewTooltip;
+
+  /// Empty goals title
+  ///
+  /// In en, this message translates to:
+  /// **'No Savings Goals'**
+  String get goalsEmptyTitle;
+
+  /// Empty goals subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target for an emergency fund, travel, or big purchase!'**
+  String get goalsEmptySubtitle;
+
+  /// Create goal button
+  ///
+  /// In en, this message translates to:
+  /// **'Create Goal'**
+  String get goalsCreate;
+
+  /// Edit goal screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Goal'**
+  String get goalsEditTitle;
+
+  /// New goal screen title
+  ///
+  /// In en, this message translates to:
+  /// **'New Savings Goal'**
+  String get goalsNewTitle;
+
+  /// Delete goal tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete goal'**
+  String get goalsDeleteTooltip;
+
+  /// Delete goal dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Goal?'**
+  String get goalsDeleteTitle;
+
+  /// Delete goal dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? You can undo right after.'**
+  String goalsDeleteMessage(String name);
+
+  /// Notice after deleting goal
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted \"{name}\"'**
+  String goalsDeleted(String name);
+
+  /// Goal days remaining
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Due today} =1{1 day left} other{{count} days left}}'**
+  String goalsDaysLeft(int count);
+
+  /// Goal past target date
+  ///
+  /// In en, this message translates to:
+  /// **'Due date passed'**
+  String get goalsPastDue;
+
+  /// Edit goal icon tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get goalsEditTooltip;
+
+  /// Goal progress bar accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved'**
+  String goalsSavedA11y(String name);
+
+  /// Saved column label
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get goalsSavedLabel;
+
+  /// Target column label
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get goalsTargetLabel;
+
+  /// Add funds button
+  ///
+  /// In en, this message translates to:
+  /// **'Add Funds'**
+  String get goalsAddFunds;
+
+  /// Add funds dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute to {name}'**
+  String goalsContributeTitle(String name);
+
+  /// Contribution amount field label
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to add'**
+  String get goalsAmountToAdd;
+
+  /// Optional note field label
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get goalsNoteOptional;
+
+  /// Notice after adding goal funds
+  ///
+  /// In en, this message translates to:
+  /// **'Added {amount} to {name}! 🎉'**
+  String goalsAddedFunds(String amount, String name);
+
+  /// Goal name label
+  ///
+  /// In en, this message translates to:
+  /// **'Goal Name'**
+  String get goalsNameLabel;
+
+  /// Goal name hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Emergency Fund, New Laptop, Vacation'**
+  String get goalsNameHint;
+
+  /// Target amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Target Amount'**
+  String get goalsTargetAmount;
+
+  /// Current saved label
+  ///
+  /// In en, this message translates to:
+  /// **'Current Saved'**
+  String get goalsCurrentSaved;
+
+  /// Starting amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Amount'**
+  String get goalsStartingAmount;
+
+  /// Target date label
+  ///
+  /// In en, this message translates to:
+  /// **'Target Date'**
+  String get goalsTargetDate;
+
+  /// Target date accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Target date, {date}'**
+  String goalsTargetDateA11y(String date);
+
+  /// Goal notes hint
+  ///
+  /// In en, this message translates to:
+  /// **'Notes or motivations...'**
+  String get goalsNotesHint;
+
+  /// Empty goal name error
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter goal name'**
+  String get goalsErrName;
+
+  /// Invalid goal target error
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount must be greater than 0'**
+  String get goalsErrTarget;
+
+  /// Generic amount > 0 validation error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than 0'**
+  String get errAmountGtZero;
+
+  /// Subscriptions screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions & Bills'**
+  String get subsTitle;
+
+  /// Add subscription tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add Subscription'**
+  String get subsAddTooltip;
+
+  /// Monthly burn rate label
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Burn Rate'**
+  String get subsMonthlyBurnRate;
+
+  /// Active subscriptions count badge
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Active'**
+  String subsActiveCount(int count);
+
+  /// Empty subscriptions title
+  ///
+  /// In en, this message translates to:
+  /// **'No Subscriptions'**
+  String get subsEmptyTitle;
+
+  /// Empty subscriptions subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Track Netflix, Spotify, gym memberships, and renewal alerts in one place.'**
+  String get subsEmptySubtitle;
+
+  /// Subscription due in N days
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Due today} =1{Due tomorrow} other{Due in {count} days}}'**
+  String subsDueDays(int count);
+
+  /// Paid this cycle badge
+  ///
+  /// In en, this message translates to:
+  /// **'Paid for this cycle'**
+  String get subsPaidCycle;
+
+  /// Broken subscription warning
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention: missing account or expense category. Tap to fix.'**
+  String get subsNeedsAttention;
+
+  /// Active switch semantics label
+  ///
+  /// In en, this message translates to:
+  /// **'{name} active'**
+  String subsActiveA11y(String name);
+
+  /// Tooltip for disabled log button
+  ///
+  /// In en, this message translates to:
+  /// **'Paused subscription cannot be logged'**
+  String get subsPausedTooltip;
+
+  /// Tooltip for broken subscription log button
+  ///
+  /// In en, this message translates to:
+  /// **'Fix missing account or category first'**
+  String get subsFixFirstTooltip;
+
+  /// Tooltip for log payment button
+  ///
+  /// In en, this message translates to:
+  /// **'Log this payment as an expense'**
+  String get subsLogExpenseTooltip;
+
+  /// Already logged confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Log again?'**
+  String get subsLogAgainTitle;
+
+  /// Already logged confirmation message
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" was already logged for this billing cycle. Log another payment?'**
+  String subsLogAgainMessage(String name);
+
+  /// Confirm log anyway button
+  ///
+  /// In en, this message translates to:
+  /// **'Log anyway'**
+  String get subsLogAnyway;
+
+  /// Error when logging subscription payment fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not log this subscription payment.'**
+  String get subsLogFailed;
+
+  /// Notice when subscription logged
+  ///
+  /// In en, this message translates to:
+  /// **'Logged {name} as an expense'**
+  String subsLoggedNotice(String name);
+
+  /// Delete subscription title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete subscription?'**
+  String get subsDeleteTitle;
+
+  /// Delete subscription message
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will stop being tracked.'**
+  String subsDeleteMessage(String name);
+
+  /// Notice after subscription deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription deleted'**
+  String get subsDeleted;
+
+  /// Edit subscription sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Subscription'**
+  String get subsEditTitle;
+
+  /// New subscription sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'New Subscription'**
+  String get subsNewTitle;
+
+  /// Service name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Service Name'**
+  String get subsServiceName;
+
+  /// Service name hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Netflix, Spotify, Gym, iCloud'**
+  String get subsServiceHint;
+
+  /// Empty service name error
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a service name'**
+  String get subsErrName;
+
+  /// Billing cycle label
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Cycle'**
+  String get subsBillingCycle;
+
+  /// Billing day slider label
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Day of Month: {day}'**
+  String subsBillingDay(int day);
+
+  /// Billing day slider semantics
+  ///
+  /// In en, this message translates to:
+  /// **'Billing day {day} of the month'**
+  String subsBillingDayA11y(int day);
+
+  /// Billing month dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Month'**
+  String get subsBillingMonth;
+
+  /// Update subscription button
+  ///
+  /// In en, this message translates to:
+  /// **'Update Subscription'**
+  String get subsUpdateButton;
+
+  /// Loans screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Loans & Shared Money'**
+  String get loansTitle;
+
+  /// Lent tab label
+  ///
+  /// In en, this message translates to:
+  /// **'Lent ({count})'**
+  String loansTabLent(int count);
+
+  /// Borrowed tab label
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed ({count})'**
+  String loansTabBorrowed(int count);
+
+  /// Add loan tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add Loan'**
+  String get loansAddTooltip;
+
+  /// Receivable summary label
+  ///
+  /// In en, this message translates to:
+  /// **'They Owe Me'**
+  String get loansTheyOweMe;
+
+  /// Payable summary label
+  ///
+  /// In en, this message translates to:
+  /// **'I Owe Them'**
+  String get loansIOweThem;
+
+  /// Empty lent loans title
+  ///
+  /// In en, this message translates to:
+  /// **'No Lent Money'**
+  String get loansEmptyLentTitle;
+
+  /// Empty borrowed loans title
+  ///
+  /// In en, this message translates to:
+  /// **'No Borrowed Money'**
+  String get loansEmptyBorrowedTitle;
+
+  /// Empty lent loans subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of money lent to friends or coworkers.'**
+  String get loansEmptyLentSub;
+
+  /// Empty borrowed loans subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of money you borrowed.'**
+  String get loansEmptyBorrowedSub;
+
+  /// Log lent money button
+  ///
+  /// In en, this message translates to:
+  /// **'Log Lent Money'**
+  String get loansLogLent;
+
+  /// Log borrowed money button
+  ///
+  /// In en, this message translates to:
+  /// **'Log Borrowed Money'**
+  String get loansLogBorrowed;
+
+  /// Loan due date
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String loansDueDatePrefix(String date);
+
+  /// Settled loan label
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get loansSettled;
+
+  /// Remaining loan amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining of {amount}'**
+  String loansRemainingOf(String amount);
+
+  /// Hidden remaining loan amount
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining amount hidden'**
+  String get loansRemainingHiddenA11y;
+
+  /// Loan progress bar semantics
+  ///
+  /// In en, this message translates to:
+  /// **'Repayment progress with {name}'**
+  String loansRepaymentA11y(String name);
+
+  /// Delete loan dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this loan?'**
+  String get loansDeleteTitle;
+
+  /// Delete loan dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'The loan with {name} and its payment history will be removed.'**
+  String loansDeleteMessage(String name);
+
+  /// Notice after loan deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Loan deleted'**
+  String get loansDeleted;
+
+  /// Record payment button
+  ///
+  /// In en, this message translates to:
+  /// **'Record Payment'**
+  String get loansRecordPayment;
+
+  /// New loan sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'New Loan / Debt'**
+  String get loansNewTitle;
+
+  /// Lent segment label
+  ///
+  /// In en, this message translates to:
+  /// **'I Lent (They owe me)'**
+  String get loansSegLent;
+
+  /// Borrowed segment label
+  ///
+  /// In en, this message translates to:
+  /// **'I Borrowed (I owe)'**
+  String get loansSegBorrowed;
+
+  /// Contact name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Name'**
+  String get loansContactName;
+
+  /// Contact name hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. John Doe, Alex, Mom'**
+  String get loansContactHint;
+
+  /// Empty contact name error
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a contact name'**
+  String get loansErrContact;
+
+  /// Loan notes field label
+  ///
+  /// In en, this message translates to:
+  /// **'Notes / Reason (optional)'**
+  String get loansNotesReason;
+
+  /// Due date accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Due date, {date}'**
+  String loansDueDateA11y(String date);
+
+  /// Select due date label
+  ///
+  /// In en, this message translates to:
+  /// **'Select Due Date'**
+  String get loansSelectDueDate;
+
+  /// Due date display label
+  ///
+  /// In en, this message translates to:
+  /// **'Due: {date}'**
+  String loansDueLabel(String date);
+
+  /// Record payment dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Record Payment ({name})'**
+  String loansRecordTitle(String name);
+
+  /// Payment amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Payment amount'**
+  String get loansPaymentAmount;
+
+  /// Payment note hint
+  ///
+  /// In en, this message translates to:
+  /// **'Note (e.g. Venmo, Cash)'**
+  String get loansPaymentNoteHint;
+
+  /// Confirm payment button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Payment'**
+  String get loansConfirmPayment;
+
+  /// Notice when loan payment capped to remaining
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded {amount}, the amount still owed.'**
+  String loansCappedNotice(String amount);
+
+  /// Bill splitter screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Bill Splitter'**
+  String get billsTitle;
+
+  /// New bill split tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'New Bill Split'**
+  String get billsNewTooltip;
+
+  /// Empty bill splits title
+  ///
+  /// In en, this message translates to:
+  /// **'No Shared Bills'**
+  String get billsEmptyTitle;
+
+  /// Empty bill splits subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Split restaurant checks, group trips, and groceries with friends.'**
+  String get billsEmptySubtitle;
+
+  /// Split a bill button
+  ///
+  /// In en, this message translates to:
+  /// **'Split a Bill'**
+  String get billsSplitAction;
+
+  /// Bill split totals line
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {total} • Collected: {collected}'**
+  String billsSummary(String total, String collected);
+
+  /// Privacy mode bill split totals
+  ///
+  /// In en, this message translates to:
+  /// **'Total: amount hidden, Collected: amount hidden'**
+  String get billsSummaryHiddenA11y;
+
+  /// Delete bill dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this bill?'**
+  String get billsDeleteTitle;
+
+  /// Delete bill dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" and its payment status will be removed.'**
+  String billsDeleteMessage(String title);
+
+  /// Notice after bill deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Bill deleted'**
+  String get billsDeleted;
+
+  /// Bill split progress bar semantics
+  ///
+  /// In en, this message translates to:
+  /// **'{title} collected'**
+  String billsCollectedA11y(String title);
+
+  /// Participants heading
+  ///
+  /// In en, this message translates to:
+  /// **'Participants:'**
+  String get billsParticipantsLabel;
+
+  /// Tooltip to mark participant unpaid
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} as unpaid'**
+  String billsMarkUnpaid(String name);
+
+  /// Tooltip to mark participant paid
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} as paid'**
+  String billsMarkPaid(String name);
+
+  /// New bill split sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Split a New Bill'**
+  String get billsNewSheetTitle;
+
+  /// Bill title field label
+  ///
+  /// In en, this message translates to:
+  /// **'Bill Title'**
+  String get billsTitleLabel;
+
+  /// Bill title hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Dinner with Friends, Airbnb, Road Trip'**
+  String get billsTitleHint;
+
+  /// Total bill field label
+  ///
+  /// In en, this message translates to:
+  /// **'Total bill'**
+  String get billsTotalLabel;
+
+  /// Participants field label
+  ///
+  /// In en, this message translates to:
+  /// **'Participants (comma-separated)'**
+  String get billsNamesLabel;
+
+  /// Participants hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Alex, Maria, David, Me'**
+  String get billsNamesHint;
+
+  /// Empty bill title error
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a bill title'**
+  String get billsErrTitle;
+
+  /// Empty participants error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one participant'**
+  String get billsErrNames;
+
+  /// Create bill split button
+  ///
+  /// In en, this message translates to:
+  /// **'Split Evenly & Create'**
+  String get billsCreateButton;
+
+  /// Assets screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Assets & Net Worth'**
+  String get assetsTitle;
+
+  /// Add asset tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Add Asset'**
+  String get assetsAddTooltip;
+
+  /// Total net worth card label
+  ///
+  /// In en, this message translates to:
+  /// **'Total Net Worth'**
+  String get assetsTotalNetWorth;
+
+  /// Bank & cash metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Bank & Cash'**
+  String get assetsBankAndCash;
+
+  /// Tracked assets metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked Assets'**
+  String get assetsTrackedAssets;
+
+  /// Money lent metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Money Lent'**
+  String get assetsMoneyLent;
+
+  /// Debts owed metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Debts Owed'**
+  String get assetsDebtsOwed;
+
+  /// Empty assets title
+  ///
+  /// In en, this message translates to:
+  /// **'No Assets Logged'**
+  String get assetsEmptyTitle;
+
+  /// Empty assets subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Track your investments, real estate, gold, and crypto portfolios alongside daily spending.'**
+  String get assetsEmptySubtitle;
+
+  /// Add first asset button
+  ///
+  /// In en, this message translates to:
+  /// **'Add First Asset'**
+  String get assetsAddFirst;
+
+  /// Asset subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{type} • Updated {date}'**
+  String assetsUpdatedMeta(String type, String date);
+
+  /// Edit asset tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Edit asset'**
+  String get assetsEditTooltip;
+
+  /// Delete asset tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete asset'**
+  String get assetsDeleteTooltip;
+
+  /// Delete asset dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete asset?'**
+  String get assetsDeleteTitle;
+
+  /// Delete asset dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed from your net worth.'**
+  String assetsDeleteMessage(String name);
+
+  /// Notice after asset deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Asset deleted'**
+  String get assetsDeleted;
+
+  /// Edit asset sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Asset'**
+  String get assetsEditTitle;
+
+  /// New asset sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'New Asset'**
+  String get assetsNewTitle;
+
+  /// Asset name label
+  ///
+  /// In en, this message translates to:
+  /// **'Asset Name'**
+  String get assetsNameLabel;
+
+  /// Asset name hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. S&P 500 Index, Bitcoin, Apartment 4B'**
+  String get assetsNameHint;
+
+  /// Empty asset name error
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an asset name'**
+  String get assetsErrName;
+
+  /// Zero asset value error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value greater than 0'**
+  String get assetsErrValue;
+
+  /// Current value label
+  ///
+  /// In en, this message translates to:
+  /// **'Current value'**
+  String get assetsCurrentValue;
+
+  /// Asset category label
+  ///
+  /// In en, this message translates to:
+  /// **'Asset Category'**
+  String get assetsCategoryLabel;
+
+  /// Update asset button
+  ///
+  /// In en, this message translates to:
+  /// **'Update Asset'**
+  String get assetsUpdateButton;
+
+  /// Tags screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Labels, People & Places'**
+  String get tagsTitle;
+
+  /// Labels tab
+  ///
+  /// In en, this message translates to:
+  /// **'Labels ({count})'**
+  String tagsTabLabels(int count);
+
+  /// People tab
+  ///
+  /// In en, this message translates to:
+  /// **'People ({count})'**
+  String tagsTabPeople(int count);
+
+  /// Places tab
+  ///
+  /// In en, this message translates to:
+  /// **'Places ({count})'**
+  String tagsTabPlaces(int count);
+
+  /// Empty tags/people/places message
+  ///
+  /// In en, this message translates to:
+  /// **'No entries found yet.'**
+  String get tagsEmpty;
+
+  /// Short transaction count badge
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tx} other{{count} tx}}'**
+  String tagsTxBadge(int count);
+
+  /// Templates screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get templatesTitle;
+
+  /// Add template FAB tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new template'**
+  String get templatesAddTooltip;
+
+  /// Empty templates title
+  ///
+  /// In en, this message translates to:
+  /// **'No templates yet'**
+  String get templatesEmptyTitle;
+
+  /// Empty templates subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Save the things you log again and again, like coffee or lunch, and add them in one tap.'**
+  String get templatesEmptySubtitle;
+
+  /// Create template button
+  ///
+  /// In en, this message translates to:
+  /// **'Create a template'**
+  String get templatesCreate;
+
+  /// Broken templates warning banner
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 template needs attention. Its account or category was deleted.} other{{count} templates need attention. Their account or category was deleted.}}'**
+  String templatesAttentionBanner(int count);
+
+  /// Missing account fallback
+  ///
+  /// In en, this message translates to:
+  /// **'No account'**
+  String get templatesNoAccount;
+
+  /// Missing category fallback
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get templatesNoCategory;
+
+  /// Template issue text
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention: {issue}'**
+  String templatesNeedsAttentionPrefix(String issue);
+
+  /// Popup menu tooltip for template
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {name}'**
+  String templatesMoreActions(String name);
+
+  /// Fix broken template button
+  ///
+  /// In en, this message translates to:
+  /// **'Fix this template'**
+  String get templatesFixButton;
+
+  /// Log template now button
+  ///
+  /// In en, this message translates to:
+  /// **'Log \"{name}\" now'**
+  String templatesLogNow(String name);
+
+  /// Notice after duplicating template
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicated \"{name}\"'**
+  String templatesDuplicated(String name);
+
+  /// Delete template dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template?'**
+  String get templatesDeleteTitle;
+
+  /// Delete template dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed. Transactions you already logged with it are not affected.'**
+  String templatesDeleteMessage(String name);
+
+  /// Notice after deleting template
+  ///
+  /// In en, this message translates to:
+  /// **'Template deleted'**
+  String get templatesDeleted;
+
+  /// Edit template sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit template'**
+  String get templatesEditTitle;
+
+  /// New template sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'New template'**
+  String get templatesNewTitle;
+
+  /// Template editor subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'A template fills in a transaction for you so you can log it in one tap.'**
+  String get templatesEditorHint;
+
+  /// Template editor warning banner
+  ///
+  /// In en, this message translates to:
+  /// **'This template needs attention before it can be used: {issues}'**
+  String templatesIssueBanner(String issues);
+
+  /// Template name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get templatesNameLabel;
+
+  /// Template name hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Morning coffee'**
+  String get templatesNameHint;
+
+  /// Template type selector accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction type'**
+  String get templatesTypeA11y;
+
+  /// Template payee field label
+  ///
+  /// In en, this message translates to:
+  /// **'Payee or description (optional)'**
+  String get templatesPayeeLabel;
+
+  /// Template payee helper text
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the transaction. Defaults to the template name.'**
+  String get templatesPayeeHelper;
+
+  /// Template notes field label
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get templatesNotesLabel;
+
+  /// Save template edits button
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get templatesSaveChanges;
+
+  /// Create template button
+  ///
+  /// In en, this message translates to:
+  /// **'Save template'**
+  String get templatesSaveButton;
+
+  /// Empty template selector sheet text
+  ///
+  /// In en, this message translates to:
+  /// **'No templates saved yet.'**
+  String get templatesSelectorEmpty;
+
+  /// Broken template row in selector sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention. Open Manage to fix it.'**
+  String get templatesSelectorBroken;
+
+  /// Hidden template selector row semantics
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, amount hidden'**
+  String templatesSelectorHiddenA11y(String title);
+
+  /// Expense capture screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Expense capture'**
+  String get captureTitle;
+
+  /// Disclosure dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Read payment notifications?'**
+  String get captureDisclosureTitle;
+
+  /// Disclosure dialog body
+  ///
+  /// In en, this message translates to:
+  /// **'To suggest expenses, Coinpath reads new notifications on this phone, including while the app is closed, and looks for payments.\n\n• From apps you switch on, it saves the amount, merchant, app name and time for you to review.\n• From a new payment app, it holds only the first payment so you can review it and choose whether to switch that app on.\n• Messaging, SMS and email apps are ignored.\n• Everything stays on this phone. Notification text is never saved or sent anywhere.\n\nYou can turn this off at any time.'**
+  String get captureDisclosureBody;
+
+  /// Decline disclosure button
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get captureNotNow;
+
+  /// Agree disclosure button
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get captureAgree;
+
+  /// Error opening notification access settings
+  ///
+  /// In en, this message translates to:
+  /// **'This phone does not offer notification access.'**
+  String get captureNoAccessSettings;
+
+  /// Error opening app info settings
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open app info settings.'**
+  String get captureNoAppInfo;
+
+  /// Listener reconnected notice
+  ///
+  /// In en, this message translates to:
+  /// **'Listener reconnected.'**
+  String get captureReconnected;
+
+  /// Listener still paused notice
+  ///
+  /// In en, this message translates to:
+  /// **'Still paused. Turn notification access off and on again.'**
+  String get captureStillPaused;
+
+  /// Capture switch title
+  ///
+  /// In en, this message translates to:
+  /// **'Read payment notifications'**
+  String get captureToggleTitle;
+
+  /// Capture switch subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Suggests expenses for you to review. Nothing is added by itself.'**
+  String get captureToggleSubtitle;
+
+  /// Warning card when access missing
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notification access to finish. If the switch is greyed out, open App info, tap ⋮, then “Allow restricted settings”.'**
+  String get captureNeedAccessMsg;
+
+  /// Open notification settings button
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get captureOpenSettings;
+
+  /// Open app info button
+  ///
+  /// In en, this message translates to:
+  /// **'App info'**
+  String get captureAppInfo;
+
+  /// Warning card when listener paused
+  ///
+  /// In en, this message translates to:
+  /// **'Listener is paused by Android. Tap Reconnect, or set Battery to Unrestricted in App info if this keeps happening.'**
+  String get capturePausedMsg;
+
+  /// Reconnect button
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get captureReconnect;
+
+  /// Pending review section header
+  ///
+  /// In en, this message translates to:
+  /// **'To review ({count})'**
+  String captureToReviewHeader(int count);
+
+  /// Allowed apps section header
+  ///
+  /// In en, this message translates to:
+  /// **'Apps to capture from'**
+  String get captureAppsHeader;
+
+  /// Empty apps tile title
+  ///
+  /// In en, this message translates to:
+  /// **'No apps yet'**
+  String get captureNoAppsTitle;
+
+  /// Empty apps tile subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'After a bank or e-wallet sends a payment notification, its first payment appears in “To review” and the app is listed here.'**
+  String get captureNoAppsSubtitle;
+
+  /// Troubleshooting card title
+  ///
+  /// In en, this message translates to:
+  /// **'Missing payments?'**
+  String get captureMissingTitle;
+
+  /// Troubleshooting card subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones stop apps in the background. In App info, set Battery to Unrestricted. Force stop also pauses capture until you open Coinpath again.'**
+  String get captureMissingSubtitle;
+
+  /// Notice when pending expense saved and app enabled
+  ///
+  /// In en, this message translates to:
+  /// **'Saved and enabled {app}.'**
+  String captureSavedEnabled(String app);
+
+  /// Notice when saved but app still disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. {app} is still off; switch it on below.'**
+  String captureSavedStillOff(String app);
+
+  /// Notice when app ignored
+  ///
+  /// In en, this message translates to:
+  /// **'Ignored {app}. You can switch it on below anytime.'**
+  String captureIgnoredApp(String app);
+
+  /// Tag for new payment app
+  ///
+  /// In en, this message translates to:
+  /// **'New app'**
+  String get captureNewApp;
+
+  /// Tag for possible duplicate
+  ///
+  /// In en, this message translates to:
+  /// **'May already be recorded'**
+  String get captureMaybeRecorded;
+
+  /// Tag when currency differs
+  ///
+  /// In en, this message translates to:
+  /// **'Other currency: enter the amount yourself'**
+  String get captureOtherCurrency;
+
+  /// Dismiss pending payment tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss {title}'**
+  String captureDismissTooltip(String title);
+
+  /// Review and allow button
+  ///
+  /// In en, this message translates to:
+  /// **'Review & allow'**
+  String get captureReviewAndAllow;
+
+  /// Review and allow accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Review and allow {app}'**
+  String captureReviewAndAllowA11y(String app);
+
+  /// Ignore app button
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore app'**
+  String get captureIgnoreApp;
+
+  /// Ignore app accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore app {app}'**
+  String captureIgnoreAppA11y(String app);
+
+  /// Home screen capture prompt card
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment to review} other{{count} payments to review}}'**
+  String captureReviewCount(int count);
+
+  /// Quick Add widget name
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Add'**
+  String get widgetQuickAdd;
+
+  /// Overview widget name
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get widgetOverview;
+
+  /// Budgets widget name
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get widgetBudgets;
+
+  /// Home screen widgets page title
+  ///
+  /// In en, this message translates to:
+  /// **'Home Screen Widgets'**
+  String get widgetsTitle;
+
+  /// Fallback Android widget hint
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold your home screen, then choose Widgets.'**
+  String get widgetsPinFallback;
+
+  /// iOS widget hint
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold your home screen, tap +, then search Coinpath.'**
+  String get widgetsIosHint;
+
+  /// Widget already added label
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get widgetsAdded;
+
+  /// Added widget semantics label
+  ///
+  /// In en, this message translates to:
+  /// **'{title} widget is on your home screen'**
+  String widgetsAddedA11y(String title);
+
+  /// Confirming widget semantics label
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming {title} widget'**
+  String widgetsConfirmingA11y(String title);
+
+  /// Add widget semantics label
+  ///
+  /// In en, this message translates to:
+  /// **'Add {title} widget to home screen'**
+  String widgetsAddA11y(String title);
+
+  /// Default export sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Export file'**
+  String get exportTitleDefault;
+
+  /// Save to device export choice
+  ///
+  /// In en, this message translates to:
+  /// **'Save to this device'**
+  String get exportSaveDevice;
+
+  /// Share export choice
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get exportShare;
+
+  /// File saved notice
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {fileName}'**
+  String exportSavedNotice(String fileName);
+
+  /// Export failure notice
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export the file. Please try again.'**
+  String get exportFailedNotice;
+
+  /// About & Legal screen title
+  ///
+  /// In en, this message translates to:
+  /// **'About & Legal'**
+  String get aboutLegalTitle;
+
+  /// Privacy Policy label
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get aboutPrivacyPolicy;
+
+  /// Terms of Service label
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get aboutTermsOfService;
+
+  /// Replay intro row label
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Intro'**
+  String get aboutReplayIntro;
+
+  /// Legal document meta line
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated {date}  ·  Version {version}'**
+  String legalMeta(String date, int version);
+
+  /// Legal contact card title
+  ///
+  /// In en, this message translates to:
+  /// **'Questions, privacy requests or data deletion'**
+  String get legalContactTitle;
+
+  /// Send email button
+  ///
+  /// In en, this message translates to:
+  /// **'Send email'**
+  String get legalSendEmail;
+
+  /// Copy email address button
+  ///
+  /// In en, this message translates to:
+  /// **'Copy email address'**
+  String get legalCopyEmail;
+
+  /// Notice when no email app found
+  ///
+  /// In en, this message translates to:
+  /// **'No email app found. You can write to {email}.'**
+  String legalNoEmailApp(String email);
+
+  /// Email copied notice
+  ///
+  /// In en, this message translates to:
+  /// **'Email address copied'**
+  String get legalEmailCopied;
+
+  /// Reconsent screen title
+  ///
+  /// In en, this message translates to:
+  /// **'We’ve updated our terms'**
+  String get reconsentTitle;
+
+  /// Reconsent screen body
+  ///
+  /// In en, this message translates to:
+  /// **'Please review the updated Terms of Service and Privacy Policy to keep using Coinpath. The records on your device are not affected.'**
+  String get reconsentBody;
+
+  /// Read terms button
+  ///
+  /// In en, this message translates to:
+  /// **'Read Terms of Service'**
+  String get reconsentReadTerms;
+
+  /// Read privacy button
+  ///
+  /// In en, this message translates to:
+  /// **'Read Privacy Policy'**
+  String get reconsentReadPrivacy;
+
+  /// Accept and continue button
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and continue'**
+  String get reconsentAccept;
+
+  /// Failed saving consent choice
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your choice. Please try again.'**
+  String get reconsentSaveFailed;
+
+  /// Onboarding slide 1 title
+  ///
+  /// In en, this message translates to:
+  /// **'Your money, at a glance'**
+  String get onboardingSlide1Title;
+
+  /// Onboarding slide 1 body
+  ///
+  /// In en, this message translates to:
+  /// **'Coinpath brings your accounts, spending, budgets and savings goals into one calm place, so you always know where you stand.'**
+  String get onboardingSlide1Body;
+
+  /// Onboarding slide 1 preview accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Sample of the home screen: a balance card with income and expenses, and recent transactions'**
+  String get onboardingSlide1PreviewLabel;
+
+  /// Onboarding slide 2 title
+  ///
+  /// In en, this message translates to:
+  /// **'Log it in seconds'**
+  String get onboardingSlide2Title;
+
+  /// Onboarding slide 2 body
+  ///
+  /// In en, this message translates to:
+  /// **'Type sums straight into the amount field, like 12.50 + 3.20. Save things you buy often as templates and add them again with one tap.'**
+  String get onboardingSlide2Body;
+
+  /// Onboarding slide 2 preview accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Sample of the amount field adding two typed amounts, and template shortcuts'**
+  String get onboardingSlide2PreviewLabel;
+
+  /// Onboarding slide 3 title
+  ///
+  /// In en, this message translates to:
+  /// **'Private by design'**
+  String get onboardingSlide3Title;
+
+  /// Onboarding slide 3 body
+  ///
+  /// In en, this message translates to:
+  /// **'Your records are stored only on this device.'**
+  String get onboardingSlide3Body;
+
+  /// Onboarding slide 3 bullet 1
+  ///
+  /// In en, this message translates to:
+  /// **'No account, ads or tracking.'**
+  String get onboardingSlide3Point1;
+
+  /// Onboarding slide 3 bullet 2
+  ///
+  /// In en, this message translates to:
+  /// **'No special permissions needed. Coinpath never asks for your camera, contacts or location.'**
+  String get onboardingSlide3Point2;
+
+  /// Onboarding slide 3 bullet 3
+  ///
+  /// In en, this message translates to:
+  /// **'Files are saved or shared only when you choose to back up or export, using your phone’s own file picker.'**
+  String get onboardingSlide3Point3;
+
+  /// Onboarding slide 3 bullet 4
+  ///
+  /// In en, this message translates to:
+  /// **'You can export or reset your data any time in Settings.'**
+  String get onboardingSlide3Point4;
+
+  /// Onboarding skip button
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// Onboarding next button
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// Onboarding replay done button
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get onboardingDone;
+
+  /// Onboarding get started button
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get onboardingGetStarted;
+
+  /// Hint under disabled Get Started button
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the box above to continue.'**
+  String get onboardingTickToContinue;
+
+  /// Onboarding page indicator semantics
+  ///
+  /// In en, this message translates to:
+  /// **'Page {index} of {count}'**
+  String onboardingPageOf(int index, int count);
+
+  /// Replay mode agreed message without date
+  ///
+  /// In en, this message translates to:
+  /// **'You agreed to the current terms.'**
+  String get onboardingReplayAgreed;
+
+  /// Replay mode agreed message with date
+  ///
+  /// In en, this message translates to:
+  /// **'You agreed to the current terms on {date}.'**
+  String onboardingReplayAgreedOn(String date);
+
+  /// Sample badge on onboarding previews
+  ///
+  /// In en, this message translates to:
+  /// **'SAMPLE'**
+  String get onboardingSampleBadge;
+
+  /// Sample transaction in onboarding preview
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get onboardingSampleBreakfast;
+
+  /// Sample template in onboarding preview
+  ///
+  /// In en, this message translates to:
+  /// **'Train'**
+  String get onboardingSampleTrain;
+
+  /// Sample template in onboarding preview
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get onboardingSampleCoffee;
+
+  /// Fallback accessibility label for sample preview
+  ///
+  /// In en, this message translates to:
+  /// **'Sample screen'**
+  String get onboardingSampleScreen;
+
+  /// Screen reader custom action to move an item earlier in a reorderable grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get reorderMoveEarlier;
+
+  /// Screen reader custom action to move an item later in a reorderable grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get reorderMoveLater;
+
+  /// Spoken addition operator for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'plus'**
+  String get calcOpPlus;
+
+  /// Spoken subtraction operator for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'minus'**
+  String get calcOpMinus;
+
+  /// Spoken multiplication operator for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'times'**
+  String get calcOpTimes;
+
+  /// Spoken division operator for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'divided by'**
+  String get calcOpDividedBy;
+
+  /// Validation error when template name is blank.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the template a name'**
+  String get templateErrNameEmpty;
+
+  /// Validation error when template name exceeds character limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the name under {max} characters'**
+  String templateErrNameTooLong(int max);
+
+  /// Validation error when another template already has this name.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a template called \"{name}\"'**
+  String templateErrNameDuplicate(String name);
+
+  /// Validation error when template amount exceeds upper bound.
+  ///
+  /// In en, this message translates to:
+  /// **'That amount is too large'**
+  String get templateErrAmountTooLarge;
+
+  /// Validation error when trying to save a transfer as a template.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers can\'t be saved as templates'**
+  String get templateErrNoTransfer;
+
+  /// Template issue when no account is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an account'**
+  String get templateIssuePickAccount;
+
+  /// Template issue when its linked account was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The account for this template was deleted. Pick another.'**
+  String get templateIssueAccountDeleted;
+
+  /// Template issue when no category is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a category'**
+  String get templateIssuePickCategory;
+
+  /// Template issue when its linked category was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The category for this template was deleted. Pick another.'**
+  String get templateIssueCategoryDeleted;
+
+  /// Template issue when an income template points to an expense category.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an income category'**
+  String get templateIssuePickIncomeCategory;
+
+  /// Template issue when an expense template points to an income category.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an expense category'**
+  String get templateIssuePickExpenseCategory;
+
+  /// Error when logging a subscription whose account no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'The account for this subscription no longer exists. Edit it to pick another account.'**
+  String get subsErrAccountMissing;
+
+  /// Error when logging a subscription whose category is missing or not an expense category.
+  ///
+  /// In en, this message translates to:
+  /// **'The category for this subscription is missing or not an expense category. Edit it to pick one.'**
+  String get subsErrCategoryInvalid;
+
+  /// Error when persisting a logged subscription payment fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the subscription payment. Please try again.'**
+  String get subsErrSaveFailed;
+
+  /// Error when acting on a template that no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'That template no longer exists.'**
+  String get templatesErrNotFound;
+
+  /// Error when attempting to log a template that has unresolved issues.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" needs attention: {issue}'**
+  String templatesErrNeedsAttention(String name, String issue);
+
+  /// Error when saving a transaction from a template fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this transaction, so nothing was logged.'**
+  String get templatesErrSaveFailed;
+
+  /// Error when a backup fails consistency checks on apply.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is inconsistent: {reason}. Nothing was changed.'**
+  String restoreErrInconsistent(String reason);
+
+  /// Error when saving restored backup data to local storage fails.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be saved to this device, so nothing was changed.'**
+  String get restoreErrSaveFailed;
+
+  /// Warning shown on CSV preview when headers look like an invoice or order list.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like an invoice or order list, not your transactions. Check the rows below before importing.'**
+  String get csvWarnInvoiceList;
+
+  /// Warning shown on CSV preview when Type, Account, and Category columns are absent.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no Type, Account or Category column. Check that these are your transactions.'**
+  String get csvWarnMissingColumns;
+
+  /// Header title of exported PDF financial statement.
+  ///
+  /// In en, this message translates to:
+  /// **'Coinpath Financial Report'**
+  String get pdfReportTitle;
+
+  /// Subtitle on PDF financial report when covering all dates.
+  ///
+  /// In en, this message translates to:
+  /// **'All-Time Financial Statement'**
+  String get pdfAllTimeStatement;
+
+  /// Timestamp label on PDF report header.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated: {date}'**
+  String pdfGeneratedOn(String date);
+
+  /// Summary card title for net savings on PDF report.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Savings'**
+  String get pdfNetSavings;
+
+  /// Section title for account balances table in PDF report.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Balances'**
+  String get pdfAccountBalances;
+
+  /// Column header for account name in PDF report.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Name'**
+  String get pdfColAccountName;
+
+  /// Column header for current balance in PDF report.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Balance'**
+  String get pdfColCurrentBalance;
+
+  /// Section title with entry count for transactions table in PDF report.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Transaction Ledger (1 entry)} other{Transaction Ledger ({count} entries)}}'**
+  String pdfTransactionLedger(int count);
+
+  /// Column header for transaction description in PDF report.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get pdfColDescription;
+
+  /// Full consent agreement sentence with tappable Terms of Service and Privacy Policy placeholders.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and agree to the {terms} and {privacy}.'**
+  String consentAgreementText(String terms, String privacy);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ms', 'ta', 'zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ms':
+      return AppLocalizationsMs();
+    case 'ta':
+      return AppLocalizationsTa();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -14,6 +14,8 @@ import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class AssetsView extends ConsumerWidget {
   const AssetsView({super.key});
@@ -36,6 +38,8 @@ class AssetsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final commands = ref.commands;
     final loans = ref.watch(loansProvider);
     final assets = ref.watch(assetsProvider);
@@ -46,10 +50,10 @@ class AssetsView extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Assets & Net Worth'),
+        title: Text(l10n.assetsTitle),
         actions: [
           IconButton(
-            tooltip: 'Add Asset',
+            tooltip: l10n.assetsAddTooltip,
             icon: const Icon(Icons.add),
             onPressed: () => _showAddEditAssetDialog(context, ref),
           ),
@@ -82,7 +86,7 @@ class AssetsView extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Total Net Worth',
+                    l10n.assetsTotalNetWorth,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -92,7 +96,7 @@ class AssetsView extends ConsumerWidget {
                   const SizedBox(height: 6),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: CurrencyText(
                       amount: netWorth,
                       style: const TextStyle(
@@ -107,7 +111,7 @@ class AssetsView extends ConsumerWidget {
                       Expanded(
                         child: _breakdownMetric(
                           theme,
-                          'Bank & Cash',
+                          l10n.assetsBankAndCash,
                           totalBalance,
                           null,
                         ),
@@ -116,7 +120,7 @@ class AssetsView extends ConsumerWidget {
                       Expanded(
                         child: _breakdownMetric(
                           theme,
-                          'Tracked Assets',
+                          l10n.assetsTrackedAssets,
                           assets.totalValue,
                           theme.colorScheme.primary,
                         ),
@@ -129,7 +133,7 @@ class AssetsView extends ConsumerWidget {
                       Expanded(
                         child: _breakdownMetric(
                           theme,
-                          'Money Lent',
+                          l10n.assetsMoneyLent,
                           loans.outstanding(LoanType.lent),
                           context.incomeColor,
                         ),
@@ -138,7 +142,7 @@ class AssetsView extends ConsumerWidget {
                       Expanded(
                         child: _breakdownMetric(
                           theme,
-                          'Debts Owed',
+                          l10n.assetsDebtsOwed,
                           loans.outstanding(LoanType.borrowed),
                           context.expenseColor,
                         ),
@@ -153,9 +157,9 @@ class AssetsView extends ConsumerWidget {
           if (assets.isEmpty) {
             return EmptyState(
               icon: Icons.account_balance_outlined,
-              title: 'No Assets Logged',
-              subtitle: 'Track your investments, real estate, gold, and crypto portfolios alongside daily spending.',
-              buttonText: 'Add First Asset',
+              title: l10n.assetsEmptyTitle,
+              subtitle: l10n.assetsEmptySubtitle,
+              buttonText: l10n.assetsAddFirst,
               onButtonPressed: () => _showAddEditAssetDialog(context, ref),
             );
           }
@@ -187,7 +191,10 @@ class AssetsView extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${asset.type.displayName} • Updated ${DateText.shortDate(asset.updatedAt)}',
+                        l10n.assetsUpdatedMeta(
+                          asset.type.localized(l10n),
+                          DateText.shortDate(asset.updatedAt, locale: tag),
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -208,7 +215,7 @@ class AssetsView extends ConsumerWidget {
                       children: [
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
+                          alignment: AlignmentDirectional.centerEnd,
                           child: CurrencyText(
                             amount: asset.value,
                             style: const TextStyle(
@@ -222,28 +229,29 @@ class AssetsView extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              tooltip: 'Edit asset',
+                              tooltip: l10n.assetsEditTooltip,
                               icon: const Icon(Icons.edit_outlined, size: 18),
                               onPressed: () =>
                                   _showAddEditAssetDialog(context, ref, asset),
                             ),
                             IconButton(
-                              tooltip: 'Delete asset',
+                              tooltip: l10n.assetsDeleteTooltip,
                               icon: const Icon(Icons.delete_outline, size: 18),
                               onPressed: () async {
                                 final messenger = ScaffoldMessenger.of(context);
                                 final ok = await confirmDestructive(
                                   context,
-                                  title: 'Delete asset?',
-                                  message:
-                                      '"${asset.name}" will be removed from your net worth.',
+                                  title: l10n.assetsDeleteTitle,
+                                  message: l10n.assetsDeleteMessage(asset.name),
+                                  confirmLabel: l10n.actionDelete,
                                 );
                                 if (!ok) return;
                                 await commands.deleteAsset(asset.id);
                                 showUndoSnackBar(
                                   messenger,
-                                  'Asset deleted',
+                                  l10n.assetsDeleted,
                                   () => commands.addAsset(asset),
+                                  actionLabel: l10n.actionUndo,
                                 );
                               },
                             ),
@@ -260,7 +268,7 @@ class AssetsView extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
-        tooltip: 'Add Asset',
+        tooltip: l10n.assetsAddTooltip,
         child: const Icon(Icons.add),
         onPressed: () => _showAddEditAssetDialog(context, ref),
       ),
@@ -287,7 +295,7 @@ class AssetsView extends ConsumerWidget {
         ),
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: CurrencyText(
             amount: amount,
             style: TextStyle(
@@ -339,10 +347,11 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final name = _nameController.text.trim();
     final val = _valueController.amount ?? 0.0;
-    final nameErr = name.isEmpty ? 'Please enter an asset name' : null;
-    final valErr = val <= 0 ? 'Enter a value greater than 0' : null;
+    final nameErr = name.isEmpty ? l10n.assetsErrName : null;
+    final valErr = val <= 0 ? l10n.assetsErrValue : null;
     if (nameErr != null || valErr != null) {
       setState(() {
         _nameError = nameErr;
@@ -390,11 +399,12 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final edit = widget.assetToEdit;
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
         top: 24,
         bottom: context.sheetBottomPadding(),
       ),
@@ -404,7 +414,7 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              edit != null ? 'Edit Asset' : 'New Asset',
+              edit != null ? l10n.assetsEditTitle : l10n.assetsNewTitle,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -414,24 +424,24 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
                 if (_nameError != null) setState(() => _nameError = null);
               },
               decoration: InputDecoration(
-                labelText: 'Asset Name',
-                hintText: 'e.g. S&P 500 Index, Bitcoin, Apartment 4B',
+                labelText: l10n.assetsNameLabel,
+                hintText: l10n.assetsNameHint,
                 errorText: _nameError,
               ),
             ),
             const SizedBox(height: 12),
             MoneyField(
               controller: _valueController,
-              label: 'Current value',
+              label: l10n.assetsCurrentValue,
               errorText: _valueError,
               onChanged: (_) {
                 if (_valueError != null) setState(() => _valueError = null);
               },
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Asset Category',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            Text(
+              l10n.assetsCategoryLabel,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -441,7 +451,7 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
                 final isSelected = _selectedType == t;
                 return ChoiceChip(
                   showCheckmark: false,
-                  label: Text(t.displayName),
+                  label: Text(t.localized(l10n)),
                   selected: isSelected,
                   onSelected: (val) {
                     if (val) setState(() => _selectedType = t);
@@ -452,7 +462,9 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
             const SizedBox(height: 24),
             PrimaryButton(
               onPressed: _save,
-              child: Text(edit != null ? 'Update Asset' : 'Add Asset'),
+              child: Text(
+                edit != null ? l10n.assetsUpdateButton : l10n.assetsAddTooltip,
+              ),
             ),
           ],
         ),

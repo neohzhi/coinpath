@@ -8,6 +8,15 @@ import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/features/legal/domain/legal_documents.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
+import 'package:coinpath/l10n/locale_config.dart';
+
+String _localizedLegalTitle(LegalDocument doc, AppLocalizations l10n) =>
+    switch (doc.id) {
+      'privacy' => l10n.aboutPrivacyPolicy,
+      'terms' => l10n.aboutTermsOfService,
+      _ => doc.title,
+    };
 
 /// Full-screen Privacy Policy / Terms of Service (used from Settings).
 class LegalDocumentScreen extends StatelessWidget {
@@ -18,7 +27,7 @@ class LegalDocumentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(document.title)),
+      appBar: AppBar(title: Text(_localizedLegalTitle(document, context.l10n))),
       body: LegalDocumentView(
         document: document,
         padding: context.scrollPadding(top: 8),
@@ -50,7 +59,12 @@ Future<void> showLegalSheet(BuildContext context, LegalDocument document) {
             document: document,
             controller: controller,
             showTitle: true,
-            padding: EdgeInsets.fromLTRB(20, 0, 20, ctx.sheetBottomPadding(24)),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              20,
+              0,
+              20,
+              ctx.sheetBottomPadding(24),
+            ),
             onClose: () => Navigator.pop(ctx),
           ),
         ),
@@ -71,7 +85,7 @@ class LegalDocumentView extends StatelessWidget {
   });
 
   final LegalDocument document;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
   final ScrollController? controller;
   final bool showTitle;
   final VoidCallback? onClose;
@@ -96,7 +110,7 @@ class LegalDocumentView extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    document.title,
+                    _localizedLegalTitle(document, context.l10n),
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -105,7 +119,7 @@ class LegalDocumentView extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Close',
+                tooltip: context.l10n.actionClose,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: onClose,
                 icon: const Icon(Icons.close_rounded),
@@ -113,7 +127,7 @@ class LegalDocumentView extends StatelessWidget {
             ],
           ),
         Text(
-          'Last updated $kLegalLastUpdated  ·  Version $kLegalPolicyVersion',
+          context.l10n.legalMeta(kLegalLastUpdated, kLegalPolicyVersion),
           style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurface.withAlpha(170),
           ),
@@ -142,12 +156,12 @@ class LegalDocumentView extends StatelessWidget {
           ],
           for (final b in section.bullets)
             Padding(
-              padding: const EdgeInsets.only(top: 8, left: 4),
+              padding: const EdgeInsetsDirectional.only(top: 8, start: 4),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 1, right: 10),
+                    padding: const EdgeInsetsDirectional.only(top: 1, end: 10),
                     child: Text('•', style: bodyStyle),
                   ),
                   Expanded(child: SelectableText(b, style: bodyStyle)),
@@ -185,6 +199,7 @@ class _ContactCardState extends State<_ContactCard> {
   Future<void> _sendEmail(BuildContext context) async {
     if (_sending) return;
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     setState(() => _sending = true);
     try {
       final os = kIsWeb ? 'web' : defaultTargetPlatform.name;
@@ -218,24 +233,25 @@ class _ContactCardState extends State<_ContactCard> {
 
       showNotice(
         messenger,
-        'No email app found. You can write to $kSupportEmail.',
+        l10n.legalNoEmailApp(kSupportEmail),
         kind: NoticeKind.warning,
-        actionLabel: 'Copy',
-        onAction: () => _copy(messenger),
+        actionLabel: l10n.actionCopy,
+        onAction: () => _copy(messenger, l10n.legalEmailCopied),
       );
     } finally {
       if (mounted) setState(() => _sending = false);
     }
   }
 
-  Future<void> _copy(ScaffoldMessengerState messenger) async {
+  Future<void> _copy(ScaffoldMessengerState messenger, String copiedMsg) async {
     await Clipboard.setData(const ClipboardData(text: kSupportEmail));
-    showNotice(messenger, 'Email address copied', kind: NoticeKind.success);
+    showNotice(messenger, copiedMsg, kind: NoticeKind.success);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +265,7 @@ class _ContactCardState extends State<_ContactCard> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Questions, privacy requests or data deletion',
+                  l10n.legalContactTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -265,7 +281,7 @@ class _ContactCardState extends State<_ContactCard> {
             child: ElevatedButton.icon(
               onPressed: _sending ? null : () => _sendEmail(context),
               icon: const Icon(Icons.send_rounded, size: 18),
-              label: const Text('Send email'),
+              label: Text(l10n.legalSendEmail),
             ),
           ),
           const SizedBox(height: 8),
@@ -273,9 +289,10 @@ class _ContactCardState extends State<_ContactCard> {
             width: double.infinity,
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
-              onPressed: () => _copy(ScaffoldMessenger.of(context)),
+              onPressed: () =>
+                  _copy(ScaffoldMessenger.of(context), l10n.legalEmailCopied),
               icon: const Icon(Icons.copy_rounded, size: 18),
-              label: const Text('Copy email address'),
+              label: Text(l10n.legalCopyEmail),
             ),
           ),
         ],

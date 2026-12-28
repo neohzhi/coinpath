@@ -14,6 +14,7 @@ import 'package:coinpath/core/widgets/long_press_reorder_list.dart';
 import 'package:coinpath/core/widgets/app_progress_bar.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class GoalsView extends ConsumerWidget {
   const GoalsView({super.key});
@@ -32,17 +33,18 @@ class GoalsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final today = ref.watch(todayProvider); // "days left" changes with the date
+    final l10n = context.l10n;
+    final today = ref.watch(todayProvider);
     final commands = ref.commands;
     final goals = ref.watch(goalsProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Savings Goals'),
+        title: Text(l10n.goalsTitle),
         actions: [
           IconButton(
-            tooltip: 'New Goal',
+            tooltip: l10n.goalsNewTooltip,
             icon: const Icon(Icons.add),
             onPressed: () {
               context.pushPage<void>(const AddEditGoalView());
@@ -53,9 +55,9 @@ class GoalsView extends ConsumerWidget {
       body: goals.isEmpty
           ? EmptyState(
               icon: Icons.flag_outlined,
-              title: 'No Savings Goals',
-              subtitle: 'Set a target for an emergency fund, travel, or big purchase!',
-              buttonText: 'Create Goal',
+              title: l10n.goalsEmptyTitle,
+              subtitle: l10n.goalsEmptySubtitle,
+              buttonText: l10n.goalsCreate,
               onButtonPressed: () {
                 context.pushPage<void>(const AddEditGoalView());
               },
@@ -70,13 +72,9 @@ class GoalsView extends ConsumerWidget {
                 final progress = goal.progressPercentage;
                 final goalColor = Color(goal.colorValue);
                 final daysLeft = goal.daysLeftFrom(today);
-                final dueText = daysLeft > 1
-                    ? '$daysLeft days left'
-                    : daysLeft == 1
-                    ? '1 day left'
-                    : daysLeft == 0
-                    ? 'Due today'
-                    : 'Due date passed';
+                final dueText = daysLeft >= 0
+                    ? l10n.goalsDaysLeft(daysLeft)
+                    : l10n.goalsPastDue;
 
                 return AppCard(
                   padding: const EdgeInsets.all(18),
@@ -128,7 +126,7 @@ class GoalsView extends ConsumerWidget {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Edit goal',
+                            tooltip: l10n.goalsEditTooltip,
                             icon: const Icon(Icons.more_vert),
                             onPressed: () {
                               context.pushPage<void>(
@@ -139,16 +137,13 @@ class GoalsView extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 16),
-
-                      // Progress Bar
                       AppProgressBar(
                         value: progress,
                         color: goalColor,
-                        semanticsLabel: '${goal.name} saved',
+                        semanticsLabel: l10n.goalsSavedA11y(goal.name),
                         height: 10,
                       ),
                       const SizedBox(height: 12),
-
                       Row(
                         children: [
                           Expanded(
@@ -156,7 +151,7 @@ class GoalsView extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Saved',
+                                  l10n.goalsSavedLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -166,7 +161,7 @@ class GoalsView extends ConsumerWidget {
                                 ),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
+                                  alignment: AlignmentDirectional.centerStart,
                                   child: CurrencyText(
                                     amount: goal.currentAmount,
                                     style: TextStyle(
@@ -186,6 +181,9 @@ class GoalsView extends ConsumerWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: goalColor,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ),
@@ -194,7 +192,7 @@ class GoalsView extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  'Target',
+                                  l10n.goalsTargetLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -204,7 +202,7 @@ class GoalsView extends ConsumerWidget {
                                 ),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerRight,
+                                  alignment: AlignmentDirectional.centerEnd,
                                   child: CurrencyText(
                                     amount: goal.targetAmount,
                                     style: const TextStyle(
@@ -219,13 +217,11 @@ class GoalsView extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 16),
-
-                      // Action Button: Add Funds
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
                           icon: const Icon(Icons.add, size: 18),
-                          label: const Text('Add Funds'),
+                          label: Text(l10n.goalsAddFunds),
                           style: OutlinedButton.styleFrom(
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -278,9 +274,10 @@ class _AddFundsDialogState extends ConsumerState<_AddFundsDialog> {
 
   Future<void> _submit() async {
     if (_saving) return;
+    final l10n = context.l10n;
     final amt = _amountController.amount ?? 0.0;
     if (amt <= 0) {
-      setState(() => _amountError = 'Enter an amount greater than 0');
+      setState(() => _amountError = l10n.errAmountGtZero);
       return;
     }
     final commands = ref.commands;
@@ -295,7 +292,7 @@ class _AddFundsDialogState extends ConsumerState<_AddFundsDialog> {
       if (mounted) Navigator.pop(context);
       showNotice(
         widget.messenger,
-        'Added ${money.format(amt)} to ${widget.goal.name}! 🎉',
+        l10n.goalsAddedFunds(money.format(amt), widget.goal.name),
         kind: NoticeKind.success,
       );
     } finally {
@@ -305,15 +302,16 @@ class _AddFundsDialogState extends ConsumerState<_AddFundsDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       scrollable: true,
-      title: Text('Contribute to ${widget.goal.name}'),
+      title: Text(l10n.goalsContributeTitle(widget.goal.name)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           MoneyField(
             controller: _amountController,
-            label: 'Amount to add',
+            label: l10n.goalsAmountToAdd,
             errorText: _amountError,
             onChanged: (_) {
               if (_amountError != null) setState(() => _amountError = null);
@@ -322,18 +320,18 @@ class _AddFundsDialogState extends ConsumerState<_AddFundsDialog> {
           const SizedBox(height: 12),
           TextField(
             controller: _noteController,
-            decoration: const InputDecoration(labelText: 'Note (optional)'),
+            decoration: InputDecoration(labelText: l10n.goalsNoteOptional),
           ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.actionCancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _submit,
-          child: const Text('Add Funds'),
+          child: Text(l10n.goalsAddFunds),
         ),
       ],
     );

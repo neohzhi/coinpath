@@ -10,6 +10,7 @@ import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
 import 'package:coinpath/features/templates/presentation/template_editor_sheet.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Quick picker shown from the Home screen and the transaction form.
 class TemplateSelectorSheet extends ConsumerWidget {
@@ -19,13 +20,19 @@ class TemplateSelectorSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final accounts = ref.watch(accountsProvider);
     final categories = ref.watch(categoriesProvider);
     final templates = ref.watch(templatesProvider);
     final money = ref.watch(moneyProvider);
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, context.sheetBottomPadding()),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        20,
+        16,
+        20,
+        context.sheetBottomPadding(),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,7 +43,7 @@ class TemplateSelectorSheet extends ConsumerWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Templates',
+                    l10n.templatesTitle,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -54,10 +61,10 @@ class TemplateSelectorSheet extends ConsumerWidget {
                   );
                 },
                 icon: const Icon(Icons.tune),
-                label: const Text('Manage'),
+                label: Text(l10n.actionManage),
               ),
               IconButton(
-                tooltip: 'Close',
+                tooltip: l10n.actionClose,
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.pop(context),
               ),
@@ -65,12 +72,11 @@ class TemplateSelectorSheet extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           if (templates.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: Text('No templates saved yet.')),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Center(child: Text(l10n.templatesSelectorEmpty)),
             )
           else
-            // Flexible + scrolling: a long list scrolls instead of overflowing the sheet.
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
@@ -83,8 +89,6 @@ class TemplateSelectorSheet extends ConsumerWidget {
                     accounts: accounts,
                     categories: categories,
                   ).isNotEmpty;
-                  // Same icon and colour as the template's category (food,
-                  // transport, ...), like the Templates screen.
                   final category = categories.byId(tmpl.categoryId);
                   final tint = broken
                       ? context.warningColor
@@ -118,10 +122,10 @@ class TemplateSelectorSheet extends ConsumerWidget {
                     ),
                     subtitle: Text(
                       broken
-                          ? 'Needs attention. Open Manage to fix it.'
+                          ? l10n.templatesSelectorBroken
                           : '${tmpl.title} • ${money.format(tmpl.amount)}',
                       semanticsLabel: (!broken && money.hidden)
-                          ? '${tmpl.title}, amount hidden'
+                          ? l10n.templatesSelectorHiddenA11y(tmpl.title)
                           : null,
                     ),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 14),

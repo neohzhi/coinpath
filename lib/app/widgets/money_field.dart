@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/utils/money_entry.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Controller for a [MoneyField]. The text is always a formatted amount
 /// ("1,234.56"); read the value with [amount], never by parsing [text].
@@ -134,7 +135,7 @@ class MoneyField extends ConsumerWidget {
   const MoneyField({
     super.key,
     required this.controller,
-    this.label = 'Amount',
+    this.label,
     this.hero = false,
     this.showLabel = true,
     this.errorText,
@@ -148,8 +149,8 @@ class MoneyField extends ConsumerWidget {
   final MoneyEditingController controller;
 
   /// Visible label (and the accessibility label). In [hero] mode it is only
-  /// read by screen readers.
-  final String label;
+  /// read by screen readers. Defaults to localized `fieldAmount`.
+  final String? label;
 
   /// Large, borderless style for the main amount on the transaction form.
   final bool hero;
@@ -166,6 +167,8 @@ class MoneyField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final effectiveLabel = label ?? l10n.fieldAmount;
     final symbol = ref.watch(moneyProvider.select((m) => m.symbol));
     final theme = Theme.of(context);
     final zero = MoneyEntry.format(0, decimals: controller.decimals);
@@ -186,8 +189,8 @@ class MoneyField extends ConsumerWidget {
           if (controller.allowNegative) {
             return IconButton(
               tooltip: controller.isNegative
-                  ? 'Make positive'
-                  : 'Make negative',
+                  ? l10n.makePositive
+                  : l10n.makeNegative,
               icon: const Icon(Icons.exposure),
               onPressed: () {
                 controller.toggleSign();
@@ -197,7 +200,7 @@ class MoneyField extends ConsumerWidget {
           }
           if (controller.optional && controller.text.isNotEmpty) {
             return IconButton(
-              tooltip: 'Clear $label',
+              tooltip: l10n.clearField(effectiveLabel),
               icon: const Icon(Icons.clear, size: 18),
               onPressed: () {
                 controller.setAmount(null);
@@ -253,7 +256,7 @@ class MoneyField extends ConsumerWidget {
               helperText: helperText,
             )
           : InputDecoration(
-              labelText: showLabel ? label : null,
+              labelText: showLabel ? effectiveLabel : null,
               prefixText: '$symbol ',
               hintText: controller.optional ? zero : null,
               errorText: errorText,
@@ -263,6 +266,8 @@ class MoneyField extends ConsumerWidget {
             ),
     );
 
-    return (hero || !showLabel) ? Semantics(label: label, child: field) : field;
+    return (hero || !showLabel)
+        ? Semantics(label: effectiveLabel, child: field)
+        : field;
   }
 }

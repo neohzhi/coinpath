@@ -6,6 +6,7 @@ import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Small, static look-alikes of real Coinpath screens for the intro slides.
 /// They show made-up sample numbers (never user data), are not interactive and
@@ -47,7 +48,7 @@ class OnboardingPreview extends StatelessWidget {
                       vertical: 2,
                     ),
                     child: Text(
-                      'SAMPLE',
+                      context.l10n.onboardingSampleBadge,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onPrimary,
                         fontWeight: FontWeight.w800,
@@ -96,6 +97,7 @@ class DashboardPreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final money = _SampleMoney.of(ref);
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final primary = theme.colorScheme.primary;
@@ -202,7 +204,7 @@ class DashboardPreview extends ConsumerWidget {
             Flexible(
               flex: 2,
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
@@ -243,7 +245,7 @@ class DashboardPreview extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Total Balance',
+                  l10n.carouselTotalBalance,
                   style: theme.textTheme.labelMedium?.copyWith(color: muted),
                 ),
                 const SizedBox(height: 2),
@@ -251,6 +253,7 @@ class DashboardPreview extends ConsumerWidget {
                   money.money(2450),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -258,14 +261,14 @@ class DashboardPreview extends ConsumerWidget {
                   children: [
                     flow(
                       Icons.arrow_downward_rounded,
-                      'Income',
+                      l10n.txTypeIncome,
                       3200,
                       AppColors.incomeFor(isDark),
                     ),
                     const SizedBox(width: 8),
                     flow(
                       Icons.arrow_upward_rounded,
-                      'Expense',
+                      l10n.txTypeExpense,
                       750,
                       AppColors.expenseFor(isDark),
                     ),
@@ -280,16 +283,16 @@ class DashboardPreview extends ConsumerWidget {
         tx(
           Icons.restaurant_rounded,
           AppColors.warningFor(isDark),
-          'Breakfast',
-          'Cash',
+          l10n.onboardingSampleBreakfast,
+          l10n.accountDefaultCash,
           '-${money.money(12)}',
           AppColors.expenseFor(isDark),
         ),
         tx(
           Icons.work_rounded,
           AppColors.incomeFor(isDark),
-          'Salary',
-          'Bank',
+          l10n.catSalary,
+          l10n.accountTypeBank,
           '+${money.money(3200)}',
           AppColors.incomeFor(isDark),
         ),
@@ -305,6 +308,7 @@ class QuickEntryPreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final money = _SampleMoney.of(ref);
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final primary = theme.colorScheme.primary;
@@ -342,7 +346,7 @@ class QuickEntryPreview extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Amount',
+            l10n.fieldAmount,
             style: theme.textTheme.labelMedium?.copyWith(color: muted),
           ),
           const SizedBox(height: 6),
@@ -372,7 +376,7 @@ class QuickEntryPreview extends ConsumerWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 6, left: 4),
+            padding: const EdgeInsetsDirectional.only(top: 6, start: 4),
             child: Text(
               '= ${money.money(15.70)}',
               style: theme.textTheme.labelLarge?.copyWith(
@@ -383,7 +387,7 @@ class QuickEntryPreview extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Templates',
+            l10n.templatesTitle,
             style: theme.textTheme.labelMedium?.copyWith(color: muted),
           ),
           const SizedBox(height: 8),
@@ -391,9 +395,9 @@ class QuickEntryPreview extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              chip(Icons.restaurant_rounded, 'Breakfast'),
-              chip(Icons.directions_train_rounded, 'Train'),
-              chip(Icons.coffee_rounded, 'Coffee'),
+              chip(Icons.restaurant_rounded, l10n.onboardingSampleBreakfast),
+              chip(Icons.directions_train_rounded, l10n.onboardingSampleTrain),
+              chip(Icons.coffee_rounded, l10n.onboardingSampleCoffee),
             ],
           ),
         ],

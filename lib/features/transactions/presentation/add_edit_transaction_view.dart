@@ -19,6 +19,8 @@ import 'package:coinpath/core/widgets/field_label.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/app_dropdown.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Values to prefill a new transaction with.
 class TransactionDraft {
@@ -234,11 +236,12 @@ class _AddEditTransactionViewState
   }
 
   Future<void> _confirmDiscard() async {
+    final l10n = context.l10n;
     final discard = await confirmDestructive(
       context,
-      title: 'Discard Changes?',
-      message: 'Your unsaved transaction details will be lost.',
-      confirmLabel: 'Discard',
+      title: l10n.txFormDiscardTitle,
+      message: l10n.txFormDiscardMessage,
+      confirmLabel: l10n.actionDiscard,
     );
     if (discard && mounted) {
       setState(() => _saving = true);
@@ -248,28 +251,27 @@ class _AddEditTransactionViewState
 
   Future<void> _saveTransaction() async {
     if (_saving) return;
+    final l10n = context.l10n;
 
     final title = _titleController.text.trim();
-    if (title.isEmpty) return _warn('Please enter a title / payee');
+    if (title.isEmpty) return _warn(l10n.txErrEnterTitle);
     final total = _amountController.total;
     if (total == null) {
-      return _warn(
-        'The calculation is not valid (check for a division by zero)',
-      );
+      return _warn(l10n.txErrInvalidCalc);
     }
-    if (total <= 0) return _warn('Please enter an amount greater than 0');
+    if (total <= 0) return _warn(l10n.txErrEnterAmount);
     final accounts = ref.read(accountsProvider);
     if (_selectedAccountId == null ||
         !accounts.any((a) => a.id == _selectedAccountId)) {
-      return _warn('Please select an account');
+      return _warn(l10n.txErrSelectAccount);
     }
     if (_selectedType == TransactionType.transfer) {
       if (_selectedToAccountId == null ||
           !accounts.any((a) => a.id == _selectedToAccountId)) {
-        return _warn('Please select a destination account');
+        return _warn(l10n.txErrSelectDestAccount);
       }
       if (_selectedAccountId == _selectedToAccountId) {
-        return _warn('Transfer origin and destination must be different');
+        return _warn(l10n.txErrSameAccount);
       }
     }
 
@@ -343,7 +345,7 @@ class _AddEditTransactionViewState
           });
           showNotice(
             ScaffoldMessenger.of(context),
-            'Transaction saved. Ready for next.',
+            l10n.txFormSavedNext,
             kind: NoticeKind.success,
           );
         } else {
@@ -356,14 +358,18 @@ class _AddEditTransactionViewState
   }
 
   /// Accounts as dropdown choices, each with its icon and current balance.
-  List<AppDropdownItem<String>> _accountChoices(WidgetRef ref) {
+  List<AppDropdownItem<String>> _accountChoices(
+    BuildContext context,
+    WidgetRef ref,
+  ) {
+    final l10n = context.l10n;
     final accounts = ref.watch(accountsProvider);
     final money = ref.watch(moneyProvider);
     return [
       for (final acc in accounts)
         AppDropdownItem(
           value: acc.id,
-          label: acc.name,
+          label: localizedAccountName(acc, l10n),
           icon: AppIcons.resolve(acc.iconCode),
           color: Color(acc.colorValue),
           detail: money.format(acc.balance),
@@ -373,6 +379,8 @@ class _AddEditTransactionViewState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final commands = ref.commands;
     final accounts = ref.watch(accountsProvider);
     final categories = ref.watch(categoriesProvider);
@@ -396,12 +404,12 @@ class _AddEditTransactionViewState
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(isEditing ? 'Edit Transaction' : 'New Transaction'),
+          title: Text(isEditing ? l10n.txFormEditTitle : l10n.txFormNewTitle),
           actions: [
             if (!isEditing && templates.isNotEmpty)
               IconButton(
                 icon: const Icon(Icons.flash_on),
-                tooltip: 'Templates',
+                tooltip: l10n.templatesTitle,
                 onPressed: () {
                   showModalBottomSheet<void>(
                     context: context,
@@ -419,7 +427,7 @@ class _AddEditTransactionViewState
               ),
             if (isEditing)
               IconButton(
-                tooltip: 'Delete transaction',
+                tooltip: l10n.txFormDeleteTooltip,
                 icon: Icon(Icons.delete_outline, color: context.expenseColor),
                 onPressed: _saving
                     ? null
@@ -427,21 +435,19 @@ class _AddEditTransactionViewState
                         final confirm = await showDialog<bool>(
                           context: context,
                           builder: (ctx) => AlertDialog.adaptive(
-                            title: const Text('Delete Transaction?'),
-                            content: const Text(
-                              'This action cannot be undone and will restore account balances.',
-                            ),
+                            title: Text(ctx.l10n.txFormDeleteTitle),
+                            content: Text(ctx.l10n.txFormDeleteMessage),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx, false),
-                                child: const Text('Cancel'),
+                                child: Text(ctx.l10n.actionCancel),
                               ),
                               FilledButton(
                                 style: FilledButton.styleFrom(
                                   backgroundColor: ctx.expenseColor,
                                 ),
                                 onPressed: () => Navigator.pop(ctx, true),
-                                child: const Text('Delete'),
+                                child: Text(ctx.l10n.actionDelete),
                               ),
                             ],
                           ),
@@ -454,8 +460,9 @@ class _AddEditTransactionViewState
                             await commands.deleteTransaction(deleted.id);
                             showUndoSnackBar(
                               messenger,
-                              'Transaction deleted',
+                              l10n.txFormDeleted,
                               () => commands.addTransaction(deleted),
+                              actionLabel: l10n.actionUndo,
                             );
                             if (context.mounted) Navigator.pop(context);
                           } finally {
@@ -471,7 +478,6 @@ class _AddEditTransactionViewState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Segmented Type Selector
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
@@ -481,17 +487,17 @@ class _AddEditTransactionViewState
                 child: Row(
                   children: [
                     _buildTypeTab(
-                      'Expense',
+                      l10n.txTypeExpense,
                       TransactionType.expense,
                       context.expenseColor,
                     ),
                     _buildTypeTab(
-                      'Income',
+                      l10n.txTypeIncome,
                       TransactionType.income,
                       context.incomeColor,
                     ),
                     _buildTypeTab(
-                      'Transfer',
+                      l10n.txTypeTransfer,
                       TransactionType.transfer,
                       context.transferColor,
                     ),
@@ -500,7 +506,6 @@ class _AddEditTransactionViewState
               ),
               const SizedBox(height: 20),
 
-              // Calculator Amount Input
               CalcAmountInput(
                 controller: _amountController,
                 currencySymbol: money.symbol,
@@ -510,23 +515,21 @@ class _AddEditTransactionViewState
               ),
               const SizedBox(height: 20),
 
-              // Payee / Title Field
-              const FieldLabel('Title / Payee'),
+              FieldLabel(l10n.txFormTitlePayee),
               const SizedBox(height: 8),
               Semantics(
-                label: 'Title or payee',
+                label: l10n.txFormTitlePayeeA11y,
                 child: TextField(
                   controller: _titleController,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    hintText: 'e.g. Starbucks, Salary, Supermarket',
-                    prefixIcon: Icon(Icons.edit_note),
+                  decoration: InputDecoration(
+                    hintText: l10n.txFormTitleHint,
+                    prefixIcon: const Icon(Icons.edit_note),
                   ),
                 ),
               ),
 
-              // Frequent suggestions chips
               if (frequentPayees.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 SingleChildScrollView(
@@ -534,7 +537,7 @@ class _AddEditTransactionViewState
                   child: Row(
                     children: frequentPayees.map((name) {
                       return Padding(
-                        padding: const EdgeInsets.only(right: 6),
+                        padding: const EdgeInsetsDirectional.only(end: 6),
                         child: ActionChip(
                           label: Text(name),
                           avatar: const Icon(Icons.history, size: 14),
@@ -549,9 +552,8 @@ class _AddEditTransactionViewState
               ],
               const SizedBox(height: 20),
 
-              // Category Selector (for Expense and Income)
               if (_selectedType != TransactionType.transfer) ...[
-                const FieldLabel('Category'),
+                FieldLabel(l10n.txFormCategory),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -561,7 +563,7 @@ class _AddEditTransactionViewState
                     final catColor = Color(cat.colorValue);
                     return ChoiceChip(
                       showCheckmark: false,
-                      label: Text(cat.name),
+                      label: Text(localizedCategoryName(cat, l10n)),
                       avatar: Icon(
                         AppIcons.resolve(cat.iconCode),
                         size: 16,
@@ -590,51 +592,49 @@ class _AddEditTransactionViewState
                 const SizedBox(height: 20),
               ],
 
-              // Accounts Selector
               FieldLabel(
                 _selectedType == TransactionType.transfer
-                    ? 'Source Account'
-                    : 'Account',
+                    ? l10n.txFormSourceAccount
+                    : l10n.txFormAccount,
               ),
               const SizedBox(height: 8),
               AppDropdown<String>(
                 key: ValueKey('from-$_selectedAccountId'),
                 semanticLabel: _selectedType == TransactionType.transfer
-                    ? 'Source account'
-                    : 'Account',
+                    ? l10n.txFormSourceAccount
+                    : l10n.txFormAccount,
                 value: accounts.any((a) => a.id == _selectedAccountId)
                     ? _selectedAccountId
                     : null,
-                items: _accountChoices(ref),
+                items: _accountChoices(context, ref),
                 onChanged: (val) => setState(() => _selectedAccountId = val),
               ),
               const SizedBox(height: 16),
 
-              // Destination Account for Transfer
               if (_selectedType == TransactionType.transfer) ...[
-                const FieldLabel('Destination Account'),
+                FieldLabel(l10n.txFormDestAccount),
                 const SizedBox(height: 8),
                 AppDropdown<String>(
                   key: ValueKey('to-$_selectedToAccountId'),
-                  semanticLabel: 'Destination account',
+                  semanticLabel: l10n.txFormDestAccount,
                   value: accounts.any((a) => a.id == _selectedToAccountId)
                       ? _selectedToAccountId
                       : null,
-                  items: _accountChoices(ref),
+                  items: _accountChoices(context, ref),
                   onChanged: (val) =>
                       setState(() => _selectedToAccountId = val),
                 ),
                 const SizedBox(height: 16),
               ],
 
-              // Date & Time Picker Row
               Row(
                 children: [
                   Expanded(
                     child: Semantics(
                       button: true,
-                      label:
-                          'Transaction date, ${DateText.date(_selectedDate)}',
+                      label: l10n.txFormDateA11y(
+                        DateText.date(_selectedDate, locale: tag),
+                      ),
                       excludeSemantics: true,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
@@ -676,7 +676,7 @@ class _AddEditTransactionViewState
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  DateText.date(_selectedDate),
+                                  DateText.date(_selectedDate, locale: tag),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -694,8 +694,9 @@ class _AddEditTransactionViewState
                   Expanded(
                     child: Semantics(
                       button: true,
-                      label:
-                          'Transaction time, ${DateText.time(context, _selectedDate)}',
+                      label: l10n.txFormTimeA11y(
+                        DateText.time(context, _selectedDate, locale: tag),
+                      ),
                       excludeSemantics: true,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
@@ -731,7 +732,11 @@ class _AddEditTransactionViewState
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  DateText.time(context, _selectedDate),
+                                  DateText.time(
+                                    context,
+                                    _selectedDate,
+                                    locale: tag,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -749,7 +754,6 @@ class _AddEditTransactionViewState
               ),
               const SizedBox(height: 20),
 
-              // Optional Metadata Accordion (Notes, Tags, Person, Place, Attachment)
               Theme(
                 data: theme.copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
@@ -757,20 +761,23 @@ class _AddEditTransactionViewState
                       _personController.text.isNotEmpty ||
                       _placeController.text.isNotEmpty ||
                       _tags.isNotEmpty,
-                  title: const Text(
-                    'Additional Details (Person, Place, Tags, Notes)',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  title: Text(
+                    l10n.txFormAdditionalDetails,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
                   ),
                   tilePadding: EdgeInsets.zero,
                   children: [
                     Semantics(
-                      label: 'Notes',
+                      label: l10n.txFormNotes,
                       child: TextField(
                         controller: _notesController,
                         maxLines: 2,
-                        decoration: const InputDecoration(
-                          hintText: 'Add description or notes...',
-                          prefixIcon: Icon(Icons.notes),
+                        decoration: InputDecoration(
+                          hintText: l10n.txFormNotesHint,
+                          prefixIcon: const Icon(Icons.notes),
                         ),
                       ),
                     ),
@@ -779,12 +786,12 @@ class _AddEditTransactionViewState
                       children: [
                         Expanded(
                           child: Semantics(
-                            label: 'Person',
+                            label: l10n.txFormPerson,
                             child: TextField(
                               controller: _personController,
-                              decoration: const InputDecoration(
-                                hintText: 'Person (e.g. Alex)',
-                                prefixIcon: Icon(Icons.person_outline),
+                              decoration: InputDecoration(
+                                hintText: l10n.txFormPersonHint,
+                                prefixIcon: const Icon(Icons.person_outline),
                               ),
                             ),
                           ),
@@ -792,12 +799,12 @@ class _AddEditTransactionViewState
                         const SizedBox(width: 12),
                         Expanded(
                           child: Semantics(
-                            label: 'Place',
+                            label: l10n.txFormPlace,
                             child: TextField(
                               controller: _placeController,
-                              decoration: const InputDecoration(
-                                hintText: 'Place (e.g. Airport)',
-                                prefixIcon: Icon(Icons.place_outlined),
+                              decoration: InputDecoration(
+                                hintText: l10n.txFormPlaceHint,
+                                prefixIcon: const Icon(Icons.place_outlined),
                               ),
                             ),
                           ),
@@ -805,17 +812,16 @@ class _AddEditTransactionViewState
                       ],
                     ),
                     const SizedBox(height: 12),
-                    // Tags Input
                     Row(
                       children: [
                         Expanded(
                           child: Semantics(
-                            label: 'New tag',
+                            label: l10n.txFormNewTag,
                             child: TextField(
                               controller: _tagInputController,
-                              decoration: const InputDecoration(
-                                hintText: 'Add Tag (e.g. Work, Vacation)',
-                                prefixIcon: Icon(Icons.label_outline),
+                              decoration: InputDecoration(
+                                hintText: l10n.txFormAddTagHint,
+                                prefixIcon: const Icon(Icons.label_outline),
                               ),
                               onSubmitted: _addTag,
                             ),
@@ -823,7 +829,7 @@ class _AddEditTransactionViewState
                         ),
                         const SizedBox(width: 8),
                         IconButton.filledTonal(
-                          tooltip: 'Add tag',
+                          tooltip: l10n.txFormAddTagTooltip,
                           icon: const Icon(Icons.add),
                           onPressed: () => _addTag(_tagInputController.text),
                         ),
@@ -833,19 +839,19 @@ class _AddEditTransactionViewState
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 6,
-                        children: _tags.map((tag) {
+                        children: _tags.map((tagName) {
                           return Chip(
-                            label: Text('#$tag'),
-                            onDeleted: () => setState(() => _tags.remove(tag)),
+                            label: Text('#$tagName'),
+                            onDeleted: () =>
+                                setState(() => _tags.remove(tagName)),
                           );
                         }).toList(),
                       ),
                     ],
                     const SizedBox(height: 12),
-                    // Attachment Toggle
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Has Attachment / Receipt'),
+                      title: Text(l10n.txFormHasAttachment),
                       secondary: const Icon(Icons.attach_file),
                       value: _hasAttachment,
                       onChanged: (val) => setState(() => _hasAttachment = val),
@@ -855,18 +861,15 @@ class _AddEditTransactionViewState
               ),
               const SizedBox(height: 16),
 
-              // Rapid Multi-Entry Checkbox (Only for new transactions)
               if (!isEditing) ...[
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text(
-                    'Rapid Multi-Entry Mode',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  title: Text(
+                    l10n.txFormRapidTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: const Text(
-                    'Keep date, account and category for fast batch logging',
-                  ),
+                  subtitle: Text(l10n.txFormRapidSubtitle),
                   value: _rapidMultiEntry,
                   onChanged: (val) =>
                       setState(() => _rapidMultiEntry = val ?? false),
@@ -874,11 +877,10 @@ class _AddEditTransactionViewState
                 const SizedBox(height: 16),
               ],
 
-              // Save as Template Button (transfers can't be templated: no destination account)
               if (!isEditing && _selectedType != TransactionType.transfer) ...[
                 OutlinedButton.icon(
                   icon: const Icon(Icons.bookmark_border, size: 18),
-                  label: const Text('Save as Template'),
+                  label: Text(l10n.txFormSaveAsTemplate),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     shape: RoundedRectangleBorder(
@@ -886,8 +888,6 @@ class _AddEditTransactionViewState
                     ),
                   ),
                   onPressed: () async {
-                    // One validated path for creating templates (the editor), instead of a
-                    // name-only dialog that silently invented account/category ids.
                     final saved = await showTemplateEditor(
                       context,
                       prefill: TransactionTemplate(
@@ -905,9 +905,9 @@ class _AddEditTransactionViewState
                       final navigator = Navigator.of(context);
                       showNotice(
                         ScaffoldMessenger.of(context),
-                        'Template saved',
+                        l10n.txFormTemplateSaved,
                         kind: NoticeKind.success,
-                        actionLabel: 'Manage',
+                        actionLabel: l10n.actionManage,
                         onAction: () => navigator.push(
                           MaterialPageRoute<void>(
                             builder: (_) => const TemplatesView(),
@@ -920,7 +920,6 @@ class _AddEditTransactionViewState
                 const SizedBox(height: 16),
               ],
 
-              // Primary Save Button
               PrimaryButton(
                 height: 56,
                 onPressed: _saving ? null : _saveTransaction,
@@ -932,10 +931,10 @@ class _AddEditTransactionViewState
                       )
                     : Text(
                         isEditing
-                            ? 'Save Changes'
+                            ? l10n.actionSaveChanges
                             : (_rapidMultiEntry
-                                  ? 'Log & Add Another'
-                                  : 'Save Transaction'),
+                                  ? l10n.txFormSaveAndAdd
+                                  : l10n.txFormSaveTransaction),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -983,7 +982,7 @@ class _AddEditTransactionViewState
       child: Semantics(
         button: true,
         selected: isSelected,
-        label: '$label transaction type',
+        label: context.l10n.txFormTypeA11y(label),
         excludeSemantics: true,
         onTap: selectTab,
         child: Material(

@@ -1,18 +1,19 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:coinpath/core/utils/date_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:coinpath/core/theme/app_colors.dart';
-import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/app/state/app_providers.dart';
-import 'package:coinpath/core/utils/app_icons.dart';
-import 'package:coinpath/features/transactions/presentation/add_edit_transaction_view.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
-import 'package:coinpath/core/widgets/app_card.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/utils/app_icons.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/core/widgets/app_card.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/features/transactions/presentation/add_edit_transaction_view.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
-/// One transaction row. Previously this ~90-line widget tree was copy-pasted
-/// in the home and transactions screens and had already drifted apart.
+/// One transaction row shared by Home and Activity screens.
 class TransactionTile extends ConsumerWidget {
   const TransactionTile({
     super.key,
@@ -27,6 +28,8 @@ class TransactionTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final accountsById = ref.watch(accountsByIdProvider);
     final categoriesById = ref.watch(categoriesByIdProvider);
     final money = ref.watch(moneyProvider);
@@ -52,29 +55,37 @@ class TransactionTile extends ConsumerWidget {
       color: theme.textTheme.bodySmall?.color,
     );
 
+    final fromName = account == null
+        ? l10n.txTileAccountFallback
+        : localizedAccountName(account, l10n);
+    final toName = toAccount == null
+        ? l10n.txTileAccountFallback
+        : localizedAccountName(toAccount, l10n);
     final accountLabel = tx.type == TransactionType.transfer
-        ? '${account?.name ?? 'Account'} \u2192 ${toAccount?.name ?? 'Account'}'
-        : (account?.name ?? 'Account');
+        ? '$fromName \u2192 $toName'
+        : fromName;
+    final categoryLabel = category == null
+        ? null
+        : localizedCategoryName(category, l10n);
 
     void open() =>
         context.pushPage<void>(AddEditTransactionView(transactionToEdit: tx));
 
-    // Read as one sentence: "Lunch, expense, $12.50, Cash, March 3 2026, Food".
     final spoken = [
       tx.title,
-      tx.type.displayName,
-      money.hidden ? 'amount hidden' : money.format(tx.amount),
-      accountLabel.replaceAll('\u2192', 'to'),
-      DateText.longDate(tx.date),
-      if (tx.type != TransactionType.transfer && category != null)
-        category.name,
-      if (tx.isRecurring) 'recurring',
+      tx.type.localized(l10n),
+      money.hidden ? l10n.amountHidden : money.format(tx.amount),
+      accountLabel.replaceAll('\u2192', l10n.txTileTo),
+      DateText.longDate(tx.date, locale: tag),
+      if (tx.type != TransactionType.transfer && categoryLabel != null)
+        categoryLabel,
+      if (tx.isRecurring) l10n.txTileRecurring,
     ].join(', ');
 
     return Semantics(
       button: true,
       label: spoken,
-      hint: 'Opens the transaction for editing',
+      hint: l10n.txTileOpenHint,
       excludeSemantics: true,
       onTap: open,
       child: AppCard(
@@ -140,8 +151,8 @@ class TransactionTile extends ConsumerWidget {
                       Text('\u2022', style: muted),
                       Text(
                         compact
-                            ? DateText.shortDate(tx.date)
-                            : DateText.date(tx.date),
+                            ? DateText.shortDate(tx.date, locale: tag)
+                            : DateText.date(tx.date, locale: tag),
                         style: muted,
                       ),
                       if (!compact && tx.person != null) ...[
@@ -171,7 +182,7 @@ class TransactionTile extends ConsumerWidget {
                 constraints: const BoxConstraints(maxWidth: 140),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: CurrencyText(
                     amount: tx.amount,
                     showSign: true,

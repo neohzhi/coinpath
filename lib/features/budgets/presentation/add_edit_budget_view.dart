@@ -1,14 +1,17 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:coinpath/features/budgets/domain/budget.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:coinpath/app/state/app_providers.dart';
-import 'package:coinpath/core/widgets/confirm_dialog.dart';
+import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/insets.dart';
-import 'package:coinpath/app/widgets/money_field.dart';
-import 'package:coinpath/core/widgets/field_label.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/core/widgets/confirm_dialog.dart';
+import 'package:coinpath/core/widgets/field_label.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/features/budgets/domain/budget.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class AddEditBudgetView extends ConsumerStatefulWidget {
   final Budget? budgetToEdit;
@@ -38,7 +41,6 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
       amount: b?.limitAmount,
       decimals: decimals,
     );
-    // The opening rollover may be negative (an overspend carried in).
     _rolloverController = MoneyEditingController(
       amount: b?.rolloverAmount,
       decimals: decimals,
@@ -70,6 +72,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final name = _nameController.text.trim();
     final limit = _limitController.amount ?? 0.0;
     final rollover = _rolloverController.amount ?? 0.0;
@@ -77,7 +80,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
     if (name.isEmpty) {
       showNotice(
         ScaffoldMessenger.of(context),
-        'Please enter a budget name',
+        l10n.budgetsErrName,
         kind: NoticeKind.error,
       );
       return;
@@ -85,7 +88,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
     if (limit <= 0) {
       showNotice(
         ScaffoldMessenger.of(context),
-        'Please enter a budget limit greater than 0',
+        l10n.budgetsErrLimit,
         kind: NoticeKind.error,
       );
       return;
@@ -116,6 +119,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final commands = ref.commands;
     final categories = ref.watch(categoriesProvider);
     final budgets = ref.watch(budgetsProvider);
@@ -124,19 +128,19 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Budget' : 'New Budget'),
+        title: Text(isEditing ? l10n.budgetsEditTitle : l10n.budgetsNewTooltip),
         actions: [
           if (isEditing)
             IconButton(
-              tooltip: 'Delete budget',
+              tooltip: l10n.budgetsDeleteTooltip,
               icon: const Icon(Icons.delete_outline, color: Colors.red),
               onPressed: () async {
                 final budget = widget.budgetToEdit!;
                 final ok = await confirmDestructive(
                   context,
-                  title: 'Delete budget?',
-                  message:
-                      '"${budget.name}" will be removed. Your transactions are not affected.',
+                  title: l10n.budgetsDeleteTitle,
+                  message: l10n.budgetsDeleteMessage(budget.name),
+                  confirmLabel: l10n.actionDelete,
                 );
                 if (!ok || !context.mounted) return;
                 final messenger = ScaffoldMessenger.of(context);
@@ -144,8 +148,9 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
                 await commands.deleteBudget(budget.id);
                 showUndoSnackBar(
                   messenger,
-                  'Budget deleted',
+                  l10n.budgetsDeleted,
                   () => commands.addBudget(budget, index: position),
+                  actionLabel: l10n.actionUndo,
                 );
                 if (context.mounted) Navigator.pop(context);
               },
@@ -157,41 +162,38 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const FieldLabel('Budget Name'),
+            FieldLabel(l10n.budgetsNameLabel),
             const SizedBox(height: 8),
             Semantics(
-              label: 'Budget name',
+              label: l10n.budgetsNameLabel,
               child: TextField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  hintText: 'e.g. Dining Out, Entertainment, Groceries',
-                  prefixIcon: Icon(Icons.label_outline),
+                decoration: InputDecoration(
+                  hintText: l10n.budgetsNameHint,
+                  prefixIcon: const Icon(Icons.label_outline),
                 ),
               ),
             ),
             const SizedBox(height: 20),
-
-            const FieldLabel('Spending Limit'),
+            FieldLabel(l10n.budgetsLimitLabel),
             const SizedBox(height: 8),
-            // The heading above is the visible title; the label is kept for screen readers only.
             MoneyField(
               controller: _limitController,
-              label: 'Spending limit',
+              label: l10n.budgetsLimitLabel,
               showLabel: false,
             ),
             const SizedBox(height: 20),
-
-            const FieldLabel('Budget Cycle Period'),
+            FieldLabel(l10n.budgetsPeriodLabel),
             const SizedBox(height: 8),
             SegmentedButton<BudgetPeriod>(
-              showSelectedIcon: false, // no checkmark: the selected segment is shown by its fill
+              showSelectedIcon: false,
               style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
               segments: BudgetPeriod.values.map((p) {
                 return ButtonSegment(
                   value: p,
                   label: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(p.displayName, maxLines: 1),
+                    child: Text(p.localized(l10n), maxLines: 1),
                   ),
                 );
               }).toList(),
@@ -200,10 +202,6 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
                   setState(() => _selectedPeriod = set.first),
             ),
             const SizedBox(height: 20),
-
-            // Rollover Settings.
-            // A Material (not a decorated Container) so the switch tile's ink
-            // splash paints on this card instead of being hidden behind it.
             Material(
               color: theme.colorScheme.surfaceContainerHighest,
               clipBehavior: Clip.antiAlias,
@@ -212,37 +210,39 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(
+                    contentPadding: const EdgeInsetsDirectional.symmetric(
                       horizontal: 16,
                       vertical: 4,
                     ),
-                    title: const Text(
-                      'Enable Rollover',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    title: Text(
+                      l10n.budgetsRolloverTitle,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: const Text(
-                      'Carries unused money forward or deducts overspent amounts',
-                    ),
+                    subtitle: Text(l10n.budgetsRolloverSubtitle),
                     value: _rolloverEnabled,
                     onChanged: (val) => setState(() => _rolloverEnabled = val),
                   ),
                   if (_rolloverEnabled)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        4,
+                        16,
+                        16,
+                      ),
                       child: MoneyField(
                         controller: _rolloverController,
-                        label: 'Initial rollover balance (+ or -)',
+                        label: l10n.budgetsInitialRollover,
                       ),
                     ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-
-            const FieldLabel('Included Categories'),
+            FieldLabel(l10n.budgetsIncludedCategories),
             const SizedBox(height: 4),
             Text(
-              'Leave unselected to include all expense categories',
+              l10n.budgetsAllCategoriesHint,
               style: TextStyle(
                 fontSize: 12,
                 color: theme.textTheme.bodySmall?.color,
@@ -251,7 +251,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
             if (_removedOrphanCount > 0) ...[
               const SizedBox(height: 6),
               Text(
-                '$_removedOrphanCount missing or invalid category filter(s) were cleared and will be updated when you save.',
+                l10n.budgetsOrphanCleared(_removedOrphanCount),
                 style: TextStyle(fontSize: 12, color: theme.colorScheme.error),
               ),
             ],
@@ -264,7 +264,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
                 final catColor = Color(cat.colorValue);
                 return FilterChip(
                   showCheckmark: false,
-                  label: Text(cat.name),
+                  label: Text(localizedCategoryName(cat, l10n)),
                   selected: isSelected,
                   selectedColor: catColor.withAlpha(45),
                   side: BorderSide(
@@ -293,12 +293,11 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
               }).toList(),
             ),
             const SizedBox(height: 32),
-
             PrimaryButton(
               height: 56,
               onPressed: _save,
               child: Text(
-                isEditing ? 'Save Changes' : 'Create Budget',
+                isEditing ? l10n.actionSaveChanges : l10n.budgetsCreate,
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,

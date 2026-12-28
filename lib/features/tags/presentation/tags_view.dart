@@ -6,6 +6,7 @@ import 'package:coinpath/features/transactions/presentation/transactions_view.da
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class TagsView extends ConsumerStatefulWidget {
   const TagsView({super.key});
@@ -32,6 +33,7 @@ class _TagsViewState extends ConsumerState<TagsView>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final labels = ref.watch(labelStatsProvider);
 
     final tags = labels.tags.keys.toList();
@@ -40,13 +42,13 @@ class _TagsViewState extends ConsumerState<TagsView>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Labels, People & Places'),
+        title: Text(l10n.tagsTitle),
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(text: 'Labels (${tags.length})'),
-            Tab(text: 'People (${people.length})'),
-            Tab(text: 'Places (${places.length})'),
+            Tab(text: l10n.tagsTabLabels(tags.length)),
+            Tab(text: l10n.tagsTabPeople(people.length)),
+            Tab(text: l10n.tagsTabPlaces(places.length)),
           ],
         ),
       ),
@@ -95,7 +97,7 @@ class _TagsViewState extends ConsumerState<TagsView>
     if (items.isEmpty) {
       return Center(
         child: Text(
-          'No entries found yet.',
+          context.l10n.tagsEmpty,
           style: TextStyle(color: theme.textTheme.bodySmall?.color),
         ),
       );
@@ -139,7 +141,7 @@ class _TagsViewState extends ConsumerState<TagsView>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  '$count tx',
+                  context.l10n.tagsTxBadge(count),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,

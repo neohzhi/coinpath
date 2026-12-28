@@ -14,6 +14,7 @@ import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_progress_bar.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class LoansView extends ConsumerStatefulWidget {
   const LoansView({super.key});
@@ -68,6 +69,7 @@ class _LoansViewState extends ConsumerState<LoansView>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final loans = ref.watch(loansProvider);
     final theme = Theme.of(context);
 
@@ -78,20 +80,25 @@ class _LoansViewState extends ConsumerState<LoansView>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Loans & Shared Money'),
+        title: Text(l10n.loansTitle),
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(text: 'Lent (${lentList.where((l) => !l.isSettled).length})'),
             Tab(
-              text:
-                  'Borrowed (${borrowedList.where((l) => !l.isSettled).length})',
+              text: l10n.loansTabLent(
+                lentList.where((l) => !l.isSettled).length,
+              ),
+            ),
+            Tab(
+              text: l10n.loansTabBorrowed(
+                borrowedList.where((l) => !l.isSettled).length,
+              ),
             ),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Add Loan',
+            tooltip: l10n.loansAddTooltip,
             icon: const Icon(Icons.add),
             onPressed: () => _showAddLoanDialog(
               context,
@@ -103,7 +110,6 @@ class _LoansViewState extends ConsumerState<LoansView>
       ),
       body: Column(
         children: [
-          // Summary Header
           AppCard(
             margin: const EdgeInsets.all(20),
             padding: const EdgeInsets.all(16),
@@ -112,7 +118,12 @@ class _LoansViewState extends ConsumerState<LoansView>
                 Expanded(
                   child: Column(
                     children: [
-                      const Text('They Owe Me', style: TextStyle(fontSize: 11)),
+                      Text(
+                        l10n.loansTheyOweMe,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11),
+                      ),
                       const SizedBox(height: 4),
                       FittedBox(
                         fit: BoxFit.scaleDown,
@@ -136,7 +147,12 @@ class _LoansViewState extends ConsumerState<LoansView>
                 Expanded(
                   child: Column(
                     children: [
-                      const Text('I Owe Them', style: TextStyle(fontSize: 11)),
+                      Text(
+                        l10n.loansIOweThem,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11),
+                      ),
                       const SizedBox(height: 4),
                       FittedBox(
                         fit: BoxFit.scaleDown,
@@ -169,7 +185,7 @@ class _LoansViewState extends ConsumerState<LoansView>
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
-        tooltip: 'Add Loan',
+        tooltip: l10n.loansAddTooltip,
         child: const Icon(Icons.add),
         onPressed: () => _showAddLoanDialog(
           context,
@@ -186,6 +202,8 @@ class _LoansViewState extends ConsumerState<LoansView>
     List<LoanItem> list, {
     required bool isLent,
   }) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final commands = ref.commands;
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
@@ -193,11 +211,9 @@ class _LoansViewState extends ConsumerState<LoansView>
     if (list.isEmpty) {
       return EmptyState(
         icon: Icons.handshake_outlined,
-        title: isLent ? 'No Lent Money' : 'No Borrowed Money',
-        subtitle: isLent
-            ? 'Keep track of money lent to friends or coworkers.'
-            : 'Keep track of money you borrowed.',
-        buttonText: isLent ? 'Log Lent Money' : 'Log Borrowed Money',
+        title: isLent ? l10n.loansEmptyLentTitle : l10n.loansEmptyBorrowedTitle,
+        subtitle: isLent ? l10n.loansEmptyLentSub : l10n.loansEmptyBorrowedSub,
+        buttonText: isLent ? l10n.loansLogLent : l10n.loansLogBorrowed,
         onButtonPressed: () => _showAddLoanDialog(
           context,
           ref,
@@ -265,7 +281,9 @@ class _LoansViewState extends ConsumerState<LoansView>
                               ),
                               if (loan.dueDate != null)
                                 Text(
-                                  'Due ${DateText.date(loan.dueDate!)}',
+                                  l10n.loansDueDatePrefix(
+                                    DateText.date(loan.dueDate!, locale: tag),
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -286,7 +304,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                       children: [
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
+                          alignment: AlignmentDirectional.centerEnd,
                           child: CurrencyText(
                             amount: loan.remainingAmount,
                             style: TextStyle(
@@ -302,10 +320,12 @@ class _LoansViewState extends ConsumerState<LoansView>
                         ),
                         Text(
                           isSettled
-                              ? 'Settled'
-                              : 'Remaining of ${money.format(loan.amount)}',
+                              ? l10n.loansSettled
+                              : l10n.loansRemainingOf(
+                                  money.format(loan.amount),
+                                ),
                           semanticsLabel: (!isSettled && money.hidden)
-                              ? 'Remaining amount hidden'
+                              ? l10n.loansRemainingHiddenA11y
                               : null,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -325,7 +345,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                 color: isSettled
                     ? Colors.grey
                     : (isLent ? context.incomeColor : context.expenseColor),
-                semanticsLabel: 'Repayment progress with ${loan.contactName}',
+                semanticsLabel: l10n.loansRepaymentA11y(loan.contactName),
                 height: 6,
               ),
               const SizedBox(height: 12),
@@ -334,21 +354,22 @@ class _LoansViewState extends ConsumerState<LoansView>
                 children: [
                   IconButton(
                     icon: const Icon(Icons.delete_outline, size: 18),
-                    tooltip: 'Delete',
+                    tooltip: l10n.actionDelete,
                     onPressed: () async {
                       final messenger = ScaffoldMessenger.of(context);
                       final ok = await confirmDestructive(
                         context,
-                        title: 'Delete this loan?',
-                        message:
-                            'The loan with ${loan.contactName} and its payment history will be removed.',
+                        title: l10n.loansDeleteTitle,
+                        message: l10n.loansDeleteMessage(loan.contactName),
+                        confirmLabel: l10n.actionDelete,
                       );
                       if (!ok) return;
                       await commands.deleteLoan(loan.id);
                       showUndoSnackBar(
                         messenger,
-                        'Loan deleted',
+                        l10n.loansDeleted,
                         () => commands.addLoan(loan),
+                        actionLabel: l10n.actionUndo,
                       );
                     },
                   ),
@@ -357,7 +378,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                     FilledButton.tonal(
                       onPressed: () =>
                           _showRecordPaymentDialog(context, ref, loan),
-                      child: const Text('Record Payment'),
+                      child: Text(l10n.loansRecordPayment),
                     ),
                   ],
                 ],
@@ -408,10 +429,11 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final name = _nameController.text.trim();
     final amt = _amountController.amount ?? 0.0;
-    final nameErr = name.isEmpty ? 'Please enter a contact name' : null;
-    final amtErr = amt <= 0 ? 'Enter an amount greater than 0' : null;
+    final nameErr = name.isEmpty ? l10n.loansErrContact : null;
+    final amtErr = amt <= 0 ? l10n.errAmountGtZero : null;
     if (nameErr != null || amtErr != null) {
       setState(() {
         _nameError = nameErr;
@@ -435,10 +457,12 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
         top: 24,
         bottom: context.sheetBottomPadding(),
       ),
@@ -447,22 +471,30 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'New Loan / Debt',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              l10n.loansNewTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             SegmentedButton<LoanType>(
               showSelectedIcon: false,
               style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: LoanType.lent,
-                  label: Text('I Lent (They owe me)'),
+                  label: Text(
+                    l10n.loansSegLent,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 ButtonSegment(
                   value: LoanType.borrowed,
-                  label: Text('I Borrowed (I owe)'),
+                  label: Text(
+                    l10n.loansSegBorrowed,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
               selected: {_type},
@@ -475,15 +507,15 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
                 if (_nameError != null) setState(() => _nameError = null);
               },
               decoration: InputDecoration(
-                labelText: 'Contact Name',
-                hintText: 'e.g. John Doe, Alex, Mom',
+                labelText: l10n.loansContactName,
+                hintText: l10n.loansContactHint,
                 errorText: _nameError,
               ),
             ),
             const SizedBox(height: 12),
             MoneyField(
               controller: _amountController,
-              label: 'Amount',
+              label: l10n.fieldAmount,
               errorText: _amountError,
               onChanged: (_) {
                 if (_amountError != null) setState(() => _amountError = null);
@@ -492,16 +524,14 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _noteController,
-              decoration: const InputDecoration(
-                labelText: 'Notes / Reason (optional)',
-              ),
+              decoration: InputDecoration(labelText: l10n.loansNotesReason),
             ),
             const SizedBox(height: 16),
             Semantics(
               button: true,
               label: _dueDate != null
-                  ? 'Due date, ${DateText.date(_dueDate!)}'
-                  : 'Select due date',
+                  ? l10n.loansDueDateA11y(DateText.date(_dueDate!, locale: tag))
+                  : l10n.loansSelectDueDate,
               excludeSemantics: true,
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
@@ -531,8 +561,10 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
                       Expanded(
                         child: Text(
                           _dueDate != null
-                              ? 'Due: ${DateText.date(_dueDate!)}'
-                              : 'Select Due Date',
+                              ? l10n.loansDueLabel(
+                                  DateText.date(_dueDate!, locale: tag),
+                                )
+                              : l10n.loansSelectDueDate,
                         ),
                       ),
                     ],
@@ -541,7 +573,7 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
               ),
             ),
             const SizedBox(height: 24),
-            PrimaryButton(onPressed: _save, child: const Text('Add Loan')),
+            PrimaryButton(onPressed: _save, child: Text(l10n.loansAddTooltip)),
           ],
         ),
       ),
@@ -585,9 +617,10 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
 
   Future<void> _submit() async {
     if (_saving) return;
+    final l10n = context.l10n;
     final amt = _amountController.amount ?? 0.0;
     if (amt <= 0) {
-      setState(() => _amountError = 'Enter an amount greater than 0');
+      setState(() => _amountError = l10n.errAmountGtZero);
       return;
     }
     final commands = ref.commands;
@@ -603,7 +636,7 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
       if (amt > widget.loan.remainingAmount) {
         showNotice(
           widget.messenger,
-          'Recorded ${money.format(widget.loan.remainingAmount)}, the amount still owed.',
+          l10n.loansCappedNotice(money.format(widget.loan.remainingAmount)),
           kind: NoticeKind.info,
         );
       }
@@ -614,15 +647,16 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       scrollable: true,
-      title: Text('Record Payment (${widget.loan.contactName})'),
+      title: Text(l10n.loansRecordTitle(widget.loan.contactName)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           MoneyField(
             controller: _amountController,
-            label: 'Payment amount',
+            label: l10n.loansPaymentAmount,
             errorText: _amountError,
             onChanged: (_) {
               if (_amountError != null) setState(() => _amountError = null);
@@ -631,20 +665,18 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
           const SizedBox(height: 12),
           TextField(
             controller: _noteController,
-            decoration: const InputDecoration(
-              labelText: 'Note (e.g. Venmo, Cash)',
-            ),
+            decoration: InputDecoration(labelText: l10n.loansPaymentNoteHint),
           ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.actionCancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _submit,
-          child: const Text('Confirm Payment'),
+          child: Text(l10n.loansConfirmPayment),
         ),
       ],
     );

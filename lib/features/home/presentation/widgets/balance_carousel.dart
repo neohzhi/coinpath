@@ -13,6 +13,8 @@ import 'package:coinpath/core/utils/paging.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/transactions/presentation/transactions_view.dart';
 import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// The Home screen's hero: swipe left/right from the **Total** card to one card
 /// per account. With a single account there is nothing to swipe, so only the
@@ -28,9 +30,6 @@ class _BalanceCarouselState extends ConsumerState<BalanceCarousel> {
   // One full-width card per page: nothing of the neighbouring cards is visible at rest.
   final PageController _controller = PageController();
   int _page = 0;
-
-  static const _next = CustomSemanticsAction(label: 'Next card');
-  static const _previous = CustomSemanticsAction(label: 'Previous card');
 
   @override
   void dispose() {
@@ -82,14 +81,20 @@ class _BalanceCarouselState extends ConsumerState<BalanceCarousel> {
       });
     }
 
-    final titles = ['All accounts', for (final a in accounts) a.name];
+    final l10n = context.l10n;
+    final titles = [
+      l10n.carouselAllAccounts,
+      for (final a in accounts) localizedAccountName(a, l10n),
+    ];
 
     return Column(
       children: [
         Semantics(
           customSemanticsActions: {
-            _next: () => _goTo(page + 1, count),
-            _previous: () => _goTo(page - 1, count),
+            CustomSemanticsAction(label: l10n.carouselNextCard): () =>
+                _goTo(page + 1, count),
+            CustomSemanticsAction(label: l10n.carouselPrevCard): () =>
+                _goTo(page - 1, count),
           },
           child: SizedBox(
             height: _cardHeight(context),
@@ -144,8 +149,9 @@ class _PageIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final spoken = '${titles[page]}, card ${page + 1} of $count';
+    final spoken = l10n.carouselCardOf(titles[page], page + 1, count);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -159,7 +165,7 @@ class _PageIndicator extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  tooltip: 'Previous card',
+                  tooltip: l10n.carouselPrevCard,
                   icon: const Icon(Icons.chevron_left),
                   onPressed: page > 0 ? () => onSelect(page - 1) : null,
                 ),
@@ -170,7 +176,7 @@ class _PageIndicator extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Next card',
+                  tooltip: l10n.carouselNextCard,
                   icon: const Icon(Icons.chevron_right),
                   onPressed: page < count - 1 ? () => onSelect(page + 1) : null,
                 ),
@@ -208,7 +214,7 @@ class _PageIndicator extends StatelessWidget {
                       Semantics(
                         button: true,
                         selected: i == page,
-                        label: 'Show ${titles[i]}',
+                        label: l10n.carouselShowTitle(titles[i]),
                         excludeSemantics: true,
                         onTap: () => onSelect(i),
                         child: InkResponse(
@@ -326,7 +332,7 @@ class _FlowBox extends StatelessWidget {
               children: [
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     label,
                     maxLines: 1,
@@ -338,7 +344,7 @@ class _FlowBox extends StatelessWidget {
                 ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: CurrencyText(
                     amount: amount,
                     style: TextStyle(
@@ -362,6 +368,7 @@ class _TotalCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final accounts = ref.watch(accountsProvider);
     final totalBalance = ref.watch(totalBalanceProvider);
     final monthTotals = ref.watch(currentMonthTotalsProvider);
@@ -370,7 +377,7 @@ class _TotalCard extends ConsumerWidget {
     final n = accounts.length;
     final excluded = accounts.where((a) => a.isExcludedFromTotal).length;
     final chip =
-        '$n ${n == 1 ? 'account' : 'accounts'}${excluded > 0 ? ' · $excluded excluded' : ''}';
+        '${l10n.countAccounts(n)}${excluded > 0 ? l10n.carouselExcludedSuffix(excluded) : ''}';
 
     return _CardShell(
       gradient: isDark
@@ -385,7 +392,7 @@ class _TotalCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Total Balance',
+                  l10n.carouselTotalBalance,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
@@ -426,7 +433,7 @@ class _TotalCard extends ConsumerWidget {
           const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: CurrencyText(
               amount: totalBalance,
               style: TextStyle(
@@ -442,7 +449,7 @@ class _TotalCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: _FlowBox(
-                  label: 'Income',
+                  label: l10n.txTypeIncome,
                   amount: monthTotals.income,
                   color: context.incomeColor,
                   icon: Icons.arrow_downward,
@@ -451,7 +458,7 @@ class _TotalCard extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _FlowBox(
-                  label: 'Expense',
+                  label: l10n.txTypeExpense,
                   amount: monthTotals.expense,
                   color: context.expenseColor,
                   icon: Icons.arrow_upward,
@@ -473,19 +480,21 @@ class _AccountCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final tint = Color(account.colorValue);
     final base = isDark ? const Color(0xFF1E222B) : Colors.white;
     final summary = ref.watch(accountMonthSummariesProvider)[account.id]!;
     final negative = account.balance < 0;
+    final displayName = localizedAccountName(account, l10n);
 
     // Only a *tint* of the account colour is used as the background, so the
     // theme's normal text colours keep their contrast whatever colour was chosen.
     return Semantics(
       container: true,
       button: true,
-      hint: 'Opens the activity for ${account.name}',
+      hint: l10n.carouselOpenAccountHint(displayName),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -516,7 +525,7 @@ class _AccountCard extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            account.name,
+                            displayName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -525,7 +534,7 @@ class _AccountCard extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            account.type.displayName,
+                            account.type.localized(l10n),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall,
@@ -538,7 +547,7 @@ class _AccountCard extends ConsumerWidget {
                       Flexible(
                         flex: 0,
                         child: Tooltip(
-                          message: 'This account is not counted in your total balance',
+                          message: l10n.carouselNotInTotalTooltip,
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -548,11 +557,11 @@ class _AccountCard extends ConsumerWidget {
                               color: theme.colorScheme.onSurface.withAlpha(20),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Text(
-                              'Not in total',
+                            child: Text(
+                              l10n.carouselNotInTotal,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -566,7 +575,7 @@ class _AccountCard extends ConsumerWidget {
                 const SizedBox(height: 10),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: CurrencyText(
                     amount: account.balance,
                     style: TextStyle(
@@ -584,7 +593,7 @@ class _AccountCard extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _FlowBox(
-                        label: 'Money in',
+                        label: l10n.carouselMoneyIn,
                         amount: summary.moneyIn,
                         color: context.incomeColor,
                         icon: Icons.arrow_downward,
@@ -593,7 +602,7 @@ class _AccountCard extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _FlowBox(
-                        label: 'Money out',
+                        label: l10n.carouselMoneyOut,
                         amount: summary.moneyOut,
                         color: context.expenseColor,
                         icon: Icons.arrow_upward,

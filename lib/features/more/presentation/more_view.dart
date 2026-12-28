@@ -1,29 +1,32 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:coinpath/features/templates/domain/template_rules.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/utils/insets.dart';
+import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/features/accounts/presentation/accounts_view.dart';
+import 'package:coinpath/features/assets/presentation/assets_view.dart';
+import 'package:coinpath/features/bill_split/presentation/bill_splitter_view.dart';
 import 'package:coinpath/features/categories/presentation/categories_view.dart';
 import 'package:coinpath/features/goals/presentation/goals_view.dart';
-import 'package:coinpath/features/subscriptions/presentation/subscriptions_view.dart';
-import 'package:coinpath/features/loans/presentation/loans_view.dart';
-import 'package:coinpath/features/bill_split/presentation/bill_splitter_view.dart';
-import 'package:coinpath/features/assets/presentation/assets_view.dart';
-import 'package:coinpath/features/tags/presentation/tags_view.dart';
-import 'package:coinpath/features/settings/presentation/settings_view.dart';
-import 'package:coinpath/core/utils/insets.dart';
-import 'package:coinpath/features/templates/presentation/templates_view.dart';
-import 'package:coinpath/core/widgets/app_card.dart';
-import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
 import 'package:coinpath/features/home_widget/presentation/home_widgets_view.dart';
+import 'package:coinpath/features/loans/presentation/loans_view.dart';
+import 'package:coinpath/features/settings/presentation/settings_view.dart';
+import 'package:coinpath/features/subscriptions/presentation/subscriptions_view.dart';
+import 'package:coinpath/features/tags/presentation/tags_view.dart';
+import 'package:coinpath/features/templates/domain/template_rules.dart';
+import 'package:coinpath/features/templates/presentation/templates_view.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class MoreView extends ConsumerWidget {
   const MoreView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final accountCount = ref.watch(accountsProvider.select((l) => l.length));
     final categoryCount = ref.watch(categoriesProvider.select((l) => l.length));
     final goalCount = ref.watch(goalsProvider.select((l) => l.length));
@@ -44,7 +47,7 @@ class MoreView extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('More Features')),
+      appBar: AppBar(title: Text(l10n.moreTitle)),
       body: ListView(
         padding: context.scrollPadding(),
         children: [
@@ -54,77 +57,75 @@ class MoreView extends ConsumerWidget {
               _HubItem(
                 icon: Icons.account_balance,
                 color: Theme.of(context).colorScheme.primary,
-                title: 'Accounts',
-                subtitle: '$accountCount bank, cash & cards',
+                title: l10n.moreAccounts,
+                subtitle: l10n.moreAccountsSub(accountCount),
                 onTap: () => context.pushPage<void>(const AccountsView()),
               ),
               _HubItem(
                 icon: Icons.category,
                 color: AppColors.secondary,
-                title: 'Categories',
-                subtitle: '$categoryCount custom categories',
+                title: l10n.moreCategories,
+                subtitle: l10n.moreCategoriesSub(categoryCount),
                 onTap: () => context.pushPage<void>(const CategoriesView()),
               ),
               _HubItem(
                 icon: Icons.flag,
                 color: Colors.amber[800]!,
-                title: 'Savings Goals',
-                subtitle: '$goalCount target milestones',
+                title: l10n.moreGoals,
+                subtitle: l10n.moreGoalsSub(goalCount),
                 onTap: () => context.pushPage<void>(const GoalsView()),
               ),
               _HubItem(
                 icon: Icons.repeat,
                 color: isDark ? Colors.indigo.shade300 : Colors.indigo,
-                title: 'Subscriptions & Bills',
-                subtitle: '$subscriptionCount recurring services',
+                title: l10n.moreSubscriptions,
+                subtitle: l10n.moreSubscriptionsSub(subscriptionCount),
                 onTap: () => context.pushPage<void>(const SubscriptionsView()),
               ),
               _HubItem(
                 icon: Icons.flash_on,
                 color: Colors.orange[900]!,
-                title: 'Templates',
-                subtitle: _templateSubtitle(ref),
+                title: l10n.moreTemplates,
+                subtitle: _templateSubtitle(context, ref),
                 onTap: () => context.pushPage<void>(const TemplatesView()),
               ),
             ],
           ),
           const SizedBox(height: 20),
-
           _buildHubCard(
             context,
             items: [
               _HubItem(
                 icon: Icons.handshake,
                 color: isDark ? Colors.teal.shade300 : Colors.teal[700]!,
-                title: 'Loans & Debts',
-                subtitle: '$activeLoanCount active balances',
+                title: l10n.moreLoans,
+                subtitle: l10n.moreLoansSub(activeLoanCount),
                 onTap: () => context.pushPage<void>(const LoansView()),
               ),
               _HubItem(
                 icon: Icons.pie_chart,
                 color: Colors.deepOrange,
-                title: 'Bill Splitter',
-                subtitle: '$billSplitCount group expenses',
+                title: l10n.moreBillSplitter,
+                subtitle: l10n.moreBillSplitterSub(billSplitCount),
                 onTap: () => context.pushPage<void>(const BillSplitterView()),
               ),
               _HubItem(
                 icon: Icons.trending_up,
                 color: Colors.green[700]!,
-                title: 'Assets & Net Worth',
-                subtitle: '$assetCount portfolio assets',
+                title: l10n.moreAssets,
+                subtitle: l10n.moreAssetsSub(assetCount),
                 onTap: () => context.pushPage<void>(const AssetsView()),
               ),
               _HubItem(
                 icon: Icons.label,
                 color: Colors.blueGrey,
-                title: 'Labels, People & Places',
-                subtitle: '$tagCount tags • $peopleCount people',
+                title: l10n.moreTags,
+                subtitle: l10n.moreTagsSub(tagCount, peopleCount),
                 onTap: () => context.pushPage<void>(const TagsView()),
               ),
             ],
           ),
           const SizedBox(height: 20),
-
           _buildHubCard(
             context,
             items: [
@@ -132,13 +133,13 @@ class MoreView extends ConsumerWidget {
                 _HubItem(
                   icon: Icons.widgets_outlined,
                   color: Theme.of(context).colorScheme.primary,
-                  title: 'Home Screen Widgets',
+                  title: l10n.moreWidgets,
                   onTap: () => context.pushPage<void>(const HomeWidgetsView()),
                 ),
               _HubItem(
                 icon: Icons.settings,
                 color: isDark ? Colors.grey.shade400 : Colors.grey[700]!,
-                title: 'Settings',
+                title: l10n.moreSettings,
                 onTap: () => context.pushPage<void>(const SettingsView()),
               ),
             ],
@@ -149,12 +150,13 @@ class MoreView extends ConsumerWidget {
     );
   }
 
-  String _templateSubtitle(WidgetRef ref) {
+  String _templateSubtitle(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final accounts = ref.watch(accountsProvider);
     final categories = ref.watch(categoriesProvider);
     final templates = ref.watch(templatesProvider);
     final total = templates.length;
-    if (total == 0) return 'Log repeat items in one tap';
+    if (total == 0) return l10n.moreTemplatesEmptySub;
     final broken = templates
         .where(
           (t) => templateIssues(
@@ -165,8 +167,8 @@ class MoreView extends ConsumerWidget {
         )
         .length;
     return broken == 0
-        ? '$total quick-add shortcuts'
-        : '$total shortcuts • $broken need attention';
+        ? l10n.moreTemplatesSub(total)
+        : l10n.moreTemplatesAttentionSub(total, broken);
   }
 
   Widget _buildHubCard(BuildContext context, {required List<_HubItem> items}) {
@@ -179,7 +181,7 @@ class MoreView extends ConsumerWidget {
           return Column(
             children: [
               ListTile(
-                contentPadding: const EdgeInsets.symmetric(
+                contentPadding: const EdgeInsetsDirectional.symmetric(
                   horizontal: 16,
                   vertical: 4,
                 ),
@@ -193,6 +195,8 @@ class MoreView extends ConsumerWidget {
                 ),
                 title: Text(
                   item.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
@@ -202,6 +206,8 @@ class MoreView extends ConsumerWidget {
                     ? null
                     : Text(
                         item.subtitle!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12,
                           color: theme.textTheme.bodySmall?.color,

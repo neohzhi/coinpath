@@ -1,22 +1,25 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:coinpath/app/state/ledger_math.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/state/ledger_math.dart';
+import 'package:coinpath/app/widgets/currency_text.dart';
+import 'package:coinpath/app/widgets/money_field.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/utils/app_icons.dart';
+import 'package:coinpath/core/utils/insets.dart';
+import 'package:coinpath/core/utils/money.dart';
+import 'package:coinpath/core/widgets/app_card.dart';
+import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/core/widgets/color_swatch_picker.dart';
+import 'package:coinpath/core/widgets/compact_icon_button.dart';
+import 'package:coinpath/core/widgets/confirm_dialog.dart';
+import 'package:coinpath/core/widgets/long_press_reorder_list.dart';
+import 'package:coinpath/core/widgets/primary_button.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/accounts/presentation/account_type_icon.dart';
-import 'package:coinpath/core/theme/app_colors.dart';
-import 'package:coinpath/core/widgets/confirm_dialog.dart';
-import 'package:coinpath/app/widgets/currency_text.dart';
-import 'package:coinpath/core/utils/app_icons.dart';
-import 'package:coinpath/core/utils/money.dart';
-import 'package:coinpath/core/utils/insets.dart';
-import 'package:coinpath/app/widgets/money_field.dart';
-import 'package:coinpath/core/widgets/app_card.dart';
-import 'package:coinpath/core/widgets/color_swatch_picker.dart';
-import 'package:coinpath/core/widgets/long_press_reorder_list.dart';
-import 'package:coinpath/core/widgets/app_notice.dart';
-import 'package:coinpath/core/widgets/primary_button.dart';
-import 'package:coinpath/core/widgets/compact_icon_button.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class AccountsView extends ConsumerWidget {
   const AccountsView({super.key});
@@ -39,16 +42,17 @@ class AccountsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final commands = ref.commands;
     final accounts = ref.watch(accountsProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Accounts'),
+        title: Text(l10n.accountsTitle),
         actions: [
           IconButton(
-            tooltip: 'Add Account',
+            tooltip: l10n.accountsAddTooltip,
             icon: const Icon(Icons.add),
             onPressed: () => _showAddEditAccountDialog(context, ref),
           ),
@@ -61,6 +65,7 @@ class AccountsView extends ConsumerWidget {
         onReorder: commands.reorderAccounts,
         itemBuilder: (context, acc) {
           final color = Color(acc.colorValue);
+          final displayName = localizedAccountName(acc, l10n);
 
           return AppCard(
             padding: const EdgeInsets.all(16),
@@ -76,7 +81,7 @@ class AccountsView extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        acc.name,
+                        displayName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -91,7 +96,7 @@ class AccountsView extends ConsumerWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            acc.type.displayName,
+                            acc.type.localized(l10n),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -101,7 +106,7 @@ class AccountsView extends ConsumerWidget {
                           ),
                           if (acc.isExcludedFromTotal)
                             Text(
-                              '• Excluded',
+                              l10n.accountsExcludedBadge,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: context.warningColor,
@@ -122,7 +127,7 @@ class AccountsView extends ConsumerWidget {
                       children: [
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
+                          alignment: AlignmentDirectional.centerEnd,
                           child: CurrencyText(
                             amount: acc.balance,
                             style: TextStyle(
@@ -139,21 +144,23 @@ class AccountsView extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             CompactIconButton(
-                              tooltip: 'Edit',
+                              tooltip: l10n.actionEdit,
                               icon: Icons.edit_outlined,
                               onPressed: () =>
                                   _showAddEditAccountDialog(context, ref, acc),
                             ),
                             CompactIconButton(
-                              tooltip: 'Delete',
+                              tooltip: l10n.actionDelete,
                               icon: Icons.delete_outline,
                               onPressed: () async {
                                 final messenger = ScaffoldMessenger.of(context);
                                 final ok = await confirmDestructive(
                                   context,
-                                  title: 'Delete account?',
-                                  message:
-                                      '"${acc.name}" will be removed. Accounts that still have transactions cannot be deleted.',
+                                  title: l10n.accountsDeleteTitle,
+                                  message: l10n.accountsDeleteMessage(
+                                    displayName,
+                                  ),
+                                  confirmLabel: l10n.actionDelete,
                                 );
                                 if (!ok) return;
                                 final position = accounts.indexWhere(
@@ -171,11 +178,12 @@ class AccountsView extends ConsumerWidget {
                                 } else {
                                   showUndoSnackBar(
                                     messenger,
-                                    'Account deleted',
+                                    l10n.accountsDeleted,
                                     () => commands.addAccount(
                                       acc,
                                       index: position,
                                     ),
+                                    actionLabel: l10n.actionUndo,
                                   );
                                 }
                               },
@@ -193,7 +201,7 @@ class AccountsView extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
-        tooltip: 'Add Account',
+        tooltip: l10n.accountsAddTooltip,
         child: const Icon(Icons.add),
         onPressed: () => _showAddEditAccountDialog(context, ref),
       ),
@@ -211,7 +219,8 @@ class _AccountFormSheet extends ConsumerStatefulWidget {
 }
 
 class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
-  late final TextEditingController _nameController;
+  TextEditingController? _nameController;
+  String? _initialShownName;
   late final MoneyEditingController _balanceController;
   late AccountType _selectedType;
   late int _selectedColor;
@@ -223,8 +232,6 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
     super.initState();
     final edit = widget.accountToEdit;
     final decimals = ref.read(moneyProvider).decimals;
-    _nameController = TextEditingController(text: edit?.name ?? '');
-    // Negative balances are valid (credit cards, overdrafts): the field has a +/- button.
     _balanceController = MoneyEditingController(
       amount: edit?.balance,
       decimals: decimals,
@@ -236,32 +243,53 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_nameController == null) {
+      final edit = widget.accountToEdit;
+      final shown = edit == null
+          ? ''
+          : localizedAccountName(edit, context.l10n);
+      _initialShownName = shown;
+      _nameController = TextEditingController(text: shown);
+    }
+  }
+
+  @override
   void dispose() {
-    _nameController.dispose();
+    _nameController?.dispose();
     _balanceController.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      setState(() => _nameError = 'Please enter an account name');
+    final l10n = context.l10n;
+    final typed = _nameController!.text.trim();
+    if (typed.isEmpty) {
+      setState(() => _nameError = l10n.accountsErrName);
       return;
     }
     final edit = widget.accountToEdit;
+    // Preserve canonical unlocalized name when user did not rename default starter account.
+    final persistedName =
+        (edit != null &&
+            edit.id == 'acc_cash' &&
+            edit.name == 'Cash' &&
+            typed == _initialShownName)
+        ? edit.name
+        : typed;
+
     final commands = ref.commands;
     final bal = _balanceController.amount ?? 0.0;
     final iconCode = _selectedType.icon.codePoint;
 
-    // An untouched field keeps the latest balance: it can change while
-    // this sheet is open (for example, a home-screen widget tap).
     final latest = edit != null && bal == edit.balance
         ? ref.read(accountsProvider).byId(edit.id)?.balance
         : null;
 
     final acc = Account(
       id: edit?.id ?? '',
-      name: name,
+      name: persistedName,
       type: _selectedType,
       balance: latest ?? Money.round2(bal),
       colorValue: _selectedColor,
@@ -279,11 +307,12 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final edit = widget.accountToEdit;
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
         top: 24,
         bottom: context.sheetBottomPadding(),
       ),
@@ -293,7 +322,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              edit != null ? 'Edit Account' : 'New Account',
+              edit != null ? l10n.accountsEditTitle : l10n.accountsNewTitle,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -303,20 +332,22 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
                 if (_nameError != null) setState(() => _nameError = null);
               },
               decoration: InputDecoration(
-                labelText: 'Account Name',
-                hintText: 'e.g. Chase Checking, Cash Wallet',
+                labelText: l10n.accountsNameLabel,
+                hintText: l10n.accountsNameHint,
                 errorText: _nameError,
               ),
             ),
             const SizedBox(height: 12),
             MoneyField(
               controller: _balanceController,
-              label: edit != null ? 'Current balance' : 'Initial balance',
+              label: edit != null
+                  ? l10n.accountsCurrentBalance
+                  : l10n.accountsInitialBalance,
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Account Type',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            Text(
+              l10n.accountsTypeLabel,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -326,7 +357,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
                 final isSelected = _selectedType == type;
                 return ChoiceChip(
                   showCheckmark: false,
-                  label: Text(type.displayName),
+                  label: Text(type.localized(l10n)),
                   selected: isSelected,
                   onSelected: (val) {
                     if (val) setState(() => _selectedType = type);
@@ -335,9 +366,9 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
               }).toList(),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Color Accent',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            Text(
+              l10n.accountsColorAccent,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             const SizedBox(height: 8),
             ColorSwatchPicker(
@@ -347,14 +378,18 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
             const SizedBox(height: 16),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Exclude from Total Balance'),
+              title: Text(l10n.accountsExcludeSwitch),
               value: _isExcluded,
               onChanged: (val) => setState(() => _isExcluded = val),
             ),
             const SizedBox(height: 20),
             PrimaryButton(
               onPressed: _save,
-              child: Text(edit != null ? 'Update Account' : 'Add Account'),
+              child: Text(
+                edit != null
+                    ? l10n.accountsUpdateButton
+                    : l10n.accountsAddTooltip,
+              ),
             ),
           ],
         ),

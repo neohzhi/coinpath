@@ -14,6 +14,7 @@ import 'package:coinpath/features/templates/presentation/template_editor_sheet.d
 import 'package:coinpath/features/templates/presentation/template_selector.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
 import 'package:coinpath/features/transactions/presentation/add_edit_transaction_view.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Carries out a tap that came from a home-screen widget. Called by
 /// `MainScaffold`, so it only ever runs once the user is past onboarding and
@@ -69,22 +70,24 @@ Future<void> _logTemplate(
   TransactionTemplate tmpl,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   final result = await commands.logTemplate(tmpl.id);
   if (result.ok) {
     showUndoSnackBar(
       messenger,
-      'Logged "${tmpl.name}"',
+      l10n.homeLoggedTemplate(tmpl.name),
       () => commands.deleteTransaction(result.transaction!.id),
+      actionLabel: l10n.actionUndo,
     );
     return;
   }
 
   showNotice(
     messenger,
-    result.error ?? 'Could not log this template.',
+    result.error ?? l10n.homeTemplateLogError,
     kind: NoticeKind.error,
     // A template that still exists but is broken can be fixed on the spot.
-    actionLabel: 'Fix',
+    actionLabel: l10n.actionFix,
     onAction: () {
       if (context.mounted) showTemplateEditor(context, template: tmpl);
     },

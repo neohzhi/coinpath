@@ -357,6 +357,13 @@ class TransactionFilter {
     Map<String, String> accountNames = const {},
     String Function(double amount)? formatAmount,
     String Function(DateTime day)? formatDay,
+    String Function(TransactionType type)? typeLabel,
+    String Function(DatePreset preset)? datePresetLabel,
+    String Function(TransactionSort sort)? sortLabel,
+    String recurringLabel = 'Recurring',
+    String attachmentLabel = 'With attachment',
+    String accountFallback = 'Account',
+    String categoryFallback = 'Category',
   }) {
     final fmtAmount = formatAmount ?? (v) => v.toStringAsFixed(2);
     final fmtDay =
@@ -374,14 +381,18 @@ class TransactionFilter {
     if (types.isNotEmpty) {
       final names = TransactionType.values
           .where(types.contains)
-          .map((t) => t.name[0].toUpperCase() + t.name.substring(1));
+          .map(
+            (t) =>
+                typeLabel?.call(t) ??
+                (t.name[0].toUpperCase() + t.name.substring(1)),
+          );
       out.add(ActiveFilter(names.join(', '), copyWith(types: const {})));
     }
     if (hasDate) {
       final range = dateRange(DateTime.now());
       final label = datePreset == DatePreset.custom && range != null
           ? '${fmtDay(range.start)} – ${fmtDay(DateTime(range.endExclusive.year, range.endExclusive.month, range.endExclusive.day - 1))}'
-          : datePreset.label;
+          : (datePresetLabel?.call(datePreset) ?? datePreset.label);
       out.add(ActiveFilter(label, copyWith(datePreset: DatePreset.allTime)));
     }
     if (hasAmount) {
@@ -400,7 +411,7 @@ class TransactionFilter {
     if (accountIds.isNotEmpty) {
       out.add(
         ActiveFilter(
-          joined(accountIds.map((id) => accountNames[id] ?? 'Account')),
+          joined(accountIds.map((id) => accountNames[id] ?? accountFallback)),
           copyWith(accountIds: const {}),
         ),
       );
@@ -408,7 +419,9 @@ class TransactionFilter {
     if (categoryIds.isNotEmpty) {
       out.add(
         ActiveFilter(
-          joined(categoryIds.map((id) => categoryNames[id] ?? 'Category')),
+          joined(
+            categoryIds.map((id) => categoryNames[id] ?? categoryFallback),
+          ),
           copyWith(categoryIds: const {}),
         ),
       );
@@ -430,13 +443,18 @@ class TransactionFilter {
       out.add(ActiveFilter(joined(places), copyWith(places: const {})));
     }
     if (recurringOnly) {
-      out.add(ActiveFilter('Recurring', copyWith(recurringOnly: false)));
+      out.add(ActiveFilter(recurringLabel, copyWith(recurringOnly: false)));
     }
     if (attachmentOnly) {
-      out.add(ActiveFilter('With attachment', copyWith(attachmentOnly: false)));
+      out.add(ActiveFilter(attachmentLabel, copyWith(attachmentOnly: false)));
     }
     if (sort != TransactionSort.newest) {
-      out.add(ActiveFilter(sort.label, copyWith(sort: TransactionSort.newest)));
+      out.add(
+        ActiveFilter(
+          sortLabel?.call(sort) ?? sort.label,
+          copyWith(sort: TransactionSort.newest),
+        ),
+      );
     }
     return out;
   }

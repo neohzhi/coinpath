@@ -10,6 +10,8 @@ import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
 import 'package:coinpath/features/home_widget/state/widget_providers.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// More Features > Home Screen Widgets: one row per widget with its state (Add,
 /// confirming, Added). Where the launcher cannot be asked, a single hint line.
@@ -92,6 +94,7 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
   Future<void> _add(CoinpathWidget w) async {
     if (_awaiting.contains(w)) return;
     final messenger = ScaffoldMessenger.of(context);
+    final fallbackHint = context.l10n.widgetsPinFallback;
     setState(() => _awaiting.add(w));
 
     final asked = await ref.read(homeWidgetGatewayProvider).requestPin(w);
@@ -99,11 +102,7 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
 
     if (!asked) {
       _settle(w);
-      showNotice(
-        messenger,
-        'Press and hold your home screen, then choose Widgets.',
-        kind: NoticeKind.warning,
-      );
+      showNotice(messenger, fallbackHint, kind: NoticeKind.warning);
       return;
     }
 
@@ -118,8 +117,9 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Home Screen Widgets')),
+      appBar: AppBar(title: Text(l10n.widgetsTitle)),
       body: FutureBuilder<bool>(
         future: _canPin,
         builder: (context, snap) {
@@ -144,7 +144,7 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(
-                            w.title,
+                            w.localizedTitle(l10n),
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
@@ -152,7 +152,9 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                         ),
                         if (_placed?.contains(w) ?? false)
                           Semantics(
-                            label: '${w.title} widget is on your home screen',
+                            label: l10n.widgetsAddedA11y(
+                              w.localizedTitle(l10n),
+                            ),
                             excludeSemantics: true,
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -163,7 +165,7 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                                   color: theme.colorScheme.primary,
                                 ),
                                 const SizedBox(width: 6),
-                                const Text('Added'),
+                                Text(l10n.widgetsAdded),
                               ],
                             ),
                           )
@@ -171,8 +173,10 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                           Semantics(
                             container: true,
                             label: _awaiting.contains(w)
-                                ? 'Confirming ${w.title} widget'
-                                : 'Add ${w.title} widget to home screen',
+                                ? l10n.widgetsConfirmingA11y(
+                                    w.localizedTitle(l10n),
+                                  )
+                                : l10n.widgetsAddA11y(w.localizedTitle(l10n)),
                             button: true,
                             enabled: !_awaiting.contains(w),
                             excludeSemantics: true,
@@ -189,7 +193,7 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                                         strokeWidth: 2,
                                       ),
                                     )
-                                  : const Text('Add'),
+                                  : Text(l10n.actionAdd),
                             ),
                           ),
                       ],
@@ -201,8 +205,8 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
                     defaultTargetPlatform == TargetPlatform.iOS
-                        ? 'Press and hold your home screen, tap +, then search Coinpath.'
-                        : 'Press and hold your home screen, then choose Widgets.',
+                        ? l10n.widgetsIosHint
+                        : l10n.widgetsPinFallback,
                     style: theme.textTheme.bodySmall,
                   ),
                 ),

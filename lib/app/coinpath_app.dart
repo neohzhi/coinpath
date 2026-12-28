@@ -1,26 +1,62 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/app/app_gate.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/theme_mode_x.dart';
 import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/features/home_widget/presentation/home_widget_host.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
+import 'package:coinpath/l10n/locale_config.dart';
+import 'package:coinpath/l10n/locale_controller.dart';
 
-/// The MaterialApp shell: theme, system-bar styling, tap-to-dismiss-keyboard
-/// and the startup gate. Kept apart from `main()` so tests can pump it.
-class CoinpathApp extends ConsumerWidget {
+/// The MaterialApp shell: theme, localization, system-bar styling,
+/// tap-to-dismiss-keyboard and the startup gate. Kept apart from `main()` so
+/// tests can pump it.
+class CoinpathApp extends ConsumerStatefulWidget {
   const CoinpathApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Only the theme choice: the app shell no longer rebuilds on every data change.
+  ConsumerState<CoinpathApp> createState() => _CoinpathAppState();
+}
+
+class _CoinpathAppState extends ConsumerState<CoinpathApp> {
+  late final SystemLocaleObserver _localeObserver;
+
+  @override
+  void initState() {
+    super.initState();
+    _localeObserver = SystemLocaleObserver(
+      (locales) => ref
+          .read(localeControllerProvider.notifier)
+          .onSystemLocalesChanged(locales),
+    );
+    WidgetsBinding.instance.addObserver(_localeObserver);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(_localeObserver);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Only theme and locale overrides rebuild the shell.
     final themeMode = ref.watch(themeModeProvider);
+    final localeOverride = ref.watch(localeOverrideProvider);
 
     return MaterialApp(
-      title: 'Coinpath',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
+      locale: localeOverride,
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: kSupportedLocales,
+      localeListResolutionCallback: resolveAppLocaleList,
       theme: AppTheme.lightTheme(),
       darkTheme: AppTheme.darkTheme(),
       themeMode: themeMode.material,

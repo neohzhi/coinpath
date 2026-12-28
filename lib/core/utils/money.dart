@@ -70,9 +70,36 @@ class Money {
   /// Rule for a single separator: `.` is always a decimal point; `,` is a
   /// thousands separator only when followed by exactly three digits after
   /// 1–3 leading digits (`1,234`), otherwise it is a decimal comma (`12,5`).
+  /// Normalizes non-ASCII decimal digits (Arabic-Indic, Persian, full-width,
+  /// Tamil) and localized punctuation so locale-specific keyboards never corrupt
+  /// amounts or throw `FormatException`.
+  static String _normalizeLocalizedDigits(String input) {
+    final out = StringBuffer();
+    for (final rune in input.runes) {
+      if (rune >= 0x0660 && rune <= 0x0669) {
+        out.writeCharCode(0x30 + (rune - 0x0660)); // Arabic-Indic
+      } else if (rune >= 0x06F0 && rune <= 0x06F9) {
+        out.writeCharCode(0x30 + (rune - 0x06F0)); // Persian
+      } else if (rune >= 0x0BE6 && rune <= 0x0BEF) {
+        out.writeCharCode(0x30 + (rune - 0x0BE6)); // Tamil
+      } else if (rune >= 0xFF10 && rune <= 0xFF19) {
+        out.writeCharCode(0x30 + (rune - 0xFF10)); // Full-width
+      } else if (rune == 0x2212 || rune == 0xFF0D) {
+        out.write('-');
+      } else if (rune == 0xFF0E || rune == 0x066B) {
+        out.write('.');
+      } else if (rune == 0xFF0C || rune == 0x066C) {
+        out.write(',');
+      } else {
+        out.writeCharCode(rune);
+      }
+    }
+    return out.toString();
+  }
+
   static double? parse(String? input) {
     if (input == null) return null;
-    var s = input.trim().replaceAll('\u2212', '-');
+    var s = _normalizeLocalizedDigits(input.trim());
     if (s.isEmpty) return null;
 
     var parenNeg = false;
@@ -124,7 +151,7 @@ class Money {
   /// Parses a bare numeric token (digits with optional `.`/`,`), no sign or
   /// symbols. Used by the calculator and by [parse].
   static double? parseUnsigned(String token) {
-    final canonical = _canonical(token);
+    final canonical = _canonical(_normalizeLocalizedDigits(token));
     if (canonical == null) return null;
     final v = double.tryParse(canonical);
     if (v == null || !v.isFinite) return null;
@@ -179,7 +206,14 @@ class Money {
   }
 
   static bool _isGrouped(String s, String sep) {
-    return RegExp('^\\d{1,3}(${RegExp.escape(sep)}\\d{3})+\$').hasMatch(s);
+    final standard = RegExp('^\\d{1,3}(${RegExp.escape(sep)}\\d{3})+\$')
+        .hasMatch(s);
+    if (standard) return true;
+    // Accept Indian/Tamil grouping (e.g. "1,23,456" or "12,34,567") for commas.
+    if (sep == ',') {
+      return RegExp(r'^\d{1,2}(,\d{2})*,\d{3}$').hasMatch(s);
+    }
+    return false;
   }
 
   /// Splits [total] into [parts] shares that add up to exactly [total] at

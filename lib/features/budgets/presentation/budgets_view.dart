@@ -1,21 +1,25 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:coinpath/app/state/app_providers.dart';
-import 'package:coinpath/features/budgets/domain/budget.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
-import 'package:coinpath/core/widgets/empty_state.dart';
-import 'package:coinpath/features/budgets/presentation/add_edit_budget_view.dart';
 import 'package:coinpath/core/utils/insets.dart';
+import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_progress_bar.dart';
+import 'package:coinpath/core/widgets/empty_state.dart';
 import 'package:coinpath/core/widgets/long_press_reorder_list.dart';
-import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/features/budgets/domain/budget.dart';
+import 'package:coinpath/features/budgets/presentation/add_edit_budget_view.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class BudgetsView extends ConsumerWidget {
   const BudgetsView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final commands = ref.commands;
     final budgetStatuses = ref.watch(budgetStatusesProvider);
     final budgets = ref.watch(budgetsProvider);
@@ -24,10 +28,10 @@ class BudgetsView extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Budgets'),
+        title: Text(l10n.budgetsTitle),
         actions: [
           IconButton(
-            tooltip: 'Add Budget',
+            tooltip: l10n.budgetsAddTooltip,
             icon: const Icon(Icons.add),
             onPressed: () {
               context.pushPage<void>(const AddEditBudgetView());
@@ -38,9 +42,9 @@ class BudgetsView extends ConsumerWidget {
       body: budgets.isEmpty
           ? EmptyState(
               icon: Icons.pie_chart_outline,
-              title: 'No Budgets Configured',
-              subtitle: 'Create a budget to stay disciplined and track spending with rollover.',
-              buttonText: 'Create Budget',
+              title: l10n.budgetsEmptyTitle,
+              subtitle: l10n.budgetsEmptySubtitle,
+              buttonText: l10n.budgetsCreate,
               onButtonPressed: () {
                 context.pushPage<void>(const AddEditBudgetView());
               },
@@ -84,20 +88,20 @@ class BudgetsView extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 8,
+                                  runSpacing: 4,
                                   children: [
-                                    Flexible(
-                                      child: Text(
-                                        budget.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
+                                    Text(
+                                      budget.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 8,
@@ -109,7 +113,9 @@ class BudgetsView extends ConsumerWidget {
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Text(
-                                        budget.period.displayName,
+                                        budget.period.localized(l10n),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
@@ -123,28 +129,42 @@ class BudgetsView extends ConsumerWidget {
                                     status.carriedOver != 0) ...[
                                   const SizedBox(height: 4),
                                   Text(
-                                    money.hidden
-                                        ? (status.carriedOver > 0
-                                              ? 'Carried over: ${money.format(status.carriedOver.abs())}'
-                                              : 'Overspent last period: ${money.format(status.carriedOver.abs())}')
-                                        : '${status.carriedOver > 0 ? 'Carried over: +' : 'Overspent last period: '}${money.format(status.carriedOver.abs())}',
+                                    status.carriedOver > 0
+                                        ? l10n.budgetsCarriedOver(
+                                            money.hidden
+                                                ? money.format(
+                                                    status.carriedOver.abs(),
+                                                  )
+                                                : '+${money.format(status.carriedOver.abs())}',
+                                          )
+                                        : l10n.budgetsOverspentLast(
+                                            money.format(
+                                              status.carriedOver.abs(),
+                                            ),
+                                          ),
                                     semanticsLabel: money.hidden
                                         ? (status.carriedOver > 0
-                                              ? 'Carried over: amount hidden'
-                                              : 'Overspent last period: amount hidden')
+                                              ? l10n.budgetsCarriedOverHiddenA11y
+                                              : l10n.budgetsOverspentLastHiddenA11y)
                                         : null,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                       color: status.carriedOver > 0
                                           ? context.incomeColor
                                           : context.expenseColor,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ],
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
@@ -154,10 +174,17 @@ class BudgetsView extends ConsumerWidget {
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                   color: progressColor,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
                               ),
                               Text(
-                                isOver ? 'Over budget' : 'Spent',
+                                isOver
+                                    ? l10n.budgetsOverBudget
+                                    : l10n.budgetsSpent,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: theme.textTheme.bodySmall?.color,
@@ -168,17 +195,13 @@ class BudgetsView extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 16),
-
-                      // Progress Bar
                       AppProgressBar(
                         value: progress,
                         color: progressColor,
-                        semanticsLabel: '${budget.name} budget used',
+                        semanticsLabel: l10n.homeBudgetUsedA11y(budget.name),
                         height: 10,
                       ),
                       const SizedBox(height: 12),
-
-                      // Numbers row
                       Row(
                         children: [
                           Expanded(
@@ -186,7 +209,7 @@ class BudgetsView extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Spent',
+                                  l10n.budgetsSpent,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -196,15 +219,18 @@ class BudgetsView extends ConsumerWidget {
                                 ),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
+                                  alignment: AlignmentDirectional.centerStart,
                                   child: Text(
                                     money.format(spent),
                                     semanticsLabel: money.hidden
-                                        ? 'Amount hidden'
+                                        ? l10n.amountHidden
                                         : null,
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -217,7 +243,7 @@ class BudgetsView extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text(
-                                  'Remaining',
+                                  l10n.budgetsRemaining,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -230,7 +256,7 @@ class BudgetsView extends ConsumerWidget {
                                   child: Text(
                                     money.format(remaining),
                                     semanticsLabel: money.hidden
-                                        ? 'Amount hidden'
+                                        ? l10n.amountHidden
                                         : null,
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
@@ -238,6 +264,9 @@ class BudgetsView extends ConsumerWidget {
                                       color: remaining >= 0
                                           ? context.incomeColor
                                           : context.expenseColor,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -250,7 +279,7 @@ class BudgetsView extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  'Effective Limit',
+                                  l10n.budgetsEffectiveLimit,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -260,15 +289,18 @@ class BudgetsView extends ConsumerWidget {
                                 ),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerRight,
+                                  alignment: AlignmentDirectional.centerEnd,
                                   child: Text(
                                     money.format(effectiveLimit),
                                     semanticsLabel: money.hidden
-                                        ? 'Amount hidden'
+                                        ? l10n.amountHidden
                                         : null,
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -284,7 +316,7 @@ class BudgetsView extends ConsumerWidget {
             ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
-        tooltip: 'New Budget',
+        tooltip: l10n.budgetsNewTooltip,
         child: const Icon(Icons.add),
         onPressed: () {
           context.pushPage<void>(const AddEditBudgetView());

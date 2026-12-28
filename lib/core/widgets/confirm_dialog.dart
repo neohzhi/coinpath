@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Standard destructive-action confirmation. Returns true only if confirmed.
 Future<bool> confirmDestructive(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Delete',
+  String? confirmLabel,
 }) async {
+  final l10n = context.l10n;
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -17,7 +19,7 @@ Future<bool> confirmDestructive(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
+          child: Text(ctx.l10n.actionCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -25,7 +27,7 @@ Future<bool> confirmDestructive(
             foregroundColor: Colors.white,
           ),
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? l10n.actionDelete),
         ),
       ],
     ),
@@ -38,12 +40,16 @@ Future<bool> confirmDestructive(
 void showUndoSnackBar(
   ScaffoldMessengerState messenger,
   String message,
-  VoidCallback onUndo,
-) {
+  VoidCallback onUndo, {
+  String? actionLabel,
+}) {
+  final label =
+      actionLabel ??
+      (messenger.mounted ? messenger.context.l10n.actionUndo : 'Undo');
   showNotice(
     messenger,
     message,
-    actionLabel: 'Undo',
+    actionLabel: label,
     onAction: onUndo,
     duration: const Duration(seconds: 6),
   );
@@ -54,8 +60,9 @@ Future<bool> confirmAction(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'OK',
+  String? confirmLabel,
 }) async {
+  final l10n = context.l10n;
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -64,11 +71,11 @@ Future<bool> confirmAction(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
+          child: Text(ctx.l10n.actionCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? l10n.actionOk),
         ),
       ],
     ),

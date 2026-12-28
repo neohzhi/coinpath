@@ -1,0 +1,3863 @@
+{
+  "@@locale": "en",
+  "appTitle": "Coinpath",
+  "@appTitle": {
+    "description": "Application title"
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Cancel button label"
+  },
+  "actionDelete": "Delete",
+  "@actionDelete": {
+    "description": "Delete button label"
+  },
+  "actionEdit": "Edit",
+  "@actionEdit": {
+    "description": "Edit button label"
+  },
+  "actionDuplicate": "Duplicate",
+  "@actionDuplicate": {
+    "description": "Duplicate button label"
+  },
+  "actionSave": "Save",
+  "@actionSave": {
+    "description": "Save button label"
+  },
+  "actionSaveChanges": "Save Changes",
+  "@actionSaveChanges": {
+    "description": "Save changes button label"
+  },
+  "actionOk": "OK",
+  "@actionOk": {
+    "description": "OK confirmation button label"
+  },
+  "actionClose": "Close",
+  "@actionClose": {
+    "description": "Close button tooltip"
+  },
+  "actionUndo": "Undo",
+  "@actionUndo": {
+    "description": "Undo snackbar action label"
+  },
+  "actionFix": "Fix",
+  "@actionFix": {
+    "description": "Fix error action label"
+  },
+  "actionManage": "Manage",
+  "@actionManage": {
+    "description": "Manage button label"
+  },
+  "actionExport": "Export",
+  "@actionExport": {
+    "description": "Export button label"
+  },
+  "actionWorking": "Working…",
+  "@actionWorking": {
+    "description": "Busy action label"
+  },
+  "actionSaving": "Saving",
+  "@actionSaving": {
+    "description": "Saving progress accessibility label"
+  },
+  "actionReset": "Reset",
+  "@actionReset": {
+    "description": "Reset button label"
+  },
+  "actionClearAll": "Clear all",
+  "@actionClearAll": {
+    "description": "Clear all filters button label"
+  },
+  "actionCopy": "Copy",
+  "@actionCopy": {
+    "description": "Copy button label"
+  },
+  "actionAdd": "Add",
+  "@actionAdd": {
+    "description": "Add button label"
+  },
+  "actionDiscard": "Discard",
+  "@actionDiscard": {
+    "description": "Discard unsaved changes button label"
+  },
+  "amountHidden": "Amount hidden",
+  "@amountHidden": {
+    "description": "Accessibility label when privacy mode masks an amount"
+  },
+  "fieldAmount": "Amount",
+  "@fieldAmount": {
+    "description": "Generic amount field label"
+  },
+  "makePositive": "Make positive",
+  "@makePositive": {
+    "description": "Tooltip to toggle negative amount to positive"
+  },
+  "makeNegative": "Make negative",
+  "@makeNegative": {
+    "description": "Tooltip to toggle positive amount to negative"
+  },
+  "clearField": "Clear {label}",
+  "@clearField": {
+    "description": "Tooltip to clear an optional field",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "colorSwatchLabel": "Color {index} of {total}",
+  "@colorSwatchLabel": {
+    "description": "Accessibility label for color swatch button",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "iconOptionLabel": "Icon {index} of {total}",
+  "@iconOptionLabel": {
+    "description": "Accessibility label for icon option button",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bootstrapErrorTitle": "Could not open your local database",
+  "@bootstrapErrorTitle": {
+    "description": "Startup error heading"
+  },
+  "bootstrapErrorBody": "Coinpath could not load your data from this device. Check available storage space and try again.",
+  "@bootstrapErrorBody": {
+    "description": "Startup error body"
+  },
+  "bootstrapErrorBodyRetry": "Still unable to open local storage. Check available storage space and try again.",
+  "@bootstrapErrorBodyRetry": {
+    "description": "Startup retry error body"
+  },
+  "bootstrapRetry": "Retry",
+  "@bootstrapRetry": {
+    "description": "Retry button on startup error screen"
+  },
+  "bootstrapRetrying": "Retrying…",
+  "@bootstrapRetrying": {
+    "description": "Retrying state label"
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Home tab label"
+  },
+  "navActivity": "Activity",
+  "@navActivity": {
+    "description": "Activity/transactions tab label"
+  },
+  "navBudgets": "Budgets",
+  "@navBudgets": {
+    "description": "Budgets tab label"
+  },
+  "navAnalytics": "Analytics",
+  "@navAnalytics": {
+    "description": "Analytics tab label"
+  },
+  "navMore": "More",
+  "@navMore": {
+    "description": "More features tab label"
+  },
+  "newTransactionTooltip": "New Transaction",
+  "@newTransactionTooltip": {
+    "description": "New transaction FAB tooltip"
+  },
+  "widgetActionFailed": "Could not complete that widget action.",
+  "@widgetActionFailed": {
+    "description": "Notice when home widget action fails"
+  },
+  "saveFailedNotice": "Could not save your last change. Showing what is stored on this device.",
+  "@saveFailedNotice": {
+    "description": "Notice when saving a ledger change fails"
+  },
+  "languageSettingsTitle": "Language",
+  "@languageSettingsTitle": {
+    "description": "Language settings page title"
+  },
+  "settingsLanguageRowSubtitleSystem": "System default ({language})",
+  "@settingsLanguageRowSubtitleSystem": {
+    "description": "Subtitle on settings language row when System Default is active",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSectionAutomatic": "Automatic",
+  "@languageSectionAutomatic": {
+    "description": "Section header for automatic system default language"
+  },
+  "languageSectionLanguages": "Languages",
+  "@languageSectionLanguages": {
+    "description": "Section header for manual language list"
+  },
+  "languageSystemDefault": "System default",
+  "@languageSystemDefault": {
+    "description": "Label for System Default language option"
+  },
+  "languageSystemDefaultSubtitle": "Currently follows device: {language}",
+  "@languageSystemDefaultSubtitle": {
+    "description": "Subtitle explaining which language System Default resolves to",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languagePreviewTitle": "Live Preview",
+  "@languagePreviewTitle": {
+    "description": "Heading of the live preview card on LanguageSettingsPage"
+  },
+  "languagePreviewDateLabel": "Sample date",
+  "@languagePreviewDateLabel": {
+    "description": "Label for sample localized date in language preview card"
+  },
+  "languagePreviewAmountLabel": "Sample amount",
+  "@languagePreviewAmountLabel": {
+    "description": "Label for sample formatted amount in language preview card"
+  },
+  "languageCurrencyIndependenceNote": "Display language does not alter your chosen currency ({code} · {symbol}).",
+  "@languageCurrencyIndependenceNote": {
+    "description": "Reassures users that changing display language never changes their selected currency",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSelectedA11y": "{language}, selected",
+  "@languageSelectedA11y": {
+    "description": "Accessibility suffix for selected language option",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageNameEn": "English",
+  "@languageNameEn": {
+    "description": "Localized name of English"
+  },
+  "languageNameMs": "Malay",
+  "@languageNameMs": {
+    "description": "Localized name of Malay"
+  },
+  "languageNameTa": "Tamil",
+  "@languageNameTa": {
+    "description": "Localized name of Tamil"
+  },
+  "languageNameZhHans": "Chinese (Simplified)",
+  "@languageNameZhHans": {
+    "description": "Localized name of Simplified Chinese"
+  },
+  "languageNameZhHant": "Chinese (Traditional)",
+  "@languageNameZhHant": {
+    "description": "Localized name of Traditional Chinese"
+  },
+  "txTypeExpense": "Expense",
+  "@txTypeExpense": {
+    "description": "Expense transaction type"
+  },
+  "txTypeIncome": "Income",
+  "@txTypeIncome": {
+    "description": "Income transaction type"
+  },
+  "txTypeTransfer": "Transfer",
+  "@txTypeTransfer": {
+    "description": "Transfer transaction type"
+  },
+  "accountTypeBank": "Bank Account",
+  "@accountTypeBank": {
+    "description": "Bank account type"
+  },
+  "accountTypeCash": "Cash",
+  "@accountTypeCash": {
+    "description": "Cash account type"
+  },
+  "accountTypeCreditCard": "Credit Card",
+  "@accountTypeCreditCard": {
+    "description": "Credit card account type"
+  },
+  "accountTypeWallet": "Digital Wallet",
+  "@accountTypeWallet": {
+    "description": "Digital wallet account type"
+  },
+  "accountTypeSavings": "Savings",
+  "@accountTypeSavings": {
+    "description": "Savings account type"
+  },
+  "accountTypeInvestment": "Investment",
+  "@accountTypeInvestment": {
+    "description": "Investment account type"
+  },
+  "accountDefaultCash": "Cash",
+  "@accountDefaultCash": {
+    "description": "Default starter Cash account name"
+  },
+  "budgetPeriodDaily": "Daily",
+  "@budgetPeriodDaily": {
+    "description": "Daily budget period"
+  },
+  "budgetPeriodWeekly": "Weekly",
+  "@budgetPeriodWeekly": {
+    "description": "Weekly budget period"
+  },
+  "budgetPeriodMonthly": "Monthly",
+  "@budgetPeriodMonthly": {
+    "description": "Monthly budget period"
+  },
+  "budgetPeriodYearly": "Yearly",
+  "@budgetPeriodYearly": {
+    "description": "Yearly budget period"
+  },
+  "billingCycleMonthly": "Monthly",
+  "@billingCycleMonthly": {
+    "description": "Monthly billing cycle"
+  },
+  "billingCycleYearly": "Yearly",
+  "@billingCycleYearly": {
+    "description": "Yearly billing cycle"
+  },
+  "loanTypeLent": "Lent (They owe me)",
+  "@loanTypeLent": {
+    "description": "Lent loan type display name"
+  },
+  "loanTypeBorrowed": "Borrowed (I owe them)",
+  "@loanTypeBorrowed": {
+    "description": "Borrowed loan type display name"
+  },
+  "assetTypeStocks": "Stocks & ETFs",
+  "@assetTypeStocks": {
+    "description": "Stocks asset type"
+  },
+  "assetTypeCrypto": "Cryptocurrency",
+  "@assetTypeCrypto": {
+    "description": "Cryptocurrency asset type"
+  },
+  "assetTypeRealEstate": "Real Estate",
+  "@assetTypeRealEstate": {
+    "description": "Real estate asset type"
+  },
+  "assetTypeCashEquivalent": "Fixed Deposit / Bonds",
+  "@assetTypeCashEquivalent": {
+    "description": "Fixed deposit / bonds asset type"
+  },
+  "assetTypeVehicle": "Vehicles",
+  "@assetTypeVehicle": {
+    "description": "Vehicles asset type"
+  },
+  "assetTypeGold": "Gold & Commodities",
+  "@assetTypeGold": {
+    "description": "Gold and commodities asset type"
+  },
+  "assetTypeOther": "Other Asset",
+  "@assetTypeOther": {
+    "description": "Other asset type"
+  },
+  "catFood": "Food & Dining",
+  "@catFood": {
+    "description": "Default category Food & Dining"
+  },
+  "catGroceries": "Groceries",
+  "@catGroceries": {
+    "description": "Default category Groceries"
+  },
+  "catTransport": "Transport & Fuel",
+  "@catTransport": {
+    "description": "Default category Transport & Fuel"
+  },
+  "catShopping": "Shopping",
+  "@catShopping": {
+    "description": "Default category Shopping"
+  },
+  "catEntertainment": "Entertainment",
+  "@catEntertainment": {
+    "description": "Default category Entertainment"
+  },
+  "catUtilities": "Bills & Utilities",
+  "@catUtilities": {
+    "description": "Default category Bills & Utilities"
+  },
+  "catHealth": "Health & Medical",
+  "@catHealth": {
+    "description": "Default category Health & Medical"
+  },
+  "catOther": "Other",
+  "@catOther": {
+    "description": "Default catch-all expense category"
+  },
+  "catSalary": "Salary",
+  "@catSalary": {
+    "description": "Default income category Salary"
+  },
+  "catFreelance": "Freelance & Side Hustle",
+  "@catFreelance": {
+    "description": "Default income category Freelance"
+  },
+  "catInvestment": "Dividends & Interest",
+  "@catInvestment": {
+    "description": "Default income category Dividends & Interest"
+  },
+  "catOtherIncome": "Other Income",
+  "@catOtherIncome": {
+    "description": "Default catch-all income category"
+  },
+  "currencyUsd": "US Dollar",
+  "@currencyUsd": {
+    "description": "USD currency name"
+  },
+  "currencyEur": "Euro",
+  "@currencyEur": {
+    "description": "EUR currency name"
+  },
+  "currencyGbp": "British Pound",
+  "@currencyGbp": {
+    "description": "GBP currency name"
+  },
+  "currencyInr": "Indian Rupee",
+  "@currencyInr": {
+    "description": "INR currency name"
+  },
+  "currencyJpy": "Japanese Yen",
+  "@currencyJpy": {
+    "description": "JPY currency name"
+  },
+  "currencyCad": "Canadian Dollar",
+  "@currencyCad": {
+    "description": "CAD currency name"
+  },
+  "currencyAud": "Australian Dollar",
+  "@currencyAud": {
+    "description": "AUD currency name"
+  },
+  "currencySgd": "Singapore Dollar",
+  "@currencySgd": {
+    "description": "SGD currency name"
+  },
+  "currencyMyr": "Malaysian Ringgit",
+  "@currencyMyr": {
+    "description": "MYR currency name"
+  },
+  "currencyIdr": "Indonesian Rupiah",
+  "@currencyIdr": {
+    "description": "IDR currency name"
+  },
+  "currencyBrl": "Brazilian Real",
+  "@currencyBrl": {
+    "description": "BRL currency name"
+  },
+  "collectionAccounts": "accounts",
+  "@collectionAccounts": {
+    "description": "Plural name for accounts collection"
+  },
+  "collectionCategories": "categories",
+  "@collectionCategories": {
+    "description": "Plural name for categories collection"
+  },
+  "collectionTransactions": "transactions",
+  "@collectionTransactions": {
+    "description": "Plural name for transactions collection"
+  },
+  "collectionBudgets": "budgets",
+  "@collectionBudgets": {
+    "description": "Plural name for budgets collection"
+  },
+  "collectionGoals": "goals",
+  "@collectionGoals": {
+    "description": "Plural name for goals collection"
+  },
+  "collectionSubscriptions": "subscriptions",
+  "@collectionSubscriptions": {
+    "description": "Plural name for subscriptions collection"
+  },
+  "collectionLoans": "loans",
+  "@collectionLoans": {
+    "description": "Plural name for loans collection"
+  },
+  "collectionBillSplits": "bill splits",
+  "@collectionBillSplits": {
+    "description": "Plural name for bill splits collection"
+  },
+  "collectionAssets": "assets",
+  "@collectionAssets": {
+    "description": "Plural name for assets collection"
+  },
+  "collectionTemplates": "templates",
+  "@collectionTemplates": {
+    "description": "Plural name for templates collection"
+  },
+  "countAccounts": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "@countAccounts": {
+    "description": "Account count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countCategories": "{count, plural, =1{1 category} other{{count} categories}}",
+  "@countCategories": {
+    "description": "Category count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countTransactions": "{count, plural, =0{0 transactions} =1{1 transaction} other{{count} transactions}}",
+  "@countTransactions": {
+    "description": "Transaction count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countBudgets": "{count, plural, =1{1 budget} other{{count} budgets}}",
+  "@countBudgets": {
+    "description": "Budget count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countGoals": "{count, plural, =1{1 goal} other{{count} goals}}",
+  "@countGoals": {
+    "description": "Goal count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countSubscriptions": "{count, plural, =1{1 subscription} other{{count} subscriptions}}",
+  "@countSubscriptions": {
+    "description": "Subscription count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countLoans": "{count, plural, =1{1 loan} other{{count} loans}}",
+  "@countLoans": {
+    "description": "Loan count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countBillSplits": "{count, plural, =1{1 bill split} other{{count} bill splits}}",
+  "@countBillSplits": {
+    "description": "Bill split count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countAssets": "{count, plural, =1{1 asset} other{{count} assets}}",
+  "@countAssets": {
+    "description": "Asset count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countTemplates": "{count, plural, =1{1 template} other{{count} templates}}",
+  "@countTemplates": {
+    "description": "Template count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDisablePrivacy": "Disable Privacy Mode",
+  "@homeDisablePrivacy": {
+    "description": "Tooltip to disable privacy mode"
+  },
+  "homeEnablePrivacy": "Enable Privacy Mode",
+  "@homeEnablePrivacy": {
+    "description": "Tooltip to enable privacy mode"
+  },
+  "homeBudgetHealth": "Budget Health",
+  "@homeBudgetHealth": {
+    "description": "Section title for budgets on home screen"
+  },
+  "homeViewAll": "View All",
+  "@homeViewAll": {
+    "description": "View all button"
+  },
+  "homeRecentTransactions": "Recent Transactions",
+  "@homeRecentTransactions": {
+    "description": "Recent transactions heading on home screen"
+  },
+  "homeSeeAll": "See All",
+  "@homeSeeAll": {
+    "description": "See all button"
+  },
+  "homeNoTransactions": "No transactions yet. Use the quick actions above to log one!",
+  "@homeNoTransactions": {
+    "description": "Empty state for recent transactions on home"
+  },
+  "homeQuickTemplate": "Template",
+  "@homeQuickTemplate": {
+    "description": "Quick action label for template"
+  },
+  "homeLoggedTemplate": "Logged \"{name}\"",
+  "@homeLoggedTemplate": {
+    "description": "Snackbar after logging template",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTemplateLogError": "Could not log this template.",
+  "@homeTemplateLogError": {
+    "description": "Error when template fails to log"
+  },
+  "homeRolloverLabel": "Rollover: {amount}",
+  "@homeRolloverLabel": {
+    "description": "Rollover chip text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRolloverHiddenA11y": "Rollover: amount hidden",
+  "@homeRolloverHiddenA11y": {
+    "description": "Accessibility label when rollover is masked"
+  },
+  "homeBudgetUsedA11y": "{name} budget used",
+  "@homeBudgetUsedA11y": {
+    "description": "Progress bar semantics label",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSpentLabel": "Spent: {amount}",
+  "@homeSpentLabel": {
+    "description": "Spent amount label",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSpentHiddenA11y": "Spent: amount hidden",
+  "@homeSpentHiddenA11y": {
+    "description": "Spent hidden accessibility label"
+  },
+  "homeLimitLabel": "Limit: {amount}",
+  "@homeLimitLabel": {
+    "description": "Limit amount label",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLimitHiddenA11y": "Limit: amount hidden",
+  "@homeLimitHiddenA11y": {
+    "description": "Limit hidden accessibility label"
+  },
+  "homeEstimatedNetWorth": "Estimated Net Worth",
+  "@homeEstimatedNetWorth": {
+    "description": "Net worth strip title"
+  },
+  "homeNetWorthFormula": "Assets + Balance - Debts",
+  "@homeNetWorthFormula": {
+    "description": "Net worth strip subtitle"
+  },
+  "carouselTotalBalance": "Total Balance",
+  "@carouselTotalBalance": {
+    "description": "Hero balance card title"
+  },
+  "carouselAllAccounts": "All accounts",
+  "@carouselAllAccounts": {
+    "description": "Accessibility name of total balance card"
+  },
+  "carouselCardOf": "{title}, card {index} of {count}",
+  "@carouselCardOf": {
+    "description": "Screen reader label for carousel indicator",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "carouselNextCard": "Next card",
+  "@carouselNextCard": {
+    "description": "Tooltip and semantics action for next balance card"
+  },
+  "carouselPrevCard": "Previous card",
+  "@carouselPrevCard": {
+    "description": "Tooltip and semantics action for previous balance card"
+  },
+  "carouselShowTitle": "Show {title}",
+  "@carouselShowTitle": {
+    "description": "Accessibility label for carousel dot",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "carouselExcludedSuffix": " · {count} excluded",
+  "@carouselExcludedSuffix": {
+    "description": "Suffix showing excluded account count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "carouselMoneyIn": "Money in",
+  "@carouselMoneyIn": {
+    "description": "Account card inflow label"
+  },
+  "carouselMoneyOut": "Money out",
+  "@carouselMoneyOut": {
+    "description": "Account card outflow label"
+  },
+  "carouselNotInTotal": "Not in total",
+  "@carouselNotInTotal": {
+    "description": "Badge for excluded account"
+  },
+  "carouselNotInTotalTooltip": "This account is not counted in your total balance",
+  "@carouselNotInTotalTooltip": {
+    "description": "Tooltip for excluded account badge"
+  },
+  "carouselOpenAccountHint": "Opens the activity for {name}",
+  "@carouselOpenAccountHint": {
+    "description": "Semantics hint for account card",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "txTitle": "Activity",
+  "@txTitle": {
+    "description": "Activity screen title"
+  },
+  "txAddTooltip": "Add transaction",
+  "@txAddTooltip": {
+    "description": "Add transaction button tooltip"
+  },
+  "txExportTooltip": "Export filtered transactions to a spreadsheet",
+  "@txExportTooltip": {
+    "description": "Export filtered CSV tooltip"
+  },
+  "txExportEmpty": "No transactions to export",
+  "@txExportEmpty": {
+    "description": "Notice when exporting empty transaction list"
+  },
+  "txExportTitle": "Export transactions",
+  "@txExportTitle": {
+    "description": "Export sheet title for filtered transactions"
+  },
+  "txSearchLabel": "Search transactions",
+  "@txSearchLabel": {
+    "description": "Accessibility label for transaction search field"
+  },
+  "txSearchHint": "Search title, tag, person, place, category...",
+  "@txSearchHint": {
+    "description": "Placeholder for transaction search field"
+  },
+  "txClearSearch": "Clear search",
+  "@txClearSearch": {
+    "description": "Tooltip to clear search text"
+  },
+  "txRemoveFilterTooltip": "Remove filter: {label}",
+  "@txRemoveFilterTooltip": {
+    "description": "Tooltip to remove an active filter chip",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "txResultCount": "{count, plural, =1{1 Result} other{{count} Results}}",
+  "@txResultCount": {
+    "description": "Filtered transaction result count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "txInPrefix": "In: ",
+  "@txInPrefix": {
+    "description": "Summary bar income prefix"
+  },
+  "txOutPrefix": "Out: ",
+  "@txOutPrefix": {
+    "description": "Summary bar expense prefix"
+  },
+  "txNoMatchingTitle": "No matching transactions",
+  "@txNoMatchingTitle": {
+    "description": "Empty filter results title"
+  },
+  "txNoMatchingSubtitle": "Nothing fits the current search and filters.",
+  "@txNoMatchingSubtitle": {
+    "description": "Empty filter results subtitle"
+  },
+  "txClearSearchAndFilters": "Clear search and filters",
+  "@txClearSearchAndFilters": {
+    "description": "Button to clear search and filters"
+  },
+  "txEmptyTitle": "No transactions yet",
+  "@txEmptyTitle": {
+    "description": "Empty transactions list title"
+  },
+  "txEmptySubtitle": "Add your first transaction with the + button above.",
+  "@txEmptySubtitle": {
+    "description": "Empty transactions list subtitle"
+  },
+  "txOpenFilters": "Open filters",
+  "@txOpenFilters": {
+    "description": "Filters FAB tooltip"
+  },
+  "txOpenFiltersApplied": "{count, plural, =1{Filters, 1 applied. Open filters} other{Filters, {count} applied. Open filters}}",
+  "@txOpenFiltersApplied": {
+    "description": "Filters FAB tooltip with badge count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "txTileAccountFallback": "Account",
+  "@txTileAccountFallback": {
+    "description": "Fallback account label"
+  },
+  "txTileCategoryFallback": "Category",
+  "@txTileCategoryFallback": {
+    "description": "Fallback category label"
+  },
+  "txTileTo": "to",
+  "@txTileTo": {
+    "description": "Spoken word replacing transfer arrow"
+  },
+  "txTileRecurring": "recurring",
+  "@txTileRecurring": {
+    "description": "Spoken label for recurring transaction"
+  },
+  "txTileOpenHint": "Opens the transaction for editing",
+  "@txTileOpenHint": {
+    "description": "Semantics hint for transaction row"
+  },
+  "sortNewest": "Newest first",
+  "@sortNewest": {
+    "description": "Sort option newest first"
+  },
+  "sortOldest": "Oldest first",
+  "@sortOldest": {
+    "description": "Sort option oldest first"
+  },
+  "sortHighest": "Highest amount",
+  "@sortHighest": {
+    "description": "Sort option highest amount"
+  },
+  "sortLowest": "Lowest amount",
+  "@sortLowest": {
+    "description": "Sort option lowest amount"
+  },
+  "datePresetAllTime": "All time",
+  "@datePresetAllTime": {
+    "description": "Date filter preset all time"
+  },
+  "datePresetToday": "Today",
+  "@datePresetToday": {
+    "description": "Date filter preset today"
+  },
+  "datePresetThisWeek": "This week",
+  "@datePresetThisWeek": {
+    "description": "Date filter preset this week"
+  },
+  "datePresetThisMonth": "This month",
+  "@datePresetThisMonth": {
+    "description": "Date filter preset this month"
+  },
+  "datePresetLastMonth": "Last month",
+  "@datePresetLastMonth": {
+    "description": "Date filter preset last month"
+  },
+  "datePresetLast3Months": "Last 3 months",
+  "@datePresetLast3Months": {
+    "description": "Date filter preset last 3 months"
+  },
+  "datePresetThisYear": "This year",
+  "@datePresetThisYear": {
+    "description": "Date filter preset this year"
+  },
+  "datePresetCustom": "Custom range",
+  "@datePresetCustom": {
+    "description": "Date filter preset custom range"
+  },
+  "filterRecurringChip": "Recurring",
+  "@filterRecurringChip": {
+    "description": "Active filter chip for recurring transactions"
+  },
+  "filterAttachmentChip": "With attachment",
+  "@filterAttachmentChip": {
+    "description": "Active filter chip for transactions with attachment"
+  },
+  "filterTitle": "Filters",
+  "@filterTitle": {
+    "description": "Filter sheet title"
+  },
+  "filterCloseTooltip": "Close without applying",
+  "@filterCloseTooltip": {
+    "description": "Close filter sheet tooltip"
+  },
+  "filterSortBy": "Sort by",
+  "@filterSortBy": {
+    "description": "Sort by section title"
+  },
+  "filterType": "Type",
+  "@filterType": {
+    "description": "Type section title"
+  },
+  "filterTypeHint": "Pick none to see every type.",
+  "@filterTypeHint": {
+    "description": "Type filter hint"
+  },
+  "filterDate": "Date",
+  "@filterDate": {
+    "description": "Date section title"
+  },
+  "filterSelectDates": "Select dates",
+  "@filterSelectDates": {
+    "description": "Date range picker help text"
+  },
+  "filterChangeDates": "Change dates",
+  "@filterChangeDates": {
+    "description": "Button to change custom date range"
+  },
+  "filterAmount": "Amount",
+  "@filterAmount": {
+    "description": "Amount section title"
+  },
+  "filterAmountHint": "Leave a box empty for no limit.",
+  "@filterAmountHint": {
+    "description": "Amount filter hint"
+  },
+  "filterMinimum": "Minimum",
+  "@filterMinimum": {
+    "description": "Minimum amount label"
+  },
+  "filterMaximum": "Maximum",
+  "@filterMaximum": {
+    "description": "Maximum amount label"
+  },
+  "filterMinGtMaxError": "Minimum is higher than maximum",
+  "@filterMinGtMaxError": {
+    "description": "Validation error when min > max"
+  },
+  "filterAccounts": "Accounts",
+  "@filterAccounts": {
+    "description": "Accounts filter section title"
+  },
+  "filterCategories": "Categories",
+  "@filterCategories": {
+    "description": "Categories filter section title"
+  },
+  "filterLabels": "Labels",
+  "@filterLabels": {
+    "description": "Labels/tags filter section title"
+  },
+  "filterPeople": "People",
+  "@filterPeople": {
+    "description": "People filter section title"
+  },
+  "filterPlaces": "Places",
+  "@filterPlaces": {
+    "description": "Places filter section title"
+  },
+  "filterMore": "More",
+  "@filterMore": {
+    "description": "More filters section title"
+  },
+  "filterRecurringOnly": "Recurring only",
+  "@filterRecurringOnly": {
+    "description": "Recurring filter switch title"
+  },
+  "filterRecurringOnlySubtitle": "Transactions marked as repeating",
+  "@filterRecurringOnlySubtitle": {
+    "description": "Recurring filter switch subtitle"
+  },
+  "filterAttachmentOnly": "With attachment only",
+  "@filterAttachmentOnly": {
+    "description": "Attachment filter switch title"
+  },
+  "filterNoMatches": "Nothing matches these filters yet.",
+  "@filterNoMatches": {
+    "description": "Live zero results message in filter sheet"
+  },
+  "filterShowResults": "{count, plural, =1{Show 1 result} other{Show {count} results}}",
+  "@filterShowResults": {
+    "description": "Apply filters button with live count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "txFormNewTitle": "New Transaction",
+  "@txFormNewTitle": {
+    "description": "New transaction screen title"
+  },
+  "txFormEditTitle": "Edit Transaction",
+  "@txFormEditTitle": {
+    "description": "Edit transaction screen title"
+  },
+  "txFormDeleteTooltip": "Delete transaction",
+  "@txFormDeleteTooltip": {
+    "description": "Delete transaction tooltip"
+  },
+  "txFormDeleteTitle": "Delete Transaction?",
+  "@txFormDeleteTitle": {
+    "description": "Delete transaction confirmation title"
+  },
+  "txFormDeleteMessage": "This action cannot be undone and will restore account balances.",
+  "@txFormDeleteMessage": {
+    "description": "Delete transaction confirmation message"
+  },
+  "txFormDeleted": "Transaction deleted",
+  "@txFormDeleted": {
+    "description": "Notice after deleting a transaction"
+  },
+  "txFormDiscardTitle": "Discard Changes?",
+  "@txFormDiscardTitle": {
+    "description": "Discard unsaved transaction dialog title"
+  },
+  "txFormDiscardMessage": "Your unsaved transaction details will be lost.",
+  "@txFormDiscardMessage": {
+    "description": "Discard unsaved transaction dialog message"
+  },
+  "txFormTitlePayee": "Title / Payee",
+  "@txFormTitlePayee": {
+    "description": "Transaction title/payee label"
+  },
+  "txFormTitlePayeeA11y": "Title or payee",
+  "@txFormTitlePayeeA11y": {
+    "description": "Transaction title accessibility label"
+  },
+  "txFormTitleHint": "e.g. Starbucks, Salary, Supermarket",
+  "@txFormTitleHint": {
+    "description": "Transaction title hint"
+  },
+  "txFormCategory": "Category",
+  "@txFormCategory": {
+    "description": "Category field label"
+  },
+  "txFormAccount": "Account",
+  "@txFormAccount": {
+    "description": "Account field label"
+  },
+  "txFormSourceAccount": "Source Account",
+  "@txFormSourceAccount": {
+    "description": "Transfer source account label"
+  },
+  "txFormDestAccount": "Destination Account",
+  "@txFormDestAccount": {
+    "description": "Transfer destination account label"
+  },
+  "txFormDateA11y": "Transaction date, {date}",
+  "@txFormDateA11y": {
+    "description": "Transaction date accessibility label",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "txFormTimeA11y": "Transaction time, {time}",
+  "@txFormTimeA11y": {
+    "description": "Transaction time accessibility label",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "txFormAdditionalDetails": "Additional Details (Person, Place, Tags, Notes)",
+  "@txFormAdditionalDetails": {
+    "description": "Optional metadata accordion title"
+  },
+  "txFormNotes": "Notes",
+  "@txFormNotes": {
+    "description": "Notes field label"
+  },
+  "txFormNotesHint": "Add description or notes...",
+  "@txFormNotesHint": {
+    "description": "Notes field hint"
+  },
+  "txFormPerson": "Person",
+  "@txFormPerson": {
+    "description": "Person field label"
+  },
+  "txFormPersonHint": "Person (e.g. Alex)",
+  "@txFormPersonHint": {
+    "description": "Person field hint"
+  },
+  "txFormPlace": "Place",
+  "@txFormPlace": {
+    "description": "Place field label"
+  },
+  "txFormPlaceHint": "Place (e.g. Airport)",
+  "@txFormPlaceHint": {
+    "description": "Place field hint"
+  },
+  "txFormNewTag": "New tag",
+  "@txFormNewTag": {
+    "description": "New tag accessibility label"
+  },
+  "txFormAddTagHint": "Add Tag (e.g. Work, Vacation)",
+  "@txFormAddTagHint": {
+    "description": "Add tag hint"
+  },
+  "txFormAddTagTooltip": "Add tag",
+  "@txFormAddTagTooltip": {
+    "description": "Add tag tooltip"
+  },
+  "txFormHasAttachment": "Has Attachment / Receipt",
+  "@txFormHasAttachment": {
+    "description": "Attachment switch label"
+  },
+  "txFormRapidTitle": "Rapid Multi-Entry Mode",
+  "@txFormRapidTitle": {
+    "description": "Rapid multi-entry checkbox title"
+  },
+  "txFormRapidSubtitle": "Keep date, account and category for fast batch logging",
+  "@txFormRapidSubtitle": {
+    "description": "Rapid multi-entry checkbox subtitle"
+  },
+  "txFormSaveAsTemplate": "Save as Template",
+  "@txFormSaveAsTemplate": {
+    "description": "Save as template button"
+  },
+  "txFormTemplateSaved": "Template saved",
+  "@txFormTemplateSaved": {
+    "description": "Notice when template saved from tx form"
+  },
+  "txFormSaveAndAdd": "Log & Add Another",
+  "@txFormSaveAndAdd": {
+    "description": "Save button in rapid multi-entry mode"
+  },
+  "txFormSaveTransaction": "Save Transaction",
+  "@txFormSaveTransaction": {
+    "description": "Save new transaction button"
+  },
+  "txFormSavedNext": "Transaction saved. Ready for next.",
+  "@txFormSavedNext": {
+    "description": "Notice after rapid multi-entry save"
+  },
+  "txFormTypeA11y": "{type} transaction type",
+  "@txFormTypeA11y": {
+    "description": "Accessibility label for transaction type tab",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "txErrEnterTitle": "Please enter a title / payee",
+  "@txErrEnterTitle": {
+    "description": "Validation error for empty title"
+  },
+  "txErrInvalidCalc": "The calculation is not valid (check for a division by zero)",
+  "@txErrInvalidCalc": {
+    "description": "Validation error for invalid expression"
+  },
+  "txErrEnterAmount": "Please enter an amount greater than 0",
+  "@txErrEnterAmount": {
+    "description": "Validation error for zero amount"
+  },
+  "txErrSelectAccount": "Please select an account",
+  "@txErrSelectAccount": {
+    "description": "Validation error for missing account"
+  },
+  "txErrSelectDestAccount": "Please select a destination account",
+  "@txErrSelectDestAccount": {
+    "description": "Validation error for missing transfer destination"
+  },
+  "txErrSameAccount": "Transfer origin and destination must be different",
+  "@txErrSameAccount": {
+    "description": "Validation error when source and dest accounts match"
+  },
+  "calcNextNumber": "Next number",
+  "@calcNextNumber": {
+    "description": "Amount field label during calculation"
+  },
+  "calcRemoveLast": "Remove the last step",
+  "@calcRemoveLast": {
+    "description": "Undo calculation step tooltip"
+  },
+  "calcClearAmount": "Clear amount",
+  "@calcClearAmount": {
+    "description": "Clear amount tooltip"
+  },
+  "calcResultPrefix": "Result: ",
+  "@calcResultPrefix": {
+    "description": "Calculation result prefix"
+  },
+  "calcInvalid": "Invalid calculation",
+  "@calcInvalid": {
+    "description": "Invalid calculation text"
+  },
+  "calcCalculationA11y": "Calculation: {expr}",
+  "@calcCalculationA11y": {
+    "description": "Calculation live region label",
+    "placeholders": {
+      "expr": {
+        "type": "String"
+      }
+    }
+  },
+  "calcThenOp": "Then {op}",
+  "@calcThenOp": {
+    "description": "Operator chip accessibility label",
+    "placeholders": {
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "calcEqualsA11y": "Calculate the result",
+  "@calcEqualsA11y": {
+    "description": "Equals chip accessibility label"
+  },
+  "calcAddAmountA11y": "Add {value}",
+  "@calcAddAmountA11y": {
+    "description": "Quick add chip accessibility label",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetsTitle": "Budgets",
+  "@budgetsTitle": {
+    "description": "Budgets screen title"
+  },
+  "budgetsAddTooltip": "Add Budget",
+  "@budgetsAddTooltip": {
+    "description": "Add budget app bar tooltip"
+  },
+  "budgetsNewTooltip": "New Budget",
+  "@budgetsNewTooltip": {
+    "description": "New budget FAB tooltip"
+  },
+  "budgetsEmptyTitle": "No Budgets Configured",
+  "@budgetsEmptyTitle": {
+    "description": "Empty budgets title"
+  },
+  "budgetsEmptySubtitle": "Create a budget to stay disciplined and track spending with rollover.",
+  "@budgetsEmptySubtitle": {
+    "description": "Empty budgets subtitle"
+  },
+  "budgetsCreate": "Create Budget",
+  "@budgetsCreate": {
+    "description": "Create budget button"
+  },
+  "budgetsEditTitle": "Edit Budget",
+  "@budgetsEditTitle": {
+    "description": "Edit budget screen title"
+  },
+  "budgetsDeleteTooltip": "Delete budget",
+  "@budgetsDeleteTooltip": {
+    "description": "Delete budget tooltip"
+  },
+  "budgetsDeleteTitle": "Delete budget?",
+  "@budgetsDeleteTitle": {
+    "description": "Delete budget dialog title"
+  },
+  "budgetsDeleteMessage": "\"{name}\" will be removed. Your transactions are not affected.",
+  "@budgetsDeleteMessage": {
+    "description": "Delete budget dialog message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsDeleted": "Budget deleted",
+  "@budgetsDeleted": {
+    "description": "Notice after deleting budget"
+  },
+  "budgetsOverBudget": "Over budget",
+  "@budgetsOverBudget": {
+    "description": "Over budget status label"
+  },
+  "budgetsSpent": "Spent",
+  "@budgetsSpent": {
+    "description": "Spent column label"
+  },
+  "budgetsRemaining": "Remaining",
+  "@budgetsRemaining": {
+    "description": "Remaining column label"
+  },
+  "budgetsEffectiveLimit": "Effective Limit",
+  "@budgetsEffectiveLimit": {
+    "description": "Effective limit column label"
+  },
+  "budgetsCarriedOver": "Carried over: {amount}",
+  "@budgetsCarriedOver": {
+    "description": "Positive rollover text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsCarriedOverHiddenA11y": "Carried over: amount hidden",
+  "@budgetsCarriedOverHiddenA11y": {
+    "description": "Hidden rollover accessibility label"
+  },
+  "budgetsOverspentLast": "Overspent last period: {amount}",
+  "@budgetsOverspentLast": {
+    "description": "Negative rollover text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsOverspentLastHiddenA11y": "Overspent last period: amount hidden",
+  "@budgetsOverspentLastHiddenA11y": {
+    "description": "Hidden negative rollover accessibility label"
+  },
+  "budgetsNameLabel": "Budget Name",
+  "@budgetsNameLabel": {
+    "description": "Budget name field label"
+  },
+  "budgetsNameHint": "e.g. Dining Out, Entertainment, Groceries",
+  "@budgetsNameHint": {
+    "description": "Budget name hint"
+  },
+  "budgetsLimitLabel": "Spending Limit",
+  "@budgetsLimitLabel": {
+    "description": "Budget spending limit label"
+  },
+  "budgetsPeriodLabel": "Budget Cycle Period",
+  "@budgetsPeriodLabel": {
+    "description": "Budget period label"
+  },
+  "budgetsRolloverTitle": "Enable Rollover",
+  "@budgetsRolloverTitle": {
+    "description": "Enable rollover switch title"
+  },
+  "budgetsRolloverSubtitle": "Carries unused money forward or deducts overspent amounts",
+  "@budgetsRolloverSubtitle": {
+    "description": "Enable rollover switch subtitle"
+  },
+  "budgetsInitialRollover": "Initial rollover balance (+ or -)",
+  "@budgetsInitialRollover": {
+    "description": "Initial rollover input label"
+  },
+  "budgetsIncludedCategories": "Included Categories",
+  "@budgetsIncludedCategories": {
+    "description": "Included categories heading"
+  },
+  "budgetsAllCategoriesHint": "Leave unselected to include all expense categories",
+  "@budgetsAllCategoriesHint": {
+    "description": "All categories hint"
+  },
+  "budgetsOrphanCleared": "{count, plural, =1{1 missing or invalid category filter was cleared and will be updated when you save.} other{{count} missing or invalid category filters were cleared and will be updated when you save.}}",
+  "@budgetsOrphanCleared": {
+    "description": "Warning when deleted category IDs are cleared from budget",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetsErrName": "Please enter a budget name",
+  "@budgetsErrName": {
+    "description": "Validation error for empty budget name"
+  },
+  "budgetsErrLimit": "Please enter a budget limit greater than 0",
+  "@budgetsErrLimit": {
+    "description": "Validation error for zero budget limit"
+  },
+  "analyticsTitle": "Analytics & Reports",
+  "@analyticsTitle": {
+    "description": "Analytics screen title"
+  },
+  "analyticsExportPdfTooltip": "Export PDF Statement",
+  "@analyticsExportPdfTooltip": {
+    "description": "Export PDF icon tooltip"
+  },
+  "analyticsCreatingPdf": "Creating PDF",
+  "@analyticsCreatingPdf": {
+    "description": "PDF spinner accessibility label"
+  },
+  "analyticsPdfFailed": "Could not create the PDF. Please try again.",
+  "@analyticsPdfFailed": {
+    "description": "PDF export error notice"
+  },
+  "analyticsExportPdfTitle": "Export PDF statement",
+  "@analyticsExportPdfTitle": {
+    "description": "Export PDF share sheet title"
+  },
+  "analyticsPeriodThisMonth": "This Month",
+  "@analyticsPeriodThisMonth": {
+    "description": "Analytics period chip"
+  },
+  "analyticsPeriodLast3Months": "Last 3 Months",
+  "@analyticsPeriodLast3Months": {
+    "description": "Analytics period chip"
+  },
+  "analyticsPeriodThisYear": "This Year",
+  "@analyticsPeriodThisYear": {
+    "description": "Analytics period chip"
+  },
+  "analyticsPeriodAllTime": "All Time",
+  "@analyticsPeriodAllTime": {
+    "description": "Analytics period chip"
+  },
+  "analyticsTotalIncome": "Total Income",
+  "@analyticsTotalIncome": {
+    "description": "Cashflow KPI income label"
+  },
+  "analyticsTotalExpense": "Total Expense",
+  "@analyticsTotalExpense": {
+    "description": "Cashflow KPI expense label"
+  },
+  "analyticsNetCashFlow": "Net Cash Flow",
+  "@analyticsNetCashFlow": {
+    "description": "Cashflow KPI net label"
+  },
+  "analyticsTrendTitle": "Income vs Expense",
+  "@analyticsTrendTitle": {
+    "description": "6-month bar chart title"
+  },
+  "analyticsLegendIn": "In",
+  "@analyticsLegendIn": {
+    "description": "Short legend label for income"
+  },
+  "analyticsLegendOut": "Out",
+  "@analyticsLegendOut": {
+    "description": "Short legend label for expense"
+  },
+  "analyticsTrendA11y": "Income versus expense, last 6 months. {summary}",
+  "@analyticsTrendA11y": {
+    "description": "Bar chart accessibility description",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTrendMonthHidden": "{month}: income hidden, expense hidden",
+  "@analyticsTrendMonthHidden": {
+    "description": "Privacy mode bar chart summary item",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTrendMonth": "{month}: income {income}, expense {expense}",
+  "@analyticsTrendMonth": {
+    "description": "Bar chart summary item",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsSpendingByCategory": "Spending by Category",
+  "@analyticsSpendingByCategory": {
+    "description": "Category donut chart title"
+  },
+  "analyticsNoExpenses": "No expenses recorded for this period.",
+  "@analyticsNoExpenses": {
+    "description": "Empty state for spending chart"
+  },
+  "analyticsPdfBannerTitle": "Export Financial Statement",
+  "@analyticsPdfBannerTitle": {
+    "description": "PDF banner title"
+  },
+  "analyticsPdfBannerSubtitle": "Generate printable PDF with account balances & transactions ledger.",
+  "@analyticsPdfBannerSubtitle": {
+    "description": "PDF banner subtitle"
+  },
+  "moreTitle": "More Features",
+  "@moreTitle": {
+    "description": "More screen title"
+  },
+  "moreAccounts": "Accounts",
+  "@moreAccounts": {
+    "description": "More hub item accounts"
+  },
+  "moreAccountsSub": "{count, plural, =1{1 bank, cash & card} other{{count} bank, cash & cards}}",
+  "@moreAccountsSub": {
+    "description": "More hub accounts subtitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreCategories": "Categories",
+  "@moreCategories": {
+    "description": "More hub item categories"
+  },
+  "moreCategoriesSub": "{count, plural, =1{1 custom category} other{{count} custom categories}}",
+  "@moreCategoriesSub": {
+    "description": "More hub categories subtitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreGoals": "Savings Goals",
+  "@moreGoals": {
+    "description": "More hub item savings goals"
+  },
+  "moreGoalsSub": "{count, plural, =1{1 target milestone} other{{count} target milestones}}",
+  "@moreGoalsSub": {
+    "description": "More hub goals subtitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreSubscriptions": "Subscriptions & Bills",
+  "@moreSubscriptions": {
+    "description": "More hub item subscriptions"
+  },
+  "moreSubscriptionsSub": "{count, plural, =1{1 recurring service} other{{count} recurring services}}",
+  "@moreSubscriptionsSub": {
+    "description": "More hub subscriptions subtitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreTemplates": "Templates",
+  "@moreTemplates": {
+    "description": "More hub item templates"
+  },
+  "moreTemplatesEmptySub": "Log repeat items in one tap",
+  "@moreTemplatesEmptySub": {
+    "description": "More hub templates empty subtitle"
+  },
+  "moreTemplatesSub": "{count, plural, =1{1 quick-add shortcut} other{{count} quick-add shortcuts}}",
+  "@moreTemplatesSub": {
+    "description": "More hub templates subtitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreTemplatesAttentionSub": "{total} shortcuts • {broken} need attention",
+  "@moreTemplatesAttentionSub": {
+    "description": "More hub templates subtitle when some need fixing",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "broken": {
+        "type": "int"
+      }
+    }
+  },
+  "moreLoans": "Loans & Debts",
+  "@moreLoans": {
+    "description": "More hub item loans"
+  },
+  "moreLoansSub": "{count, plural, =1{1 active balance} other{{count} active balances}}",
+  "@moreLoansSub": {
+    "description": "More hub loans subtitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreBillSplitter": "Bill Splitter",
+  "@moreBillSplitter": {
+    "description": "More hub item bill splitter"
+  },
+  "moreBillSplitterSub": "{count, plural, =1{1 group expense} other{{count} group expenses}}",
+  "@moreBillSplitterSub": {
+    "description": "More hub bill splitter subtitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreAssets": "Assets & Net Worth",
+  "@moreAssets": {
+    "description": "More hub item assets"
+  },
+  "moreAssetsSub": "{count, plural, =1{1 portfolio asset} other{{count} portfolio assets}}",
+  "@moreAssetsSub": {
+    "description": "More hub assets subtitle",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreTags": "Labels, People & Places",
+  "@moreTags": {
+    "description": "More hub item tags"
+  },
+  "moreTagsSub": "{tags} tags • {people} people",
+  "@moreTagsSub": {
+    "description": "More hub tags subtitle",
+    "placeholders": {
+      "tags": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "moreWidgets": "Home Screen Widgets",
+  "@moreWidgets": {
+    "description": "More hub item widgets"
+  },
+  "moreSettings": "Settings",
+  "@moreSettings": {
+    "description": "More hub item settings"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+  "settingsSectionAppearance": "Appearance",
+  "@settingsSectionAppearance": {
+    "description": "Appearance section title"
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "System theme segment"
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Light theme segment"
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Dark theme segment"
+  },
+  "settingsSectionPreferences": "Preferences",
+  "@settingsSectionPreferences": {
+    "description": "Preferences section title"
+  },
+  "settingsPrimaryCurrency": "Primary Currency",
+  "@settingsPrimaryCurrency": {
+    "description": "Primary currency row title"
+  },
+  "settingsPrivacyMode": "Privacy Mode",
+  "@settingsPrivacyMode": {
+    "description": "Privacy mode switch title"
+  },
+  "settingsExpenseCapture": "Expense capture",
+  "@settingsExpenseCapture": {
+    "description": "Expense capture row title"
+  },
+  "settingsExpenseCaptureSub": "Suggest expenses from payment notifications",
+  "@settingsExpenseCaptureSub": {
+    "description": "Expense capture row subtitle"
+  },
+  "settingsSectionBackup": "Backup & Restore",
+  "@settingsSectionBackup": {
+    "description": "Backup section title"
+  },
+  "settingsBackupData": "Back Up My Data",
+  "@settingsBackupData": {
+    "description": "Backup action title"
+  },
+  "settingsBackupDataSub": "Full backup (JSON). Use this to restore your data.",
+  "@settingsBackupDataSub": {
+    "description": "Backup action subtitle"
+  },
+  "settingsRestoreData": "Restore From Backup",
+  "@settingsRestoreData": {
+    "description": "Restore action title"
+  },
+  "settingsRestoreDataSub": "A JSON backup replaces your data. A CSV file adds transactions.",
+  "@settingsRestoreDataSub": {
+    "description": "Restore action subtitle"
+  },
+  "settingsExportCsv": "Export to Spreadsheet",
+  "@settingsExportCsv": {
+    "description": "CSV export title"
+  },
+  "settingsExportCsvSub": "Transactions only (CSV). Not a full backup.",
+  "@settingsExportCsvSub": {
+    "description": "CSV export subtitle"
+  },
+  "settingsUndoRestore": "Undo Last Restore / Reset",
+  "@settingsUndoRestore": {
+    "description": "Undo last restore/reset title"
+  },
+  "settingsUndoRestoreTitle": "Undo last restore / reset?",
+  "@settingsUndoRestoreTitle": {
+    "description": "Undo restore confirmation title"
+  },
+  "settingsUndoRestoreMessage": "This replaces your current data with what you had before it.",
+  "@settingsUndoRestoreMessage": {
+    "description": "Undo restore confirmation message"
+  },
+  "settingsRestoringPrev": "Restoring previous data…",
+  "@settingsRestoringPrev": {
+    "description": "Progress label for undo restore"
+  },
+  "settingsPrevRestored": "Previous data restored.",
+  "@settingsPrevRestored": {
+    "description": "Notice when undo restore succeeds"
+  },
+  "settingsNothingToUndo": "Nothing to undo.",
+  "@settingsNothingToUndo": {
+    "description": "Notice when nothing to undo"
+  },
+  "settingsSectionAbout": "About",
+  "@settingsSectionAbout": {
+    "description": "About section title"
+  },
+  "settingsAboutLegal": "About & Legal",
+  "@settingsAboutLegal": {
+    "description": "About & Legal row title"
+  },
+  "settingsSectionDanger": "Danger Zone",
+  "@settingsSectionDanger": {
+    "description": "Danger zone section title"
+  },
+  "settingsResetAll": "Reset All Data",
+  "@settingsResetAll": {
+    "description": "Reset all data row title"
+  },
+  "settingsResetTitle": "Reset everything?",
+  "@settingsResetTitle": {
+    "description": "Reset confirmation title"
+  },
+  "settingsResetMessage": "All accounts, transactions, budgets, goals and other records will be cleared. A copy is kept so you can undo this right after.",
+  "@settingsResetMessage": {
+    "description": "Reset confirmation message"
+  },
+  "settingsResetConfirm": "Reset All",
+  "@settingsResetConfirm": {
+    "description": "Reset confirmation button"
+  },
+  "settingsResetting": "Resetting data…",
+  "@settingsResetting": {
+    "description": "Progress label while resetting"
+  },
+  "settingsResetFailed": "Could not reset your data. Nothing was cleared.",
+  "@settingsResetFailed": {
+    "description": "Notice when reset fails"
+  },
+  "settingsResetDone": "All data has been reset.",
+  "@settingsResetDone": {
+    "description": "Notice when reset succeeds"
+  },
+  "settingsPreparingBackup": "Preparing backup…",
+  "@settingsPreparingBackup": {
+    "description": "Backup export progress"
+  },
+  "settingsBackupFailed": "Could not prepare the backup file. Please try again.",
+  "@settingsBackupFailed": {
+    "description": "Backup export failure notice"
+  },
+  "settingsBackupShareTitle": "Back up your data",
+  "@settingsBackupShareTitle": {
+    "description": "Backup share sheet title"
+  },
+  "settingsPreparingCsv": "Preparing spreadsheet…",
+  "@settingsPreparingCsv": {
+    "description": "CSV export progress"
+  },
+  "settingsCsvFailed": "Could not prepare the spreadsheet. Please try again.",
+  "@settingsCsvFailed": {
+    "description": "CSV export failure notice"
+  },
+  "settingsCsvShareTitle": "Export to spreadsheet",
+  "@settingsCsvShareTitle": {
+    "description": "CSV export share sheet title"
+  },
+  "settingsAndMore": "…and {count} more",
+  "@settingsAndMore": {
+    "description": "Suffix for truncated details list",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsFileTooLarge": "That file is too large to import (over 30 MB).",
+  "@settingsFileTooLarge": {
+    "description": "Import file too large error"
+  },
+  "settingsInvalidFileExt": "Choose a .json backup or a .csv spreadsheet file.",
+  "@settingsInvalidFileExt": {
+    "description": "Invalid import extension error"
+  },
+  "settingsReadingFile": "Reading file…",
+  "@settingsReadingFile": {
+    "description": "Progress while reading import file"
+  },
+  "settingsCorruptUtf8": "This backup file is corrupted or not valid UTF-8 text.",
+  "@settingsCorruptUtf8": {
+    "description": "Invalid UTF-8 error"
+  },
+  "settingsImportFailed": "Could not import this file. Please try again.",
+  "@settingsImportFailed": {
+    "description": "Generic import failure notice"
+  },
+  "settingsCheckingBackup": "Checking backup…",
+  "@settingsCheckingBackup": {
+    "description": "Progress while checking backup"
+  },
+  "settingsRestoreFailed": "Restore failed: {error}",
+  "@settingsRestoreFailed": {
+    "description": "Restore error message",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplaceAllTitle": "Replace all data?",
+  "@settingsReplaceAllTitle": {
+    "description": "Restore confirmation title"
+  },
+  "settingsRestoreConfirm": "Restore",
+  "@settingsRestoreConfirm": {
+    "description": "Restore confirmation button"
+  },
+  "settingsRestoring": "Restoring your data…",
+  "@settingsRestoring": {
+    "description": "Progress while restoring backup"
+  },
+  "settingsRestoreSuccess": "Backup restored successfully.",
+  "@settingsRestoreSuccess": {
+    "description": "Restore success notice"
+  },
+  "settingsRestoredWithNotes": "Restored with notes",
+  "@settingsRestoredWithNotes": {
+    "description": "Restore warnings dialog title"
+  },
+  "settingsReadingCsv": "Reading CSV…",
+  "@settingsReadingCsv": {
+    "description": "Progress while reading CSV"
+  },
+  "settingsCsvDupes": "{count, plural, =1{1 row is already in the app and was left out.} other{{count} rows are already in the app and were left out.}}",
+  "@settingsCsvDupes": {
+    "description": "CSV duplicate note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCsvDefaultAccount": "{count, plural, =1{1 row used the first account (name not recognised).} other{{count} rows used the first account (name not recognised).}}",
+  "@settingsCsvDefaultAccount": {
+    "description": "CSV default account note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCsvDefaultCategory": "{count, plural, =1{1 row used a default category (name not recognised).} other{{count} rows used a default category (name not recognised).}}",
+  "@settingsCsvDefaultCategory": {
+    "description": "CSV default category note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCsvDefaultDate": "{count, plural, =1{1 row had no date and will be dated today.} other{{count} rows had no date and will be dated today.}}",
+  "@settingsCsvDefaultDate": {
+    "description": "CSV default date note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCsvSignInferred": "{count, plural, =1{1 row had no Type; income/expense was taken from the +/- sign.} other{{count} rows had no Type; income/expense was taken from the +/- sign.}}",
+  "@settingsCsvSignInferred": {
+    "description": "CSV sign inference note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCsvSignUnavailable": "Some rows have no Type and all amounts have the same sign, so they were added as expenses.",
+  "@settingsCsvSignUnavailable": {
+    "description": "CSV sign inference unavailable note"
+  },
+  "settingsCsvNothingNew": "Nothing new to import: those rows are already in the app.",
+  "@settingsCsvNothingNew": {
+    "description": "CSV all duplicates notice"
+  },
+  "settingsCsvEmpty": "No transactions to import.",
+  "@settingsCsvEmpty": {
+    "description": "CSV no valid rows notice"
+  },
+  "settingsImportNotes": "Import notes",
+  "@settingsImportNotes": {
+    "description": "Import notes dialog title"
+  },
+  "settingsImporting": "Importing…",
+  "@settingsImporting": {
+    "description": "Progress while importing CSV"
+  },
+  "settingsImportSaveFailed": "Could not save the imported transactions, so nothing was added. Please try again.",
+  "@settingsImportSaveFailed": {
+    "description": "CSV save failed notice"
+  },
+  "settingsImportedCount": "{count, plural, =1{Imported 1 transaction.} other{Imported {count} transactions.}}",
+  "@settingsImportedCount": {
+    "description": "Notice after CSV import succeeds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreSummaryContains": "This backup contains:",
+  "@restoreSummaryContains": {
+    "description": "Restore preview intro without timestamp"
+  },
+  "restoreSummaryContainsDate": "This backup, made {date}, contains:",
+  "@restoreSummaryContainsDate": {
+    "description": "Restore preview intro with timestamp",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSummaryReplace": "It will REPLACE your current data:",
+  "@restoreSummaryReplace": {
+    "description": "Restore preview replacement heading"
+  },
+  "restoreSummaryCarriedOver": "This older backup has no {items}, so yours are kept.",
+  "@restoreSummaryCarriedOver": {
+    "description": "Restore preview carried over note",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSummaryUndoNote": "Your current data is saved first, so you can undo this from Settings.",
+  "@restoreSummaryUndoNote": {
+    "description": "Restore preview undo note"
+  },
+  "restoreSummaryNothing": "nothing",
+  "@restoreSummaryNothing": {
+    "description": "Restore preview empty collection text"
+  },
+  "csvPreviewTitle": "{count, plural, =1{Import 1 transaction?} other{Import {count} transactions?}}",
+  "@csvPreviewTitle": {
+    "description": "CSV preview sheet title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvTotalExpenses": "Total expenses",
+  "@csvTotalExpenses": {
+    "description": "CSV preview total expenses"
+  },
+  "csvTotalIncome": "Total income",
+  "@csvTotalIncome": {
+    "description": "CSV preview total income"
+  },
+  "csvTotalTransfers": "Total transfers",
+  "@csvTotalTransfers": {
+    "description": "CSV preview total transfers"
+  },
+  "csvHideAmounts": "Hide amounts",
+  "@csvHideAmounts": {
+    "description": "Button to hide amounts in CSV preview"
+  },
+  "csvShowAmounts": "Show amounts",
+  "@csvShowAmounts": {
+    "description": "Button to reveal amounts in CSV preview"
+  },
+  "csvPreviewHiddenA11y": "{title}, amount hidden",
+  "@csvPreviewHiddenA11y": {
+    "description": "Hidden CSV row accessibility label",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "csvSkippedNote": "{count, plural, =1{1 row will be skipped.} other{{count} rows will be skipped.}}",
+  "@csvSkippedNote": {
+    "description": "CSV preview skipped rows note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvDupesLeftOut": "{count, plural, =1{1 duplicate was left out.} other{{count} duplicates were left out.}}",
+  "@csvDupesLeftOut": {
+    "description": "CSV preview duplicates note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvNoDateNote": "{count, plural, =1{1 row has no date and will be dated today.} other{{count} rows have no date and will be dated today.}}",
+  "@csvNoDateNote": {
+    "description": "CSV preview defaulted date note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvDefaultAccNote": "{count, plural, =1{1 row uses your first account (name not recognised).} other{{count} rows use your first account (name not recognised).}}",
+  "@csvDefaultAccNote": {
+    "description": "CSV preview defaulted account note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvDefaultCatNote": "{count, plural, =1{1 row uses a default category.} other{{count} rows use a default category.}}",
+  "@csvDefaultCatNote": {
+    "description": "CSV preview defaulted category note",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvNoTypeExpense": "Rows with no Type are added as expenses.",
+  "@csvNoTypeExpense": {
+    "description": "CSV preview no type note"
+  },
+  "csvUndoRightAfter": "You can undo right after.",
+  "@csvUndoRightAfter": {
+    "description": "CSV preview undo note"
+  },
+  "csvImportButton": "Import {count}",
+  "@csvImportButton": {
+    "description": "CSV preview confirm button",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountsTitle": "Accounts",
+  "@accountsTitle": {
+    "description": "Accounts screen title"
+  },
+  "accountsAddTooltip": "Add Account",
+  "@accountsAddTooltip": {
+    "description": "Add account tooltip"
+  },
+  "accountsExcludedBadge": "• Excluded",
+  "@accountsExcludedBadge": {
+    "description": "Excluded account label"
+  },
+  "accountsDeleteTitle": "Delete account?",
+  "@accountsDeleteTitle": {
+    "description": "Delete account dialog title"
+  },
+  "accountsDeleteMessage": "\"{name}\" will be removed. Accounts that still have transactions cannot be deleted.",
+  "@accountsDeleteMessage": {
+    "description": "Delete account dialog message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsDeleted": "Account deleted",
+  "@accountsDeleted": {
+    "description": "Notice after account deleted"
+  },
+  "accountsEditTitle": "Edit Account",
+  "@accountsEditTitle": {
+    "description": "Edit account sheet title"
+  },
+  "accountsNewTitle": "New Account",
+  "@accountsNewTitle": {
+    "description": "New account sheet title"
+  },
+  "accountsNameLabel": "Account Name",
+  "@accountsNameLabel": {
+    "description": "Account name field label"
+  },
+  "accountsNameHint": "e.g. Chase Checking, Cash Wallet",
+  "@accountsNameHint": {
+    "description": "Account name hint"
+  },
+  "accountsErrName": "Please enter an account name",
+  "@accountsErrName": {
+    "description": "Validation error for empty account name"
+  },
+  "accountsCurrentBalance": "Current balance",
+  "@accountsCurrentBalance": {
+    "description": "Balance field when editing account"
+  },
+  "accountsInitialBalance": "Initial balance",
+  "@accountsInitialBalance": {
+    "description": "Balance field when adding account"
+  },
+  "accountsTypeLabel": "Account Type",
+  "@accountsTypeLabel": {
+    "description": "Account type label"
+  },
+  "accountsColorAccent": "Color Accent",
+  "@accountsColorAccent": {
+    "description": "Color accent label"
+  },
+  "accountsExcludeSwitch": "Exclude from Total Balance",
+  "@accountsExcludeSwitch": {
+    "description": "Exclude from total switch"
+  },
+  "accountsUpdateButton": "Update Account",
+  "@accountsUpdateButton": {
+    "description": "Update account button"
+  },
+  "accountsMinOneRequired": "At least one account is required.",
+  "@accountsMinOneRequired": {
+    "description": "Error when deleting last account"
+  },
+  "accountsStillInUse": "This account is still used by {usage}. Move or delete those first.",
+  "@accountsStillInUse": {
+    "description": "Error when deleting account in use",
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesTitle": "Categories",
+  "@categoriesTitle": {
+    "description": "Categories screen title"
+  },
+  "categoriesAddTooltip": "Add Category",
+  "@categoriesAddTooltip": {
+    "description": "Add category tooltip"
+  },
+  "categoriesEditTitle": "Edit Category",
+  "@categoriesEditTitle": {
+    "description": "Edit category sheet title"
+  },
+  "categoriesNewTitle": "New Category",
+  "@categoriesNewTitle": {
+    "description": "New category sheet title"
+  },
+  "categoriesNameLabel": "Category Name",
+  "@categoriesNameLabel": {
+    "description": "Category name field label"
+  },
+  "categoriesNameHint": "e.g. Groceries, Gym, Salary",
+  "@categoriesNameHint": {
+    "description": "Category name hint"
+  },
+  "categoriesErrName": "Please enter a category name",
+  "@categoriesErrName": {
+    "description": "Empty category name error"
+  },
+  "categoriesErrDuplicate": "A category with this name already exists",
+  "@categoriesErrDuplicate": {
+    "description": "Duplicate category name error"
+  },
+  "categoriesSelectIcon": "Select Icon",
+  "@categoriesSelectIcon": {
+    "description": "Select icon label"
+  },
+  "categoriesColorPalette": "Color Palette",
+  "@categoriesColorPalette": {
+    "description": "Color palette label"
+  },
+  "categoriesUpdateButton": "Update Category",
+  "@categoriesUpdateButton": {
+    "description": "Update category button"
+  },
+  "categoriesDeleteAction": "Delete category",
+  "@categoriesDeleteAction": {
+    "description": "Delete category button"
+  },
+  "categoriesDeleteTitle": "Delete category?",
+  "@categoriesDeleteTitle": {
+    "description": "Delete category dialog title"
+  },
+  "categoriesDeleteMessage": "Transactions, budgets, subscriptions and templates using \"{name}\" will be moved to \"{fallback}\".",
+  "@categoriesDeleteMessage": {
+    "description": "Delete category dialog message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "fallback": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesCannotDeleteDefault": "This is the catch-all category and cannot be deleted.",
+  "@categoriesCannotDeleteDefault": {
+    "description": "Error when deleting catch-all category"
+  },
+  "goalsTitle": "Savings Goals",
+  "@goalsTitle": {
+    "description": "Goals screen title"
+  },
+  "goalsNewTooltip": "New Goal",
+  "@goalsNewTooltip": {
+    "description": "New goal tooltip"
+  },
+  "goalsEmptyTitle": "No Savings Goals",
+  "@goalsEmptyTitle": {
+    "description": "Empty goals title"
+  },
+  "goalsEmptySubtitle": "Set a target for an emergency fund, travel, or big purchase!",
+  "@goalsEmptySubtitle": {
+    "description": "Empty goals subtitle"
+  },
+  "goalsCreate": "Create Goal",
+  "@goalsCreate": {
+    "description": "Create goal button"
+  },
+  "goalsEditTitle": "Edit Goal",
+  "@goalsEditTitle": {
+    "description": "Edit goal screen title"
+  },
+  "goalsNewTitle": "New Savings Goal",
+  "@goalsNewTitle": {
+    "description": "New goal screen title"
+  },
+  "goalsDeleteTooltip": "Delete goal",
+  "@goalsDeleteTooltip": {
+    "description": "Delete goal tooltip"
+  },
+  "goalsDeleteTitle": "Delete Goal?",
+  "@goalsDeleteTitle": {
+    "description": "Delete goal dialog title"
+  },
+  "goalsDeleteMessage": "Delete \"{name}\"? You can undo right after.",
+  "@goalsDeleteMessage": {
+    "description": "Delete goal dialog message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsDeleted": "Deleted \"{name}\"",
+  "@goalsDeleted": {
+    "description": "Notice after deleting goal",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsDaysLeft": "{count, plural, =0{Due today} =1{1 day left} other{{count} days left}}",
+  "@goalsDaysLeft": {
+    "description": "Goal days remaining",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsPastDue": "Due date passed",
+  "@goalsPastDue": {
+    "description": "Goal past target date"
+  },
+  "goalsEditTooltip": "Edit goal",
+  "@goalsEditTooltip": {
+    "description": "Edit goal icon tooltip"
+  },
+  "goalsSavedA11y": "{name} saved",
+  "@goalsSavedA11y": {
+    "description": "Goal progress bar accessibility label",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsSavedLabel": "Saved",
+  "@goalsSavedLabel": {
+    "description": "Saved column label"
+  },
+  "goalsTargetLabel": "Target",
+  "@goalsTargetLabel": {
+    "description": "Target column label"
+  },
+  "goalsAddFunds": "Add Funds",
+  "@goalsAddFunds": {
+    "description": "Add funds button"
+  },
+  "goalsContributeTitle": "Contribute to {name}",
+  "@goalsContributeTitle": {
+    "description": "Add funds dialog title",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsAmountToAdd": "Amount to add",
+  "@goalsAmountToAdd": {
+    "description": "Contribution amount field label"
+  },
+  "goalsNoteOptional": "Note (optional)",
+  "@goalsNoteOptional": {
+    "description": "Optional note field label"
+  },
+  "goalsAddedFunds": "Added {amount} to {name}! 🎉",
+  "@goalsAddedFunds": {
+    "description": "Notice after adding goal funds",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsNameLabel": "Goal Name",
+  "@goalsNameLabel": {
+    "description": "Goal name label"
+  },
+  "goalsNameHint": "e.g. Emergency Fund, New Laptop, Vacation",
+  "@goalsNameHint": {
+    "description": "Goal name hint"
+  },
+  "goalsTargetAmount": "Target Amount",
+  "@goalsTargetAmount": {
+    "description": "Target amount label"
+  },
+  "goalsCurrentSaved": "Current Saved",
+  "@goalsCurrentSaved": {
+    "description": "Current saved label"
+  },
+  "goalsStartingAmount": "Starting Amount",
+  "@goalsStartingAmount": {
+    "description": "Starting amount label"
+  },
+  "goalsTargetDate": "Target Date",
+  "@goalsTargetDate": {
+    "description": "Target date label"
+  },
+  "goalsTargetDateA11y": "Target date, {date}",
+  "@goalsTargetDateA11y": {
+    "description": "Target date accessibility label",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsNotesHint": "Notes or motivations...",
+  "@goalsNotesHint": {
+    "description": "Goal notes hint"
+  },
+  "goalsErrName": "Please enter goal name",
+  "@goalsErrName": {
+    "description": "Empty goal name error"
+  },
+  "goalsErrTarget": "Target amount must be greater than 0",
+  "@goalsErrTarget": {
+    "description": "Invalid goal target error"
+  },
+  "errAmountGtZero": "Enter an amount greater than 0",
+  "@errAmountGtZero": {
+    "description": "Generic amount > 0 validation error"
+  },
+  "subsTitle": "Subscriptions & Bills",
+  "@subsTitle": {
+    "description": "Subscriptions screen title"
+  },
+  "subsAddTooltip": "Add Subscription",
+  "@subsAddTooltip": {
+    "description": "Add subscription tooltip"
+  },
+  "subsMonthlyBurnRate": "Monthly Burn Rate",
+  "@subsMonthlyBurnRate": {
+    "description": "Monthly burn rate label"
+  },
+  "subsActiveCount": "{count} Active",
+  "@subsActiveCount": {
+    "description": "Active subscriptions count badge",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subsEmptyTitle": "No Subscriptions",
+  "@subsEmptyTitle": {
+    "description": "Empty subscriptions title"
+  },
+  "subsEmptySubtitle": "Track Netflix, Spotify, gym memberships, and renewal alerts in one place.",
+  "@subsEmptySubtitle": {
+    "description": "Empty subscriptions subtitle"
+  },
+  "subsDueDays": "{count, plural, =0{Due today} =1{Due tomorrow} other{Due in {count} days}}",
+  "@subsDueDays": {
+    "description": "Subscription due in N days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subsPaidCycle": "Paid for this cycle",
+  "@subsPaidCycle": {
+    "description": "Paid this cycle badge"
+  },
+  "subsNeedsAttention": "Needs attention: missing account or expense category. Tap to fix.",
+  "@subsNeedsAttention": {
+    "description": "Broken subscription warning"
+  },
+  "subsActiveA11y": "{name} active",
+  "@subsActiveA11y": {
+    "description": "Active switch semantics label",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subsPausedTooltip": "Paused subscription cannot be logged",
+  "@subsPausedTooltip": {
+    "description": "Tooltip for disabled log button"
+  },
+  "subsFixFirstTooltip": "Fix missing account or category first",
+  "@subsFixFirstTooltip": {
+    "description": "Tooltip for broken subscription log button"
+  },
+  "subsLogExpenseTooltip": "Log this payment as an expense",
+  "@subsLogExpenseTooltip": {
+    "description": "Tooltip for log payment button"
+  },
+  "subsLogAgainTitle": "Log again?",
+  "@subsLogAgainTitle": {
+    "description": "Already logged confirmation title"
+  },
+  "subsLogAgainMessage": "\"{name}\" was already logged for this billing cycle. Log another payment?",
+  "@subsLogAgainMessage": {
+    "description": "Already logged confirmation message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subsLogAnyway": "Log anyway",
+  "@subsLogAnyway": {
+    "description": "Confirm log anyway button"
+  },
+  "subsLogFailed": "Could not log this subscription payment.",
+  "@subsLogFailed": {
+    "description": "Error when logging subscription payment fails"
+  },
+  "subsLoggedNotice": "Logged {name} as an expense",
+  "@subsLoggedNotice": {
+    "description": "Notice when subscription logged",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subsDeleteTitle": "Delete subscription?",
+  "@subsDeleteTitle": {
+    "description": "Delete subscription title"
+  },
+  "subsDeleteMessage": "\"{name}\" will stop being tracked.",
+  "@subsDeleteMessage": {
+    "description": "Delete subscription message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subsDeleted": "Subscription deleted",
+  "@subsDeleted": {
+    "description": "Notice after subscription deleted"
+  },
+  "subsEditTitle": "Edit Subscription",
+  "@subsEditTitle": {
+    "description": "Edit subscription sheet title"
+  },
+  "subsNewTitle": "New Subscription",
+  "@subsNewTitle": {
+    "description": "New subscription sheet title"
+  },
+  "subsServiceName": "Service Name",
+  "@subsServiceName": {
+    "description": "Service name field label"
+  },
+  "subsServiceHint": "e.g. Netflix, Spotify, Gym, iCloud",
+  "@subsServiceHint": {
+    "description": "Service name hint"
+  },
+  "subsErrName": "Please enter a service name",
+  "@subsErrName": {
+    "description": "Empty service name error"
+  },
+  "subsBillingCycle": "Billing Cycle",
+  "@subsBillingCycle": {
+    "description": "Billing cycle label"
+  },
+  "subsBillingDay": "Billing Day of Month: {day}",
+  "@subsBillingDay": {
+    "description": "Billing day slider label",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "subsBillingDayA11y": "Billing day {day} of the month",
+  "@subsBillingDayA11y": {
+    "description": "Billing day slider semantics",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "subsBillingMonth": "Billing Month",
+  "@subsBillingMonth": {
+    "description": "Billing month dropdown label"
+  },
+  "subsUpdateButton": "Update Subscription",
+  "@subsUpdateButton": {
+    "description": "Update subscription button"
+  },
+  "loansTitle": "Loans & Shared Money",
+  "@loansTitle": {
+    "description": "Loans screen title"
+  },
+  "loansTabLent": "Lent ({count})",
+  "@loansTabLent": {
+    "description": "Lent tab label",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loansTabBorrowed": "Borrowed ({count})",
+  "@loansTabBorrowed": {
+    "description": "Borrowed tab label",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loansAddTooltip": "Add Loan",
+  "@loansAddTooltip": {
+    "description": "Add loan tooltip"
+  },
+  "loansTheyOweMe": "They Owe Me",
+  "@loansTheyOweMe": {
+    "description": "Receivable summary label"
+  },
+  "loansIOweThem": "I Owe Them",
+  "@loansIOweThem": {
+    "description": "Payable summary label"
+  },
+  "loansEmptyLentTitle": "No Lent Money",
+  "@loansEmptyLentTitle": {
+    "description": "Empty lent loans title"
+  },
+  "loansEmptyBorrowedTitle": "No Borrowed Money",
+  "@loansEmptyBorrowedTitle": {
+    "description": "Empty borrowed loans title"
+  },
+  "loansEmptyLentSub": "Keep track of money lent to friends or coworkers.",
+  "@loansEmptyLentSub": {
+    "description": "Empty lent loans subtitle"
+  },
+  "loansEmptyBorrowedSub": "Keep track of money you borrowed.",
+  "@loansEmptyBorrowedSub": {
+    "description": "Empty borrowed loans subtitle"
+  },
+  "loansLogLent": "Log Lent Money",
+  "@loansLogLent": {
+    "description": "Log lent money button"
+  },
+  "loansLogBorrowed": "Log Borrowed Money",
+  "@loansLogBorrowed": {
+    "description": "Log borrowed money button"
+  },
+  "loansDueDatePrefix": "Due {date}",
+  "@loansDueDatePrefix": {
+    "description": "Loan due date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loansSettled": "Settled",
+  "@loansSettled": {
+    "description": "Settled loan label"
+  },
+  "loansRemainingOf": "Remaining of {amount}",
+  "@loansRemainingOf": {
+    "description": "Remaining loan amount label",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "loansRemainingHiddenA11y": "Remaining amount hidden",
+  "@loansRemainingHiddenA11y": {
+    "description": "Hidden remaining loan amount"
+  },
+  "loansRepaymentA11y": "Repayment progress with {name}",
+  "@loansRepaymentA11y": {
+    "description": "Loan progress bar semantics",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loansDeleteTitle": "Delete this loan?",
+  "@loansDeleteTitle": {
+    "description": "Delete loan dialog title"
+  },
+  "loansDeleteMessage": "The loan with {name} and its payment history will be removed.",
+  "@loansDeleteMessage": {
+    "description": "Delete loan dialog message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loansDeleted": "Loan deleted",
+  "@loansDeleted": {
+    "description": "Notice after loan deleted"
+  },
+  "loansRecordPayment": "Record Payment",
+  "@loansRecordPayment": {
+    "description": "Record payment button"
+  },
+  "loansNewTitle": "New Loan / Debt",
+  "@loansNewTitle": {
+    "description": "New loan sheet title"
+  },
+  "loansSegLent": "I Lent (They owe me)",
+  "@loansSegLent": {
+    "description": "Lent segment label"
+  },
+  "loansSegBorrowed": "I Borrowed (I owe)",
+  "@loansSegBorrowed": {
+    "description": "Borrowed segment label"
+  },
+  "loansContactName": "Contact Name",
+  "@loansContactName": {
+    "description": "Contact name field label"
+  },
+  "loansContactHint": "e.g. John Doe, Alex, Mom",
+  "@loansContactHint": {
+    "description": "Contact name hint"
+  },
+  "loansErrContact": "Please enter a contact name",
+  "@loansErrContact": {
+    "description": "Empty contact name error"
+  },
+  "loansNotesReason": "Notes / Reason (optional)",
+  "@loansNotesReason": {
+    "description": "Loan notes field label"
+  },
+  "loansDueDateA11y": "Due date, {date}",
+  "@loansDueDateA11y": {
+    "description": "Due date accessibility label",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loansSelectDueDate": "Select Due Date",
+  "@loansSelectDueDate": {
+    "description": "Select due date label"
+  },
+  "loansDueLabel": "Due: {date}",
+  "@loansDueLabel": {
+    "description": "Due date display label",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loansRecordTitle": "Record Payment ({name})",
+  "@loansRecordTitle": {
+    "description": "Record payment dialog title",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loansPaymentAmount": "Payment amount",
+  "@loansPaymentAmount": {
+    "description": "Payment amount label"
+  },
+  "loansPaymentNoteHint": "Note (e.g. Venmo, Cash)",
+  "@loansPaymentNoteHint": {
+    "description": "Payment note hint"
+  },
+  "loansConfirmPayment": "Confirm Payment",
+  "@loansConfirmPayment": {
+    "description": "Confirm payment button"
+  },
+  "loansCappedNotice": "Recorded {amount}, the amount still owed.",
+  "@loansCappedNotice": {
+    "description": "Notice when loan payment capped to remaining",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billsTitle": "Bill Splitter",
+  "@billsTitle": {
+    "description": "Bill splitter screen title"
+  },
+  "billsNewTooltip": "New Bill Split",
+  "@billsNewTooltip": {
+    "description": "New bill split tooltip"
+  },
+  "billsEmptyTitle": "No Shared Bills",
+  "@billsEmptyTitle": {
+    "description": "Empty bill splits title"
+  },
+  "billsEmptySubtitle": "Split restaurant checks, group trips, and groceries with friends.",
+  "@billsEmptySubtitle": {
+    "description": "Empty bill splits subtitle"
+  },
+  "billsSplitAction": "Split a Bill",
+  "@billsSplitAction": {
+    "description": "Split a bill button"
+  },
+  "billsSummary": "Total: {total} • Collected: {collected}",
+  "@billsSummary": {
+    "description": "Bill split totals line",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "collected": {
+        "type": "String"
+      }
+    }
+  },
+  "billsSummaryHiddenA11y": "Total: amount hidden, Collected: amount hidden",
+  "@billsSummaryHiddenA11y": {
+    "description": "Privacy mode bill split totals"
+  },
+  "billsDeleteTitle": "Delete this bill?",
+  "@billsDeleteTitle": {
+    "description": "Delete bill dialog title"
+  },
+  "billsDeleteMessage": "\"{title}\" and its payment status will be removed.",
+  "@billsDeleteMessage": {
+    "description": "Delete bill dialog message",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "billsDeleted": "Bill deleted",
+  "@billsDeleted": {
+    "description": "Notice after bill deleted"
+  },
+  "billsCollectedA11y": "{title} collected",
+  "@billsCollectedA11y": {
+    "description": "Bill split progress bar semantics",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "billsParticipantsLabel": "Participants:",
+  "@billsParticipantsLabel": {
+    "description": "Participants heading"
+  },
+  "billsMarkUnpaid": "Mark {name} as unpaid",
+  "@billsMarkUnpaid": {
+    "description": "Tooltip to mark participant unpaid",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billsMarkPaid": "Mark {name} as paid",
+  "@billsMarkPaid": {
+    "description": "Tooltip to mark participant paid",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billsNewSheetTitle": "Split a New Bill",
+  "@billsNewSheetTitle": {
+    "description": "New bill split sheet title"
+  },
+  "billsTitleLabel": "Bill Title",
+  "@billsTitleLabel": {
+    "description": "Bill title field label"
+  },
+  "billsTitleHint": "e.g. Dinner with Friends, Airbnb, Road Trip",
+  "@billsTitleHint": {
+    "description": "Bill title hint"
+  },
+  "billsTotalLabel": "Total bill",
+  "@billsTotalLabel": {
+    "description": "Total bill field label"
+  },
+  "billsNamesLabel": "Participants (comma-separated)",
+  "@billsNamesLabel": {
+    "description": "Participants field label"
+  },
+  "billsNamesHint": "e.g. Alex, Maria, David, Me",
+  "@billsNamesHint": {
+    "description": "Participants hint"
+  },
+  "billsErrTitle": "Please enter a bill title",
+  "@billsErrTitle": {
+    "description": "Empty bill title error"
+  },
+  "billsErrNames": "Enter at least one participant",
+  "@billsErrNames": {
+    "description": "Empty participants error"
+  },
+  "billsCreateButton": "Split Evenly & Create",
+  "@billsCreateButton": {
+    "description": "Create bill split button"
+  },
+  "assetsTitle": "Assets & Net Worth",
+  "@assetsTitle": {
+    "description": "Assets screen title"
+  },
+  "assetsAddTooltip": "Add Asset",
+  "@assetsAddTooltip": {
+    "description": "Add asset tooltip"
+  },
+  "assetsTotalNetWorth": "Total Net Worth",
+  "@assetsTotalNetWorth": {
+    "description": "Total net worth card label"
+  },
+  "assetsBankAndCash": "Bank & Cash",
+  "@assetsBankAndCash": {
+    "description": "Bank & cash metric label"
+  },
+  "assetsTrackedAssets": "Tracked Assets",
+  "@assetsTrackedAssets": {
+    "description": "Tracked assets metric label"
+  },
+  "assetsMoneyLent": "Money Lent",
+  "@assetsMoneyLent": {
+    "description": "Money lent metric label"
+  },
+  "assetsDebtsOwed": "Debts Owed",
+  "@assetsDebtsOwed": {
+    "description": "Debts owed metric label"
+  },
+  "assetsEmptyTitle": "No Assets Logged",
+  "@assetsEmptyTitle": {
+    "description": "Empty assets title"
+  },
+  "assetsEmptySubtitle": "Track your investments, real estate, gold, and crypto portfolios alongside daily spending.",
+  "@assetsEmptySubtitle": {
+    "description": "Empty assets subtitle"
+  },
+  "assetsAddFirst": "Add First Asset",
+  "@assetsAddFirst": {
+    "description": "Add first asset button"
+  },
+  "assetsUpdatedMeta": "{type} • Updated {date}",
+  "@assetsUpdatedMeta": {
+    "description": "Asset subtitle",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assetsEditTooltip": "Edit asset",
+  "@assetsEditTooltip": {
+    "description": "Edit asset tooltip"
+  },
+  "assetsDeleteTooltip": "Delete asset",
+  "@assetsDeleteTooltip": {
+    "description": "Delete asset tooltip"
+  },
+  "assetsDeleteTitle": "Delete asset?",
+  "@assetsDeleteTitle": {
+    "description": "Delete asset dialog title"
+  },
+  "assetsDeleteMessage": "\"{name}\" will be removed from your net worth.",
+  "@assetsDeleteMessage": {
+    "description": "Delete asset dialog message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assetsDeleted": "Asset deleted",
+  "@assetsDeleted": {
+    "description": "Notice after asset deleted"
+  },
+  "assetsEditTitle": "Edit Asset",
+  "@assetsEditTitle": {
+    "description": "Edit asset sheet title"
+  },
+  "assetsNewTitle": "New Asset",
+  "@assetsNewTitle": {
+    "description": "New asset sheet title"
+  },
+  "assetsNameLabel": "Asset Name",
+  "@assetsNameLabel": {
+    "description": "Asset name label"
+  },
+  "assetsNameHint": "e.g. S&P 500 Index, Bitcoin, Apartment 4B",
+  "@assetsNameHint": {
+    "description": "Asset name hint"
+  },
+  "assetsErrName": "Please enter an asset name",
+  "@assetsErrName": {
+    "description": "Empty asset name error"
+  },
+  "assetsErrValue": "Enter a value greater than 0",
+  "@assetsErrValue": {
+    "description": "Zero asset value error"
+  },
+  "assetsCurrentValue": "Current value",
+  "@assetsCurrentValue": {
+    "description": "Current value label"
+  },
+  "assetsCategoryLabel": "Asset Category",
+  "@assetsCategoryLabel": {
+    "description": "Asset category label"
+  },
+  "assetsUpdateButton": "Update Asset",
+  "@assetsUpdateButton": {
+    "description": "Update asset button"
+  },
+  "tagsTitle": "Labels, People & Places",
+  "@tagsTitle": {
+    "description": "Tags screen title"
+  },
+  "tagsTabLabels": "Labels ({count})",
+  "@tagsTabLabels": {
+    "description": "Labels tab",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsTabPeople": "People ({count})",
+  "@tagsTabPeople": {
+    "description": "People tab",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsTabPlaces": "Places ({count})",
+  "@tagsTabPlaces": {
+    "description": "Places tab",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsEmpty": "No entries found yet.",
+  "@tagsEmpty": {
+    "description": "Empty tags/people/places message"
+  },
+  "tagsTxBadge": "{count, plural, =1{1 tx} other{{count} tx}}",
+  "@tagsTxBadge": {
+    "description": "Short transaction count badge",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templatesTitle": "Templates",
+  "@templatesTitle": {
+    "description": "Templates screen title"
+  },
+  "templatesAddTooltip": "Create a new template",
+  "@templatesAddTooltip": {
+    "description": "Add template FAB tooltip"
+  },
+  "templatesEmptyTitle": "No templates yet",
+  "@templatesEmptyTitle": {
+    "description": "Empty templates title"
+  },
+  "templatesEmptySubtitle": "Save the things you log again and again, like coffee or lunch, and add them in one tap.",
+  "@templatesEmptySubtitle": {
+    "description": "Empty templates subtitle"
+  },
+  "templatesCreate": "Create a template",
+  "@templatesCreate": {
+    "description": "Create template button"
+  },
+  "templatesAttentionBanner": "{count, plural, =1{1 template needs attention. Its account or category was deleted.} other{{count} templates need attention. Their account or category was deleted.}}",
+  "@templatesAttentionBanner": {
+    "description": "Broken templates warning banner",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templatesNoAccount": "No account",
+  "@templatesNoAccount": {
+    "description": "Missing account fallback"
+  },
+  "templatesNoCategory": "No category",
+  "@templatesNoCategory": {
+    "description": "Missing category fallback"
+  },
+  "templatesNeedsAttentionPrefix": "Needs attention: {issue}",
+  "@templatesNeedsAttentionPrefix": {
+    "description": "Template issue text",
+    "placeholders": {
+      "issue": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesMoreActions": "More actions for {name}",
+  "@templatesMoreActions": {
+    "description": "Popup menu tooltip for template",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesFixButton": "Fix this template",
+  "@templatesFixButton": {
+    "description": "Fix broken template button"
+  },
+  "templatesLogNow": "Log \"{name}\" now",
+  "@templatesLogNow": {
+    "description": "Log template now button",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesDuplicated": "Duplicated \"{name}\"",
+  "@templatesDuplicated": {
+    "description": "Notice after duplicating template",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesDeleteTitle": "Delete template?",
+  "@templatesDeleteTitle": {
+    "description": "Delete template dialog title"
+  },
+  "templatesDeleteMessage": "\"{name}\" will be removed. Transactions you already logged with it are not affected.",
+  "@templatesDeleteMessage": {
+    "description": "Delete template dialog message",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesDeleted": "Template deleted",
+  "@templatesDeleted": {
+    "description": "Notice after deleting template"
+  },
+  "templatesEditTitle": "Edit template",
+  "@templatesEditTitle": {
+    "description": "Edit template sheet title"
+  },
+  "templatesNewTitle": "New template",
+  "@templatesNewTitle": {
+    "description": "New template sheet title"
+  },
+  "templatesEditorHint": "A template fills in a transaction for you so you can log it in one tap.",
+  "@templatesEditorHint": {
+    "description": "Template editor subtitle"
+  },
+  "templatesIssueBanner": "This template needs attention before it can be used: {issues}",
+  "@templatesIssueBanner": {
+    "description": "Template editor warning banner",
+    "placeholders": {
+      "issues": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesNameLabel": "Template name",
+  "@templatesNameLabel": {
+    "description": "Template name field label"
+  },
+  "templatesNameHint": "e.g. Morning coffee",
+  "@templatesNameHint": {
+    "description": "Template name hint"
+  },
+  "templatesTypeA11y": "Transaction type",
+  "@templatesTypeA11y": {
+    "description": "Template type selector accessibility label"
+  },
+  "templatesPayeeLabel": "Payee or description (optional)",
+  "@templatesPayeeLabel": {
+    "description": "Template payee field label"
+  },
+  "templatesPayeeHelper": "Shown on the transaction. Defaults to the template name.",
+  "@templatesPayeeHelper": {
+    "description": "Template payee helper text"
+  },
+  "templatesNotesLabel": "Notes (optional)",
+  "@templatesNotesLabel": {
+    "description": "Template notes field label"
+  },
+  "templatesSaveChanges": "Save changes",
+  "@templatesSaveChanges": {
+    "description": "Save template edits button"
+  },
+  "templatesSaveButton": "Save template",
+  "@templatesSaveButton": {
+    "description": "Create template button"
+  },
+  "templatesSelectorEmpty": "No templates saved yet.",
+  "@templatesSelectorEmpty": {
+    "description": "Empty template selector sheet text"
+  },
+  "templatesSelectorBroken": "Needs attention. Open Manage to fix it.",
+  "@templatesSelectorBroken": {
+    "description": "Broken template row in selector sheet"
+  },
+  "templatesSelectorHiddenA11y": "{title}, amount hidden",
+  "@templatesSelectorHiddenA11y": {
+    "description": "Hidden template selector row semantics",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "captureTitle": "Expense capture",
+  "@captureTitle": {
+    "description": "Expense capture screen title"
+  },
+  "captureDisclosureTitle": "Read payment notifications?",
+  "@captureDisclosureTitle": {
+    "description": "Disclosure dialog title"
+  },
+  "captureDisclosureBody": "To suggest expenses, Coinpath reads new notifications on this phone, including while the app is closed, and looks for payments.\n\n• From apps you switch on, it saves the amount, merchant, app name and time for you to review.\n• From a new payment app, it holds only the first payment so you can review it and choose whether to switch that app on.\n• Messaging, SMS and email apps are ignored.\n• Everything stays on this phone. Notification text is never saved or sent anywhere.\n\nYou can turn this off at any time.",
+  "@captureDisclosureBody": {
+    "description": "Disclosure dialog body"
+  },
+  "captureNotNow": "Not now",
+  "@captureNotNow": {
+    "description": "Decline disclosure button"
+  },
+  "captureAgree": "Agree",
+  "@captureAgree": {
+    "description": "Agree disclosure button"
+  },
+  "captureNoAccessSettings": "This phone does not offer notification access.",
+  "@captureNoAccessSettings": {
+    "description": "Error opening notification access settings"
+  },
+  "captureNoAppInfo": "Could not open app info settings.",
+  "@captureNoAppInfo": {
+    "description": "Error opening app info settings"
+  },
+  "captureReconnected": "Listener reconnected.",
+  "@captureReconnected": {
+    "description": "Listener reconnected notice"
+  },
+  "captureStillPaused": "Still paused. Turn notification access off and on again.",
+  "@captureStillPaused": {
+    "description": "Listener still paused notice"
+  },
+  "captureToggleTitle": "Read payment notifications",
+  "@captureToggleTitle": {
+    "description": "Capture switch title"
+  },
+  "captureToggleSubtitle": "Suggests expenses for you to review. Nothing is added by itself.",
+  "@captureToggleSubtitle": {
+    "description": "Capture switch subtitle"
+  },
+  "captureNeedAccessMsg": "Allow notification access to finish. If the switch is greyed out, open App info, tap ⋮, then “Allow restricted settings”.",
+  "@captureNeedAccessMsg": {
+    "description": "Warning card when access missing"
+  },
+  "captureOpenSettings": "Open settings",
+  "@captureOpenSettings": {
+    "description": "Open notification settings button"
+  },
+  "captureAppInfo": "App info",
+  "@captureAppInfo": {
+    "description": "Open app info button"
+  },
+  "capturePausedMsg": "Listener is paused by Android. Tap Reconnect, or set Battery to Unrestricted in App info if this keeps happening.",
+  "@capturePausedMsg": {
+    "description": "Warning card when listener paused"
+  },
+  "captureReconnect": "Reconnect",
+  "@captureReconnect": {
+    "description": "Reconnect button"
+  },
+  "captureToReviewHeader": "To review ({count})",
+  "@captureToReviewHeader": {
+    "description": "Pending review section header",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureAppsHeader": "Apps to capture from",
+  "@captureAppsHeader": {
+    "description": "Allowed apps section header"
+  },
+  "captureNoAppsTitle": "No apps yet",
+  "@captureNoAppsTitle": {
+    "description": "Empty apps tile title"
+  },
+  "captureNoAppsSubtitle": "After a bank or e-wallet sends a payment notification, its first payment appears in “To review” and the app is listed here.",
+  "@captureNoAppsSubtitle": {
+    "description": "Empty apps tile subtitle"
+  },
+  "captureMissingTitle": "Missing payments?",
+  "@captureMissingTitle": {
+    "description": "Troubleshooting card title"
+  },
+  "captureMissingSubtitle": "Some phones stop apps in the background. In App info, set Battery to Unrestricted. Force stop also pauses capture until you open Coinpath again.",
+  "@captureMissingSubtitle": {
+    "description": "Troubleshooting card subtitle"
+  },
+  "captureSavedEnabled": "Saved and enabled {app}.",
+  "@captureSavedEnabled": {
+    "description": "Notice when pending expense saved and app enabled",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "captureSavedStillOff": "Saved. {app} is still off; switch it on below.",
+  "@captureSavedStillOff": {
+    "description": "Notice when saved but app still disabled",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "captureIgnoredApp": "Ignored {app}. You can switch it on below anytime.",
+  "@captureIgnoredApp": {
+    "description": "Notice when app ignored",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "captureNewApp": "New app",
+  "@captureNewApp": {
+    "description": "Tag for new payment app"
+  },
+  "captureMaybeRecorded": "May already be recorded",
+  "@captureMaybeRecorded": {
+    "description": "Tag for possible duplicate"
+  },
+  "captureOtherCurrency": "Other currency: enter the amount yourself",
+  "@captureOtherCurrency": {
+    "description": "Tag when currency differs"
+  },
+  "captureDismissTooltip": "Dismiss {title}",
+  "@captureDismissTooltip": {
+    "description": "Dismiss pending payment tooltip",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "captureReviewAndAllow": "Review & allow",
+  "@captureReviewAndAllow": {
+    "description": "Review and allow button"
+  },
+  "captureReviewAndAllowA11y": "Review and allow {app}",
+  "@captureReviewAndAllowA11y": {
+    "description": "Review and allow accessibility label",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "captureIgnoreApp": "Ignore app",
+  "@captureIgnoreApp": {
+    "description": "Ignore app button"
+  },
+  "captureIgnoreAppA11y": "Ignore app {app}",
+  "@captureIgnoreAppA11y": {
+    "description": "Ignore app accessibility label",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "captureReviewCount": "{count, plural, =1{1 payment to review} other{{count} payments to review}}",
+  "@captureReviewCount": {
+    "description": "Home screen capture prompt card",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetQuickAdd": "Quick Add",
+  "@widgetQuickAdd": {
+    "description": "Quick Add widget name"
+  },
+  "widgetOverview": "Overview",
+  "@widgetOverview": {
+    "description": "Overview widget name"
+  },
+  "widgetBudgets": "Budgets",
+  "@widgetBudgets": {
+    "description": "Budgets widget name"
+  },
+  "widgetsTitle": "Home Screen Widgets",
+  "@widgetsTitle": {
+    "description": "Home screen widgets page title"
+  },
+  "widgetsPinFallback": "Press and hold your home screen, then choose Widgets.",
+  "@widgetsPinFallback": {
+    "description": "Fallback Android widget hint"
+  },
+  "widgetsIosHint": "Press and hold your home screen, tap +, then search Coinpath.",
+  "@widgetsIosHint": {
+    "description": "iOS widget hint"
+  },
+  "widgetsAdded": "Added",
+  "@widgetsAdded": {
+    "description": "Widget already added label"
+  },
+  "widgetsAddedA11y": "{title} widget is on your home screen",
+  "@widgetsAddedA11y": {
+    "description": "Added widget semantics label",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetsConfirmingA11y": "Confirming {title} widget",
+  "@widgetsConfirmingA11y": {
+    "description": "Confirming widget semantics label",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetsAddA11y": "Add {title} widget to home screen",
+  "@widgetsAddA11y": {
+    "description": "Add widget semantics label",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "exportTitleDefault": "Export file",
+  "@exportTitleDefault": {
+    "description": "Default export sheet title"
+  },
+  "exportSaveDevice": "Save to this device",
+  "@exportSaveDevice": {
+    "description": "Save to device export choice"
+  },
+  "exportShare": "Share",
+  "@exportShare": {
+    "description": "Share export choice"
+  },
+  "exportSavedNotice": "Saved {fileName}",
+  "@exportSavedNotice": {
+    "description": "File saved notice",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailedNotice": "Could not export the file. Please try again.",
+  "@exportFailedNotice": {
+    "description": "Export failure notice"
+  },
+  "aboutLegalTitle": "About & Legal",
+  "@aboutLegalTitle": {
+    "description": "About & Legal screen title"
+  },
+  "aboutPrivacyPolicy": "Privacy Policy",
+  "@aboutPrivacyPolicy": {
+    "description": "Privacy Policy label"
+  },
+  "aboutTermsOfService": "Terms of Service",
+  "@aboutTermsOfService": {
+    "description": "Terms of Service label"
+  },
+  "aboutReplayIntro": "Replay Intro",
+  "@aboutReplayIntro": {
+    "description": "Replay intro row label"
+  },
+  "legalMeta": "Last updated {date}  ·  Version {version}",
+  "@legalMeta": {
+    "description": "Legal document meta line",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "legalContactTitle": "Questions, privacy requests or data deletion",
+  "@legalContactTitle": {
+    "description": "Legal contact card title"
+  },
+  "legalSendEmail": "Send email",
+  "@legalSendEmail": {
+    "description": "Send email button"
+  },
+  "legalCopyEmail": "Copy email address",
+  "@legalCopyEmail": {
+    "description": "Copy email address button"
+  },
+  "legalNoEmailApp": "No email app found. You can write to {email}.",
+  "@legalNoEmailApp": {
+    "description": "Notice when no email app found",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "legalEmailCopied": "Email address copied",
+  "@legalEmailCopied": {
+    "description": "Email copied notice"
+  },
+  "reconsentTitle": "We’ve updated our terms",
+  "@reconsentTitle": {
+    "description": "Reconsent screen title"
+  },
+  "reconsentBody": "Please review the updated Terms of Service and Privacy Policy to keep using Coinpath. The records on your device are not affected.",
+  "@reconsentBody": {
+    "description": "Reconsent screen body"
+  },
+  "reconsentReadTerms": "Read Terms of Service",
+  "@reconsentReadTerms": {
+    "description": "Read terms button"
+  },
+  "reconsentReadPrivacy": "Read Privacy Policy",
+  "@reconsentReadPrivacy": {
+    "description": "Read privacy button"
+  },
+  "reconsentAccept": "Accept and continue",
+  "@reconsentAccept": {
+    "description": "Accept and continue button"
+  },
+  "reconsentSaveFailed": "Could not save your choice. Please try again.",
+  "@reconsentSaveFailed": {
+    "description": "Failed saving consent choice"
+  },
+  "onboardingSlide1Title": "Your money, at a glance",
+  "@onboardingSlide1Title": {
+    "description": "Onboarding slide 1 title"
+  },
+  "onboardingSlide1Body": "Coinpath brings your accounts, spending, budgets and savings goals into one calm place, so you always know where you stand.",
+  "@onboardingSlide1Body": {
+    "description": "Onboarding slide 1 body"
+  },
+  "onboardingSlide1PreviewLabel": "Sample of the home screen: a balance card with income and expenses, and recent transactions",
+  "@onboardingSlide1PreviewLabel": {
+    "description": "Onboarding slide 1 preview accessibility label"
+  },
+  "onboardingSlide2Title": "Log it in seconds",
+  "@onboardingSlide2Title": {
+    "description": "Onboarding slide 2 title"
+  },
+  "onboardingSlide2Body": "Type sums straight into the amount field, like 12.50 + 3.20. Save things you buy often as templates and add them again with one tap.",
+  "@onboardingSlide2Body": {
+    "description": "Onboarding slide 2 body"
+  },
+  "onboardingSlide2PreviewLabel": "Sample of the amount field adding two typed amounts, and template shortcuts",
+  "@onboardingSlide2PreviewLabel": {
+    "description": "Onboarding slide 2 preview accessibility label"
+  },
+  "onboardingSlide3Title": "Private by design",
+  "@onboardingSlide3Title": {
+    "description": "Onboarding slide 3 title"
+  },
+  "onboardingSlide3Body": "Your records are stored only on this device.",
+  "@onboardingSlide3Body": {
+    "description": "Onboarding slide 3 body"
+  },
+  "onboardingSlide3Point1": "No account, ads or tracking.",
+  "@onboardingSlide3Point1": {
+    "description": "Onboarding slide 3 bullet 1"
+  },
+  "onboardingSlide3Point2": "No special permissions needed. Coinpath never asks for your camera, contacts or location.",
+  "@onboardingSlide3Point2": {
+    "description": "Onboarding slide 3 bullet 2"
+  },
+  "onboardingSlide3Point3": "Files are saved or shared only when you choose to back up or export, using your phone’s own file picker.",
+  "@onboardingSlide3Point3": {
+    "description": "Onboarding slide 3 bullet 3"
+  },
+  "onboardingSlide3Point4": "You can export or reset your data any time in Settings.",
+  "@onboardingSlide3Point4": {
+    "description": "Onboarding slide 3 bullet 4"
+  },
+  "onboardingSkip": "Skip",
+  "@onboardingSkip": {
+    "description": "Onboarding skip button"
+  },
+  "onboardingNext": "Next",
+  "@onboardingNext": {
+    "description": "Onboarding next button"
+  },
+  "onboardingDone": "Done",
+  "@onboardingDone": {
+    "description": "Onboarding replay done button"
+  },
+  "onboardingGetStarted": "Get Started",
+  "@onboardingGetStarted": {
+    "description": "Onboarding get started button"
+  },
+  "onboardingTickToContinue": "Tick the box above to continue.",
+  "@onboardingTickToContinue": {
+    "description": "Hint under disabled Get Started button"
+  },
+  "onboardingPageOf": "Page {index} of {count}",
+  "@onboardingPageOf": {
+    "description": "Onboarding page indicator semantics",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingReplayAgreed": "You agreed to the current terms.",
+  "@onboardingReplayAgreed": {
+    "description": "Replay mode agreed message without date"
+  },
+  "onboardingReplayAgreedOn": "You agreed to the current terms on {date}.",
+  "@onboardingReplayAgreedOn": {
+    "description": "Replay mode agreed message with date",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSampleBadge": "SAMPLE",
+  "@onboardingSampleBadge": {
+    "description": "Sample badge on onboarding previews"
+  },
+  "onboardingSampleBreakfast": "Breakfast",
+  "@onboardingSampleBreakfast": {
+    "description": "Sample transaction in onboarding preview"
+  },
+  "onboardingSampleTrain": "Train",
+  "@onboardingSampleTrain": {
+    "description": "Sample template in onboarding preview"
+  },
+  "onboardingSampleCoffee": "Coffee",
+  "@onboardingSampleCoffee": {
+    "description": "Sample template in onboarding preview"
+  },
+  "onboardingSampleScreen": "Sample screen",
+  "@onboardingSampleScreen": {
+    "description": "Fallback accessibility label for sample preview"
+  },
+  "reorderMoveEarlier": "Move earlier",
+  "@reorderMoveEarlier": {
+    "description": "Screen reader custom action to move an item earlier in a reorderable grid."
+  },
+  "reorderMoveLater": "Move later",
+  "@reorderMoveLater": {
+    "description": "Screen reader custom action to move an item later in a reorderable grid."
+  },
+  "calcOpPlus": "plus",
+  "@calcOpPlus": {
+    "description": "Spoken addition operator for screen readers."
+  },
+  "calcOpMinus": "minus",
+  "@calcOpMinus": {
+    "description": "Spoken subtraction operator for screen readers."
+  },
+  "calcOpTimes": "times",
+  "@calcOpTimes": {
+    "description": "Spoken multiplication operator for screen readers."
+  },
+  "calcOpDividedBy": "divided by",
+  "@calcOpDividedBy": {
+    "description": "Spoken division operator for screen readers."
+  },
+  "templateErrNameEmpty": "Give the template a name",
+  "@templateErrNameEmpty": {
+    "description": "Validation error when template name is blank."
+  },
+  "templateErrNameTooLong": "Keep the name under {max} characters",
+  "@templateErrNameTooLong": {
+    "description": "Validation error when template name exceeds character limit.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "templateErrNameDuplicate": "You already have a template called \"{name}\"",
+  "@templateErrNameDuplicate": {
+    "description": "Validation error when another template already has this name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templateErrAmountTooLarge": "That amount is too large",
+  "@templateErrAmountTooLarge": {
+    "description": "Validation error when template amount exceeds upper bound."
+  },
+  "templateErrNoTransfer": "Transfers can't be saved as templates",
+  "@templateErrNoTransfer": {
+    "description": "Validation error when trying to save a transfer as a template."
+  },
+  "templateIssuePickAccount": "Pick an account",
+  "@templateIssuePickAccount": {
+    "description": "Template issue when no account is selected."
+  },
+  "templateIssueAccountDeleted": "The account for this template was deleted. Pick another.",
+  "@templateIssueAccountDeleted": {
+    "description": "Template issue when its linked account was deleted."
+  },
+  "templateIssuePickCategory": "Pick a category",
+  "@templateIssuePickCategory": {
+    "description": "Template issue when no category is selected."
+  },
+  "templateIssueCategoryDeleted": "The category for this template was deleted. Pick another.",
+  "@templateIssueCategoryDeleted": {
+    "description": "Template issue when its linked category was deleted."
+  },
+  "templateIssuePickIncomeCategory": "Pick an income category",
+  "@templateIssuePickIncomeCategory": {
+    "description": "Template issue when an income template points to an expense category."
+  },
+  "templateIssuePickExpenseCategory": "Pick an expense category",
+  "@templateIssuePickExpenseCategory": {
+    "description": "Template issue when an expense template points to an income category."
+  },
+  "subsErrAccountMissing": "The account for this subscription no longer exists. Edit it to pick another account.",
+  "@subsErrAccountMissing": {
+    "description": "Error when logging a subscription whose account no longer exists."
+  },
+  "subsErrCategoryInvalid": "The category for this subscription is missing or not an expense category. Edit it to pick one.",
+  "@subsErrCategoryInvalid": {
+    "description": "Error when logging a subscription whose category is missing or not an expense category."
+  },
+  "subsErrSaveFailed": "Could not save the subscription payment. Please try again.",
+  "@subsErrSaveFailed": {
+    "description": "Error when persisting a logged subscription payment fails."
+  },
+  "templatesErrNotFound": "That template no longer exists.",
+  "@templatesErrNotFound": {
+    "description": "Error when acting on a template that no longer exists."
+  },
+  "templatesErrNeedsAttention": "\"{name}\" needs attention: {issue}",
+  "@templatesErrNeedsAttention": {
+    "description": "Error when attempting to log a template that has unresolved issues.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "issue": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesErrSaveFailed": "Could not save this transaction, so nothing was logged.",
+  "@templatesErrSaveFailed": {
+    "description": "Error when saving a transaction from a template fails."
+  },
+  "restoreErrInconsistent": "This backup is inconsistent: {reason}. Nothing was changed.",
+  "@restoreErrInconsistent": {
+    "description": "Error when a backup fails consistency checks on apply.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreErrSaveFailed": "The backup could not be saved to this device, so nothing was changed.",
+  "@restoreErrSaveFailed": {
+    "description": "Error when saving restored backup data to local storage fails."
+  },
+  "csvWarnInvoiceList": "This looks like an invoice or order list, not your transactions. Check the rows below before importing.",
+  "@csvWarnInvoiceList": {
+    "description": "Warning shown on CSV preview when headers look like an invoice or order list."
+  },
+  "csvWarnMissingColumns": "This file has no Type, Account or Category column. Check that these are your transactions.",
+  "@csvWarnMissingColumns": {
+    "description": "Warning shown on CSV preview when Type, Account, and Category columns are absent."
+  },
+  "pdfReportTitle": "Coinpath Financial Report",
+  "@pdfReportTitle": {
+    "description": "Header title of exported PDF financial statement."
+  },
+  "pdfAllTimeStatement": "All-Time Financial Statement",
+  "@pdfAllTimeStatement": {
+    "description": "Subtitle on PDF financial report when covering all dates."
+  },
+  "pdfGeneratedOn": "Generated: {date}",
+  "@pdfGeneratedOn": {
+    "description": "Timestamp label on PDF report header.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfNetSavings": "Net Savings",
+  "@pdfNetSavings": {
+    "description": "Summary card title for net savings on PDF report."
+  },
+  "pdfAccountBalances": "Account Balances",
+  "@pdfAccountBalances": {
+    "description": "Section title for account balances table in PDF report."
+  },
+  "pdfColAccountName": "Account Name",
+  "@pdfColAccountName": {
+    "description": "Column header for account name in PDF report."
+  },
+  "pdfColCurrentBalance": "Current Balance",
+  "@pdfColCurrentBalance": {
+    "description": "Column header for current balance in PDF report."
+  },
+  "pdfTransactionLedger": "{count, plural, =1{Transaction Ledger (1 entry)} other{Transaction Ledger ({count} entries)}}",
+  "@pdfTransactionLedger": {
+    "description": "Section title with entry count for transactions table in PDF report.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfColDescription": "Description",
+  "@pdfColDescription": {
+    "description": "Column header for transaction description in PDF report."
+  },
+  "consentAgreementText": "I have read and agree to the {terms} and {privacy}.",
+  "@consentAgreementText": {
+    "description": "Full consent agreement sentence with tappable Terms of Service and Privacy Policy placeholders.",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  }
+}

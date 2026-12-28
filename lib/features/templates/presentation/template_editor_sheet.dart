@@ -10,6 +10,8 @@ import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/core/widgets/app_dropdown.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Opens the template editor. Pass [template] to edit one, or [prefill] to
 /// start a new template from existing values (e.g. the transaction form).
@@ -53,6 +55,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
   String? _formError; // problem reported by the controller after the local checks passed
   bool _showErrors = false;
   bool _saving = false;
+  bool _initializedIssues = false;
 
   bool get _isEditing => widget.template != null;
 
@@ -87,16 +90,25 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
         )
         ? source!.categoryId
         : null;
+  }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     // A stored template whose account/category was deleted opens with the
-    // problems already visible, so the fix is obvious.
-    if (widget.template != null) {
-      _errors = templateIssues(
-        _draft(),
-        accounts: state.accounts,
-        categories: state.categories,
-      );
-      _showErrors = _errors.isNotEmpty;
+    // problems already visible in the active display language.
+    if (!_initializedIssues) {
+      _initializedIssues = true;
+      if (widget.template != null) {
+        final state = ref.read(appControllerProvider);
+        _errors = templateIssues(
+          _draft(),
+          accounts: state.accounts,
+          categories: state.categories,
+          l10n: context.l10n,
+        );
+        _showErrors = _errors.isNotEmpty;
+      }
     }
   }
 
@@ -130,6 +142,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
       existing: state.templates,
       accounts: state.accounts,
       categories: state.categories,
+      l10n: context.l10n,
     );
   }
 
@@ -166,6 +179,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final accounts = ref.watch(accountsProvider);
     final categories = ref.watch(categoriesProvider);
@@ -178,29 +192,32 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
             widget.template!,
             accounts: accounts,
             categories: categories,
+            l10n: l10n,
           );
 
     String? err(TemplateField f) => _showErrors ? _errors[f] : null;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, context.sheetBottomPadding()),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        20,
+        0,
+        20,
+        context.sheetBottomPadding(),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
             header: true,
             child: Text(
-              _isEditing ? 'Edit template' : 'New template',
+              _isEditing ? l10n.templatesEditTitle : l10n.templatesNewTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            'A template fills in a transaction for you so you can log it in one tap.',
-            style: theme.textTheme.bodySmall,
-          ),
+          Text(l10n.templatesEditorHint, style: theme.textTheme.bodySmall),
           if (issues.isNotEmpty) ...[
             const SizedBox(height: 12),
             Container(
@@ -220,7 +237,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'This template needs attention before it can be used: ${issues.values.join(' ')}',
+                      l10n.templatesIssueBanner(issues.values.join(' ')),
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
@@ -237,34 +254,33 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => _revalidate(),
             decoration: InputDecoration(
-              labelText: 'Template name',
-              hintText: 'e.g. Morning coffee',
+              labelText: l10n.templatesNameLabel,
+              hintText: l10n.templatesNameHint,
               errorText: err(TemplateField.name),
             ),
           ),
           const SizedBox(height: 12),
 
           Semantics(
-            label: 'Transaction type',
+            label: l10n.templatesTypeA11y,
             child: SegmentedButton<TransactionType>(
               showSelectedIcon: false,
               style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: TransactionType.expense,
-                  label: Text('Expense'),
-                  icon: Icon(Icons.arrow_downward),
+                  label: Text(l10n.txTypeExpense),
+                  icon: const Icon(Icons.arrow_downward),
                 ),
                 ButtonSegment(
                   value: TransactionType.income,
-                  label: Text('Income'),
-                  icon: Icon(Icons.arrow_upward),
+                  label: Text(l10n.txTypeIncome),
+                  icon: const Icon(Icons.arrow_upward),
                 ),
               ],
               selected: {_type},
               onSelectionChanged: (s) => setState(() {
                 _type = s.first;
-                // A category only fits one direction; clear it instead of keeping a mismatch.
                 final stillValid = categories.any(
                   (c) =>
                       c.id == _categoryId &&
@@ -287,7 +303,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
 
           MoneyField(
             controller: _amount,
-            label: 'Amount',
+            label: l10n.fieldAmount,
             textInputAction: TextInputAction.next,
             errorText: err(TemplateField.amount),
             onChanged: (_) => _revalidate(),
@@ -298,24 +314,23 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
             controller: _payee,
             textInputAction: TextInputAction.next,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Payee or description (optional)',
-              helperText:
-                  'Shown on the transaction. Defaults to the template name.',
+            decoration: InputDecoration(
+              labelText: l10n.templatesPayeeLabel,
+              helperText: l10n.templatesPayeeHelper,
             ),
           ),
           const SizedBox(height: 12),
 
           AppDropdown<String>(
             key: ValueKey('account-$_accountId'),
-            label: 'Account',
+            label: l10n.txFormAccount,
             errorText: err(TemplateField.account),
             value: accounts.any((a) => a.id == _accountId) ? _accountId : null,
             items: [
               for (final a in accounts)
                 AppDropdownItem(
                   value: a.id,
-                  label: a.name,
+                  label: localizedAccountName(a, l10n),
                   icon: AppIcons.resolve(a.iconCode),
                   color: Color(a.colorValue),
                 ),
@@ -329,7 +344,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
 
           AppDropdown<String>(
             key: ValueKey('category-$_categoryId-${_type.name}'),
-            label: 'Category',
+            label: l10n.txFormCategory,
             errorText: err(TemplateField.category),
             value: matching.any((c) => c.id == _categoryId)
                 ? _categoryId
@@ -338,7 +353,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
               for (final c in matching)
                 AppDropdownItem(
                   value: c.id,
-                  label: c.name,
+                  label: localizedCategoryName(c, l10n),
                   icon: AppIcons.resolve(c.iconCode),
                   color: Color(c.colorValue),
                 ),
@@ -355,7 +370,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
             minLines: 1,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Notes (optional)'),
+            decoration: InputDecoration(labelText: l10n.templatesNotesLabel),
           ),
 
           if (_formError != null) ...[
@@ -380,7 +395,7 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
                   onPressed: _saving
                       ? null
                       : () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child: Text(l10n.actionCancel),
                 ),
               ),
               const SizedBox(width: 12),
@@ -390,15 +405,19 @@ class _TemplateEditorSheetState extends ConsumerState<TemplateEditorSheet> {
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
                   onPressed: _saving ? null : _save,
                   child: _saving
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 22,
                           height: 22,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            semanticsLabel: 'Saving',
+                            semanticsLabel: l10n.actionSaving,
                           ),
                         )
-                      : Text(_isEditing ? 'Save changes' : 'Save template'),
+                      : Text(
+                          _isEditing
+                              ? l10n.templatesSaveChanges
+                              : l10n.templatesSaveButton,
+                        ),
                 ),
               ),
             ],

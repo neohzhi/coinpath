@@ -1,25 +1,27 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-import 'package:coinpath/features/capture/presentation/capture_view.dart';
-import 'package:coinpath/app/state/today.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/state/today.dart';
+import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/utils/date_text.dart';
+import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/core/widgets/app_card.dart';
+import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/core/widgets/app_progress_bar.dart';
+import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/core/widgets/app_logo.dart';
 import 'package:coinpath/features/budgets/domain/budget.dart';
-import 'package:coinpath/core/widgets/confirm_dialog.dart';
-import 'package:coinpath/app/widgets/currency_text.dart';
-import 'package:coinpath/features/transactions/presentation/widgets/transaction_tile.dart';
-import 'package:coinpath/features/transactions/presentation/add_edit_transaction_view.dart';
-import 'package:coinpath/features/templates/presentation/template_selector.dart';
-import 'package:coinpath/features/transactions/domain/transaction_item.dart';
-import 'package:coinpath/features/templates/presentation/template_editor_sheet.dart';
-import 'package:coinpath/features/templates/presentation/templates_view.dart';
+import 'package:coinpath/features/capture/presentation/capture_view.dart';
 import 'package:coinpath/features/home/presentation/widgets/balance_carousel.dart';
-import 'package:coinpath/core/widgets/app_card.dart';
-import 'package:coinpath/core/widgets/app_progress_bar.dart';
-import 'package:coinpath/core/widgets/app_notice.dart';
-import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/features/templates/presentation/template_editor_sheet.dart';
+import 'package:coinpath/features/templates/presentation/template_selector.dart';
+import 'package:coinpath/features/templates/presentation/templates_view.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/features/transactions/presentation/add_edit_transaction_view.dart';
+import 'package:coinpath/features/transactions/presentation/widgets/transaction_tile.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class HomeView extends ConsumerWidget {
   final ValueChanged<int>? onNavigateTab;
@@ -28,6 +30,8 @@ class HomeView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final commands = ref.commands;
     final transactions = ref.watch(transactionsProvider);
     final budgets = ref.watch(budgetsProvider);
@@ -49,14 +53,17 @@ class HomeView extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Coinpath',
+                  Text(
+                    l10n.appTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Text(
-                    DateFormat.yMMMM().format(today),
+                    DateText.yearMonth(today, locale: tag),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -71,11 +78,10 @@ class HomeView extends ConsumerWidget {
           ],
         ),
         actions: [
-          // Privacy mode: masks every monetary figure
           IconButton(
             tooltip: money.hidden
-                ? 'Disable Privacy Mode'
-                : 'Enable Privacy Mode',
+                ? l10n.homeDisablePrivacy
+                : l10n.homeEnablePrivacy,
             icon: Icon(
               money.hidden ? Icons.visibility_off : Icons.visibility,
               color: money.hidden ? context.warningColor : null,
@@ -87,28 +93,25 @@ class HomeView extends ConsumerWidget {
       ),
       body: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const CaptureReviewCard(),
-
-            // 1. Total Balance Hero Card
             const BalanceCarousel(),
             const SizedBox(height: 8),
-
-            // 2. Quick Actions Bar
             _buildQuickActions(context, ref),
             const SizedBox(height: 24),
-
-            // 3. Budgets At a Glance
             if (activeBudgets.isNotEmpty) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
-                      'Budget Health',
+                      l10n.homeBudgetHealth,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -117,9 +120,8 @@ class HomeView extends ConsumerWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () =>
-                        onNavigateTab?.call(2), // Jump to Budgets tab
-                    child: const Text('View All'),
+                    onPressed: () => onNavigateTab?.call(2),
+                    child: Text(l10n.homeViewAll),
                   ),
                 ],
               ),
@@ -127,18 +129,14 @@ class HomeView extends ConsumerWidget {
               ...activeBudgets.map((b) => _buildBudgetCard(context, ref, b)),
               const SizedBox(height: 20),
             ],
-
-            // 4. Net Worth Summary Strip
             _buildNetWorthStrip(context, ref),
             const SizedBox(height: 24),
-
-            // 5. Recent Transactions
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Text(
-                    'Recent Transactions',
+                    l10n.homeRecentTransactions,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -147,19 +145,18 @@ class HomeView extends ConsumerWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () =>
-                      onNavigateTab?.call(1), // Jump to Transactions tab
-                  child: const Text('See All'),
+                  onPressed: () => onNavigateTab?.call(1),
+                  child: Text(l10n.homeSeeAll),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             if (recentTransactions.isEmpty)
-              const AppCard(
-                padding: EdgeInsets.all(24),
+              AppCard(
+                padding: const EdgeInsets.all(24),
                 child: Center(
                   child: Text(
-                    'No transactions yet. Use the quick actions above to log one!',
+                    l10n.homeNoTransactions,
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -183,6 +180,7 @@ class HomeView extends ConsumerWidget {
   }
 
   Widget _buildQuickActions(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final commands = ref.commands;
     final templates = ref.watch(templatesProvider);
     return Row(
@@ -190,7 +188,7 @@ class HomeView extends ConsumerWidget {
         Expanded(
           child: _QuickActionButton(
             icon: Icons.remove_circle_outline,
-            label: 'Expense',
+            label: l10n.txTypeExpense,
             color: context.expenseColor,
             onTap: () => context.pushPage<void>(
               const AddEditTransactionView(
@@ -203,7 +201,7 @@ class HomeView extends ConsumerWidget {
         Expanded(
           child: _QuickActionButton(
             icon: Icons.add_circle_outline,
-            label: 'Income',
+            label: l10n.txTypeIncome,
             color: context.incomeColor,
             onTap: () => context.pushPage<void>(
               const AddEditTransactionView(initialType: TransactionType.income),
@@ -214,7 +212,7 @@ class HomeView extends ConsumerWidget {
         Expanded(
           child: _QuickActionButton(
             icon: Icons.swap_horiz,
-            label: 'Transfer',
+            label: l10n.txTypeTransfer,
             color: context.transferColor,
             onTap: () => context.pushPage<void>(
               const AddEditTransactionView(
@@ -227,11 +225,10 @@ class HomeView extends ConsumerWidget {
         Expanded(
           child: _QuickActionButton(
             icon: Icons.flash_on,
-            label: 'Template',
+            label: l10n.homeQuickTemplate,
             color: context.warningColor,
             onTap: () {
               if (templates.isEmpty) {
-                // Nothing to pick: go straight to where one can be created.
                 context.pushPage<void>(const TemplatesView());
                 return;
               }
@@ -249,16 +246,17 @@ class HomeView extends ConsumerWidget {
                     if (result.ok) {
                       showUndoSnackBar(
                         messenger,
-                        'Logged "${tmpl.name}"',
+                        l10n.homeLoggedTemplate(tmpl.name),
                         () =>
                             commands.deleteTransaction(result.transaction!.id),
+                        actionLabel: l10n.actionUndo,
                       );
                     } else {
                       showNotice(
                         messenger,
-                        result.error ?? 'Could not log this template.',
+                        result.error ?? l10n.homeTemplateLogError,
                         kind: NoticeKind.error,
-                        actionLabel: 'Fix',
+                        actionLabel: l10n.actionFix,
                         onAction: () {
                           if (context.mounted) {
                             showTemplateEditor(context, template: tmpl);
@@ -277,6 +275,7 @@ class HomeView extends ConsumerWidget {
   }
 
   Widget _buildBudgetCard(BuildContext context, WidgetRef ref, Budget budget) {
+    final l10n = context.l10n;
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
     final status = ref.watch(budgetStatusesProvider)[budget.id]!;
@@ -332,11 +331,13 @@ class HomeView extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          money.hidden
-                              ? 'Rollover: ${money.format(status.carriedOver)}'
-                              : 'Rollover: ${status.carriedOver > 0 ? '+' : ''}${money.format(status.carriedOver)}',
+                          l10n.homeRolloverLabel(
+                            money.hidden
+                                ? money.format(status.carriedOver)
+                                : '${status.carriedOver > 0 ? '+' : ''}${money.format(status.carriedOver)}',
+                          ),
                           semanticsLabel: money.hidden
-                              ? 'Rollover: amount hidden'
+                              ? l10n.homeRolloverHiddenA11y
                               : null,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -346,6 +347,7 @@ class HomeView extends ConsumerWidget {
                             color: status.carriedOver > 0
                                 ? context.incomeColor
                                 : context.expenseColor,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -355,7 +357,11 @@ class HomeView extends ConsumerWidget {
               const SizedBox(width: 8),
               Text(
                 '${(progress * 100).toInt()}%',
-                style: TextStyle(fontWeight: FontWeight.bold, color: barColor),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: barColor,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ],
           ),
@@ -363,7 +369,7 @@ class HomeView extends ConsumerWidget {
           AppProgressBar(
             value: progress,
             color: barColor,
-            semanticsLabel: '${budget.name} budget used',
+            semanticsLabel: l10n.homeBudgetUsedA11y(budget.name),
           ),
           const SizedBox(height: 8),
           Row(
@@ -371,27 +377,33 @@ class HomeView extends ConsumerWidget {
             children: [
               Flexible(
                 child: Text(
-                  'Spent: ${money.format(spent)}',
-                  semanticsLabel: money.hidden ? 'Spent: amount hidden' : null,
+                  l10n.homeSpentLabel(money.format(spent)),
+                  semanticsLabel: money.hidden
+                      ? l10n.homeSpentHiddenA11y
+                      : null,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
                     color: theme.textTheme.bodySmall?.color,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Limit: ${money.format(effectiveLimit)}',
-                  semanticsLabel: money.hidden ? 'Limit: amount hidden' : null,
+                  l10n.homeLimitLabel(money.format(effectiveLimit)),
+                  semanticsLabel: money.hidden
+                      ? l10n.homeLimitHiddenA11y
+                      : null,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
+                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -403,6 +415,7 @@ class HomeView extends ConsumerWidget {
   }
 
   Widget _buildNetWorthStrip(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final netWorth = ref.watch(netWorthProvider);
     final theme = Theme.of(context);
 
@@ -430,17 +443,17 @@ class HomeView extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Estimated Net Worth',
+                      Text(
+                        l10n.homeEstimatedNetWorth,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
                       ),
                       Text(
-                        'Assets + Balance - Debts',
+                        l10n.homeNetWorthFormula,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -461,7 +474,7 @@ class HomeView extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 130),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: CurrencyText(
                   amount: netWorth,
                   style: TextStyle(

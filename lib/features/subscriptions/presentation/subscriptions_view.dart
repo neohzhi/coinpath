@@ -17,6 +17,8 @@ import 'package:coinpath/core/widgets/app_dropdown.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
 import 'package:coinpath/core/widgets/compact_icon_button.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class SubscriptionsView extends ConsumerStatefulWidget {
   const SubscriptionsView({super.key});
@@ -45,6 +47,8 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final commands = ref.commands;
     final subscriptions = ref.watch(subscriptionsProvider);
     final accounts = ref.watch(accountsProvider);
@@ -55,10 +59,10 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Subscriptions & Bills'),
+        title: Text(l10n.subsTitle),
         actions: [
           IconButton(
-            tooltip: 'Add Subscription',
+            tooltip: l10n.subsAddTooltip,
             icon: const Icon(Icons.add),
             onPressed: () => _showAddEditSubscriptionDialog(context),
           ),
@@ -66,7 +70,6 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
       ),
       body: Column(
         children: [
-          // Total Monthly Burn Rate Card
           Container(
             margin: const EdgeInsets.all(20),
             padding: const EdgeInsets.all(20),
@@ -89,7 +92,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Monthly Burn Rate',
+                        l10n.subsMonthlyBurnRate,
                         style: TextStyle(
                           fontSize: 12,
                           color: theme.textTheme.bodySmall?.color,
@@ -99,7 +102,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                       const SizedBox(height: 4),
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         child: CurrencyText(
                           amount: subscriptions.monthlyCost,
                           style: TextStyle(
@@ -123,7 +126,9 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${subscriptions.where((s) => s.isActive).length} Active',
+                    l10n.subsActiveCount(
+                      subscriptions.where((s) => s.isActive).length,
+                    ),
                     style: TextStyle(
                       color: context.expenseColor,
                       fontWeight: FontWeight.bold,
@@ -139,9 +144,9 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
             child: subscriptions.isEmpty
                 ? EmptyState(
                     icon: Icons.subscriptions_outlined,
-                    title: 'No Subscriptions',
-                    subtitle: 'Track Netflix, Spotify, gym memberships, and renewal alerts in one place.',
-                    buttonText: 'Add Subscription',
+                    title: l10n.subsEmptyTitle,
+                    subtitle: l10n.subsEmptySubtitle,
+                    buttonText: l10n.subsAddTooltip,
                     onButtonPressed: () =>
                         _showAddEditSubscriptionDialog(context),
                   )
@@ -207,11 +212,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        '${sub.cycle.displayName} • ${daysLeft == 0
-                                            ? 'Due today'
-                                            : daysLeft == 1
-                                            ? 'Due tomorrow'
-                                            : 'Due in $daysLeft days'} (${DateText.shortDate(sub.nextBillingDateFrom(today))})',
+                                        '${sub.cycle.localized(l10n)} • ${l10n.subsDueDays(daysLeft)} (${DateText.shortDate(sub.nextBillingDateFrom(today), locale: tag)})',
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -235,7 +236,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                             ),
                                           ),
                                           child: Text(
-                                            'Paid for this cycle',
+                                            l10n.subsPaidCycle,
                                             style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w600,
@@ -247,7 +248,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                       if (hasBrokenRef) ...[
                                         const SizedBox(height: 6),
                                         Text(
-                                          'Needs attention: missing account or expense category. Tap to fix.',
+                                          l10n.subsNeedsAttention,
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
@@ -263,7 +264,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                   flex: 0,
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerRight,
+                                    alignment: AlignmentDirectional.centerEnd,
                                     child: CurrencyText(
                                       amount: sub.amount,
                                       style: const TextStyle(
@@ -283,7 +284,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                               runSpacing: 4,
                               children: [
                                 Semantics(
-                                  label: '${sub.name} active',
+                                  label: l10n.subsActiveA11y(sub.name),
                                   child: Switch(
                                     value: sub.isActive,
                                     onChanged: (_) =>
@@ -292,10 +293,10 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                 ),
                                 CompactIconButton(
                                   tooltip: !sub.isActive
-                                      ? 'Paused subscription cannot be logged'
+                                      ? l10n.subsPausedTooltip
                                       : hasBrokenRef
-                                      ? 'Fix missing account or category first'
-                                      : 'Log this payment as an expense',
+                                      ? l10n.subsFixFirstTooltip
+                                      : l10n.subsLogExpenseTooltip,
                                   icon: Icons.check_circle_outline,
                                   onPressed: (!sub.isActive || isLogging)
                                       ? null
@@ -310,13 +311,17 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                           final messenger =
                                               ScaffoldMessenger.of(context);
                                           if (paidThisCycle) {
-                                            final logAnyway = await confirmAction(
-                                              context,
-                                              title: 'Log again?',
-                                              message:
-                                                  '"${sub.name}" was already logged for this billing cycle. Log another payment?',
-                                              confirmLabel: 'Log anyway',
-                                            );
+                                            final logAnyway =
+                                                await confirmAction(
+                                                  context,
+                                                  title: l10n.subsLogAgainTitle,
+                                                  message: l10n
+                                                      .subsLogAgainMessage(
+                                                        sub.name,
+                                                      ),
+                                                  confirmLabel:
+                                                      l10n.subsLogAnyway,
+                                                );
                                             if (!logAnyway) return;
                                           }
                                           if (!mounted) return;
@@ -329,7 +334,8 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                             if (!result.ok) {
                                               showNotice(
                                                 messenger,
-                                                result.error ?? 'Could not log this subscription payment.',
+                                                result.error ??
+                                                    l10n.subsLogFailed,
                                                 kind: NoticeKind.error,
                                               );
                                               return;
@@ -339,12 +345,13 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                                 result.previousSubscription!;
                                             showUndoSnackBar(
                                               messenger,
-                                              'Logged ${sub.name} as an expense',
+                                              l10n.subsLoggedNotice(sub.name),
                                               () => commands
                                                   .undoSubscriptionPayment(
                                                     tx.id,
                                                     prev,
                                                   ),
+                                              actionLabel: l10n.actionUndo,
                                             );
                                           } finally {
                                             if (mounted) {
@@ -357,7 +364,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                         },
                                 ),
                                 CompactIconButton(
-                                  tooltip: 'Delete',
+                                  tooltip: l10n.actionDelete,
                                   icon: Icons.delete_outline,
                                   onPressed: () async {
                                     final messenger = ScaffoldMessenger.of(
@@ -365,16 +372,17 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                     );
                                     final ok = await confirmDestructive(
                                       context,
-                                      title: 'Delete subscription?',
-                                      message:
-                                          '"${sub.name}" will stop being tracked.',
+                                      title: l10n.subsDeleteTitle,
+                                      message: l10n.subsDeleteMessage(sub.name),
+                                      confirmLabel: l10n.actionDelete,
                                     );
                                     if (!ok) return;
                                     await commands.deleteSubscription(sub.id);
                                     showUndoSnackBar(
                                       messenger,
-                                      'Subscription deleted',
+                                      l10n.subsDeleted,
                                       () => commands.addSubscription(sub),
+                                      actionLabel: l10n.actionUndo,
                                     );
                                   },
                                 ),
@@ -390,7 +398,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
-        tooltip: 'Add Subscription',
+        tooltip: l10n.subsAddTooltip,
         child: const Icon(Icons.add),
         onPressed: () => _showAddEditSubscriptionDialog(context),
       ),
@@ -457,10 +465,11 @@ class _SubscriptionFormSheetState
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final name = _nameController.text.trim();
     final amt = _amountController.amount ?? 0.0;
-    final nameErr = name.isEmpty ? 'Please enter a service name' : null;
-    final amtErr = amt <= 0 ? 'Enter an amount greater than 0' : null;
+    final nameErr = name.isEmpty ? l10n.subsErrName : null;
+    final amtErr = amt <= 0 ? l10n.errAmountGtZero : null;
     if (nameErr != null || amtErr != null) {
       setState(() {
         _nameError = nameErr;
@@ -510,6 +519,8 @@ class _SubscriptionFormSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final edit = widget.subToEdit;
     final accounts = ref.watch(accountsProvider);
     final categories = ref.watch(categoriesProvider);
@@ -519,9 +530,9 @@ class _SubscriptionFormSheetState
         : categories;
 
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
         top: 24,
         bottom: context.sheetBottomPadding(),
       ),
@@ -531,7 +542,7 @@ class _SubscriptionFormSheetState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              edit != null ? 'Edit Subscription' : 'New Subscription',
+              edit != null ? l10n.subsEditTitle : l10n.subsNewTitle,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -541,15 +552,15 @@ class _SubscriptionFormSheetState
                 if (_nameError != null) setState(() => _nameError = null);
               },
               decoration: InputDecoration(
-                labelText: 'Service Name',
-                hintText: 'e.g. Netflix, Spotify, Gym, iCloud',
+                labelText: l10n.subsServiceName,
+                hintText: l10n.subsServiceHint,
                 errorText: _nameError,
               ),
             ),
             const SizedBox(height: 12),
             MoneyField(
               controller: _amountController,
-              label: 'Amount',
+              label: l10n.fieldAmount,
               errorText: _amountError,
               onChanged: (_) {
                 if (_amountError != null) setState(() => _amountError = null);
@@ -557,13 +568,16 @@ class _SubscriptionFormSheetState
             ),
             const SizedBox(height: 16),
             if (accounts.isNotEmpty) ...[
-              const Text(
-                'Account',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              Text(
+                l10n.txFormAccount,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(height: 8),
               AppDropdown<String>(
-                semanticLabel: 'Account',
+                semanticLabel: l10n.txFormAccount,
                 value: accounts.any((a) => a.id == _accountId)
                     ? _accountId
                     : null,
@@ -571,7 +585,7 @@ class _SubscriptionFormSheetState
                   for (final a in accounts)
                     AppDropdownItem(
                       value: a.id,
-                      label: a.name,
+                      label: localizedAccountName(a, l10n),
                       icon: AppIcons.resolve(a.iconCode),
                       color: Color(a.colorValue),
                     ),
@@ -581,13 +595,16 @@ class _SubscriptionFormSheetState
               const SizedBox(height: 16),
             ],
             if (catChoices.isNotEmpty) ...[
-              const Text(
-                'Category',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              Text(
+                l10n.txFormCategory,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(height: 8),
               AppDropdown<String>(
-                semanticLabel: 'Category',
+                semanticLabel: l10n.txFormCategory,
                 value: catChoices.any((c) => c.id == _categoryId)
                     ? _categoryId
                     : null,
@@ -595,7 +612,7 @@ class _SubscriptionFormSheetState
                   for (final c in catChoices)
                     AppDropdownItem(
                       value: c.id,
-                      label: c.name,
+                      label: localizedCategoryName(c, l10n),
                       icon: AppIcons.resolve(c.iconCode),
                       color: Color(c.colorValue),
                     ),
@@ -604,9 +621,9 @@ class _SubscriptionFormSheetState
               ),
               const SizedBox(height: 16),
             ],
-            const Text(
-              'Billing Cycle',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            Text(
+              l10n.subsBillingCycle,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             const SizedBox(height: 8),
             SegmentedButton<BillingCycle>(
@@ -614,7 +631,8 @@ class _SubscriptionFormSheetState
               style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
               segments: BillingCycle.values
                   .map(
-                    (c) => ButtonSegment(value: c, label: Text(c.displayName)),
+                    (c) =>
+                        ButtonSegment(value: c, label: Text(c.localized(l10n))),
                   )
                   .toList(),
               selected: {_selectedCycle},
@@ -623,7 +641,7 @@ class _SubscriptionFormSheetState
             ),
             const SizedBox(height: 16),
             Text(
-              'Billing Day of Month: $_billingDay',
+              l10n.subsBillingDay(_billingDay),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             Slider(
@@ -633,23 +651,26 @@ class _SubscriptionFormSheetState
               divisions: 30,
               label: '$_billingDay',
               semanticFormatterCallback: (v) =>
-                  'Billing day ${v.round()} of the month',
+                  l10n.subsBillingDayA11y(v.round()),
               onChanged: (val) => setState(() => _billingDay = val.round()),
             ),
             if (_selectedCycle == BillingCycle.yearly) ...[
               const SizedBox(height: 8),
-              const Text(
-                'Billing Month',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              Text(
+                l10n.subsBillingMonth,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
               ),
               AppDropdown<int>(
-                semanticLabel: 'Billing month',
+                semanticLabel: l10n.subsBillingMonth,
                 value: _billingMonth,
                 items: [
                   for (var m = 1; m <= 12; m++)
                     AppDropdownItem(
                       value: m,
-                      label: DateText.monthLong(DateTime(2000, m)),
+                      label: DateText.monthLong(DateTime(2000, m), locale: tag),
                     ),
                 ],
                 onChanged: (m) => setState(() => _billingMonth = m),
@@ -659,7 +680,7 @@ class _SubscriptionFormSheetState
             PrimaryButton(
               onPressed: _save,
               child: Text(
-                edit != null ? 'Update Subscription' : 'Add Subscription',
+                edit != null ? l10n.subsUpdateButton : l10n.subsAddTooltip,
               ),
             ),
           ],

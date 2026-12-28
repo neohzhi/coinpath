@@ -4,6 +4,7 @@ import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/analytics/data/pdf_report_service.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 void main() {
   // The report reads its fonts from the asset bundle.
@@ -79,6 +80,60 @@ void main() {
         currencyCode: 'MYR',
       );
       expect(bytes.length, greaterThan(1000));
+    },
+  );
+
+  test(
+    'generates financial reports cleanly across all 5 supported locales',
+    () async {
+      final accounts = [
+        const Account(
+          id: 'acc_cash',
+          name: 'Cash',
+          type: AccountType.cash,
+          balance: 500,
+          colorValue: 0xFF00897B,
+          iconCode: 0,
+        ),
+      ];
+      final categories = [
+        const Category(
+          id: 'cat_food',
+          name: 'Food & Dining',
+          iconCode: 0,
+          colorValue: 0,
+          isDefault: true,
+        ),
+      ];
+      final txs = [
+        TransactionItem(
+          id: 't1',
+          title: 'Lunch',
+          amount: 25,
+          type: TransactionType.expense,
+          accountId: 'acc_cash',
+          categoryId: 'cat_food',
+          date: DateTime(2026, 11, 10),
+        ),
+      ];
+
+      for (final locale in kSupportedLocales) {
+        final bytes = await PdfReportService.generateFinancialReport(
+          transactions: txs,
+          accounts: accounts,
+          categories: categories,
+          currencySymbol: 'RM',
+          currencyCode: 'MYR',
+          startDate: DateTime(2026, 11, 1),
+          endDate: DateTime(2026, 11, 30),
+          locale: locale,
+        );
+        expect(
+          bytes.length,
+          greaterThan(1000),
+          reason: 'PDF failed for ${locale.toLanguageTag()}',
+        );
+      }
     },
   );
 }

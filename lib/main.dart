@@ -19,13 +19,22 @@ import 'package:coinpath/features/capture/state/capture_providers.dart';
 import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
 import 'package:coinpath/features/home_widget/state/widget_providers.dart';
 import 'package:coinpath/features/legal/state/consent_state.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
+import 'package:coinpath/l10n/locale_config.dart';
+import 'package:coinpath/l10n/locale_controller.dart';
 
 class _BootstrapResult {
-  const _BootstrapResult(this.repository, this.initialData, this.consent);
+  const _BootstrapResult(
+    this.repository,
+    this.initialData,
+    this.consent,
+    this.localeOverride,
+  );
 
   final DriftLedgerRepository repository;
   final AppData initialData;
   final ConsentRecord consent;
+  final Locale? localeOverride;
 }
 
 Future<_BootstrapResult> _bootstrap() async {
@@ -35,7 +44,10 @@ Future<_BootstrapResult> _bootstrap() async {
     final consent = ConsentRecord.parse(
       await repository.getSetting(SettingKeys.legalConsent),
     );
-    return _BootstrapResult(repository, initialData, consent);
+    final localeOverride = await LocaleController.loadStoredOverride(
+      repository,
+    );
+    return _BootstrapResult(repository, initialData, consent, localeOverride);
   } catch (_) {
     try {
       await repository.close();
@@ -53,6 +65,7 @@ Widget _buildApp(_BootstrapResult result) {
       }),
       initialAppDataProvider.overrideWithValue(result.initialData),
       initialConsentProvider.overrideWithValue(result.consent),
+      initialLocaleOverrideProvider.overrideWithValue(result.localeOverride),
       // Home-screen widgets (Android / iOS). Tests keep the no-op default.
       homeWidgetGatewayProvider.overrideWithValue(
         const PluginHomeWidgetGateway(),
@@ -125,51 +138,68 @@ class _BootstrapRecoveryAppState extends State<_BootstrapRecoveryApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 400),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.storage_rounded, size: 48),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Could not open your local database',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: kSupportedLocales,
+      localeListResolutionCallback: resolveAppLocaleList,
+      home: Builder(
+        builder: (context) {
+          final l10n = context.l10n;
+          return Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.storage_rounded, size: 48),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.bootstrapErrorTitle,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _failedAgain
+                              ? l10n.bootstrapErrorBodyRetry
+                              : l10n.bootstrapErrorBody,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton.icon(
+                          onPressed: _retrying ? null : _retry,
+                          icon: _retrying
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.refresh_rounded),
+                          label: Text(
+                            _retrying
+                                ? l10n.bootstrapRetrying
+                                : l10n.bootstrapRetry,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _failedAgain
-                          ? 'Still unable to open local storage. Check available storage space and try again.'
-                          : 'Coinpath could not load your data from this device. Check available storage space and try again.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton.icon(
-                      onPressed: _retrying ? null : _retry,
-                      icon: _retrying
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.refresh_rounded),
-                      label: Text(_retrying ? 'Retrying…' : 'Retry'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

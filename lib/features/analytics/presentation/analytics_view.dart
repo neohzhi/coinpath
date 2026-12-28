@@ -16,6 +16,8 @@ import 'package:coinpath/features/analytics/data/pdf_report_service.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 enum AnalyticsPeriod { thisMonth, last3Months, thisYear, allTime }
 
@@ -84,6 +86,8 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
         end = null;
     }
 
+    final l10n = context.l10n;
+    final activeLocale = context.activeLocale;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _exporting = true);
     final Uint8List pdfBytes;
@@ -96,14 +100,11 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
         currencyCode: money.code,
         startDate: start,
         endDate: end,
+        locale: activeLocale,
       );
     } catch (e, st) {
       debugPrint('PDF export failed: $e\n$st');
-      showNotice(
-        messenger,
-        'Could not create the PDF. Please try again.',
-        kind: NoticeKind.error,
-      );
+      showNotice(messenger, l10n.analyticsPdfFailed, kind: NoticeKind.error);
       return;
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -115,7 +116,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
       fileName: 'Coinpath_Report_${now.toIso8601String().substring(0, 10)}.pdf',
       bytes: pdfBytes,
       mimeType: 'application/pdf',
-      title: 'Export PDF statement',
+      title: l10n.analyticsExportPdfTitle,
     );
   }
 
@@ -125,6 +126,8 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     ThemeData theme,
     bool isDark,
   ) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final money = ref.watch(moneyProvider);
     final months = ref.watch(monthlyTotalsProvider);
     var maxValue = 0.0;
@@ -134,51 +137,72 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
     }
     if (maxValue <= 0) return const SizedBox.shrink();
 
-    final labels = months.map((m) => DateText.monthShort(m.month)).toList();
+    final labels = months
+        .map((m) => DateText.monthShort(m.month, locale: tag))
+        .toList();
     final summary = [
       for (var i = 0; i < months.length; i++)
         money.hidden
-            ? '${labels[i]}: income hidden, expense hidden'
-            : '${labels[i]}: income ${money.format(months[i].income)}, expense ${money.format(months[i].expense)}',
+            ? l10n.analyticsTrendMonthHidden(labels[i])
+            : l10n.analyticsTrendMonth(
+                labels[i],
+                money.format(months[i].income),
+                money.format(months[i].expense),
+              ),
     ].join('; ');
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: AppCard(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 6,
               children: [
-                Expanded(
-                  child: Text(
-                    'Income vs Expense',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                Text(
+                  l10n.analyticsTrendTitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                Icon(
-                  Icons.circle,
-                  size: 10,
-                  color: AppColors.incomeFor(isDark),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.circle,
+                      size: 10,
+                      color: AppColors.incomeFor(isDark),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.analyticsLegendIn,
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                    const SizedBox(width: 10),
+                    Icon(
+                      Icons.circle,
+                      size: 10,
+                      color: AppColors.expenseFor(isDark),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.analyticsLegendOut,
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 4),
-                const Text('In', style: TextStyle(fontSize: 11)),
-                const SizedBox(width: 10),
-                Icon(
-                  Icons.circle,
-                  size: 10,
-                  color: AppColors.expenseFor(isDark),
-                ),
-                const SizedBox(width: 4),
-                const Text('Out', style: TextStyle(fontSize: 11)),
               ],
             ),
             const SizedBox(height: 16),
             Semantics(
-              label: 'Income versus expense, last 6 months. $summary',
+              label: l10n.analyticsTrendA11y(summary),
               child: SizedBox(
                 height: 170,
                 child: BarChart(
@@ -207,11 +231,15 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                             final i = value.toInt();
                             return Padding(
                               padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                i >= 0 && i < labels.length ? labels[i] : '',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.textTheme.bodySmall?.color,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  i >= 0 && i < labels.length ? labels[i] : '',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: theme.textTheme.bodySmall?.color,
+                                  ),
                                 ),
                               ),
                             );
@@ -252,6 +280,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final categoriesById = ref.watch(categoriesByIdProvider);
     final transactions = ref.watch(transactionsProvider);
     final theme = Theme.of(context);
@@ -284,17 +313,17 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Analytics & Reports'),
+        title: Text(l10n.analyticsTitle),
         actions: [
           IconButton(
-            tooltip: 'Export PDF Statement',
+            tooltip: l10n.analyticsExportPdfTooltip,
             icon: _exporting
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      semanticsLabel: 'Creating PDF',
+                      semanticsLabel: l10n.analyticsCreatingPdf,
                     ),
                   )
                 : const Icon(Icons.picture_as_pdf_outlined),
@@ -309,27 +338,34 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Period Selector Chips
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildPeriodChip('This Month', AnalyticsPeriod.thisMonth),
+                  _buildPeriodChip(
+                    l10n.analyticsPeriodThisMonth,
+                    AnalyticsPeriod.thisMonth,
+                  ),
                   const SizedBox(width: 8),
                   _buildPeriodChip(
-                    'Last 3 Months',
+                    l10n.analyticsPeriodLast3Months,
                     AnalyticsPeriod.last3Months,
                   ),
                   const SizedBox(width: 8),
-                  _buildPeriodChip('This Year', AnalyticsPeriod.thisYear),
+                  _buildPeriodChip(
+                    l10n.analyticsPeriodThisYear,
+                    AnalyticsPeriod.thisYear,
+                  ),
                   const SizedBox(width: 8),
-                  _buildPeriodChip('All Time', AnalyticsPeriod.allTime),
+                  _buildPeriodChip(
+                    l10n.analyticsPeriodAllTime,
+                    AnalyticsPeriod.allTime,
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
 
-            // Cashflow Overview Card
             AppCard(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -338,7 +374,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _buildFlowItem(
-                        'Total Income',
+                        l10n.analyticsTotalIncome,
                         totalIncome,
                         context.incomeColor,
                       ),
@@ -348,7 +384,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                         color: theme.dividerColor.withAlpha(50),
                       ),
                       _buildFlowItem(
-                        'Total Expense',
+                        l10n.analyticsTotalExpense,
                         totalExpense,
                         context.expenseColor,
                       ),
@@ -358,7 +394,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                         color: theme.dividerColor.withAlpha(50),
                       ),
                       _buildFlowItem(
-                        'Net Cash Flow',
+                        l10n.analyticsNetCashFlow,
                         netCashFlow,
                         netCashFlow >= 0
                             ? Theme.of(context).colorScheme.primary
@@ -371,12 +407,10 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
             ),
             const SizedBox(height: 24),
 
-            // 6-month trend
             _buildTrendChart(context, ref, theme, isDark),
 
-            // Category Breakdown Chart (Donut Chart)
             Text(
-              'Spending by Category',
+              l10n.analyticsSpendingByCategory,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -392,12 +426,15 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                   (s, e) => s + e.value,
                 );
                 if (positiveExpenseTotal <= 0 || positiveCategories.isEmpty) {
-                  return const AppCard(
-                    padding: EdgeInsets.zero,
+                  return AppCard(
+                    padding: const EdgeInsets.all(20),
                     child: SizedBox(
-                      height: 180,
+                      height: 140,
                       child: Center(
-                        child: Text('No expenses recorded for this period.'),
+                        child: Text(
+                          l10n.analyticsNoExpenses,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ),
                   );
@@ -412,7 +449,6 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                         totalExpense: positiveExpenseTotal,
                       ),
                       const SizedBox(height: 16),
-                      // Legend / Breakdown List
                       Column(
                         children: [
                           for (
@@ -444,7 +480,9 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
-                                        cat?.name ?? 'Category',
+                                        cat == null
+                                            ? l10n.txTileCategoryFallback
+                                            : localizedCategoryName(cat, l10n),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
@@ -464,7 +502,8 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                                         children: [
                                           FittedBox(
                                             fit: BoxFit.scaleDown,
-                                            alignment: Alignment.centerRight,
+                                            alignment:
+                                                AlignmentDirectional.centerEnd,
                                             child: CurrencyText(
                                               amount: entry.value,
                                               style: const TextStyle(
@@ -481,6 +520,9 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                                                   .textTheme
                                                   .bodySmall
                                                   ?.color,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
                                             ),
                                           ),
                                         ],
@@ -500,12 +542,10 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
             ),
             const SizedBox(height: 24),
 
-            // PDF Report Action Banner
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  // Dark enough for white text at both ends.
                   colors: [AppColors.primaryDark, AppColors.primary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -523,31 +563,31 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                       constraints: BoxConstraints(
                         maxWidth: constraints.maxWidth,
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.picture_as_pdf,
                             color: Colors.white,
                             size: 36,
                           ),
-                          SizedBox(width: 16),
+                          const SizedBox(width: 16),
                           Flexible(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Export Financial Statement',
-                                  style: TextStyle(
+                                  l10n.analyticsPdfBannerTitle,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15,
                                   ),
                                 ),
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Text(
-                                  'Generate printable PDF with account balances & transactions ledger.',
-                                  style: TextStyle(
+                                  l10n.analyticsPdfBannerSubtitle,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
                                   ),
@@ -566,7 +606,9 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                       onPressed: _exporting
                           ? null
                           : () => _exportPdfReport(ref, filtered),
-                      child: Text(_exporting ? 'Working…' : 'Export'),
+                      child: Text(
+                        _exporting ? l10n.actionWorking : l10n.actionExport,
+                      ),
                     ),
                   ],
                 ),

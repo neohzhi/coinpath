@@ -1,16 +1,21 @@
 import 'dart:isolate';
 import 'dart:typed_data';
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:intl/intl.dart';
+
 import 'package:coinpath/app/state/money_format.dart';
 import 'package:coinpath/core/utils/money.dart';
-import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// The bundled report fonts. Named rather than listed, so none can go missing
 /// or trade places unnoticed. [fallback] is omitted when the report contains
@@ -31,6 +36,7 @@ class _PdfRequest {
     required this.currencyCode,
     required this.startDate,
     required this.endDate,
+    required this.languageTag,
     required this.fonts,
   });
 
@@ -41,6 +47,7 @@ class _PdfRequest {
   final String? currencyCode;
   final DateTime? startDate;
   final DateTime? endDate;
+  final String languageTag;
   final _ReportFonts fonts;
 }
 
@@ -153,13 +160,14 @@ class PdfReportService {
     String? currencyCode,
     DateTime? startDate,
     DateTime? endDate,
+    Locale? locale,
   }) async {
-    final includeFallback = _needsFallbackFont(
-      transactions,
-      accounts,
-      categories,
-      currencySymbol,
-    );
+    final requestedLocale =
+        tryMatchSupportedLocale(locale ?? const Locale('en')) ??
+        const Locale('en');
+    final includeFallback =
+        requestedLocale.languageCode == 'zh' ||
+        _needsFallbackFont(transactions, accounts, categories, currencySymbol);
     final fonts = await _loadFonts(includeFallback: includeFallback);
     // Building a multi-hundred-page PDF on the UI isolate froze the app.
     return compute(
@@ -172,6 +180,7 @@ class PdfReportService {
         currencyCode: currencyCode,
         startDate: startDate,
         endDate: endDate,
+        languageTag: requestedLocale.toLanguageTag(),
         fonts: fonts,
       ),
     );
@@ -228,11 +237,20 @@ class PdfReportService {
       ),
     );
 
+    var pdfLocale = tryParseStoredLocale(r.languageTag) ?? const Locale('en');
+    final candidateL10n = lookupSafeAppLocalizations(pdfLocale);
+    // Fall back to English for scripts that `package:pdf` cannot shape (e.g. Tamil)
+    // so headers and dates never degrade into "?" placeholders.
+    if (!candidateL10n.pdfAllTimeStatement.runes.every(canDraw)) {
+      pdfLocale = const Locale('en');
+    }
+    final l10n = lookupSafeAppLocalizations(pdfLocale);
+
     final Map<String, String> accountMap = {
-      for (var a in accounts) a.id: a.name,
+      for (final a in accounts) a.id: localizedAccountName(a, l10n),
     };
     final Map<String, String> categoryMap = {
-      for (var c in categories) c.id: c.name,
+      for (final c in categories) c.id: localizedCategoryName(c, l10n),
     };
 
     final filtered = (startDate == null || endDate == null)
@@ -254,6 +272,7 @@ class PdfReportService {
     final moneyFmt = MoneyFormat(
       code: r.currencyCode ?? '',
       symbol: currencySymbol,
+      locale: pdfLocale.toLanguageTag(),
     );
     double totalIncome = 0;
     double totalExpense = 0;
@@ -268,7 +287,9 @@ class PdfReportService {
       moneyFmt.decimals,
     );
 
-    final dateFormat = DateFormat('MMM dd, yyyy');
+    final intlTag = intlLocaleTag(pdfLocale.toLanguageTag());
+    await initializeDateFormatting(intlTag);
+    final dateFormat = DateFormat.yMMMd(intlTag);
 
     pdf.addPage(
       pw.MultiPage(
@@ -287,7 +308,7 @@ class PdfReportService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        'Coinpath Financial Report',
+                        _cellText(l10n.pdfReportTitle, canDraw),
                         style: pw.TextStyle(
                           fontSize: 22,
                           fontWeight: pw.FontWeight.bold,
@@ -298,7 +319,7 @@ class PdfReportService {
                       pw.Text(
                         (startDate != null && endDate != null)
                             ? '${dateFormat.format(startDate)} - ${dateFormat.format(endDate)}'
-                            : 'All-Time Financial Statement',
+                            : _cellText(l10n.pdfAllTimeStatement, canDraw),
                         style: const pw.TextStyle(
                           fontSize: 12,
                           color: PdfColors.grey700,
@@ -307,7 +328,10 @@ class PdfReportService {
                     ],
                   ),
                   pw.Text(
-                    'Generated: ${dateFormat.format(DateTime.now())}',
+                    _cellText(
+                      l10n.pdfGeneratedOn(dateFormat.format(DateTime.now())),
+                      canDraw,
+                    ),
                     style: const pw.TextStyle(
                       fontSize: 10,
                       color: PdfColors.grey600,
@@ -327,7 +351,7 @@ class PdfReportService {
               children: [
                 pw.Expanded(
                   child: _buildSummaryBox(
-                    title: 'Total Income',
+                    title: _cellText(l10n.analyticsTotalIncome, canDraw),
                     value: moneyFmt.format(totalIncome, hideInPrivacy: false),
                     color: PdfColor.fromHex('#2E7D32'),
                   ),
@@ -335,7 +359,7 @@ class PdfReportService {
                 pw.SizedBox(width: 12),
                 pw.Expanded(
                   child: _buildSummaryBox(
-                    title: 'Total Expense',
+                    title: _cellText(l10n.analyticsTotalExpense, canDraw),
                     value: moneyFmt.format(totalExpense, hideInPrivacy: false),
                     color: PdfColor.fromHex('#C62828'),
                   ),
@@ -343,7 +367,7 @@ class PdfReportService {
                 pw.SizedBox(width: 12),
                 pw.Expanded(
                   child: _buildSummaryBox(
-                    title: 'Net Savings',
+                    title: _cellText(l10n.pdfNetSavings, canDraw),
                     value: moneyFmt.format(netCashFlow, hideInPrivacy: false),
                     color: netCashFlow >= 0
                         ? PdfColor.fromHex('#00897B')
@@ -356,7 +380,7 @@ class PdfReportService {
 
             // Accounts Breakdown
             pw.Text(
-              'Account Balances',
+              _cellText(l10n.pdfAccountBalances, canDraw),
               style: const pw.TextStyle(
                 fontSize: 14,
                 fontWeight: pw.FontWeight.bold,
@@ -385,10 +409,16 @@ class PdfReportService {
                         color: PdfColors.grey100,
                       ),
                       children: [
-                        _tableCell('Account Name', isHeader: true),
-                        _tableCell('Type', isHeader: true),
                         _tableCell(
-                          'Current Balance',
+                          _cellText(l10n.pdfColAccountName, canDraw),
+                          isHeader: true,
+                        ),
+                        _tableCell(
+                          _cellText(l10n.filterType, canDraw),
+                          isHeader: true,
+                        ),
+                        _tableCell(
+                          _cellText(l10n.pdfColCurrentBalance, canDraw),
                           isHeader: true,
                           alignRight: true,
                         ),
@@ -400,8 +430,15 @@ class PdfReportService {
                       .map(
                         (acc) => pw.TableRow(
                           children: [
-                            _tableCell(_cellText(acc.name, canDraw)),
-                            _tableCell(acc.type.displayName),
+                            _tableCell(
+                              _cellText(
+                                localizedAccountName(acc, l10n),
+                                canDraw,
+                              ),
+                            ),
+                            _tableCell(
+                              _cellText(acc.type.localized(l10n), canDraw),
+                            ),
                             _tableCell(
                               moneyFmt.format(
                                 acc.balance,
@@ -418,7 +455,7 @@ class PdfReportService {
 
             // Transactions Table
             pw.Text(
-              'Transaction Ledger (${filtered.length} entries)',
+              _cellText(l10n.pdfTransactionLedger(filtered.length), canDraw),
               style: const pw.TextStyle(
                 fontSize: 14,
                 fontWeight: pw.FontWeight.bold,
@@ -445,11 +482,27 @@ class PdfReportService {
                         color: PdfColors.grey100,
                       ),
                       children: [
-                        _tableCell('Date', isHeader: true),
-                        _tableCell('Description', isHeader: true),
-                        _tableCell('Category', isHeader: true),
-                        _tableCell('Account', isHeader: true),
-                        _tableCell('Amount', isHeader: true, alignRight: true),
+                        _tableCell(
+                          _cellText(l10n.filterDate, canDraw),
+                          isHeader: true,
+                        ),
+                        _tableCell(
+                          _cellText(l10n.pdfColDescription, canDraw),
+                          isHeader: true,
+                        ),
+                        _tableCell(
+                          _cellText(l10n.txFormCategory, canDraw),
+                          isHeader: true,
+                        ),
+                        _tableCell(
+                          _cellText(l10n.txFormAccount, canDraw),
+                          isHeader: true,
+                        ),
+                        _tableCell(
+                          _cellText(l10n.fieldAmount, canDraw),
+                          isHeader: true,
+                          alignRight: true,
+                        ),
                       ],
                     ),
                   ...filtered.skip(start).take(_rowsPerChunk).map((tx) {
@@ -467,11 +520,13 @@ class PdfReportService {
                         ? '$fromName -> ${accountMap[tx.toAccountId] ?? tx.toAccountId ?? ''}'
                         : fromName;
                     final categoryLabel = isTransfer
-                        ? 'Transfer'
+                        ? l10n.txTypeTransfer
                         : (categoryMap[tx.categoryId] ?? tx.categoryId);
                     return pw.TableRow(
                       children: [
-                        _tableCell(dateFormat.format(tx.date)),
+                        _tableCell(
+                          _cellText(dateFormat.format(tx.date), canDraw),
+                        ),
                         _tableCell(_cellText(tx.title, canDraw)),
                         _tableCell(_cellText(categoryLabel, canDraw)),
                         _tableCell(_cellText(accountLabel, canDraw)),

@@ -11,6 +11,7 @@ import 'package:coinpath/core/widgets/color_swatch_picker.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 class AddEditGoalView extends ConsumerStatefulWidget {
   final SavingsGoal? goalToEdit;
@@ -58,6 +59,7 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final name = _nameController.text.trim();
     final target = _targetController.amount ?? 0.0;
     final current = _initialController.amount ?? 0.0;
@@ -65,7 +67,7 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
     if (name.isEmpty) {
       showNotice(
         ScaffoldMessenger.of(context),
-        'Please enter goal name',
+        l10n.goalsErrName,
         kind: NoticeKind.error,
       );
       return;
@@ -73,7 +75,7 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
     if (target <= 0) {
       showNotice(
         ScaffoldMessenger.of(context),
-        'Target amount must be greater than 0',
+        l10n.goalsErrTarget,
         kind: NoticeKind.error,
       );
       return;
@@ -105,24 +107,26 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final theme = Theme.of(context);
     final isEditing = widget.goalToEdit != null;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Goal' : 'New Savings Goal'),
+        title: Text(isEditing ? l10n.goalsEditTitle : l10n.goalsNewTitle),
         actions: [
           if (isEditing)
             IconButton(
-              tooltip: 'Delete goal',
+              tooltip: l10n.goalsDeleteTooltip,
               icon: const Icon(Icons.delete_outline),
               onPressed: () async {
                 final goal = widget.goalToEdit!;
                 final confirm = await confirmDestructive(
                   context,
-                  title: 'Delete Goal?',
-                  message: 'Delete "${goal.name}"? You can undo right after.',
-                  confirmLabel: 'Delete',
+                  title: l10n.goalsDeleteTitle,
+                  message: l10n.goalsDeleteMessage(goal.name),
+                  confirmLabel: l10n.actionDelete,
                 );
                 if (!confirm || !context.mounted) return;
                 final commands = ref.commands;
@@ -133,8 +137,9 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
                 if (context.mounted) Navigator.pop(context);
                 showUndoSnackBar(
                   messenger,
-                  'Deleted "${goal.name}"',
+                  l10n.goalsDeleted(goal.name),
                   () => commands.addGoal(goal, index: index < 0 ? null : index),
+                  actionLabel: l10n.actionUndo,
                 );
               },
             ),
@@ -145,31 +150,30 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const FieldLabel('Goal Name'),
+            FieldLabel(l10n.goalsNameLabel),
             const SizedBox(height: 8),
             Semantics(
-              label: 'Goal name',
+              label: l10n.goalsNameLabel,
               child: TextField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  hintText: 'e.g. Emergency Fund, New Laptop, Vacation',
-                  prefixIcon: Icon(Icons.flag_outlined),
+                decoration: InputDecoration(
+                  hintText: l10n.goalsNameHint,
+                  prefixIcon: const Icon(Icons.flag_outlined),
                 ),
               ),
             ),
             const SizedBox(height: 20),
-
             Row(
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const FieldLabel('Target Amount'),
+                      FieldLabel(l10n.goalsTargetAmount),
                       const SizedBox(height: 8),
                       MoneyField(
                         controller: _targetController,
-                        label: 'Target amount',
+                        label: l10n.goalsTargetAmount,
                         showLabel: false,
                       ),
                     ],
@@ -181,12 +185,16 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       FieldLabel(
-                        isEditing ? 'Current Saved' : 'Starting Amount',
+                        isEditing
+                            ? l10n.goalsCurrentSaved
+                            : l10n.goalsStartingAmount,
                       ),
                       const SizedBox(height: 8),
                       MoneyField(
                         controller: _initialController,
-                        label: isEditing ? 'Current saved' : 'Starting amount',
+                        label: isEditing
+                            ? l10n.goalsCurrentSaved
+                            : l10n.goalsStartingAmount,
                         showLabel: false,
                       ),
                     ],
@@ -195,12 +203,13 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
               ],
             ),
             const SizedBox(height: 20),
-
-            const FieldLabel('Target Date'),
+            FieldLabel(l10n.goalsTargetDate),
             const SizedBox(height: 8),
             Semantics(
               button: true,
-              label: 'Target date, ${DateText.longDate(_targetDate)}',
+              label: l10n.goalsTargetDateA11y(
+                DateText.longDate(_targetDate, locale: tag),
+              ),
               excludeSemantics: true,
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
@@ -237,7 +246,7 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          DateText.longDate(_targetDate),
+                          DateText.longDate(_targetDate, locale: tag),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -249,34 +258,29 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
               ),
             ),
             const SizedBox(height: 20),
-
-            const FieldLabel('Color Accent'),
+            FieldLabel(l10n.accountsColorAccent),
             const SizedBox(height: 8),
             ColorSwatchPicker(
               selected: _colorValue,
               onChanged: (value) => setState(() => _colorValue = value),
             ),
             const SizedBox(height: 20),
-
-            const FieldLabel('Notes'),
+            FieldLabel(l10n.txFormNotes),
             const SizedBox(height: 8),
             Semantics(
-              label: 'Notes',
+              label: l10n.txFormNotes,
               child: TextField(
                 controller: _notesController,
                 maxLines: 2,
-                decoration: const InputDecoration(
-                  hintText: 'Notes or motivations...',
-                ),
+                decoration: InputDecoration(hintText: l10n.goalsNotesHint),
               ),
             ),
             const SizedBox(height: 32),
-
             PrimaryButton(
               height: 56,
               onPressed: _save,
               child: Text(
-                isEditing ? 'Save Changes' : 'Create Goal',
+                isEditing ? l10n.actionSaveChanges : l10n.goalsCreate,
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,

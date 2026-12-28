@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/money_format.dart';
@@ -8,6 +8,8 @@ import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/data/import_preview.dart';
 import 'package:coinpath/data/transaction_csv.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 const _previewRows = 5;
 
@@ -43,7 +45,6 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
   late final double _expenseTotal;
   late final double _incomeTotal;
   late final double _transferTotal;
-  late final String? _warning;
 
   @override
   void initState() {
@@ -54,30 +55,42 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
     _expenseTotal = _preview.total(TransactionType.expense);
     _incomeTotal = _preview.total(TransactionType.income);
     _transferTotal = _preview.total(TransactionType.transfer);
-    _warning = ImportPreview.warningFor(widget.result.headers);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tag = context.activeLanguageTag;
     final theme = Theme.of(context);
     final result = widget.result;
     final setting = ref.watch(moneyProvider);
-    // Privacy Mode hides amounts, but checking a file needs them on request.
     final money = setting.hidden && _reveal
-        ? MoneyFormat(code: setting.code, symbol: setting.symbol, hidden: false)
+        ? MoneyFormat(
+            code: setting.code,
+            symbol: setting.symbol,
+            hidden: false,
+            locale: setting.locale,
+          )
         : setting;
     final accounts = {
-      for (final a in ref.watch(accountsProvider)) a.id: a.name,
+      for (final a in ref.watch(accountsProvider))
+        a.id: localizedAccountName(a, l10n),
     };
     final count = result.transactions.length;
+    final warning = ImportPreview.warningFor(result.headers, l10n: l10n);
     final totals = <(double, String)>[
-      (_expenseTotal, 'Total expenses'),
-      (_incomeTotal, 'Total income'),
-      (_transferTotal, 'Total transfers'),
+      (_expenseTotal, l10n.csvTotalExpenses),
+      (_incomeTotal, l10n.csvTotalIncome),
+      (_transferTotal, l10n.csvTotalTransfers),
     ];
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, context.sheetBottomPadding(16)),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        20,
+        0,
+        20,
+        context.sheetBottomPadding(16),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -88,16 +101,16 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Import $count transaction${count == 1 ? '' : 's'}?',
+                    l10n.csvPreviewTitle(count),
                     style: theme.textTheme.titleLarge,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${DateText.shortDate(_first)} ${_first.year} – '
-                  '${DateText.shortDate(_last)} ${_last.year}',
+                  '${DateText.date(_first, locale: tag)} – '
+                  '${DateText.date(_last, locale: tag)}',
                 ),
-                if (_warning != null) ...[
+                if (warning != null) ...[
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -106,7 +119,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      _warning,
+                      warning,
                       style: TextStyle(
                         color: theme.colorScheme.onErrorContainer,
                       ),
@@ -125,7 +138,7 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                           Text(
                             money.format(total),
                             semanticsLabel: money.hidden
-                                ? 'Amount hidden'
+                                ? l10n.amountHidden
                                 : null,
                             style: theme.textTheme.titleMedium,
                           ),
@@ -137,7 +150,9 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton(
                       onPressed: () => setState(() => _reveal = !_reveal),
-                      child: Text(_reveal ? 'Hide amounts' : 'Show amounts'),
+                      child: Text(
+                        _reveal ? l10n.csvHideAmounts : l10n.csvShowAmounts,
+                      ),
                     ),
                   ),
                 const Divider(height: 24),
@@ -148,32 +163,31 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                     title: Text(
                       '${t.title} · ${money.format(t.amount)}',
                       semanticsLabel: money.hidden
-                          ? '${t.title}, amount hidden'
+                          ? l10n.csvPreviewHiddenA11y(t.title)
                           : null,
                     ),
                     subtitle: Text(
-                      '${DateText.shortDate(t.date)} ${t.date.year} · '
-                      '${t.type.name} · ${accounts[t.accountId] ?? ''}',
+                      '${DateText.date(t.date, locale: tag)} · '
+                      '${t.type.localized(l10n)} · ${accounts[t.accountId] ?? ''}',
                     ),
                   ),
                 if (count > _previewRows)
-                  Text('…and ${count - _previewRows} more'),
+                  Text(l10n.settingsAndMore(count - _previewRows)),
                 const SizedBox(height: 12),
                 Text(
                   [
                     if (result.skipped.isNotEmpty)
-                      '${result.skipped.length} row(s) will be skipped.',
+                      l10n.csvSkippedNote(result.skipped.length),
                     if (result.duplicates > 0)
-                      '${result.duplicates} duplicate(s) were left out.',
+                      l10n.csvDupesLeftOut(result.duplicates),
                     if (result.defaultedDate > 0)
-                      '${result.defaultedDate} row(s) have no date and will be dated today.',
+                      l10n.csvNoDateNote(result.defaultedDate),
                     if (result.defaultedAccount > 0)
-                      '${result.defaultedAccount} row(s) use your first account (name not recognised).',
+                      l10n.csvDefaultAccNote(result.defaultedAccount),
                     if (result.defaultedCategory > 0)
-                      '${result.defaultedCategory} row(s) use a default category.',
-                    if (result.signInferenceUnavailable)
-                      'Rows with no Type are added as expenses.',
-                    'You can undo right after.',
+                      l10n.csvDefaultCatNote(result.defaultedCategory),
+                    if (result.signInferenceUnavailable) l10n.csvNoTypeExpense,
+                    l10n.csvUndoRightAfter,
                   ].join(' '),
                   style: theme.textTheme.bodySmall,
                 ),
@@ -188,11 +202,11 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
             children: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(l10n.actionCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: Text('Import $count'),
+                child: Text(l10n.csvImportButton(count)),
               ),
             ],
           ),

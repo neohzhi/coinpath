@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:coinpath/core/utils/default_share_origin.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Single place that saves or shares generated content as a real file.
 ///
@@ -67,7 +68,7 @@ class FileShareService {
     required String fileName,
     required String content,
     required String mimeType,
-    String title = 'Export file',
+    String? title,
   }) => exportFile(
     context,
     fileName: fileName,
@@ -83,12 +84,18 @@ class FileShareService {
     required String fileName,
     required Uint8List bytes,
     required String mimeType,
-    String title = 'Export file',
+    String? title,
   }) async {
     if (_exporting) return;
     _exporting = true;
     try {
-      await _chooseAndExport(context, fileName, bytes, mimeType, title);
+      await _chooseAndExport(
+        context,
+        fileName,
+        bytes,
+        mimeType,
+        title ?? context.l10n.exportTitleDefault,
+      );
     } finally {
       _exporting = false;
     }
@@ -101,49 +108,52 @@ class FileShareService {
     String mimeType,
     String title,
   ) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final choice = await showModalBottomSheet<_ExportChoice>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: Theme.of(ctx).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+      builder: (ctx) {
+        final sheetL10n = ctx.l10n;
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 8),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: Theme.of(ctx).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.save_alt_rounded),
-                title: const Text('Save to this device'),
-                onTap: () => Navigator.pop(ctx, _ExportChoice.save),
-              ),
-              ListTile(
-                leading: const Icon(Icons.ios_share_rounded),
-                title: const Text('Share'),
-                onTap: () => Navigator.pop(ctx, _ExportChoice.share),
-              ),
-            ],
+                ListTile(
+                  leading: const Icon(Icons.save_alt_rounded),
+                  title: Text(sheetL10n.exportSaveDevice),
+                  onTap: () => Navigator.pop(ctx, _ExportChoice.save),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.ios_share_rounded),
+                  title: Text(sheetL10n.exportShare),
+                  onTap: () => Navigator.pop(ctx, _ExportChoice.share),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
     if (choice == null) return;
 
     try {
       if (choice == _ExportChoice.save) {
-        // The system "save as" screen; null means the user cancelled.
         final saved = await FilePicker.saveFile(
           fileName: fileName,
           bytes: bytes,
@@ -151,7 +161,11 @@ class FileShareService {
           dialogTitle: title,
         );
         if (saved != null) {
-          showNotice(messenger, 'Saved $fileName', kind: NoticeKind.success);
+          showNotice(
+            messenger,
+            l10n.exportSavedNotice(fileName),
+            kind: NoticeKind.success,
+          );
         }
       } else {
         await _share(fileName, bytes, mimeType);
@@ -162,11 +176,7 @@ class FileShareService {
         name: 'coinpath',
         stackTrace: st,
       );
-      showNotice(
-        messenger,
-        'Could not export the file. Please try again.',
-        kind: NoticeKind.error,
-      );
+      showNotice(messenger, l10n.exportFailedNotice, kind: NoticeKind.error);
     }
   }
 }

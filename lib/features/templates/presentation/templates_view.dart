@@ -16,6 +16,8 @@ import 'package:coinpath/features/templates/presentation/template_editor_sheet.d
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/long_press_reorder_list.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
+import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Where users create, edit, reorder (press and hold, then drag), duplicate, delete and use templates.
 class TemplatesView extends ConsumerWidget {
@@ -37,11 +39,12 @@ class TemplatesView extends ConsumerWidget {
         )
         .length;
 
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Templates')),
+      appBar: AppBar(title: Text(l10n.templatesTitle)),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
-        tooltip: 'Create a new template',
+        tooltip: l10n.templatesAddTooltip,
         onPressed: () => showTemplateEditor(context),
         child: const Icon(Icons.add),
       ),
@@ -51,9 +54,9 @@ class TemplatesView extends ConsumerWidget {
                 padding: context.scrollPadding(fab: true),
                 child: EmptyState(
                   icon: Icons.flash_on,
-                  title: 'No templates yet',
-                  subtitle: 'Save the things you log again and again, like coffee or lunch, and add them in one tap.',
-                  buttonText: 'Create a template',
+                  title: l10n.templatesEmptyTitle,
+                  subtitle: l10n.templatesEmptySubtitle,
+                  buttonText: l10n.templatesCreate,
                   onButtonPressed: () => showTemplateEditor(context),
                 ),
               ),
@@ -99,13 +102,7 @@ class _AttentionBanner extends StatelessWidget {
           children: [
             Icon(Icons.warning_amber_rounded, color: color),
             const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                count == 1
-                    ? '1 template needs attention. Its account or category was deleted.'
-                    : '$count templates need attention. Their account or category was deleted.',
-              ),
-            ),
+            Expanded(child: Text(context.l10n.templatesAttentionBanner(count))),
           ],
         ),
       ),
@@ -127,6 +124,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final commands = ref.commands;
     final accounts = ref.watch(accountsProvider);
     final categories = ref.watch(categoriesProvider);
@@ -139,6 +137,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
       t,
       accounts: accounts,
       categories: categories,
+      l10n: l10n,
     );
     final hasIssues = issues.isNotEmpty;
     final tint = hasIssues
@@ -160,15 +159,16 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
         if (result.ok) {
           showUndoSnackBar(
             messenger,
-            'Logged "${t.name}"',
+            l10n.homeLoggedTemplate(t.name),
             () => commands.deleteTransaction(result.transaction!.id),
+            actionLabel: l10n.actionUndo,
           );
         } else {
           showNotice(
             messenger,
-            result.error ?? 'Could not log this template.',
+            result.error ?? l10n.homeTemplateLogError,
             kind: NoticeKind.error,
-            actionLabel: 'Fix',
+            actionLabel: l10n.actionFix,
             onAction: () {
               if (mounted) edit();
             },
@@ -184,7 +184,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
       final error = await commands.duplicateTemplate(t.id);
       showNotice(
         messenger,
-        error ?? 'Duplicated "${t.name}"',
+        error ?? l10n.templatesDuplicated(t.name),
         kind: error == null ? NoticeKind.success : NoticeKind.error,
       );
     }
@@ -193,21 +193,29 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
       final messenger = ScaffoldMessenger.of(context);
       final ok = await confirmDestructive(
         context,
-        title: 'Delete template?',
-        message:
-            '"${t.name}" will be removed. Transactions you already logged with it are not affected.',
+        title: l10n.templatesDeleteTitle,
+        message: l10n.templatesDeleteMessage(t.name),
+        confirmLabel: l10n.actionDelete,
       );
       if (!ok) return;
       await commands.deleteTemplate(t.id);
       showUndoSnackBar(
         messenger,
-        'Template deleted',
+        l10n.templatesDeleted,
         () => commands.addTemplate(t),
+        actionLabel: l10n.actionUndo,
       );
     }
 
+    final accLabel = account == null
+        ? l10n.templatesNoAccount
+        : localizedAccountName(account, l10n);
+    final catLabel = category == null
+        ? l10n.templatesNoCategory
+        : localizedCategoryName(category, l10n);
+
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 8, 4, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 4, 12),
       radius: 16,
       borderColor: hasIssues ? context.warningColor.withAlpha(150) : null,
       child: Column(
@@ -265,7 +273,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${account?.name ?? 'No account'} • ${category?.name ?? 'No category'}',
+                                '$accLabel • $catLabel',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall,
@@ -274,7 +282,9 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                                 Padding(
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Text(
-                                    'Needs attention: ${issues.values.first}',
+                                    l10n.templatesNeedsAttentionPrefix(
+                                      issues.values.first,
+                                    ),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -291,7 +301,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                 ),
               ),
               PopupMenuButton<String>(
-                tooltip: 'More actions for ${t.name}',
+                tooltip: l10n.templatesMoreActions(t.name),
                 onSelected: (v) {
                   switch (v) {
                     case 'edit':
@@ -302,26 +312,26 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                       remove();
                   }
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem(
                     value: 'edit',
                     child: ListTile(
-                      leading: Icon(Icons.edit_outlined),
-                      title: Text('Edit'),
+                      leading: const Icon(Icons.edit_outlined),
+                      title: Text(l10n.actionEdit),
                     ),
                   ),
                   PopupMenuItem(
                     value: 'duplicate',
                     child: ListTile(
-                      leading: Icon(Icons.copy_outlined),
-                      title: Text('Duplicate'),
+                      leading: const Icon(Icons.copy_outlined),
+                      title: Text(l10n.actionDuplicate),
                     ),
                   ),
                   PopupMenuItem(
                     value: 'delete',
                     child: ListTile(
-                      leading: Icon(Icons.delete_outline),
-                      title: Text('Delete'),
+                      leading: const Icon(Icons.delete_outline),
+                      title: Text(l10n.actionDelete),
                     ),
                   ),
                 ],
@@ -329,7 +339,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsetsDirectional.only(end: 10),
             child: hasIssues
                 ? FilledButton.tonalIcon(
                     style: FilledButton.styleFrom(
@@ -337,7 +347,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                     ),
                     onPressed: edit,
                     icon: const Icon(Icons.build_outlined),
-                    label: const Text('Fix this template'),
+                    label: Text(l10n.templatesFixButton),
                   )
                 : FilledButton.tonalIcon(
                     style: FilledButton.styleFrom(
@@ -345,7 +355,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                     ),
                     onPressed: _logging ? null : use,
                     icon: const Icon(Icons.flash_on),
-                    label: Text('Log "${t.name}" now'),
+                    label: Text(l10n.templatesLogNow(t.name)),
                   ),
           ),
         ],

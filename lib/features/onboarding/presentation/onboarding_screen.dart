@@ -11,6 +11,8 @@ import 'package:coinpath/features/legal/presentation/consent_checkbox.dart';
 import 'package:coinpath/features/legal/presentation/legal_document_screen.dart';
 import 'package:coinpath/features/legal/state/consent_state.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// First-run intro (3 slides) with the explicit consent gate on the last one.
 ///
@@ -46,44 +48,40 @@ class _Slide {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const _slides = <_Slide>[
-    _Slide(
-      icon: Icons.account_balance_wallet_rounded,
-      preview: DashboardPreview(),
-      previewLabel: 'Sample of the home screen: a balance card with income and expenses, and recent transactions',
-      title: 'Your money, at a glance',
-      body:
-          'Coinpath brings your accounts, spending, budgets and savings goals into one calm place, '
-          'so you always know where you stand.',
-    ),
-    _Slide(
-      icon: Icons.bolt_rounded,
-      preview: QuickEntryPreview(),
-      previewLabel: 'Sample of the amount field adding two typed amounts, and template shortcuts',
-      title: 'Log it in seconds',
-      body:
-          'Type sums straight into the amount field, like 12.50 + 3.20. '
-          'Save things you buy often as templates and add them again with one tap.',
-    ),
-    _Slide(
-      icon: Icons.lock_rounded,
-      title: 'Private by design',
-      body: 'Your records are stored only on this device.',
-      points: [
-        'No account, ads or tracking.',
-        'No special permissions needed. Coinpath never asks for your camera, contacts or location.',
-        'Files are saved or shared only when you choose to back up or export, using your phone’s own file picker.',
-        'You can export or reset your data any time in Settings.',
-      ],
-    ),
-  ];
-
   static const _lastPage = 2;
 
   final _controller = PageController();
   int _page = 0;
   bool _agreed = false;
   bool _saving = false;
+
+  static List<_Slide> _slidesFor(AppLocalizations l10n) => <_Slide>[
+    _Slide(
+      icon: Icons.account_balance_wallet_rounded,
+      preview: const DashboardPreview(),
+      previewLabel: l10n.onboardingSlide1PreviewLabel,
+      title: l10n.onboardingSlide1Title,
+      body: l10n.onboardingSlide1Body,
+    ),
+    _Slide(
+      icon: Icons.bolt_rounded,
+      preview: const QuickEntryPreview(),
+      previewLabel: l10n.onboardingSlide2PreviewLabel,
+      title: l10n.onboardingSlide2Title,
+      body: l10n.onboardingSlide2Body,
+    ),
+    _Slide(
+      icon: Icons.lock_rounded,
+      title: l10n.onboardingSlide3Title,
+      body: l10n.onboardingSlide3Body,
+      points: [
+        l10n.onboardingSlide3Point1,
+        l10n.onboardingSlide3Point2,
+        l10n.onboardingSlide3Point3,
+        l10n.onboardingSlide3Point4,
+      ],
+    ),
+  ];
 
   @override
   void dispose() {
@@ -117,16 +115,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (!_agreed || _saving) return;
 
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     setState(() => _saving = true);
     final ok = await ref.read(consentProvider.notifier).accept();
     if (!mounted) return; // success: AppGate has already replaced this screen
     if (!ok) {
       setState(() => _saving = false);
-      showNotice(
-        messenger,
-        'Could not save your choice. Please try again.',
-        kind: NoticeKind.error,
-      );
+      showNotice(messenger, l10n.reconsentSaveFailed, kind: NoticeKind.error);
     }
   }
 
@@ -136,11 +131,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final slides = _slidesFor(l10n);
     final animate = !MediaQuery.disableAnimationsOf(context);
     final isLast = _page == _lastPage;
     final consent = ref.watch(consentProvider);
     final canProceed = !_saving && (!isLast || widget.replay || _agreed);
-    final label = !isLast ? 'Next' : (widget.replay ? 'Done' : 'Get Started');
+    final label = !isLast
+        ? l10n.onboardingNext
+        : (widget.replay ? l10n.onboardingDone : l10n.onboardingGetStarted);
 
     return PopScope(
       // On page 1 Back leaves (replay) or exits the app (first run); on later
@@ -154,12 +153,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final footer = Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 16),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _PageDots(
-                      count: _slides.length,
+                      count: slides.length,
                       index: _page,
                       animate: animate,
                     ),
@@ -195,7 +194,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          'Tick the box above to continue.',
+                          l10n.onboardingTickToContinue,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurface.withAlpha(170),
@@ -213,9 +212,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   SizedBox(
                     height: 56,
                     child: Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: Padding(
-                        padding: const EdgeInsets.only(right: 12),
+                        padding: const EdgeInsetsDirectional.only(end: 12),
                         child: AnimatedOpacity(
                           opacity: isLast ? 0 : 1,
                           duration: animate
@@ -232,7 +231,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 onPressed: isLast
                                     ? null
                                     : () => _goTo(_lastPage),
-                                child: const Text('Skip'),
+                                child: Text(l10n.onboardingSkip),
                               ),
                             ),
                           ),
@@ -245,9 +244,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       controller: _controller,
                       onPageChanged: (i) => setState(() => _page = i),
                       children: [
-                        for (var i = 0; i < _slides.length; i++)
+                        for (var i = 0; i < slides.length; i++)
                           _SlidePage(
-                            slide: _slides[i],
+                            slide: slides[i],
                             showLegalLinks: i == _lastPage && !widget.replay,
                             onOpenTerms: _openTerms,
                             onOpenPrivacy: _openPrivacy,
@@ -309,7 +308,9 @@ class _SlidePage extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: OnboardingPreview(
-                      label: slide.previewLabel ?? 'Sample screen',
+                      label:
+                          slide.previewLabel ??
+                          context.l10n.onboardingSampleScreen,
                       child: slide.preview!,
                     ),
                   )
@@ -393,14 +394,14 @@ class _SlidePage extends StatelessWidget {
                           minimumSize: const Size(48, 48),
                         ),
                         onPressed: onOpenTerms,
-                        child: const Text('Terms of Service'),
+                        child: Text(context.l10n.aboutTermsOfService),
                       ),
                       TextButton(
                         style: TextButton.styleFrom(
                           minimumSize: const Size(48, 48),
                         ),
                         onPressed: onOpenPrivacy,
-                        child: const Text('Privacy Policy'),
+                        child: Text(context.l10n.aboutPrivacyPolicy),
                       ),
                     ],
                   ),
@@ -429,7 +430,7 @@ class _PageDots extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     return Semantics(
-      label: 'Page ${index + 1} of $count',
+      label: context.l10n.onboardingPageOf(index + 1, count),
       child: ExcludeSemantics(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -470,8 +471,13 @@ class _ReplayConsentInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final at = consent.acceptedAt;
-    final when = at == null ? '' : ' on ${DateText.date(at.toLocal())}';
+    final agreedText = at == null
+        ? l10n.onboardingReplayAgreed
+        : l10n.onboardingReplayAgreedOn(
+            DateText.date(at.toLocal(), locale: context.activeLanguageTag),
+          );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -491,7 +497,7 @@ class _ReplayConsentInfo extends StatelessWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'You agreed to the current terms$when.',
+                agreedText,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium,
               ),
@@ -505,12 +511,12 @@ class _ReplayConsentInfo extends StatelessWidget {
             TextButton(
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               onPressed: onTerms,
-              child: const Text('Terms of Service'),
+              child: Text(l10n.aboutTermsOfService),
             ),
             TextButton(
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               onPressed: onPrivacy,
-              child: const Text('Privacy Policy'),
+              child: Text(l10n.aboutPrivacyPolicy),
             ),
           ],
         ),

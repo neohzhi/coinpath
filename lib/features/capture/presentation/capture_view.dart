@@ -14,6 +14,7 @@ import 'package:coinpath/features/capture/domain/captured_expense.dart';
 import 'package:coinpath/features/capture/state/capture_providers.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/transactions/presentation/add_edit_transaction_view.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Setup of notification capture and the queue of payments to review.
 class CaptureView extends ConsumerWidget {
@@ -21,35 +22,23 @@ class CaptureView extends ConsumerWidget {
 
   Future<void> _turnOn(BuildContext context, WidgetRef ref) async {
     final capture = ref.read(captureProvider.notifier);
+    final l10n = context.l10n;
     // Play's prominent disclosure: shown before access is requested, and only
     // an explicit button press counts as consent.
     final agreed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Read payment notifications?'),
-        content: const SingleChildScrollView(
-          child: Text(
-            'To suggest expenses, Coinpath reads new notifications on this '
-            'phone, including while the app is closed, and looks for payments.\n\n'
-            '• From apps you switch on, it saves the amount, merchant, app name '
-            'and time for you to review.\n'
-            '• From a new payment app, it holds only the first payment so you '
-            'can review it and choose whether to switch that app on.\n'
-            '• Messaging, SMS and email apps are ignored.\n'
-            '• Everything stays on this phone. Notification text is never saved '
-            'or sent anywhere.\n\n'
-            'You can turn this off at any time.',
-          ),
-        ),
+        title: Text(l10n.captureDisclosureTitle),
+        content: SingleChildScrollView(child: Text(l10n.captureDisclosureBody)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Not now'),
+            child: Text(l10n.captureNotNow),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Agree'),
+            child: Text(l10n.captureAgree),
           ),
         ],
       ),
@@ -63,32 +52,25 @@ class CaptureView extends ConsumerWidget {
 
   Future<void> _openSettings(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     if (await ref.read(captureProvider.notifier).openAccessSettings()) return;
-    showNotice(
-      messenger,
-      'This phone does not offer notification access.',
-      kind: NoticeKind.error,
-    );
+    showNotice(messenger, l10n.captureNoAccessSettings, kind: NoticeKind.error);
   }
 
   Future<void> _openAppDetails(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     if (await ref.read(captureProvider.notifier).openAppDetails()) return;
-    showNotice(
-      messenger,
-      'Could not open app info settings.',
-      kind: NoticeKind.error,
-    );
+    showNotice(messenger, l10n.captureNoAppInfo, kind: NoticeKind.error);
   }
 
   Future<void> _reconnect(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final ok = await ref.read(captureProvider.notifier).reconnect();
     showNotice(
       messenger,
-      ok
-          ? 'Listener reconnected.'
-          : 'Still paused. Turn notification access off and on again.',
+      ok ? l10n.captureReconnected : l10n.captureStillPaused,
       kind: ok ? NoticeKind.success : NoticeKind.info,
     );
   }
@@ -98,9 +80,10 @@ class CaptureView extends ConsumerWidget {
     final capture = ref.watch(captureProvider);
     final notifier = ref.read(captureProvider.notifier);
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 24, 4, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 24, 4, 8),
       child: Semantics(
         header: true,
         child: Text(text, style: theme.textTheme.titleSmall),
@@ -108,7 +91,7 @@ class CaptureView extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Expense capture')),
+      appBar: AppBar(title: Text(l10n.captureTitle)),
       body: RefreshIndicator(
         onRefresh: notifier.refresh,
         child: ListView(
@@ -118,10 +101,8 @@ class CaptureView extends ConsumerWidget {
             AppCard(
               padding: EdgeInsets.zero,
               child: SwitchListTile(
-                title: const Text('Read payment notifications'),
-                subtitle: const Text(
-                  'Suggests expenses for you to review. Nothing is added by itself.',
-                ),
+                title: Text(l10n.captureToggleTitle),
+                subtitle: Text(l10n.captureToggleSubtitle),
                 value: capture.enabled,
                 onChanged: (on) =>
                     on ? _turnOn(context, ref) : notifier.setEnabled(false),
@@ -131,11 +112,8 @@ class CaptureView extends ConsumerWidget {
               const SizedBox(height: 12),
               _WarningCard(
                 icon: Icons.notifications_off_outlined,
-                message:
-                    'Allow notification access to finish. If the switch is '
-                    'greyed out, open App info, tap ⋮, then “Allow restricted '
-                    'settings”.',
-                actionLabel: 'Open settings',
+                message: l10n.captureNeedAccessMsg,
+                actionLabel: l10n.captureOpenSettings,
                 onAction: () => _openSettings(context, ref),
                 onAppInfo: () => _openAppDetails(context, ref),
               ),
@@ -144,16 +122,14 @@ class CaptureView extends ConsumerWidget {
               const SizedBox(height: 12),
               _WarningCard(
                 icon: Icons.sync_problem_outlined,
-                message:
-                    'Listener is paused by Android. Tap Reconnect, or set '
-                    'Battery to Unrestricted in App info if this keeps happening.',
-                actionLabel: 'Reconnect',
+                message: l10n.capturePausedMsg,
+                actionLabel: l10n.captureReconnect,
                 onAction: () => _reconnect(context, ref),
                 onAppInfo: () => _openAppDetails(context, ref),
               ),
             ],
             if (capture.pending.isNotEmpty) ...[
-              heading('To review (${capture.pending.length})'),
+              heading(l10n.captureToReviewHeader(capture.pending.length)),
               for (final expense in capture.pending)
                 Padding(
                   key: ValueKey(expense.id),
@@ -162,17 +138,13 @@ class CaptureView extends ConsumerWidget {
                 ),
             ],
             if (capture.enabled) ...[
-              heading('Apps to capture from'),
+              heading(l10n.captureAppsHeader),
               AppCard(
                 padding: EdgeInsets.zero,
                 child: capture.apps.isEmpty
-                    ? const ListTile(
-                        title: Text('No apps yet'),
-                        subtitle: Text(
-                          'After a bank or e-wallet sends a payment notification, '
-                          'its first payment appears in “To review” and the app is '
-                          'listed here.',
-                        ),
+                    ? ListTile(
+                        title: Text(l10n.captureNoAppsTitle),
+                        subtitle: Text(l10n.captureNoAppsSubtitle),
                       )
                     : Column(
                         children: [
@@ -195,12 +167,8 @@ class CaptureView extends ConsumerWidget {
               AppCard(
                 padding: EdgeInsets.zero,
                 child: ListTile(
-                  title: const Text('Missing payments?'),
-                  subtitle: const Text(
-                    'Some phones stop apps in the background. In App info, set '
-                    'Battery to Unrestricted. Force stop also pauses capture '
-                    'until you open Coinpath again.',
-                  ),
+                  title: Text(l10n.captureMissingTitle),
+                  subtitle: Text(l10n.captureMissingSubtitle),
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => _openAppDetails(context, ref),
                 ),
@@ -257,7 +225,7 @@ class _WarningCard extends StatelessWidget {
               FilledButton(onPressed: onAction, child: Text(actionLabel)),
               OutlinedButton(
                 onPressed: onAppInfo,
-                child: const Text('App info'),
+                child: Text(context.l10n.captureAppInfo),
               ),
             ],
           ),
@@ -281,6 +249,7 @@ class _PendingTile extends ConsumerWidget {
   }) {
     final notifier = ref.read(captureProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     context.pushPage<void>(
       AddEditTransactionView(
         initialType: TransactionType.expense,
@@ -295,7 +264,7 @@ class _PendingTile extends ConsumerWidget {
               notifier.approveAppAndRemove(expense.id, expense.appId).then((_) {
                 showNotice(
                   messenger,
-                  'Saved and enabled ${expense.app}.',
+                  l10n.captureSavedEnabled(expense.app),
                   kind: NoticeKind.success,
                 );
               }),
@@ -307,7 +276,7 @@ class _PendingTile extends ConsumerWidget {
                 if (expense.needsAppApproval && expense.appId.isNotEmpty) {
                   showNotice(
                     messenger,
-                    'Saved. ${expense.app} is still off; switch it on below.',
+                    l10n.captureSavedStillOff(expense.app),
                     kind: NoticeKind.info,
                   );
                 }
@@ -321,6 +290,7 @@ class _PendingTile extends ConsumerWidget {
 
   Future<void> _ignoreApp(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final notifier = ref.read(captureProvider.notifier);
     if (expense.appId.isNotEmpty) {
       await notifier.setAllowed(expense.appId, false);
@@ -329,13 +299,14 @@ class _PendingTile extends ConsumerWidget {
     }
     showNotice(
       messenger,
-      'Ignored ${expense.app}. You can switch it on below anytime.',
+      l10n.captureIgnoredApp(expense.app),
       kind: NoticeKind.info,
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final money = ref.watch(moneyProvider);
     final sameCurrency = expense.matchesCurrency(money.code);
     final recorded =
@@ -356,14 +327,14 @@ class _PendingTile extends ConsumerWidget {
             title: Text('${expense.title} · $amount'),
             subtitle: Text(
               [
-                '${expense.app}, ${DateText.shortDate(expense.time)}',
-                if (expense.needsAppApproval) 'New app',
-                if (recorded) 'May already be recorded',
-                if (!sameCurrency) 'Other currency: enter the amount yourself',
+                '${expense.app}, ${DateText.shortDate(expense.time, locale: context.activeLanguageTag)}',
+                if (expense.needsAppApproval) l10n.captureNewApp,
+                if (recorded) l10n.captureMaybeRecorded,
+                if (!sameCurrency) l10n.captureOtherCurrency,
               ].join('\n'),
             ),
             trailing: IconButton(
-              tooltip: 'Dismiss ${expense.title}',
+              tooltip: l10n.captureDismissTooltip(expense.title),
               icon: const Icon(Icons.close),
               onPressed: () => notifier.remove([expense.id]),
             ),
@@ -372,7 +343,7 @@ class _PendingTile extends ConsumerWidget {
           if (expense.needsAppApproval) ...[
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -381,15 +352,17 @@ class _PendingTile extends ConsumerWidget {
                     onPressed: () =>
                         _openReview(context, ref, sameCurrency, allowApp: true),
                     child: Text(
-                      'Review & allow',
-                      semanticsLabel: 'Review and allow ${expense.app}',
+                      l10n.captureReviewAndAllow,
+                      semanticsLabel: l10n.captureReviewAndAllowA11y(
+                        expense.app,
+                      ),
                     ),
                   ),
                   TextButton(
                     onPressed: () => _ignoreApp(context, ref),
                     child: Text(
-                      'Ignore app',
-                      semanticsLabel: 'Ignore app ${expense.app}',
+                      l10n.captureIgnoreApp,
+                      semanticsLabel: l10n.captureIgnoreAppA11y(expense.app),
                     ),
                   ),
                 ],
@@ -416,9 +389,7 @@ class CaptureReviewCard extends ConsumerWidget {
         padding: EdgeInsets.zero,
         child: ListTile(
           leading: const Icon(Icons.notifications_active_outlined),
-          title: Text(
-            count == 1 ? '1 payment to review' : '$count payments to review',
-          ),
+          title: Text(context.l10n.captureReviewCount(count)),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.pushPage<void>(const CaptureView()),
         ),

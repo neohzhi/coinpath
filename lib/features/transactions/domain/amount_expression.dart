@@ -1,6 +1,7 @@
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/core/utils/money_entry.dart';
 import 'package:coinpath/features/transactions/domain/calc_expression_evaluator.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
 
 enum CalcOp { add, subtract, multiply, divide }
 
@@ -21,12 +22,20 @@ extension CalcOpX on CalcOp {
     CalcOp.divide => '/',
   };
 
-  /// For screen readers.
+  /// For screen readers (default English fallback).
   String get spoken => switch (this) {
     CalcOp.add => 'plus',
     CalcOp.subtract => 'minus',
     CalcOp.multiply => 'times',
     CalcOp.divide => 'divided by',
+  };
+
+  /// Localized operator name for screen readers.
+  String localizedSpoken(AppLocalizations l10n) => switch (this) {
+    CalcOp.add => l10n.calcOpPlus,
+    CalcOp.subtract => l10n.calcOpMinus,
+    CalcOp.multiply => l10n.calcOpTimes,
+    CalcOp.divide => l10n.calcOpDividedBy,
   };
 }
 
@@ -92,6 +101,10 @@ class AmountExpression {
       terms.map((t) => '${format(t.value)} ${t.op.symbol}').join(' ');
 
   /// For screen readers: "12.50 plus 3.00 times".
-  String describeSpoken(String Function(double value) format) =>
-      terms.map((t) => '${format(t.value)} ${t.op.spoken}').join(' ');
+  String describeSpoken(
+    String Function(double value) format, {
+    String Function(CalcOp op)? opSpoken,
+  }) => terms
+      .map((t) => '${format(t.value)} ${opSpoken?.call(t.op) ?? t.op.spoken}')
+      .join(' ');
 }
