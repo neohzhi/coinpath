@@ -774,7 +774,7 @@
   "captureSettingsTitle": "Tetapan tangkapan",
   "captureDismiss": "Ketepikan",
   "captureSaveA11y": "Simpan {title}",
-  "captureEditA11y": "Edit {title}",
+  "captureEditA11y": "Sunting {title}",
   "captureReviewAction": "Semak",
   "captureReviewA11y": "Semak {title}",
   "captureEnterAmount": "Masukkan amaun",
@@ -880,5 +880,8 @@
   "widgetNextBillLine": "Bil seterusnya · {name} · {when} · {amount}",
   "widgetRelativeToday": "hari ini",
   "widgetRelativeTomorrow": "esok",
-  "widgetRelativeInDays": "{days, plural, other{dalam {days} hari}}"
+  "widgetRelativeInDays": "{days, plural, other{dalam {days} hari}}",
+  "templateCopySuffix": "{name} salinan",
+  "templateCopySuffixNumbered": "{name} salinan {number}",
+  "billsSelfWord": "saya"
 }

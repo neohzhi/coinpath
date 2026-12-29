@@ -5389,6 +5389,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days, plural, =1{in 1 day} other{in {days} days}}'**
   String widgetRelativeInDays(int days);
+
+  /// Name generated when duplicating a template.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy'**
+  String templateCopySuffix(String name);
+
+  /// Name generated when duplicating a template whose copy name already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy {number}'**
+  String templateCopySuffixNumbered(String name, int number);
+
+  /// Self-reference word in the localized Bill Splitter participants hint used to auto-mark the user as paid.
+  ///
+  /// In en, this message translates to:
+  /// **'me'**
+  String get billsSelfWord;
 }
 
 class _AppLocalizationsDelegate

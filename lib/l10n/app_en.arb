@@ -4585,5 +4585,30 @@
         "type": "int"
       }
     }
+  },
+  "templateCopySuffix": "{name} copy",
+  "@templateCopySuffix": {
+    "description": "Name generated when duplicating a template.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templateCopySuffixNumbered": "{name} copy {number}",
+  "@templateCopySuffixNumbered": {
+    "description": "Name generated when duplicating a template whose copy name already exists.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "billsSelfWord": "me",
+  "@billsSelfWord": {
+    "description": "Self-reference word in the localized Bill Splitter participants hint used to auto-mark the user as paid."
   }
 }

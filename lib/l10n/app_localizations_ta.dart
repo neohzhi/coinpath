@@ -3475,4 +3475,17 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String templateCopySuffix(String name) {
+    return '$name நகல்';
+  }
+
+  @override
+  String templateCopySuffixNumbered(String name, int number) {
+    return '$name நகல் $number';
+  }
+
+  @override
+  String get billsSelfWord => 'நான்';
 }

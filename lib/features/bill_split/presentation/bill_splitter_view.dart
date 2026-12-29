@@ -250,7 +250,7 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
     final title = _titleController.text.trim();
     final total = _totalController.amount ?? 0.0;
     final rawNames = _namesController.text
-        .split(',')
+        .split(RegExp(r'[,،、，]'))
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
@@ -275,13 +275,16 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
       rawNames.length,
       decimals: money.decimals,
     );
+    final selfWord = l10n.billsSelfWord.toLowerCase();
     final participants = [
       for (var i = 0; i < rawNames.length; i++)
         BillParticipant(
           id: const Uuid().v4(),
           name: rawNames[i],
           amountOwed: shares[i],
-          hasPaid: rawNames[i].toLowerCase() == 'me',
+          hasPaid:
+              rawNames[i].toLowerCase() == 'me' ||
+              rawNames[i].toLowerCase() == selfWord,
         ),
     ];
 

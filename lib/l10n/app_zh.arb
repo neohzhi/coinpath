@@ -880,5 +880,8 @@
   "widgetNextBillLine": "下笔账单 · {name} · {when} · {amount}",
   "widgetRelativeToday": "今天",
   "widgetRelativeTomorrow": "明天",
-  "widgetRelativeInDays": "{days, plural, other{{days} 天后}}"
+  "widgetRelativeInDays": "{days, plural, other{{days} 天后}}",
+  "templateCopySuffix": "{name} 副本",
+  "templateCopySuffixNumbered": "{name} 副本 {number}",
+  "billsSelfWord": "我"
 }

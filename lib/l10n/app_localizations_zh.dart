@@ -3304,6 +3304,19 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String templateCopySuffix(String name) {
+    return '$name 副本';
+  }
+
+  @override
+  String templateCopySuffixNumbered(String name, int number) {
+    return '$name 副本 $number';
+  }
+
+  @override
+  String get billsSelfWord => '我';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6603,4 +6616,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String templateCopySuffix(String name) {
+    return '$name 副本';
+  }
+
+  @override
+  String templateCopySuffixNumbered(String name, int number) {
+    return '$name 副本 $number';
+  }
+
+  @override
+  String get billsSelfWord => '我';
 }

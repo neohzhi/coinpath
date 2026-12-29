@@ -2908,7 +2908,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String captureEditA11y(String title) {
-    return 'Edit $title';
+    return 'Sunting $title';
   }
 
   @override
@@ -3419,4 +3419,17 @@ class AppLocalizationsMs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String templateCopySuffix(String name) {
+    return '$name salinan';
+  }
+
+  @override
+  String templateCopySuffixNumbered(String name, int number) {
+    return '$name salinan $number';
+  }
+
+  @override
+  String get billsSelfWord => 'saya';
 }

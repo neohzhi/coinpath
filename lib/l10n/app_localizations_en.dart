@@ -3464,4 +3464,17 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String templateCopySuffix(String name) {
+    return '$name copy';
+  }
+
+  @override
+  String templateCopySuffixNumbered(String name, int number) {
+    return '$name copy $number';
+  }
+
+  @override
+  String get billsSelfWord => 'me';
 }

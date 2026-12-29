@@ -888,7 +888,7 @@ class AppController extends Notifier<AppData> {
     final original = state.templates[index];
     final copy = original.copyWith(
       id: _newId(),
-      name: uniqueCopyName(original.name, state.templates),
+      name: uniqueCopyName(original.name, state.templates, l10n: _l10n),
     );
     final ordered = [...state.templates]..insert(index + 1, copy);
     await _setTemplateOrder(ordered, alsoPersist: {copy.id});

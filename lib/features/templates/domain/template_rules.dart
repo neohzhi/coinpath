@@ -109,24 +109,33 @@ List<TransactionTemplate> sortTemplates(
 
 /// "Coffee" -> "Coffee copy" -> "Coffee copy 2" ... never colliding, even
 /// when [name] is near [kMaxTemplateNameLength].
-String uniqueCopyName(String name, Iterable<TransactionTemplate> existing) {
+String uniqueCopyName(
+  String name,
+  Iterable<TransactionTemplate> existing, {
+  AppLocalizations? l10n,
+}) {
+  final loc = l10n ?? lookupSafeAppLocalizations(const Locale('en'));
   final taken = existing.map((e) => e.name.trim().toLowerCase()).toSet();
   final base = name.trim();
-  String fit(String suffix) {
-    final maxBase = kMaxTemplateNameLength - suffix.length;
+  String fit(String Function(String) format) {
+    final overhead = format('').length;
+    final maxBase = kMaxTemplateNameLength - overhead;
     if (maxBase <= 0) {
-      return suffix.trimLeft().substring(0, kMaxTemplateNameLength);
+      final raw = format('').trim();
+      return raw.length <= kMaxTemplateNameLength
+          ? raw
+          : raw.substring(0, kMaxTemplateNameLength);
     }
     final head = base.length > maxBase
         ? base.substring(0, maxBase).trimRight()
         : base;
-    return '$head$suffix';
+    return format(head);
   }
 
-  var candidate = fit(' copy');
+  var candidate = fit((b) => loc.templateCopySuffix(b));
   var n = 2;
   while (taken.contains(candidate.toLowerCase())) {
-    candidate = fit(' copy $n');
+    candidate = fit((b) => loc.templateCopySuffixNumbered(b, n));
     n++;
   }
   return candidate;

@@ -880,5 +880,8 @@
   "widgetNextBillLine": "அடுத்த பில் · {name} · {when} · {amount}",
   "widgetRelativeToday": "இன்று",
   "widgetRelativeTomorrow": "நாளை",
-  "widgetRelativeInDays": "{days, plural, =1{1 நாளில்} other{{days} நாட்களில்}}"
+  "widgetRelativeInDays": "{days, plural, =1{1 நாளில்} other{{days} நாட்களில்}}",
+  "templateCopySuffix": "{name} நகல்",
+  "templateCopySuffixNumbered": "{name} நகல் {number}",
+  "billsSelfWord": "நான்"
 }

@@ -318,7 +318,10 @@ class PdfReportService {
                       pw.SizedBox(height: 4),
                       pw.Text(
                         (startDate != null && endDate != null)
-                            ? '${dateFormat.format(startDate)} - ${dateFormat.format(endDate)}'
+                            ? _cellText(
+                                '${dateFormat.format(startDate)} - ${dateFormat.format(endDate)}',
+                                canDraw,
+                              )
                             : _cellText(l10n.pdfAllTimeStatement, canDraw),
                         style: const pw.TextStyle(
                           fontSize: 12,
@@ -515,13 +518,15 @@ class PdfReportService {
                         : (isIncome
                               ? PdfColor.fromHex('#2E7D32')
                               : PdfColors.blueGrey800);
-                    final fromName = accountMap[tx.accountId] ?? tx.accountId;
+                    final fromName =
+                        accountMap[tx.accountId] ?? l10n.txTileAccountFallback;
                     final accountLabel = isTransfer
-                        ? '$fromName -> ${accountMap[tx.toAccountId] ?? tx.toAccountId ?? ''}'
+                        ? '$fromName -> ${accountMap[tx.toAccountId] ?? l10n.txTileAccountFallback}'
                         : fromName;
                     final categoryLabel = isTransfer
                         ? l10n.txTypeTransfer
-                        : (categoryMap[tx.categoryId] ?? tx.categoryId);
+                        : (categoryMap[tx.categoryId] ??
+                              l10n.txTileCategoryFallback);
                     return pw.TableRow(
                       children: [
                         _tableCell(

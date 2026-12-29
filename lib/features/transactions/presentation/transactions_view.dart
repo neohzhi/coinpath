@@ -51,6 +51,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
   List<dynamic>? _cachedAccountsRef;
   List<dynamic>? _cachedCategoriesRef;
   TransactionFilter? _cachedFilter;
+  String? _cachedLanguageTag;
   List<TransactionItem> _cachedFiltered = const [];
   double _cachedIncome = 0;
   double _cachedExpense = 0;
@@ -156,12 +157,14 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
         _cachedToday != today ||
         !identical(_cachedAccountsRef, accounts) ||
         !identical(_cachedCategoriesRef, categories) ||
-        _cachedFilter != f) {
+        _cachedFilter != f ||
+        _cachedLanguageTag != tag) {
       _cachedTxRef = transactions;
       _cachedToday = today;
       _cachedAccountsRef = accounts;
       _cachedCategoriesRef = categories;
       _cachedFilter = f;
+      _cachedLanguageTag = tag;
       _cachedCategoryNames = {
         for (final c in categories) c.id: localizedCategoryName(c, l10n),
       };
