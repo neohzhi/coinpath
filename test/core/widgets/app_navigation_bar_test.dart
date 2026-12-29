@@ -78,10 +78,8 @@ Future<void> _pumpBar(
         ],
         supportedLocales: kSupportedLocales,
         localeListResolutionCallback: resolveAppLocaleList,
-        builder: (context, child) => Directionality(
-          textDirection: textDirection,
-          child: child!,
-        ),
+        builder: (context, child) =>
+            Directionality(textDirection: textDirection, child: child!),
         home: Scaffold(
           body: body ?? const SizedBox.expand(),
           bottomNavigationBar: AppNavigationBar(
@@ -139,10 +137,7 @@ void _expectCleanSingleLineAndBounds(
     expect(textFinder, findsOneWidget);
 
     final renderParagraph = tester.renderObject<RenderParagraph>(
-      find.descendant(
-        of: textFinder,
-        matching: find.byType(RichText),
-      ),
+      find.descendant(of: textFinder, matching: find.byType(RichText)),
     );
     expect(renderParagraph.maxLines, 1);
     expect(renderParagraph.overflow, TextOverflow.ellipsis);
