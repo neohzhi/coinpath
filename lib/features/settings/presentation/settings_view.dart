@@ -25,6 +25,7 @@ import 'package:coinpath/features/settings/presentation/csv_import_sheet.dart';
 import 'package:coinpath/features/settings/presentation/language_settings_page.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/import_l10n.dart';
 import 'package:coinpath/l10n/locale_config.dart';
 import 'package:coinpath/l10n/locale_controller.dart';
 
@@ -378,7 +379,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       if (result.signInferred > 0)
         l10n.settingsCsvSignInferred(result.signInferred),
       if (result.signInferenceUnavailable) l10n.settingsCsvSignUnavailable,
-      ...result.skipped,
+      ...result.skipped.map((issue) => localizedCsvIssue(issue, l10n)),
     ];
 
     if (result.transactions.isEmpty) {

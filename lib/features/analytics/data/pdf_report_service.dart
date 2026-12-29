@@ -527,7 +527,12 @@ class PdfReportService {
                         _tableCell(
                           _cellText(dateFormat.format(tx.date), canDraw),
                         ),
-                        _tableCell(_cellText(tx.title, canDraw)),
+                        _tableCell(
+                          _cellText(
+                            localizedTransactionTitle(tx, l10n),
+                            canDraw,
+                          ),
+                        ),
                         _tableCell(_cellText(categoryLabel, canDraw)),
                         _tableCell(_cellText(accountLabel, canDraw)),
                         _tableCell(

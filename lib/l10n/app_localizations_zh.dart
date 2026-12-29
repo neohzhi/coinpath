@@ -2898,6 +2898,73 @@ class AppLocalizationsZh extends AppLocalizations {
   String captureAllowFuture(String app) {
     return '捕获 $app 今后的付款';
   }
+
+  @override
+  String get csvImportedItem => '导入项';
+
+  @override
+  String get csvErrNotTextCsv => '这不是文本 CSV 文件。请导出为 CSV (UTF-8) 后重试。';
+
+  @override
+  String get csvErrUnclosedQuote => '引号未正确闭合，文件已损坏。未导入任何内容。';
+
+  @override
+  String csvErrTooManyRows(int rowCount, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '此文件有 $rowCount 行；每次导入最多 $limit 行。请拆分后分批导入。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrTooManyRowsOverLimit(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '此文件超过 $limit 行；每次导入最多 $limit 行。请拆分后分批导入。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrMissingRequiredColumn(String column) {
+    return '未找到 $column 列。第一行必须包含 Date、Title、Amount 等列名。';
+  }
+
+  @override
+  String get csvErrNoAccounts => '没有可导入的账户，请先创建一个账户。';
+
+  @override
+  String csvErrRowExtraValues(int row) {
+    return '第 $row 行：值的数量超过列数';
+  }
+
+  @override
+  String csvErrRowTextTooLongOrTags(int row) {
+    return '第 $row 行：文本过长或标签过多';
+  }
+
+  @override
+  String csvErrRowInvalidAmount(int row) {
+    return '第 $row 行：缺少金额或不是有效数字';
+  }
+
+  @override
+  String csvErrRowAmountTooLarge(int row) {
+    return '第 $row 行：金额过大';
+  }
+
+  @override
+  String csvErrRowInvalidDate(int row, String value) {
+    return '第 $row 行：无法识别或无效的日期“$value”';
+  }
+
+  @override
+  String csvErrRowInvalidTransfer(int row) {
+    return '第 $row 行：转账需要一个不同的有效目标账户';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5790,5 +5857,72 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String captureAllowFuture(String app) {
     return '擷取 $app 日後的付款';
+  }
+
+  @override
+  String get csvImportedItem => '匯入項目';
+
+  @override
+  String get csvErrNotTextCsv => '這不是文字 CSV 檔案。請匯出為 CSV (UTF-8) 後重試。';
+
+  @override
+  String get csvErrUnclosedQuote => '引號未正確閉合，檔案已損毀。未匯入任何內容。';
+
+  @override
+  String csvErrTooManyRows(int rowCount, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '此檔案有 $rowCount 列；每次匯入最多 $limit 列。請拆分後分批匯入。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrTooManyRowsOverLimit(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other: '此檔案超過 $limit 列；每次匯入最多 $limit 列。請拆分後分批匯入。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrMissingRequiredColumn(String column) {
+    return '找不到 $column 欄。第一列必須包含 Date、Title、Amount 等欄名。';
+  }
+
+  @override
+  String get csvErrNoAccounts => '沒有可匯入的帳戶，請先建立一個帳戶。';
+
+  @override
+  String csvErrRowExtraValues(int row) {
+    return '第 $row 列：值的數量超過欄數';
+  }
+
+  @override
+  String csvErrRowTextTooLongOrTags(int row) {
+    return '第 $row 列：文字過長或標籤過多';
+  }
+
+  @override
+  String csvErrRowInvalidAmount(int row) {
+    return '第 $row 列：缺少金額或不是有效數字';
+  }
+
+  @override
+  String csvErrRowAmountTooLarge(int row) {
+    return '第 $row 列：金額過大';
+  }
+
+  @override
+  String csvErrRowInvalidDate(int row, String value) {
+    return '第 $row 列：無法辨識或無效的日期「$value」';
+  }
+
+  @override
+  String csvErrRowInvalidTransfer(int row) {
+    return '第 $row 列：轉帳需要一個不同的有效目標帳戶';
   }
 }

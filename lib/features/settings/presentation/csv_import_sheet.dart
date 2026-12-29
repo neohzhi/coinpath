@@ -157,19 +157,24 @@ class _CsvImportSheetState extends ConsumerState<_CsvImportSheet> {
                   ),
                 const Divider(height: 24),
                 for (final t in result.transactions.take(_previewRows))
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: Text(
-                      '${t.title} · ${money.format(t.amount)}',
-                      semanticsLabel: money.hidden
-                          ? l10n.csvPreviewHiddenA11y(t.title)
-                          : null,
-                    ),
-                    subtitle: Text(
-                      '${DateText.date(t.date, locale: tag)} · '
-                      '${t.type.localized(l10n)} · ${accounts[t.accountId] ?? ''}',
-                    ),
+                  Builder(
+                    builder: (_) {
+                      final title = localizedTransactionTitle(t, l10n);
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(
+                          '$title · ${money.format(t.amount)}',
+                          semanticsLabel: money.hidden
+                              ? l10n.csvPreviewHiddenA11y(title)
+                              : null,
+                        ),
+                        subtitle: Text(
+                          '${DateText.date(t.date, locale: tag)} · '
+                          '${t.type.localized(l10n)} · ${accounts[t.accountId] ?? ''}',
+                        ),
+                      );
+                    },
                   ),
                 if (count > _previewRows)
                   Text(l10n.settingsAndMore(count - _previewRows)),

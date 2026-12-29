@@ -3028,4 +3028,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String captureAllowFuture(String app) {
     return 'Capture future payments from $app';
   }
+
+  @override
+  String get csvImportedItem => 'Imported item';
+
+  @override
+  String get csvErrNotTextCsv =>
+      'This is not a text CSV file. Export it as CSV (UTF-8) and try again.';
+
+  @override
+  String get csvErrUnclosedQuote =>
+      'A quoted value is never closed, so the file is damaged. Nothing was imported.';
+
+  @override
+  String csvErrTooManyRows(int rowCount, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'This file has $rowCount rows; the limit is $limit rows per import. Split it and import the parts.',
+      one:
+          'This file has $rowCount rows; the limit is 1 row per import. Split it and import the parts.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrTooManyRowsOverLimit(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'This file has more than $limit rows; the limit is $limit rows per import. Split it and import the parts.',
+      one: 'This file has more than 1 row; the limit is 1 row per import. Split it and import the parts.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrMissingRequiredColumn(String column) {
+    return 'No $column column found. The first row must contain column names such as Date, Title, Amount.';
+  }
+
+  @override
+  String get csvErrNoAccounts =>
+      'There are no accounts to import into. Create an account first.';
+
+  @override
+  String csvErrRowExtraValues(int row) {
+    return 'Row $row: has more values than there are columns';
+  }
+
+  @override
+  String csvErrRowTextTooLongOrTags(int row) {
+    return 'Row $row: text is too long or there are too many tags';
+  }
+
+  @override
+  String csvErrRowInvalidAmount(int row) {
+    return 'Row $row: amount is missing or not a number';
+  }
+
+  @override
+  String csvErrRowAmountTooLarge(int row) {
+    return 'Row $row: amount is unrealistically large';
+  }
+
+  @override
+  String csvErrRowInvalidDate(int row, String value) {
+    return 'Row $row: unrecognised or impossible date \"$value\"';
+  }
+
+  @override
+  String csvErrRowInvalidTransfer(int row) {
+    return 'Row $row: transfer needs a different, existing destination account';
+  }
 }

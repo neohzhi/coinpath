@@ -795,5 +795,18 @@
   "captureTurnOffBody": "Bayaran yang menunggu semakan dan pilihan aplikasi anda akan dipadamkan.",
   "captureExpiresSoon": "Akan dibuang tidak lama lagi jika tidak disemak",
   "captureQueueFull": "Senarai semakan penuh. Bayaran baharu akan menggantikan yang paling lama.",
-  "captureAllowFuture": "Tangkap bayaran akan datang daripada {app}"
+  "captureAllowFuture": "Tangkap bayaran akan datang daripada {app}",
+  "csvImportedItem": "Item diimport",
+  "csvErrNotTextCsv": "Ini bukan fail CSV teks. Eksport sebagai CSV (UTF-8) dan cuba lagi.",
+  "csvErrUnclosedQuote": "Nilai bertanda petik tidak ditutup, jadi fail ini rosak. Tiada apa yang diimport.",
+  "csvErrTooManyRows": "{limit, plural, other{Fail ini mempunyai {rowCount} baris; hadnya ialah {limit} baris setiap import. Bahagikan fail dan import secara berperingkat.}}",
+  "csvErrTooManyRowsOverLimit": "{limit, plural, other{Fail ini mempunyai lebih daripada {limit} baris; hadnya ialah {limit} baris setiap import. Bahagikan fail dan import secara berperingkat.}}",
+  "csvErrMissingRequiredColumn": "Tiada lajur {column} ditemui. Baris pertama mesti mengandungi nama lajur seperti Date, Title, Amount.",
+  "csvErrNoAccounts": "Tiada akaun untuk diimport. Cipta satu akaun terlebih dahulu.",
+  "csvErrRowExtraValues": "Baris {row}: mempunyai lebih banyak nilai daripada bilangan lajur",
+  "csvErrRowTextTooLongOrTags": "Baris {row}: teks terlalu panjang atau terlalu banyak tag",
+  "csvErrRowInvalidAmount": "Baris {row}: amaun tiada atau bukan nombor",
+  "csvErrRowAmountTooLarge": "Baris {row}: amaun terlalu besar dan tidak munasabah",
+  "csvErrRowInvalidDate": "Baris {row}: tarikh tidak dikenali atau tidak sah \"{value}\"",
+  "csvErrRowInvalidTransfer": "Baris {row}: pindahan memerlukan akaun destinasi lain yang sedia ada"
 }

@@ -233,7 +233,8 @@ class TransactionFilter {
     DateTime? now,
     Map<String, String> categoryNames = const {},
     Map<String, String> accountNames = const {},
-  }) => _matcher(now, categoryNames, accountNames)(tx);
+    String emptyTitleFallback = '',
+  }) => _matcher(now, categoryNames, accountNames, emptyTitleFallback)(tx);
 
   /// Each transaction's searchable text, lower-cased once. Items are immutable,
   /// so an entry never goes stale and is freed with its transaction.
@@ -253,11 +254,13 @@ class TransactionFilter {
     DateTime? now,
     Map<String, String> categoryNames,
     Map<String, String> accountNames,
+    String emptyTitleFallback,
   ) {
     final range = dateRange(now ?? DateTime.now());
     final min = minAmount == null ? null : Money.toMinor(minAmount!);
     final max = maxAmount == null ? null : Money.toMinor(maxAmount!);
     final q = query.trim().toLowerCase();
+    final fallback = emptyTitleFallback.trim().toLowerCase();
 
     Set<String> named(Map<String, String> names) => {
       if (q.isNotEmpty)
@@ -298,6 +301,9 @@ class TransactionFilter {
           namedCategories.contains(tx.categoryId) ||
           namedAccounts.contains(tx.accountId) ||
           (tx.toAccountId != null && namedAccounts.contains(tx.toAccountId)) ||
+          (tx.title.trim().isEmpty &&
+              fallback.isNotEmpty &&
+              fallback.contains(q)) ||
           _textOf(tx).contains(q);
     };
   }
@@ -308,8 +314,11 @@ class TransactionFilter {
     DateTime? now,
     Map<String, String> categoryNames = const {},
     Map<String, String> accountNames = const {},
+    String emptyTitleFallback = '',
   }) {
-    return all.where(_matcher(now, categoryNames, accountNames)).length;
+    return all
+        .where(_matcher(now, categoryNames, accountNames, emptyTitleFallback))
+        .length;
   }
 
   /// Matches, ordered by [sort]. Equal keys fall back to newest-first so the
@@ -319,8 +328,11 @@ class TransactionFilter {
     DateTime? now,
     Map<String, String> categoryNames = const {},
     Map<String, String> accountNames = const {},
+    String emptyTitleFallback = '',
   }) {
-    final out = all.where(_matcher(now, categoryNames, accountNames)).toList();
+    final out = all
+        .where(_matcher(now, categoryNames, accountNames, emptyTitleFallback))
+        .toList();
     int byDate(TransactionItem a, TransactionItem b) =>
         b.date.compareTo(a.date);
     switch (sort) {

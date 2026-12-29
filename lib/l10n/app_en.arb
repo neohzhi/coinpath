@@ -3969,5 +3969,108 @@
         "type": "String"
       }
     }
+  },
+  "csvImportedItem": "Imported item",
+  "@csvImportedItem": {
+    "description": "Display fallback title for a transaction imported from CSV with an empty title."
+  },
+  "csvErrNotTextCsv": "This is not a text CSV file. Export it as CSV (UTF-8) and try again.",
+  "@csvErrNotTextCsv": {
+    "description": "Error when an imported CSV contains NUL bytes or binary data."
+  },
+  "csvErrUnclosedQuote": "A quoted value is never closed, so the file is damaged. Nothing was imported.",
+  "@csvErrUnclosedQuote": {
+    "description": "Error when a CSV file has an unclosed quotation mark."
+  },
+  "csvErrTooManyRows": "{limit, plural, one{This file has {rowCount} rows; the limit is 1 row per import. Split it and import the parts.} other{This file has {rowCount} rows; the limit is {limit} rows per import. Split it and import the parts.}}",
+  "@csvErrTooManyRows": {
+    "description": "Error when a CSV file exceeds the row limit with a known row count.",
+    "placeholders": {
+      "rowCount": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrTooManyRowsOverLimit": "{limit, plural, one{This file has more than 1 row; the limit is 1 row per import. Split it and import the parts.} other{This file has more than {limit} rows; the limit is {limit} rows per import. Split it and import the parts.}}",
+  "@csvErrTooManyRowsOverLimit": {
+    "description": "Error when a CSV file stops parsing after exceeding the row limit.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrMissingRequiredColumn": "No {column} column found. The first row must contain column names such as Date, Title, Amount.",
+  "@csvErrMissingRequiredColumn": {
+    "description": "Error when a required CSV header column is missing.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "csvErrNoAccounts": "There are no accounts to import into. Create an account first.",
+  "@csvErrNoAccounts": {
+    "description": "Error when importing a CSV while no accounts exist."
+  },
+  "csvErrRowExtraValues": "Row {row}: has more values than there are columns",
+  "@csvErrRowExtraValues": {
+    "description": "Skipped CSV row reason when a row has extra cells.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrRowTextTooLongOrTags": "Row {row}: text is too long or there are too many tags",
+  "@csvErrRowTextTooLongOrTags": {
+    "description": "Skipped CSV row reason when text fields or tag count exceed limits.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrRowInvalidAmount": "Row {row}: amount is missing or not a number",
+  "@csvErrRowInvalidAmount": {
+    "description": "Skipped CSV row reason when amount is missing, zero, or not numeric.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrRowAmountTooLarge": "Row {row}: amount is unrealistically large",
+  "@csvErrRowAmountTooLarge": {
+    "description": "Skipped CSV row reason when amount exceeds the maximum bound.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrRowInvalidDate": "Row {row}: unrecognised or impossible date \"{value}\"",
+  "@csvErrRowInvalidDate": {
+    "description": "Skipped CSV row reason when a date cannot be parsed.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "csvErrRowInvalidTransfer": "Row {row}: transfer needs a different, existing destination account",
+  "@csvErrRowInvalidTransfer": {
+    "description": "Skipped CSV row reason when a transfer lacks a distinct valid destination account.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
   }
 }

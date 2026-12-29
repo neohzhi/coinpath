@@ -795,5 +795,18 @@
   "captureTurnOffBody": "待核对的付款和应用选择将被删除。",
   "captureExpiresSoon": "若不核对，即将移除",
   "captureQueueFull": "待核对列表已满，新付款将替换最早的记录。",
-  "captureAllowFuture": "捕获 {app} 今后的付款"
+  "captureAllowFuture": "捕获 {app} 今后的付款",
+  "csvImportedItem": "导入项",
+  "csvErrNotTextCsv": "这不是文本 CSV 文件。请导出为 CSV (UTF-8) 后重试。",
+  "csvErrUnclosedQuote": "引号未正确闭合，文件已损坏。未导入任何内容。",
+  "csvErrTooManyRows": "{limit, plural, other{此文件有 {rowCount} 行；每次导入最多 {limit} 行。请拆分后分批导入。}}",
+  "csvErrTooManyRowsOverLimit": "{limit, plural, other{此文件超过 {limit} 行；每次导入最多 {limit} 行。请拆分后分批导入。}}",
+  "csvErrMissingRequiredColumn": "未找到 {column} 列。第一行必须包含 Date、Title、Amount 等列名。",
+  "csvErrNoAccounts": "没有可导入的账户，请先创建一个账户。",
+  "csvErrRowExtraValues": "第 {row} 行：值的数量超过列数",
+  "csvErrRowTextTooLongOrTags": "第 {row} 行：文本过长或标签过多",
+  "csvErrRowInvalidAmount": "第 {row} 行：缺少金额或不是有效数字",
+  "csvErrRowAmountTooLarge": "第 {row} 行：金额过大",
+  "csvErrRowInvalidDate": "第 {row} 行：无法识别或无效的日期“{value}”",
+  "csvErrRowInvalidTransfer": "第 {row} 行：转账需要一个不同的有效目标账户"
 }

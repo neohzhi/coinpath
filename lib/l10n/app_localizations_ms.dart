@@ -2993,4 +2993,76 @@ class AppLocalizationsMs extends AppLocalizations {
   String captureAllowFuture(String app) {
     return 'Tangkap bayaran akan datang daripada $app';
   }
+
+  @override
+  String get csvImportedItem => 'Item diimport';
+
+  @override
+  String get csvErrNotTextCsv =>
+      'Ini bukan fail CSV teks. Eksport sebagai CSV (UTF-8) dan cuba lagi.';
+
+  @override
+  String get csvErrUnclosedQuote =>
+      'Nilai bertanda petik tidak ditutup, jadi fail ini rosak. Tiada apa yang diimport.';
+
+  @override
+  String csvErrTooManyRows(int rowCount, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Fail ini mempunyai $rowCount baris; hadnya ialah $limit baris setiap import. Bahagikan fail dan import secara berperingkat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrTooManyRowsOverLimit(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Fail ini mempunyai lebih daripada $limit baris; hadnya ialah $limit baris setiap import. Bahagikan fail dan import secara berperingkat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrMissingRequiredColumn(String column) {
+    return 'Tiada lajur $column ditemui. Baris pertama mesti mengandungi nama lajur seperti Date, Title, Amount.';
+  }
+
+  @override
+  String get csvErrNoAccounts =>
+      'Tiada akaun untuk diimport. Cipta satu akaun terlebih dahulu.';
+
+  @override
+  String csvErrRowExtraValues(int row) {
+    return 'Baris $row: mempunyai lebih banyak nilai daripada bilangan lajur';
+  }
+
+  @override
+  String csvErrRowTextTooLongOrTags(int row) {
+    return 'Baris $row: teks terlalu panjang atau terlalu banyak tag';
+  }
+
+  @override
+  String csvErrRowInvalidAmount(int row) {
+    return 'Baris $row: amaun tiada atau bukan nombor';
+  }
+
+  @override
+  String csvErrRowAmountTooLarge(int row) {
+    return 'Baris $row: amaun terlalu besar dan tidak munasabah';
+  }
+
+  @override
+  String csvErrRowInvalidDate(int row, String value) {
+    return 'Baris $row: tarikh tidak dikenali atau tidak sah \"$value\"';
+  }
+
+  @override
+  String csvErrRowInvalidTransfer(int row) {
+    return 'Baris $row: pindahan memerlukan akaun destinasi lain yang sedia ada';
+  }
 }

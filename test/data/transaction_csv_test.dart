@@ -117,6 +117,8 @@ void main() {
       );
       expect(r.transactions, hasLength(1));
       expect(r.skipped, hasLength(1));
+      expect(r.skipped.first.code, CsvIssueCode.amountTooLarge);
+      expect(r.skipped.first.row, 2);
     });
 
     test('too many rows is refused up front', () {
@@ -126,25 +128,55 @@ void main() {
       }
       final r = run(b.toString());
       expect(r.transactions, isEmpty);
-      expect(r.skipped.first, contains('limit'));
+      expect(r.skipped.first.code, CsvIssueCode.tooManyRows);
+      expect(r.skipped.first.limit, TransactionCsv.maxRows);
     });
 
     test('no Amount column, no accounts, transfers without destination', () {
-      expect(
-        run('Date,Title\n2026-05-01,A\n').skipped.first,
-        contains('No Amount column'),
-      );
+      final missingAmount = run('Date,Title\n2026-05-01,A\n').skipped.first;
+      expect(missingAmount.code, CsvIssueCode.missingRequiredColumn);
+      expect(missingAmount.column, 'Amount');
       final none = TransactionCsv.importTransactionsFromCsv(
         csvString: 'Date,Title,Amount\n2026-05-01,A,5\n',
         accounts: const [],
         categories: categories,
       );
-      expect(none.skipped.first, contains('no accounts'));
+      expect(none.skipped.first.code, CsvIssueCode.noAccounts);
       final t = run(
         'Date,Title,Amount,Type,Account,To Account\n2026-05-01,Move,50,transfer,Cash,Cash\n2026-05-01,Move,50,transfer,Cash,Bank\n',
       );
       expect(t.transactions, hasLength(1));
       expect(t.skipped, hasLength(1));
+      expect(t.skipped.first.code, CsvIssueCode.invalidTransferDestination);
+      expect(t.skipped.first.row, 2);
+    });
+
+    test('untitled rows store empty title, deduplicate across languages, and preserve literal "Imported item"', () {
+      const csv =
+          'Date,Time,Title,Amount,Type,Account\n'
+          '2026-05-01,09:30,,4.50,expense,Cash\n'
+          '2026-05-01,10:00,Imported item,6.00,expense,Cash\n';
+      final first = run(csv);
+      expect(first.transactions, hasLength(2));
+      expect(first.transactions[0].title, '');
+      expect(first.transactions[1].title, 'Imported item');
+
+      final stored = [
+        for (var i = 0; i < first.transactions.length; i++)
+          first.transactions[i].copyWith(id: 'u$i'),
+      ];
+      final reimported = run(csv, existing: stored);
+      expect(reimported.transactions, isEmpty);
+      expect(reimported.duplicates, 2);
+
+      final exported = TransactionCsv.exportTransactionsToCsv(
+        transactions: stored,
+        accounts: accounts,
+        categories: categories,
+      );
+      final reimportedExport = run(exported, existing: stored);
+      expect(reimportedExport.transactions, isEmpty);
+      expect(reimportedExport.duplicates, 2);
     });
 
     test('formula-injection guard round-trips', () {

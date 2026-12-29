@@ -4,6 +4,83 @@ import 'package:coinpath/features/categories/domain/category.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/core/utils/money.dart';
 
+/// Machine-readable parse failures thrown by [TransactionCsv.parseCsv].
+enum CsvParseErrorCode { tooManyRows, unclosedQuote }
+
+/// Typed [FormatException] thrown by [TransactionCsv.parseCsv]. Plain data so
+/// it crosses isolate boundaries cleanly.
+class CsvParseException implements FormatException {
+  const CsvParseException(this.code, {this.limit, this.source, this.offset});
+
+  final CsvParseErrorCode code;
+  final int? limit;
+
+  @override
+  String get message => code.name;
+
+  @override
+  final Object? source;
+
+  @override
+  final int? offset;
+
+  @override
+  String toString() => limit == null
+      ? 'CsvParseException(${code.name})'
+      : 'CsvParseException(${code.name}, limit: $limit)';
+}
+
+/// Machine-readable codes for CSV import refusals and skipped rows.
+enum CsvIssueCode {
+  notTextCsv,
+  unclosedQuote,
+  tooManyRows,
+  missingRequiredColumn,
+  noAccounts,
+  extraValues,
+  textTooLongOrTooManyTags,
+  invalidAmount,
+  amountTooLarge,
+  invalidDate,
+  invalidTransferDestination,
+}
+
+/// Plain, isolate-safe description of a CSV refusal or skipped row.
+class CsvSkipIssue {
+  const CsvSkipIssue(
+    this.code, {
+    this.row,
+    this.column,
+    this.value,
+    this.limit,
+    this.rowCount,
+  });
+
+  final CsvIssueCode code;
+  final int? row;
+  final String? column;
+  final String? value;
+  final int? limit;
+  final int? rowCount;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CsvSkipIssue &&
+      other.code == code &&
+      other.row == row &&
+      other.column == column &&
+      other.value == value &&
+      other.limit == limit &&
+      other.rowCount == rowCount;
+
+  @override
+  int get hashCode => Object.hash(code, row, column, value, limit, rowCount);
+
+  @override
+  String toString() =>
+      'CsvSkipIssue(${code.name}, row: $row, column: $column, value: $value, limit: $limit, rowCount: $rowCount)';
+}
+
 /// Outcome of a CSV import. Nothing is written by the parser itself; the
 /// caller decides what to do with [transactions].
 class CsvImportResult {
@@ -21,8 +98,8 @@ class CsvImportResult {
 
   final List<TransactionItem> transactions;
 
-  /// Human-readable reasons, e.g. "Row 7: amount is missing or not a number".
-  final List<String> skipped;
+  /// Typed refusal or per-row skip reasons, localized in the UI layer.
+  final List<CsvSkipIssue> skipped;
 
   /// Rows whose account name was not recognised and fell back to the first account.
   final int defaultedAccount;
@@ -162,24 +239,32 @@ class TransactionCsv {
     required List<Category> categories,
     List<TransactionItem> existing = const [],
   }) {
-    CsvImportResult refuse(String why) => CsvImportResult(
+    CsvImportResult refuse(CsvSkipIssue issue) => CsvImportResult(
       transactions: const [],
-      skipped: [why],
+      skipped: [issue],
       defaultedAccount: 0,
       defaultedCategory: 0,
     );
 
     // Binary files (a renamed photo or spreadsheet) contain NUL characters.
     if (csvString.contains('\u0000')) {
-      return refuse(
-        'This is not a text CSV file. Export it as CSV (UTF-8) and try again.',
-      );
+      return refuse(const CsvSkipIssue(CsvIssueCode.notTextCsv));
     }
     final List<List<String>> rows;
     try {
       rows = parseCsv(csvString, maxRows: maxRows + 1);
-    } on FormatException catch (e) {
-      return refuse(e.message);
+    } on CsvParseException catch (e) {
+      return refuse(switch (e.code) {
+        CsvParseErrorCode.tooManyRows => CsvSkipIssue(
+          CsvIssueCode.tooManyRows,
+          limit: e.limit,
+        ),
+        CsvParseErrorCode.unclosedQuote => const CsvSkipIssue(
+          CsvIssueCode.unclosedQuote,
+        ),
+      });
+    } on FormatException {
+      return refuse(const CsvSkipIssue(CsvIssueCode.unclosedQuote));
     }
     if (rows.length < 2) {
       return const CsvImportResult(
@@ -191,7 +276,11 @@ class TransactionCsv {
     }
     if (rows.length - 1 > maxRows) {
       return refuse(
-        'This file has ${rows.length - 1} rows; the limit is $maxRows per import. Split it and import the parts.',
+        CsvSkipIssue(
+          CsvIssueCode.tooManyRows,
+          rowCount: rows.length - 1,
+          limit: maxRows,
+        ),
       );
     }
 
@@ -225,7 +314,10 @@ class TransactionCsv {
     // is not a list of transactions.
     if (dateIdx == -1 || amountIdx == -1) {
       return refuse(
-        'No ${dateIdx == -1 ? 'Date' : 'Amount'} column found. The first row must contain column names such as Date, Title, Amount.',
+        CsvSkipIssue(
+          CsvIssueCode.missingRequiredColumn,
+          column: dateIdx == -1 ? 'Date' : 'Amount',
+        ),
       );
     }
 
@@ -255,9 +347,7 @@ class TransactionCsv {
 
     final defaultAccountId = accounts.isNotEmpty ? accounts.first.id : null;
     if (defaultAccountId == null) {
-      return refuse(
-        'There are no accounts to import into. Create an account first.',
-      );
+      return refuse(const CsvSkipIssue(CsvIssueCode.noAccounts));
     }
 
     // Infer file-wide DD/MM vs MM/DD order before parsing individual rows.
@@ -275,7 +365,7 @@ class TransactionCsv {
     final monthFirst = sawMonthFirst && !sawDayFirst;
 
     // ---- pass 1: understand every row (signed amount kept for type inference)
-    final skipped = <String>[];
+    final skipped = <CsvSkipIssue>[];
     final parsed = <_Row>[];
     var hasPositive = false;
     var hasNegative = false;
@@ -288,7 +378,7 @@ class TransactionCsv {
       // Extra values mean the columns have shifted (usually an unquoted comma),
       // so every value after that point would be read from the wrong column.
       if (r.skip(header.length).any((c) => c.trim().isNotEmpty)) {
-        skipped.add('Row $n: has more values than there are columns');
+        skipped.add(CsvSkipIssue(CsvIssueCode.extraValues, row: n));
         continue;
       }
       final overLong =
@@ -302,17 +392,19 @@ class TransactionCsv {
       if (overLong ||
           tagList.length > ImportRules.maxTags ||
           tagList.any((t) => t.length > ImportRules.maxLabelLength)) {
-        skipped.add('Row $n: text is too long or there are too many tags');
+        skipped.add(
+          CsvSkipIssue(CsvIssueCode.textTooLongOrTooManyTags, row: n),
+        );
         continue;
       }
 
       final amount = Money.parse(cell(r, amountIdx));
       if (amount == null || Money.toMinor(amount) == 0) {
-        skipped.add('Row $n: amount is missing or not a number');
+        skipped.add(CsvSkipIssue(CsvIssueCode.invalidAmount, row: n));
         continue;
       }
       if (amount.abs() > maxAmount) {
-        skipped.add('Row $n: amount is unrealistically large');
+        skipped.add(CsvSkipIssue(CsvIssueCode.amountTooLarge, row: n));
         continue;
       }
 
@@ -320,7 +412,11 @@ class TransactionCsv {
       var date = _parseDate(dateText, monthFirst: monthFirst);
       if (dateText.isNotEmpty && date == null) {
         skipped.add(
-          'Row $n: unrecognised or impossible date "${_clip(dateText)}"',
+          CsvSkipIssue(
+            CsvIssueCode.invalidDate,
+            row: n,
+            value: _clip(dateText),
+          ),
         );
         continue;
       }
@@ -413,7 +509,7 @@ class TransactionCsv {
           // A transfer without a distinct destination would debit one account
           // and credit nothing, silently corrupting balances.
           skipped.add(
-            'Row $n: transfer needs a different, existing destination account',
+            CsvSkipIssue(CsvIssueCode.invalidTransferDestination, row: n),
           );
           continue;
         }
@@ -451,7 +547,7 @@ class TransactionCsv {
         accountId,
         toAccountId,
         row.date,
-        title.isEmpty ? 'Imported item' : title,
+        title,
       );
       final left = existingCounts[key] ?? 0;
       if (left > 0) {
@@ -463,7 +559,7 @@ class TransactionCsv {
       imported.add(
         TransactionItem(
           id: '', // the provider assigns a fresh UUID
-          title: title.isEmpty ? 'Imported item' : title,
+          title: title,
           amount: amount,
           type: type,
           accountId: accountId,
@@ -585,8 +681,9 @@ class TransactionCsv {
         rows.add(row);
         if (maxRows != null && rows.length > maxRows) {
           final dataLimit = maxRows > 1 ? maxRows - 1 : maxRows;
-          throw FormatException(
-            'This file has more than $dataLimit rows; the limit is $dataLimit per import. Split it and import the parts.',
+          throw CsvParseException(
+            CsvParseErrorCode.tooManyRows,
+            limit: dataLimit,
           );
         }
       }
@@ -623,9 +720,7 @@ class TransactionCsv {
     }
     // An unclosed quote swallows every following row into one cell.
     if (inQuotes) {
-      throw const FormatException(
-        'A quoted value is never closed, so the file is damaged. Nothing was imported.',
-      );
+      throw const CsvParseException(CsvParseErrorCode.unclosedQuote);
     }
     if (cell.isNotEmpty || row.isNotEmpty) {
       row.add(cell.toString());

@@ -59,6 +59,11 @@ String localizedAccountName(Account account, AppLocalizations l10n) {
   return account.name;
 }
 
+/// Returns the display title for [tx], falling back to the localized label for
+/// untitled imported rows without mutating stored data.
+String localizedTransactionTitle(TransactionItem tx, AppLocalizations l10n) =>
+    tx.title.trim().isEmpty ? l10n.csvImportedItem : tx.title;
+
 /// Localized currency display name for known ISO currency codes.
 String localizedCurrencyName(String code, AppLocalizations l10n) {
   return switch (code) {

@@ -71,8 +71,10 @@ class TransactionTile extends ConsumerWidget {
     void open() =>
         context.pushPage<void>(AddEditTransactionView(transactionToEdit: tx));
 
+    final displayTitle = localizedTransactionTitle(tx, l10n);
+
     final spoken = [
-      tx.title,
+      displayTitle,
       tx.type.localized(l10n),
       money.hidden ? l10n.amountHidden : money.format(tx.amount),
       accountLabel.replaceAll('\u2192', l10n.txTileTo),
@@ -119,7 +121,7 @@ class TransactionTile extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          tx.title,
+                          displayTitle,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,

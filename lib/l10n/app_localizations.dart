@@ -4879,6 +4879,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Capture future payments from {app}'**
   String captureAllowFuture(String app);
+
+  /// Display fallback title for a transaction imported from CSV with an empty title.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported item'**
+  String get csvImportedItem;
+
+  /// Error when an imported CSV contains NUL bytes or binary data.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a text CSV file. Export it as CSV (UTF-8) and try again.'**
+  String get csvErrNotTextCsv;
+
+  /// Error when a CSV file has an unclosed quotation mark.
+  ///
+  /// In en, this message translates to:
+  /// **'A quoted value is never closed, so the file is damaged. Nothing was imported.'**
+  String get csvErrUnclosedQuote;
+
+  /// Error when a CSV file exceeds the row limit with a known row count.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, one{This file has {rowCount} rows; the limit is 1 row per import. Split it and import the parts.} other{This file has {rowCount} rows; the limit is {limit} rows per import. Split it and import the parts.}}'**
+  String csvErrTooManyRows(int rowCount, int limit);
+
+  /// Error when a CSV file stops parsing after exceeding the row limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, one{This file has more than 1 row; the limit is 1 row per import. Split it and import the parts.} other{This file has more than {limit} rows; the limit is {limit} rows per import. Split it and import the parts.}}'**
+  String csvErrTooManyRowsOverLimit(int limit);
+
+  /// Error when a required CSV header column is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {column} column found. The first row must contain column names such as Date, Title, Amount.'**
+  String csvErrMissingRequiredColumn(String column);
+
+  /// Error when importing a CSV while no accounts exist.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no accounts to import into. Create an account first.'**
+  String get csvErrNoAccounts;
+
+  /// Skipped CSV row reason when a row has extra cells.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: has more values than there are columns'**
+  String csvErrRowExtraValues(int row);
+
+  /// Skipped CSV row reason when text fields or tag count exceed limits.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: text is too long or there are too many tags'**
+  String csvErrRowTextTooLongOrTags(int row);
+
+  /// Skipped CSV row reason when amount is missing, zero, or not numeric.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: amount is missing or not a number'**
+  String csvErrRowInvalidAmount(int row);
+
+  /// Skipped CSV row reason when amount exceeds the maximum bound.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: amount is unrealistically large'**
+  String csvErrRowAmountTooLarge(int row);
+
+  /// Skipped CSV row reason when a date cannot be parsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: unrecognised or impossible date \"{value}\"'**
+  String csvErrRowInvalidDate(int row, String value);
+
+  /// Skipped CSV row reason when a transfer lacks a distinct valid destination account.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: transfer needs a different, existing destination account'**
+  String csvErrRowInvalidTransfer(int row);
 }
 
 class _AppLocalizationsDelegate

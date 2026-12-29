@@ -3034,4 +3034,79 @@ class AppLocalizationsTa extends AppLocalizations {
   String captureAllowFuture(String app) {
     return '$app இன் எதிர்கால கட்டணங்களைப் பதிவு செய்';
   }
+
+  @override
+  String get csvImportedItem => 'இறக்குமதி செய்த உருப்படி';
+
+  @override
+  String get csvErrNotTextCsv =>
+      'இது உரை CSV கோப்பு அல்ல. CSV (UTF-8) ஆக ஏற்றுமதி செய்து மீண்டும் முயலவும்.';
+
+  @override
+  String get csvErrUnclosedQuote =>
+      'மேற்கோள் குறி மூடப்படாததால் கோப்பு சேதமடைந்துள்ளது. எதுவும் இறக்குமதி செய்யப்படவில்லை.';
+
+  @override
+  String csvErrTooManyRows(int rowCount, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'இந்தக் கோப்பில் $rowCount வரிசைகள் உள்ளன; ஒரு முறைக்கு $limit வரிசைகள் மட்டுமே அனுமதி. பிரித்து இறக்குமதி செய்யவும்.',
+      one:
+          'இந்தக் கோப்பில் $rowCount வரிசைகள் உள்ளன; ஒரு முறைக்கு 1 வரிசை மட்டுமே அனுமதி. பிரித்து இறக்குமதி செய்யவும்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrTooManyRowsOverLimit(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'இந்தக் கோப்பில் $limit வரிசைகளுக்கு மேல் உள்ளன; ஒரு முறைக்கு $limit வரிசைகள் மட்டுமே அனுமதி. பிரித்து இறக்குமதி செய்யவும்.',
+      one: 'இந்தக் கோப்பில் 1 வரிசைக்கு மேல் உள்ளது; ஒரு முறைக்கு 1 வரிசை மட்டுமே அனுமதி. பிரித்து இறக்குமதி செய்யவும்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrMissingRequiredColumn(String column) {
+    return '$column நெடுவரிசை இல்லை. முதல் வரிசையில் Date, Title, Amount போன்ற தலைப்புகள் இருக்க வேண்டும்.';
+  }
+
+  @override
+  String get csvErrNoAccounts =>
+      'இறக்குமதி செய்ய கணக்குகள் இல்லை. முதலில் ஒரு கணக்கை உருவாக்கவும்.';
+
+  @override
+  String csvErrRowExtraValues(int row) {
+    return 'வரிசை $row: நெடுவரிசைகளை விட அதிக மதிப்புகள் உள்ளன';
+  }
+
+  @override
+  String csvErrRowTextTooLongOrTags(int row) {
+    return 'வரிசை $row: உரை மிக நீளமானது அல்லது அதிக குறிச்சொற்கள் உள்ளன';
+  }
+
+  @override
+  String csvErrRowInvalidAmount(int row) {
+    return 'வரிசை $row: தொகை இல்லை அல்லது எண்ணாக இல்லை';
+  }
+
+  @override
+  String csvErrRowAmountTooLarge(int row) {
+    return 'வரிசை $row: தொகை மிகப் பெரியதாக உள்ளது';
+  }
+
+  @override
+  String csvErrRowInvalidDate(int row, String value) {
+    return 'வரிசை $row: அடையாளம் காண முடியாத அல்லது தவறான தேதி \"$value\"';
+  }
+
+  @override
+  String csvErrRowInvalidTransfer(int row) {
+    return 'வரிசை $row: பரிமாற்றத்திற்கு வேறொரு, உள்ள சேருமிடக் கணக்கு தேவை';
+  }
 }

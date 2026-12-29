@@ -173,6 +173,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
         now: today,
         categoryNames: _cachedCategoryNames,
         accountNames: _cachedAccountNames,
+        emptyTitleFallback: l10n.csvImportedItem,
       );
       double inc = 0;
       double exp = 0;
