@@ -82,6 +82,140 @@ class BackupData {
   }
 }
 
+/// Machine-readable backup restore warning codes.
+enum BackupWarningCode {
+  orphanCategoryTransactions,
+  orphanCategoryBudgets,
+  invalidSubscriptionReference,
+  negativeTransactionAmounts,
+  oddTransactionDates,
+}
+
+/// Plain, isolate-safe non-fatal backup observation localized in the UI layer.
+class BackupWarning {
+  const BackupWarning(this.code, this.count);
+
+  final BackupWarningCode code;
+  final int count;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BackupWarning && other.code == code && other.count == count;
+
+  @override
+  int get hashCode => Object.hash(code, count);
+
+  @override
+  String toString() => 'BackupWarning(${code.name}, count: $count)';
+}
+
+/// Machine-readable backup validation failure codes.
+enum BackupErrorCode {
+  unexpectedValues,
+  invalidJson,
+  notJsonObject,
+  differentApp,
+  invalidVersion,
+  newerSchema,
+  noCoinpathData,
+  incompleteBackup,
+  collectionNotList,
+  tooManyRecords,
+  duplicateId,
+  invalidRecord,
+  damagedRecord,
+  invalidHeaderField,
+  noAccounts,
+  invalidCounts,
+  countMismatch,
+  orphanAccountReference,
+}
+
+/// Machine-readable reason codes for [BackupErrorCode.invalidRecord].
+enum BackupRecordReason {
+  missingId,
+  nestedTooDeeply,
+  outOfRange,
+  tooLong,
+  invalidDate,
+  mustBeStringList,
+  missingOrOutOfRange,
+  mustBeGreaterThanZero,
+  unknownType,
+  mustBeText,
+  categoryNameMissing,
+  transferNeedsDistinctDestination,
+  unknownBudgetPeriod,
+  mustBeList,
+  mustBeObject,
+  contributionMissingId,
+  unknownBillingCycle,
+  billingDayOutOfRange,
+  billingMonthOutOfRange,
+  unknownLoanType,
+  participantMissingId,
+  participantNameMustBeText,
+  unknownAssetType,
+  invalidTemplateType,
+}
+
+/// Typed [FormatException] thrown by [BackupCodec.decode]. Plain immutable
+/// data so it crosses isolate boundaries cleanly.
+class BackupFormatException implements FormatException {
+  const BackupFormatException(
+    this.code, {
+    this.collectionKey,
+    this.missingCollections = const [],
+    this.recordNumber,
+    this.field,
+    this.value,
+    this.reason,
+    this.schemaVersion,
+    this.limit,
+    this.expectedCount,
+    this.actualCount,
+    this.count,
+    this.duplicateId,
+    this.source,
+    this.offset,
+  });
+
+  final BackupErrorCode code;
+  final String? collectionKey;
+  final List<String> missingCollections;
+  final int? recordNumber;
+  final String? field;
+  final String? value;
+  final BackupRecordReason? reason;
+  final int? schemaVersion;
+  final int? limit;
+  final int? expectedCount;
+  final int? actualCount;
+  final int? count;
+  final String? duplicateId;
+
+  @override
+  String get message => reason?.name ?? code.name;
+
+  @override
+  final Object? source;
+
+  @override
+  final int? offset;
+
+  @override
+  String toString() =>
+      'BackupFormatException(${code.name}, collection: $collectionKey, record: $recordNumber, field: $field, reason: ${reason?.name})';
+}
+
+class _RecordFormatException implements Exception {
+  const _RecordFormatException(this.reason, {this.field, this.value});
+
+  final BackupRecordReason reason;
+  final String? field;
+  final String? value;
+}
+
 class BackupParseResult {
   const BackupParseResult(
     this.data,
@@ -96,7 +230,7 @@ class BackupParseResult {
   final BackupData data;
 
   /// Non-fatal observations (e.g. negative amounts, odd dates).
-  final List<String> warnings;
+  final List<BackupWarning> warnings;
 
   /// Format version of the file.
   final int version;
@@ -190,13 +324,11 @@ class BackupCodec {
   static BackupParseResult decode(String text, {bool trusted = false}) {
     try {
       return _decode(text, trusted: trusted);
-    } on FormatException {
+    } on BackupFormatException {
       rethrow;
     } catch (_) {
       // A wrongly-typed value must read as "bad file", never as a crash.
-      throw const FormatException(
-        'This file contains unexpected or damaged values, so nothing was imported.',
-      );
+      throw const BackupFormatException(BackupErrorCode.unexpectedValues);
     }
   }
 
@@ -205,31 +337,30 @@ class BackupCodec {
     try {
       root = jsonDecode(text.startsWith('\uFEFF') ? text.substring(1) : text);
     } catch (_) {
-      throw const FormatException('The file is not valid JSON.');
+      throw const BackupFormatException(BackupErrorCode.invalidJson);
     }
     if (root is! Map) {
-      throw const FormatException(
-        'Unexpected file structure (expected a JSON object).',
-      );
+      throw const BackupFormatException(BackupErrorCode.notJsonObject);
     }
     final map = Map<String, dynamic>.from(root);
 
     final app = map['app'];
     if (app != null && app != appId) {
-      throw const FormatException('This backup was made by a different app.');
+      throw const BackupFormatException(BackupErrorCode.differentApp);
     }
     final rawVersion = map['schemaVersion'];
     if (rawVersion != null && (rawVersion is! int || rawVersion < 1)) {
-      throw const FormatException('This file has an invalid version number.');
+      throw const BackupFormatException(BackupErrorCode.invalidVersion);
     }
     final version = (rawVersion as int?) ?? 1;
     if (version > schemaVersion) {
-      throw FormatException(
-        'This backup comes from a newer app version (schema $version). Update the app and try again.',
+      throw BackupFormatException(
+        BackupErrorCode.newerSchema,
+        schemaVersion: version,
       );
     }
     if (!_collectionKeys.any(map.containsKey)) {
-      throw const FormatException('No Coinpath data found in this file.');
+      throw const BackupFormatException(BackupErrorCode.noCoinpathData);
     }
 
     // Completeness: a file always carries every collection. A missing one means
@@ -239,9 +370,9 @@ class BackupCodec {
         if (map[k] == null) k,
     ];
     if (missing.isNotEmpty) {
-      throw FormatException(
-        'This backup is incomplete (missing ${missing.map(labelOf).join(', ')}). '
-        'It may have been cut off or edited, so nothing was imported.',
+      throw BackupFormatException(
+        BackupErrorCode.incompleteBackup,
+        missingCollections: missing,
       );
     }
 
@@ -254,12 +385,16 @@ class BackupCodec {
       final raw = map[key];
       if (raw == null) return <T>[];
       if (raw is! List) {
-        throw FormatException('"${labelOf(key)}" must be a list.');
+        throw BackupFormatException(
+          BackupErrorCode.collectionNotList,
+          collectionKey: key,
+        );
       }
       totalRecords += raw.length;
       if (!trusted && totalRecords > maxTotalRecords) {
-        throw const FormatException(
-          'This backup contains too many records (over $maxTotalRecords); nothing was imported.',
+        throw const BackupFormatException(
+          BackupErrorCode.tooManyRecords,
+          limit: maxTotalRecords,
         );
       }
       final out = <T>[];
@@ -272,22 +407,33 @@ class BackupCodec {
           check?.call(m, trusted: trusted);
           final id = m['id'];
           if (id is! String || id.isEmpty) {
-            throw const FormatException('missing id');
+            throw const _RecordFormatException(BackupRecordReason.missingId);
           }
           if (!seen.add(id)) {
-            throw FormatException(
-              'Two ${labelOf(key)} share the same id ("$id"); nothing was imported.',
+            throw BackupFormatException(
+              BackupErrorCode.duplicateId,
+              collectionKey: key,
+              duplicateId: id,
             );
           }
           out.add(fromJson(m));
-        } on FormatException catch (e) {
-          if (e.message.startsWith('Two ')) rethrow;
-          throw FormatException(
-            'Record #${i + 1} in "${labelOf(key)}" is not valid (${e.message}); nothing was imported.',
+        } on BackupFormatException catch (e) {
+          if (e.code == BackupErrorCode.duplicateId) rethrow;
+          rethrow;
+        } on _RecordFormatException catch (e) {
+          throw BackupFormatException(
+            BackupErrorCode.invalidRecord,
+            collectionKey: key,
+            recordNumber: i + 1,
+            field: e.field,
+            value: e.value,
+            reason: e.reason,
           );
         } catch (_) {
-          throw FormatException(
-            'Record #${i + 1} in "${labelOf(key)}" is damaged; nothing was imported.',
+          throw BackupFormatException(
+            BackupErrorCode.damagedRecord,
+            collectionKey: key,
+            recordNumber: i + 1,
           );
         }
       }
@@ -298,7 +444,10 @@ class BackupCodec {
       final v = map[key];
       if (v == null) return null;
       if (v is! String || v.trim().isEmpty || v.length > maxLength) {
-        throw FormatException('The $key in this backup is not valid.');
+        throw BackupFormatException(
+          BackupErrorCode.invalidHeaderField,
+          field: key,
+        );
       }
       return v;
     }
@@ -335,31 +484,27 @@ class BackupCodec {
     );
 
     if (data.accounts.isEmpty) {
-      throw const FormatException(
-        'This backup contains no accounts, so restoring it would erase your data and leave nothing. Nothing was imported.',
-      );
+      throw const BackupFormatException(BackupErrorCode.noAccounts);
     }
 
     // The file states how many records it holds; a different number means it was cut off or edited.
     final declared = map['counts'];
     if (declared != null) {
       if (declared is! Map) {
-        throw const FormatException(
-          'The record counts in this file are not valid.',
-        );
+        throw const BackupFormatException(BackupErrorCode.invalidCounts);
       }
       final actual = data.counts;
       for (final k in _collectionKeys) {
         final d = declared[k];
         if (d != null && d is! int) {
-          throw const FormatException(
-            'The record counts in this file are not valid.',
-          );
+          throw const BackupFormatException(BackupErrorCode.invalidCounts);
         }
         if (d is int && d != actual[k]) {
-          throw FormatException(
-            'This file lists $d ${labelOf(k)} but contains ${actual[k]}. '
-            'It may have been cut off or edited, so nothing was imported.',
+          throw BackupFormatException(
+            BackupErrorCode.countMismatch,
+            collectionKey: k,
+            expectedCount: d,
+            actualCount: actual[k],
           );
         }
       }
@@ -374,8 +519,9 @@ class BackupCodec {
         )
         .length;
     if (orphanAcc > 0) {
-      throw FormatException(
-        '$orphanAcc transaction(s) refer to an account that is not in this backup, so it cannot be restored safely.',
+      throw BackupFormatException(
+        BackupErrorCode.orphanAccountReference,
+        count: orphanAcc,
       );
     }
 
@@ -399,7 +545,7 @@ class BackupCodec {
     int depth = 0,
   ]) {
     if (depth > maxNestingDepth) {
-      throw const FormatException('record is nested too deeply');
+      throw const _RecordFormatException(BackupRecordReason.nestedTooDeeply);
     }
     if (value is Map) {
       for (final e in value.entries) {
@@ -412,18 +558,21 @@ class BackupCodec {
     } else if (value is num) {
       if (!value.isFinite || value.abs() > maxBalance) {
         // Colour and icon numbers are far below this bound.
-        throw FormatException('$key is out of range');
+        throw _RecordFormatException(BackupRecordReason.outOfRange, field: key);
       }
     } else if (value is String) {
       if (!trusted && value.length > ImportRules.maxTextLength) {
-        throw FormatException('$key is too long');
+        throw _RecordFormatException(BackupRecordReason.tooLong, field: key);
       }
       final isDate =
           key == 'date' || key.endsWith('Date') || key.endsWith('At');
       if (isDate) {
         final parsed = ImportRules.parseIsoDate(value);
         if (parsed == null && (!trusted || DateTime.tryParse(value) == null)) {
-          throw FormatException('$key is not a real date');
+          throw _RecordFormatException(
+            BackupRecordReason.invalidDate,
+            field: key,
+          );
         }
       }
     }
@@ -432,20 +581,33 @@ class BackupCodec {
   static void _checkStringList(Object? value, String field) {
     if (value == null) return;
     if (value is! List || value.any((e) => e is! String)) {
-      throw FormatException('$field must be a list of strings');
+      throw _RecordFormatException(
+        BackupRecordReason.mustBeStringList,
+        field: field,
+      );
     }
   }
 
   static void _checkAccount(Map<String, dynamic> m, {bool trusted = false}) {
     final balance = m['balance'];
     if (balance is! num || !balance.isFinite || balance.abs() > maxBalance) {
-      throw const FormatException('balance is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'balance',
+      );
     }
     if (!AccountType.values.any((e) => e.name == m['type'])) {
-      throw FormatException('unknown account type "${m['type']}"');
+      throw _RecordFormatException(
+        BackupRecordReason.unknownType,
+        field: 'account',
+        value: '${m['type']}',
+      );
     }
     if (!trusted && m['name'] is! String) {
-      throw const FormatException('name must be text');
+      throw const _RecordFormatException(
+        BackupRecordReason.mustBeText,
+        field: 'name',
+      );
     }
   }
 
@@ -453,7 +615,9 @@ class BackupCodec {
     if (trusted) return;
     final name = m['name'];
     if (name is! String || name.trim().isEmpty) {
-      throw const FormatException('category name is missing');
+      throw const _RecordFormatException(
+        BackupRecordReason.categoryNameMissing,
+      );
     }
   }
 
@@ -463,19 +627,29 @@ class BackupCodec {
   }) {
     final amount = m['amount'];
     if (amount is! num || !amount.isFinite || amount.abs() > maxAmount) {
-      throw const FormatException('amount is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'amount',
+      );
     }
     if (!trusted && amount <= 0) {
-      throw const FormatException('amount must be greater than zero');
+      throw const _RecordFormatException(
+        BackupRecordReason.mustBeGreaterThanZero,
+        field: 'amount',
+      );
     }
     if (!TransactionType.values.any((e) => e.name == m['type'])) {
-      throw FormatException('unknown transaction type "${m['type']}"');
+      throw _RecordFormatException(
+        BackupRecordReason.unknownType,
+        field: 'transaction',
+        value: '${m['type']}',
+      );
     }
     if (m['type'] == TransactionType.transfer.name) {
       final to = m['toAccountId'];
       if (to is! String || to.isEmpty || to == m['accountId']) {
-        throw const FormatException(
-          'transfer needs a different destination account',
+        throw const _RecordFormatException(
+          BackupRecordReason.transferNeedsDistinctDestination,
         );
       }
     }
@@ -488,17 +662,26 @@ class BackupCodec {
     if (trusted) return;
     final limit = m['limitAmount'];
     if (limit is! num || !limit.isFinite || limit <= 0 || limit > maxAmount) {
-      throw const FormatException('limitAmount is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'limitAmount',
+      );
     }
     final rollover = m['rolloverAmount'];
     if (rollover != null &&
         (rollover is! num ||
             !rollover.isFinite ||
             rollover.abs() > maxBalance)) {
-      throw const FormatException('rolloverAmount is out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.outOfRange,
+        field: 'rolloverAmount',
+      );
     }
     if (!BudgetPeriod.values.any((e) => e.name == m['period'])) {
-      throw FormatException('unknown budget period "${m['period']}"');
+      throw _RecordFormatException(
+        BackupRecordReason.unknownBudgetPeriod,
+        value: '${m['period']}',
+      );
     }
     _checkStringList(m['categoryIds'], 'categoryIds');
   }
@@ -510,32 +693,47 @@ class BackupCodec {
         !target.isFinite ||
         target <= 0 ||
         target > maxAmount) {
-      throw const FormatException('targetAmount is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'targetAmount',
+      );
     }
     final current = m['currentAmount'];
     if (current is! num ||
         !current.isFinite ||
         current < 0 ||
         current > maxBalance) {
-      throw const FormatException('currentAmount is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'currentAmount',
+      );
     }
     final contributions = m['contributions'];
     if (contributions != null) {
       if (contributions is! List) {
-        throw const FormatException('contributions must be a list');
+        throw const _RecordFormatException(
+          BackupRecordReason.mustBeList,
+          field: 'contributions',
+        );
       }
       for (final c in contributions) {
         if (c is! Map) {
-          throw const FormatException('contribution must be an object');
+          throw const _RecordFormatException(
+            BackupRecordReason.mustBeObject,
+            field: 'contribution',
+          );
         }
         final id = c['id'];
         if (id is! String || id.isEmpty) {
-          throw const FormatException('contribution is missing id');
+          throw const _RecordFormatException(
+            BackupRecordReason.contributionMissingId,
+          );
         }
         final amount = c['amount'];
         if (amount is! num || !amount.isFinite || amount.abs() > maxAmount) {
-          throw const FormatException(
-            'contribution amount is missing or out of range',
+          throw const _RecordFormatException(
+            BackupRecordReason.missingOrOutOfRange,
+            field: 'contribution.amount',
           );
         }
       }
@@ -552,19 +750,29 @@ class BackupCodec {
         !amount.isFinite ||
         amount <= 0 ||
         amount > maxAmount) {
-      throw const FormatException('amount is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'amount',
+      );
     }
     if (!BillingCycle.values.any((e) => e.name == m['cycle'])) {
-      throw FormatException('unknown billing cycle "${m['cycle']}"');
+      throw _RecordFormatException(
+        BackupRecordReason.unknownBillingCycle,
+        value: '${m['cycle']}',
+      );
     }
     final billingDay = m['billingDay'];
     if (billingDay is! int || billingDay < 1 || billingDay > 31) {
-      throw const FormatException('billingDay must be between 1 and 31');
+      throw const _RecordFormatException(
+        BackupRecordReason.billingDayOutOfRange,
+      );
     }
     final billingMonth = m['billingMonth'];
     if (billingMonth != null &&
         (billingMonth is! int || billingMonth < 1 || billingMonth > 12)) {
-      throw const FormatException('billingMonth must be between 1 and 12');
+      throw const _RecordFormatException(
+        BackupRecordReason.billingMonthOutOfRange,
+      );
     }
   }
 
@@ -575,31 +783,47 @@ class BackupCodec {
         !amount.isFinite ||
         amount <= 0 ||
         amount > maxAmount) {
-      throw const FormatException('amount is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'amount',
+      );
     }
     final remaining = m['remainingAmount'];
     if (remaining is! num ||
         !remaining.isFinite ||
         remaining < 0 ||
         remaining > maxAmount) {
-      throw const FormatException('remainingAmount is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'remainingAmount',
+      );
     }
     if (!LoanType.values.any((e) => e.name == m['type'])) {
-      throw FormatException('unknown loan type "${m['type']}"');
+      throw _RecordFormatException(
+        BackupRecordReason.unknownLoanType,
+        value: '${m['type']}',
+      );
     }
     final payments = m['payments'];
     if (payments != null) {
       if (payments is! List) {
-        throw const FormatException('payments must be a list');
+        throw const _RecordFormatException(
+          BackupRecordReason.mustBeList,
+          field: 'payments',
+        );
       }
       for (final p in payments) {
         if (p is! Map) {
-          throw const FormatException('payment must be an object');
+          throw const _RecordFormatException(
+            BackupRecordReason.mustBeObject,
+            field: 'payment',
+          );
         }
         final pAmt = p['amount'];
         if (pAmt is! num || !pAmt.isFinite || pAmt <= 0 || pAmt > maxAmount) {
-          throw const FormatException(
-            'payment amount is missing or out of range',
+          throw const _RecordFormatException(
+            BackupRecordReason.missingOrOutOfRange,
+            field: 'payment.amount',
           );
         }
       }
@@ -610,28 +834,42 @@ class BackupCodec {
     if (trusted) return;
     final total = m['totalAmount'];
     if (total is! num || !total.isFinite || total <= 0 || total > maxAmount) {
-      throw const FormatException('totalAmount is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'totalAmount',
+      );
     }
     final participants = m['participants'];
     if (participants != null) {
       if (participants is! List) {
-        throw const FormatException('participants must be a list');
+        throw const _RecordFormatException(
+          BackupRecordReason.mustBeList,
+          field: 'participants',
+        );
       }
       for (final p in participants) {
         if (p is! Map) {
-          throw const FormatException('participant must be an object');
+          throw const _RecordFormatException(
+            BackupRecordReason.mustBeObject,
+            field: 'participant',
+          );
         }
         final id = p['id'];
         if (id is! String || id.isEmpty) {
-          throw const FormatException('participant is missing id');
+          throw const _RecordFormatException(
+            BackupRecordReason.participantMissingId,
+          );
         }
         if (p['name'] is! String) {
-          throw const FormatException('participant name must be text');
+          throw const _RecordFormatException(
+            BackupRecordReason.participantNameMustBeText,
+          );
         }
         final owed = p['amountOwed'];
         if (owed is! num || !owed.isFinite || owed < 0 || owed > maxAmount) {
-          throw const FormatException(
-            'participant amountOwed is missing or out of range',
+          throw const _RecordFormatException(
+            BackupRecordReason.missingOrOutOfRange,
+            field: 'participant.amountOwed',
           );
         }
       }
@@ -642,10 +880,16 @@ class BackupCodec {
     if (trusted) return;
     final value = m['value'];
     if (value is! num || !value.isFinite || value < 0 || value > maxBalance) {
-      throw const FormatException('value is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'value',
+      );
     }
     if (!AssetType.values.any((e) => e.name == m['type'])) {
-      throw FormatException('unknown asset type "${m['type']}"');
+      throw _RecordFormatException(
+        BackupRecordReason.unknownAssetType,
+        value: '${m['type']}',
+      );
     }
   }
 
@@ -656,17 +900,23 @@ class BackupCodec {
         !amount.isFinite ||
         amount <= 0 ||
         amount > maxAmount) {
-      throw const FormatException('amount is missing or out of range');
+      throw const _RecordFormatException(
+        BackupRecordReason.missingOrOutOfRange,
+        field: 'amount',
+      );
     }
     final type = m['type'];
     if (type != TransactionType.expense.name &&
         type != TransactionType.income.name) {
-      throw FormatException('invalid template type "$type"');
+      throw _RecordFormatException(
+        BackupRecordReason.invalidTemplateType,
+        value: '$type',
+      );
     }
   }
 
-  static List<String> _integrityWarnings(BackupData d) {
-    final warnings = <String>[];
+  static List<BackupWarning> _integrityWarnings(BackupData d) {
+    final warnings = <BackupWarning>[];
     final accountIds = d.accounts.map((a) => a.id).toSet();
     final categoryIds = d.categories.map((c) => c.id).toSet();
 
@@ -680,7 +930,10 @@ class BackupCodec {
           .length;
       if (orphanCat > 0) {
         warnings.add(
-          '$orphanCat transaction(s) reference a category that is not in the backup.',
+          BackupWarning(
+            BackupWarningCode.orphanCategoryTransactions,
+            orphanCat,
+          ),
         );
       }
       final badBudgets = d.budgets
@@ -688,7 +941,7 @@ class BackupCodec {
           .length;
       if (badBudgets > 0) {
         warnings.add(
-          '$badBudgets budget(s) include a category that is not in the backup.',
+          BackupWarning(BackupWarningCode.orphanCategoryBudgets, badBudgets),
         );
       }
     }
@@ -701,19 +954,21 @@ class BackupCodec {
         .length;
     if (badSubs > 0) {
       warnings.add(
-        '$badSubs subscription(s) refer to an account or category that is not in the backup.',
+        BackupWarning(BackupWarningCode.invalidSubscriptionReference, badSubs),
       );
     }
     final negative = d.transactions.where((t) => t.amount < 0).length;
     if (negative > 0) {
-      warnings.add('$negative transaction(s) have a negative amount.');
+      warnings.add(
+        BackupWarning(BackupWarningCode.negativeTransactionAmounts, negative),
+      );
     }
     final oddDates = d.transactions
         .where((t) => t.date.year < 1990 || t.date.year > 2100)
         .length;
     if (oddDates > 0) {
       warnings.add(
-        '$oddDates transaction(s) have a date before 1990 or after 2100.',
+        BackupWarning(BackupWarningCode.oddTransactionDates, oddDates),
       );
     }
     return warnings;

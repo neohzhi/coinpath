@@ -2839,9 +2839,8 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tidak dapat menyimpan transaksi ini, jadi tiada apa direkodkan.';
 
   @override
-  String restoreErrInconsistent(String reason) {
-    return 'Sandaran ini tidak konsisten: $reason. Tiada apa yang diubah.';
-  }
+  String get restoreErrInconsistent =>
+      'Sandaran ini tidak konsisten dan tidak dapat dipulihkan. Tiada apa yang diubah.';
 
   @override
   String get restoreErrSaveFailed =>
@@ -3064,5 +3063,247 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String csvErrRowInvalidTransfer(int row) {
     return 'Baris $row: pindahan memerlukan akaun destinasi lain yang sedia ada';
+  }
+
+  @override
+  String get backupErrUnexpected =>
+      'Fail ini mengandungi nilai yang tidak dijangka atau rosak, jadi tiada apa yang diimport.';
+
+  @override
+  String get backupErrInvalidJson => 'Fail ini bukan JSON yang sah.';
+
+  @override
+  String get backupErrNotJsonObject =>
+      'Struktur fail tidak dijangka (objek JSON diperlukan).';
+
+  @override
+  String get backupErrDifferentApp => 'Sandaran ini dibuat oleh aplikasi lain.';
+
+  @override
+  String get backupErrInvalidVersion =>
+      'Fail ini mempunyai nombor versi yang tidak sah.';
+
+  @override
+  String backupErrNewerSchema(int version) {
+    return 'Sandaran ini datang daripada versi aplikasi yang lebih baharu (skema $version). Kemas kini aplikasi dan cuba lagi.';
+  }
+
+  @override
+  String get backupErrNoData => 'Tiada data Coinpath ditemui dalam fail ini.';
+
+  @override
+  String backupErrIncomplete(String collections) {
+    return 'Sandaran ini tidak lengkap (tiada $collections). Ia mungkin terpotong atau disunting, jadi tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrCollectionNotList(String collection) {
+    return '\"$collection\" mestilah berbentuk senarai.';
+  }
+
+  @override
+  String backupErrTooManyRecords(int limit) {
+    return 'Sandaran ini mengandungi terlalu banyak rekod (melebihi $limit); tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrDuplicateId(String collection, String id) {
+    return 'Dua $collection berkongsi id yang sama (\"$id\"); tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrInvalidRecord(int record, String collection, String reason) {
+    return 'Rekod #$record dalam \"$collection\" tidak sah ($reason); tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrDamagedRecord(int record, String collection) {
+    return 'Rekod #$record dalam \"$collection\" rosak; tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrInvalidHeaderField(String field) {
+    return 'Medan $field dalam sandaran ini tidak sah.';
+  }
+
+  @override
+  String get backupErrNoAccounts =>
+      'Sandaran ini tidak mengandungi sebarang akaun, jadi memulihkannya akan memadamkan semua data anda. Tiada apa yang diimport.';
+
+  @override
+  String get backupErrInvalidCounts =>
+      'Bilangan rekod dalam fail ini tidak sah.';
+
+  @override
+  String backupErrCountMismatch(int expected, String collection, int actual) {
+    return 'Fail ini menyenaraikan $expected $collection tetapi mengandungi $actual. Ia mungkin terpotong atau disunting, jadi tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrOrphanAccount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count transaksi merujuk kepada akaun yang tiada dalam sandaran ini, jadi ia tidak boleh dipulihkan dengan selamat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupReasonMissingId => 'id tiada';
+
+  @override
+  String get backupReasonNestedTooDeeply => 'rekod bersarang terlalu dalam';
+
+  @override
+  String backupReasonOutOfRange(String field) {
+    return '$field di luar julat';
+  }
+
+  @override
+  String backupReasonTooLong(String field) {
+    return '$field terlalu panjang';
+  }
+
+  @override
+  String backupReasonInvalidDate(String field) {
+    return '$field bukan tarikh yang sah';
+  }
+
+  @override
+  String backupReasonMustBeStringList(String field) {
+    return '$field mestilah senarai teks';
+  }
+
+  @override
+  String backupReasonMissingOrOutOfRange(String field) {
+    return '$field tiada atau di luar julat';
+  }
+
+  @override
+  String backupReasonMustBeGreaterThanZero(String field) {
+    return '$field mestilah lebih besar daripada sifar';
+  }
+
+  @override
+  String backupReasonUnknownType(String field, String value) {
+    return 'jenis $field tidak dikenali \"$value\"';
+  }
+
+  @override
+  String backupReasonMustBeText(String field) {
+    return '$field mestilah teks';
+  }
+
+  @override
+  String get backupReasonCategoryNameMissing => 'nama kategori tiada';
+
+  @override
+  String get backupReasonTransferDestination =>
+      'pindahan memerlukan akaun destinasi yang berbeza';
+
+  @override
+  String backupReasonUnknownBudgetPeriod(String value) {
+    return 'tempoh bajet tidak dikenali \"$value\"';
+  }
+
+  @override
+  String backupReasonMustBeList(String field) {
+    return '$field mestilah senarai';
+  }
+
+  @override
+  String backupReasonMustBeObject(String field) {
+    return '$field mestilah objek';
+  }
+
+  @override
+  String get backupReasonContributionMissingId => 'sumbangan tiada id';
+
+  @override
+  String backupReasonUnknownBillingCycle(String value) {
+    return 'kitaran bil tidak dikenali \"$value\"';
+  }
+
+  @override
+  String get backupReasonBillingDayRange =>
+      'billingDay mestilah antara 1 dan 31';
+
+  @override
+  String get backupReasonBillingMonthRange =>
+      'billingMonth mestilah antara 1 dan 12';
+
+  @override
+  String backupReasonUnknownLoanType(String value) {
+    return 'jenis pinjaman tidak dikenali \"$value\"';
+  }
+
+  @override
+  String get backupReasonParticipantMissingId => 'peserta tiada id';
+
+  @override
+  String get backupReasonParticipantNameText => 'nama peserta mestilah teks';
+
+  @override
+  String backupReasonUnknownAssetType(String value) {
+    return 'jenis aset tidak dikenali \"$value\"';
+  }
+
+  @override
+  String backupReasonInvalidTemplateType(String value) {
+    return 'jenis templat tidak sah \"$value\"';
+  }
+
+  @override
+  String backupWarnOrphanCategoryTx(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transaksi merujuk kategori yang tiada dalam sandaran.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOrphanCategoryBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bajet merangkumi kategori yang tiada dalam sandaran.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnInvalidSubRef(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count langganan merujuk akaun atau kategori yang tiada dalam sandaran.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnNegativeTxAmount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transaksi mempunyai amaun negatif.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOddTxDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count transaksi mempunyai tarikh sebelum 1990 atau selepas 2100.',
+    );
+    return '$_temp0';
   }
 }

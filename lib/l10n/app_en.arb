@@ -3746,14 +3746,9 @@
   "@templatesErrSaveFailed": {
     "description": "Error when saving a transaction from a template fails."
   },
-  "restoreErrInconsistent": "This backup is inconsistent: {reason}. Nothing was changed.",
+  "restoreErrInconsistent": "This backup is inconsistent and cannot be restored. Nothing was changed.",
   "@restoreErrInconsistent": {
-    "description": "Error when a backup fails consistency checks on apply.",
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
+    "description": "Error when a backup fails consistency checks on apply."
   },
   "restoreErrSaveFailed": "The backup could not be saved to this device, so nothing was changed.",
   "@restoreErrSaveFailed": {
@@ -4069,6 +4064,365 @@
     "description": "Skipped CSV row reason when a transfer lacks a distinct valid destination account.",
     "placeholders": {
       "row": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrUnexpected": "This file contains unexpected or damaged values, so nothing was imported.",
+  "@backupErrUnexpected": {
+    "description": "Fallback error when decoding a backup hits an unexpected value."
+  },
+  "backupErrInvalidJson": "The file is not valid JSON.",
+  "@backupErrInvalidJson": {
+    "description": "Error when a backup file cannot be parsed as JSON."
+  },
+  "backupErrNotJsonObject": "Unexpected file structure (expected a JSON object).",
+  "@backupErrNotJsonObject": {
+    "description": "Error when the root of a backup JSON file is not an object."
+  },
+  "backupErrDifferentApp": "This backup was made by a different app.",
+  "@backupErrDifferentApp": {
+    "description": "Error when a backup's app identifier does not match Coinpath."
+  },
+  "backupErrInvalidVersion": "This file has an invalid version number.",
+  "@backupErrInvalidVersion": {
+    "description": "Error when schemaVersion is missing, non-integer, or less than 1."
+  },
+  "backupErrNewerSchema": "This backup comes from a newer app version (schema {version}). Update the app and try again.",
+  "@backupErrNewerSchema": {
+    "description": "Error when a backup schema version is newer than supported.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrNoData": "No Coinpath data found in this file.",
+  "@backupErrNoData": {
+    "description": "Error when no Coinpath collections exist in the backup JSON."
+  },
+  "backupErrIncomplete": "This backup is incomplete (missing {collections}). It may have been cut off or edited, so nothing was imported.",
+  "@backupErrIncomplete": {
+    "description": "Error when one or more collections are missing from a backup.",
+    "placeholders": {
+      "collections": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrCollectionNotList": "\"{collection}\" must be a list.",
+  "@backupErrCollectionNotList": {
+    "description": "Error when a backup collection value is not a JSON array.",
+    "placeholders": {
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrTooManyRecords": "This backup contains too many records (over {limit}); nothing was imported.",
+  "@backupErrTooManyRecords": {
+    "description": "Error when total records exceed the backup safety cap.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrDuplicateId": "Two {collection} share the same id (\"{id}\"); nothing was imported.",
+  "@backupErrDuplicateId": {
+    "description": "Error when duplicate record ids appear in a backup collection.",
+    "placeholders": {
+      "collection": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrInvalidRecord": "Record #{record} in \"{collection}\" is not valid ({reason}); nothing was imported.",
+  "@backupErrInvalidRecord": {
+    "description": "Error when a specific record fails validation during restore.",
+    "placeholders": {
+      "record": {
+        "type": "int"
+      },
+      "collection": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrDamagedRecord": "Record #{record} in \"{collection}\" is damaged; nothing was imported.",
+  "@backupErrDamagedRecord": {
+    "description": "Error when a specific record cannot be parsed during restore.",
+    "placeholders": {
+      "record": {
+        "type": "int"
+      },
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrInvalidHeaderField": "The {field} in this backup is not valid.",
+  "@backupErrInvalidHeaderField": {
+    "description": "Error when an optional top-level backup field such as currency is invalid.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrNoAccounts": "This backup contains no accounts, so restoring it would erase your data and leave nothing. Nothing was imported.",
+  "@backupErrNoAccounts": {
+    "description": "Error when a backup contains zero accounts."
+  },
+  "backupErrInvalidCounts": "The record counts in this file are not valid.",
+  "@backupErrInvalidCounts": {
+    "description": "Error when the counts manifest is malformed."
+  },
+  "backupErrCountMismatch": "This file lists {expected} {collection} but contains {actual}. It may have been cut off or edited, so nothing was imported.",
+  "@backupErrCountMismatch": {
+    "description": "Error when declared and actual record counts disagree.",
+    "placeholders": {
+      "expected": {
+        "type": "int"
+      },
+      "collection": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrOrphanAccount": "{count, plural, =1{1 transaction refers to an account that is not in this backup, so it cannot be restored safely.} other{{count} transactions refer to an account that is not in this backup, so it cannot be restored safely.}}",
+  "@backupErrOrphanAccount": {
+    "description": "Error when transactions reference missing accounts in a backup.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReasonMissingId": "missing id",
+  "@backupReasonMissingId": {
+    "description": "Backup record validation reason for a missing id field."
+  },
+  "backupReasonNestedTooDeeply": "record is nested too deeply",
+  "@backupReasonNestedTooDeeply": {
+    "description": "Backup record validation reason for excessive JSON nesting."
+  },
+  "backupReasonOutOfRange": "{field} is out of range",
+  "@backupReasonOutOfRange": {
+    "description": "Backup record validation reason for an out-of-range numeric field.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonTooLong": "{field} is too long",
+  "@backupReasonTooLong": {
+    "description": "Backup record validation reason for a string field exceeding max length.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonInvalidDate": "{field} is not a real date",
+  "@backupReasonInvalidDate": {
+    "description": "Backup record validation reason for an unparseable or impossible date.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeStringList": "{field} must be a list of strings",
+  "@backupReasonMustBeStringList": {
+    "description": "Backup record validation reason when a field must be a string array.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMissingOrOutOfRange": "{field} is missing or out of range",
+  "@backupReasonMissingOrOutOfRange": {
+    "description": "Backup record validation reason when a numeric field is missing or out of range.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeGreaterThanZero": "{field} must be greater than zero",
+  "@backupReasonMustBeGreaterThanZero": {
+    "description": "Backup record validation reason when an amount must be positive.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonUnknownType": "unknown {field} type \"{value}\"",
+  "@backupReasonUnknownType": {
+    "description": "Backup record validation reason for an unrecognised enum type.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeText": "{field} must be text",
+  "@backupReasonMustBeText": {
+    "description": "Backup record validation reason when a field must be a string.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonCategoryNameMissing": "category name is missing",
+  "@backupReasonCategoryNameMissing": {
+    "description": "Backup record validation reason when a category has no name."
+  },
+  "backupReasonTransferDestination": "transfer needs a different destination account",
+  "@backupReasonTransferDestination": {
+    "description": "Backup record validation reason for invalid transfer destination."
+  },
+  "backupReasonUnknownBudgetPeriod": "unknown budget period \"{value}\"",
+  "@backupReasonUnknownBudgetPeriod": {
+    "description": "Backup record validation reason for an unknown budget period.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeList": "{field} must be a list",
+  "@backupReasonMustBeList": {
+    "description": "Backup record validation reason when a field must be an array.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeObject": "{field} must be an object",
+  "@backupReasonMustBeObject": {
+    "description": "Backup record validation reason when an item must be a JSON object.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonContributionMissingId": "contribution is missing id",
+  "@backupReasonContributionMissingId": {
+    "description": "Backup record validation reason when a goal contribution lacks an id."
+  },
+  "backupReasonUnknownBillingCycle": "unknown billing cycle \"{value}\"",
+  "@backupReasonUnknownBillingCycle": {
+    "description": "Backup record validation reason for an unknown subscription cycle.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonBillingDayRange": "billingDay must be between 1 and 31",
+  "@backupReasonBillingDayRange": {
+    "description": "Backup record validation reason for an out-of-range billingDay."
+  },
+  "backupReasonBillingMonthRange": "billingMonth must be between 1 and 12",
+  "@backupReasonBillingMonthRange": {
+    "description": "Backup record validation reason for an out-of-range billingMonth."
+  },
+  "backupReasonUnknownLoanType": "unknown loan type \"{value}\"",
+  "@backupReasonUnknownLoanType": {
+    "description": "Backup record validation reason for an unknown loan type.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonParticipantMissingId": "participant is missing id",
+  "@backupReasonParticipantMissingId": {
+    "description": "Backup record validation reason when a bill-split participant lacks an id."
+  },
+  "backupReasonParticipantNameText": "participant name must be text",
+  "@backupReasonParticipantNameText": {
+    "description": "Backup record validation reason when a bill-split participant name is not text."
+  },
+  "backupReasonUnknownAssetType": "unknown asset type \"{value}\"",
+  "@backupReasonUnknownAssetType": {
+    "description": "Backup record validation reason for an unknown asset type.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonInvalidTemplateType": "invalid template type \"{value}\"",
+  "@backupReasonInvalidTemplateType": {
+    "description": "Backup record validation reason for an invalid template type.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupWarnOrphanCategoryTx": "{count, plural, =1{1 transaction references a category that is not in the backup.} other{{count} transactions reference a category that is not in the backup.}}",
+  "@backupWarnOrphanCategoryTx": {
+    "description": "Non-fatal backup warning for transactions referencing missing categories.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarnOrphanCategoryBudgets": "{count, plural, =1{1 budget includes a category that is not in the backup.} other{{count} budgets include a category that is not in the backup.}}",
+  "@backupWarnOrphanCategoryBudgets": {
+    "description": "Non-fatal backup warning for budgets referencing missing categories.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarnInvalidSubRef": "{count, plural, =1{1 subscription refers to an account or category that is not in the backup.} other{{count} subscriptions refer to an account or category that is not in the backup.}}",
+  "@backupWarnInvalidSubRef": {
+    "description": "Non-fatal backup warning for subscriptions referencing missing accounts or categories.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarnNegativeTxAmount": "{count, plural, =1{1 transaction has a negative amount.} other{{count} transactions have a negative amount.}}",
+  "@backupWarnNegativeTxAmount": {
+    "description": "Non-fatal backup warning for negative transaction amounts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarnOddTxDate": "{count, plural, =1{1 transaction has a date before 1990 or after 2100.} other{{count} transactions have a date before 1990 or after 2100.}}",
+  "@backupWarnOddTxDate": {
+    "description": "Non-fatal backup warning for transaction dates outside 1990-2100.",
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

@@ -2869,9 +2869,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save this transaction, so nothing was logged.';
 
   @override
-  String restoreErrInconsistent(String reason) {
-    return 'This backup is inconsistent: $reason. Nothing was changed.';
-  }
+  String get restoreErrInconsistent =>
+      'This backup is inconsistent and cannot be restored. Nothing was changed.';
 
   @override
   String get restoreErrSaveFailed =>
@@ -3102,5 +3101,254 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String csvErrRowInvalidTransfer(int row) {
     return 'Row $row: transfer needs a different, existing destination account';
+  }
+
+  @override
+  String get backupErrUnexpected =>
+      'This file contains unexpected or damaged values, so nothing was imported.';
+
+  @override
+  String get backupErrInvalidJson => 'The file is not valid JSON.';
+
+  @override
+  String get backupErrNotJsonObject =>
+      'Unexpected file structure (expected a JSON object).';
+
+  @override
+  String get backupErrDifferentApp =>
+      'This backup was made by a different app.';
+
+  @override
+  String get backupErrInvalidVersion =>
+      'This file has an invalid version number.';
+
+  @override
+  String backupErrNewerSchema(int version) {
+    return 'This backup comes from a newer app version (schema $version). Update the app and try again.';
+  }
+
+  @override
+  String get backupErrNoData => 'No Coinpath data found in this file.';
+
+  @override
+  String backupErrIncomplete(String collections) {
+    return 'This backup is incomplete (missing $collections). It may have been cut off or edited, so nothing was imported.';
+  }
+
+  @override
+  String backupErrCollectionNotList(String collection) {
+    return '\"$collection\" must be a list.';
+  }
+
+  @override
+  String backupErrTooManyRecords(int limit) {
+    return 'This backup contains too many records (over $limit); nothing was imported.';
+  }
+
+  @override
+  String backupErrDuplicateId(String collection, String id) {
+    return 'Two $collection share the same id (\"$id\"); nothing was imported.';
+  }
+
+  @override
+  String backupErrInvalidRecord(int record, String collection, String reason) {
+    return 'Record #$record in \"$collection\" is not valid ($reason); nothing was imported.';
+  }
+
+  @override
+  String backupErrDamagedRecord(int record, String collection) {
+    return 'Record #$record in \"$collection\" is damaged; nothing was imported.';
+  }
+
+  @override
+  String backupErrInvalidHeaderField(String field) {
+    return 'The $field in this backup is not valid.';
+  }
+
+  @override
+  String get backupErrNoAccounts =>
+      'This backup contains no accounts, so restoring it would erase your data and leave nothing. Nothing was imported.';
+
+  @override
+  String get backupErrInvalidCounts =>
+      'The record counts in this file are not valid.';
+
+  @override
+  String backupErrCountMismatch(int expected, String collection, int actual) {
+    return 'This file lists $expected $collection but contains $actual. It may have been cut off or edited, so nothing was imported.';
+  }
+
+  @override
+  String backupErrOrphanAccount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count transactions refer to an account that is not in this backup, so it cannot be restored safely.',
+      one: '1 transaction refers to an account that is not in this backup, so it cannot be restored safely.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupReasonMissingId => 'missing id';
+
+  @override
+  String get backupReasonNestedTooDeeply => 'record is nested too deeply';
+
+  @override
+  String backupReasonOutOfRange(String field) {
+    return '$field is out of range';
+  }
+
+  @override
+  String backupReasonTooLong(String field) {
+    return '$field is too long';
+  }
+
+  @override
+  String backupReasonInvalidDate(String field) {
+    return '$field is not a real date';
+  }
+
+  @override
+  String backupReasonMustBeStringList(String field) {
+    return '$field must be a list of strings';
+  }
+
+  @override
+  String backupReasonMissingOrOutOfRange(String field) {
+    return '$field is missing or out of range';
+  }
+
+  @override
+  String backupReasonMustBeGreaterThanZero(String field) {
+    return '$field must be greater than zero';
+  }
+
+  @override
+  String backupReasonUnknownType(String field, String value) {
+    return 'unknown $field type \"$value\"';
+  }
+
+  @override
+  String backupReasonMustBeText(String field) {
+    return '$field must be text';
+  }
+
+  @override
+  String get backupReasonCategoryNameMissing => 'category name is missing';
+
+  @override
+  String get backupReasonTransferDestination =>
+      'transfer needs a different destination account';
+
+  @override
+  String backupReasonUnknownBudgetPeriod(String value) {
+    return 'unknown budget period \"$value\"';
+  }
+
+  @override
+  String backupReasonMustBeList(String field) {
+    return '$field must be a list';
+  }
+
+  @override
+  String backupReasonMustBeObject(String field) {
+    return '$field must be an object';
+  }
+
+  @override
+  String get backupReasonContributionMissingId => 'contribution is missing id';
+
+  @override
+  String backupReasonUnknownBillingCycle(String value) {
+    return 'unknown billing cycle \"$value\"';
+  }
+
+  @override
+  String get backupReasonBillingDayRange =>
+      'billingDay must be between 1 and 31';
+
+  @override
+  String get backupReasonBillingMonthRange =>
+      'billingMonth must be between 1 and 12';
+
+  @override
+  String backupReasonUnknownLoanType(String value) {
+    return 'unknown loan type \"$value\"';
+  }
+
+  @override
+  String get backupReasonParticipantMissingId => 'participant is missing id';
+
+  @override
+  String get backupReasonParticipantNameText => 'participant name must be text';
+
+  @override
+  String backupReasonUnknownAssetType(String value) {
+    return 'unknown asset type \"$value\"';
+  }
+
+  @override
+  String backupReasonInvalidTemplateType(String value) {
+    return 'invalid template type \"$value\"';
+  }
+
+  @override
+  String backupWarnOrphanCategoryTx(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count transactions reference a category that is not in the backup.',
+      one: '1 transaction references a category that is not in the backup.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOrphanCategoryBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count budgets include a category that is not in the backup.',
+      one: '1 budget includes a category that is not in the backup.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnInvalidSubRef(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count subscriptions refer to an account or category that is not in the backup.',
+      one: '1 subscription refers to an account or category that is not in the backup.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnNegativeTxAmount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions have a negative amount.',
+      one: '1 transaction has a negative amount.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOddTxDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions have a date before 1990 or after 2100.',
+      one: '1 transaction has a date before 1990 or after 2100.',
+    );
+    return '$_temp0';
   }
 }

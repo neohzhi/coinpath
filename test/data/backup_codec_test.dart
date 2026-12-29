@@ -6,12 +6,21 @@ import 'package:coinpath/data/backup_codec.dart';
 
 import '../support/ledger_fixtures.dart';
 
-void expectRejected(String text, {String? mentioning}) {
+BackupFormatException expectRejected(
+  String text, {
+  BackupErrorCode? code,
+  BackupRecordReason? reason,
+  String? field,
+  String? collectionKey,
+}) {
   try {
     BackupCodec.decode(text);
-  } on FormatException catch (e) {
-    if (mentioning != null) expect(e.message, contains(mentioning));
-    return;
+  } on BackupFormatException catch (e) {
+    if (code != null) expect(e.code, code);
+    if (reason != null) expect(e.reason, reason);
+    if (field != null) expect(e.field, field);
+    if (collectionKey != null) expect(e.collectionKey, collectionKey);
+    return e;
   }
   throw StateError('expected the file to be rejected');
 }
@@ -43,12 +52,15 @@ void main() {
         'templates',
       ]) {
         final j = sampleJson()..remove(key);
-        expectRejected(asText(j), mentioning: 'incomplete');
+        expectRejected(asText(j), code: BackupErrorCode.incompleteBackup);
       }
     });
 
     test('only an empty accounts list', () {
-      expectRejected('{"accounts": []}', mentioning: 'incomplete');
+      expectRejected(
+        '{"accounts": []}',
+        code: BackupErrorCode.incompleteBackup,
+      );
     });
 
     test('complete file but no accounts', () {
@@ -56,19 +68,23 @@ void main() {
         ..['accounts'] = <Object?>[]
         ..['transactions'] = <Object?>[]
         ..['counts'] = {'accounts': 0, 'transactions': 0};
-      expectRejected(asText(j), mentioning: 'no accounts');
+      expectRejected(asText(j), code: BackupErrorCode.noAccounts);
     });
 
     test('record counts that do not match the content (cut off / edited)', () {
       final j = sampleJson();
       (j['transactions'] as List).removeLast();
-      expectRejected(asText(j), mentioning: 'cut off or edited');
+      expectRejected(
+        asText(j),
+        code: BackupErrorCode.countMismatch,
+        collectionKey: 'transactions',
+      );
     });
 
     test('non-int record counts and invalid transfers are rejected', () {
       final badCounts = sampleJson();
       (badCounts['counts'] as Map)['accounts'] = '2';
-      expectRejected(asText(badCounts), mentioning: 'counts');
+      expectRejected(asText(badCounts), code: BackupErrorCode.invalidCounts);
 
       final selfTransfer = sampleJson();
       (selfTransfer['transactions'] as List).add({
@@ -83,7 +99,11 @@ void main() {
       });
       (selfTransfer['counts'] as Map)['transactions'] =
           (selfTransfer['transactions'] as List).length;
-      expectRejected(asText(selfTransfer), mentioning: 'transfer');
+      expectRejected(
+        asText(selfTransfer),
+        code: BackupErrorCode.invalidRecord,
+        reason: BackupRecordReason.transferNeedsDistinctDestination,
+      );
     });
   });
 
@@ -91,42 +111,45 @@ void main() {
     test('wrong-typed schemaVersion / currency never escape as TypeError', () {
       expectRejected(
         asText(sampleJson()..['schemaVersion'] = '1'),
-        mentioning: 'version',
+        code: BackupErrorCode.invalidVersion,
       );
       expectRejected(
         asText(sampleJson()..['schemaVersion'] = 1.5),
-        mentioning: 'version',
+        code: BackupErrorCode.invalidVersion,
       );
       expectRejected(
         asText(sampleJson()..['schemaVersion'] = 0),
-        mentioning: 'version',
+        code: BackupErrorCode.invalidVersion,
       );
       expectRejected(
         asText(sampleJson()..['currency'] = 5),
-        mentioning: 'currency',
+        code: BackupErrorCode.invalidHeaderField,
+        field: 'currency',
       );
       expectRejected(
         asText(sampleJson()..['currency'] = ''),
-        mentioning: 'currency',
+        code: BackupErrorCode.invalidHeaderField,
+        field: 'currency',
       );
       expectRejected(
         asText(sampleJson()..['currencySymbol'] = 'x' * 40),
-        mentioning: 'currencySymbol',
+        code: BackupErrorCode.invalidHeaderField,
+        field: 'currencySymbol',
       );
     });
 
     test('newer schema, other app, not json, not an object', () {
       expectRejected(
         asText(sampleJson()..['schemaVersion'] = 2),
-        mentioning: 'newer app',
+        code: BackupErrorCode.newerSchema,
       );
       expectRejected(
         asText(sampleJson()..['app'] = 'moneyz'),
-        mentioning: 'different app',
+        code: BackupErrorCode.differentApp,
       );
-      expectRejected('not json at all', mentioning: 'not valid JSON');
-      expectRejected('[]', mentioning: 'structure');
-      expectRejected('{}', mentioning: 'No Coinpath data');
+      expectRejected('not json at all', code: BackupErrorCode.invalidJson);
+      expectRejected('[]', code: BackupErrorCode.notJsonObject);
+      expectRejected('{}', code: BackupErrorCode.noCoinpathData);
     });
 
     test(
@@ -137,13 +160,21 @@ void main() {
           Map<String, dynamic>.from((j['accounts'] as List).first as Map),
         );
         j['counts'] = {...(j['counts'] as Map), 'accounts': 3};
-        expectRejected(asText(j), mentioning: 'same id');
+        expectRejected(
+          asText(j),
+          code: BackupErrorCode.duplicateId,
+          collectionKey: 'accounts',
+        );
         j = sampleJson();
         (j['transactions'] as List).add(
           Map<String, dynamic>.from((j['transactions'] as List).first as Map),
         );
         j['counts'] = {...(j['counts'] as Map), 'transactions': 3};
-        expectRejected(asText(j), mentioning: 'same id');
+        expectRejected(
+          asText(j),
+          code: BackupErrorCode.duplicateId,
+          collectionKey: 'transactions',
+        );
       },
     );
 
@@ -156,31 +187,39 @@ void main() {
 
       expectRejected(
         asText(withTx('type', 'bogus')),
-        mentioning: 'unknown transaction type',
+        code: BackupErrorCode.invalidRecord,
+        reason: BackupRecordReason.unknownType,
       );
       expectRejected(
         asText(withTx('amount', 1e300)),
-        mentioning: 'out of range',
+        code: BackupErrorCode.invalidRecord,
+        reason: BackupRecordReason.outOfRange,
       );
       expectRejected(
         asText(withTx('amount', 'ten')),
-        mentioning: 'out of range',
+        code: BackupErrorCode.invalidRecord,
+        reason: BackupRecordReason.missingOrOutOfRange,
       );
       final j = sampleJson();
       ((j['accounts'] as List).first as Map)['balance'] = 1e15;
-      expectRejected(asText(j), mentioning: 'out of range');
+      expectRejected(
+        asText(j),
+        code: BackupErrorCode.invalidRecord,
+        reason: BackupRecordReason.outOfRange,
+      );
       final k = sampleJson();
       ((k['accounts'] as List).first as Map)['type'] = 'crypto';
-      expectRejected(asText(k), mentioning: 'unknown account type');
+      expectRejected(
+        asText(k),
+        code: BackupErrorCode.invalidRecord,
+        reason: BackupRecordReason.unknownType,
+      );
     });
 
     test('a transaction pointing at a missing account is refused', () {
       final j = sampleJson();
       ((j['transactions'] as List).first as Map)['accountId'] = 'ghost';
-      expectRejected(
-        asText(j),
-        mentioning: 'account that is not in this backup',
-      );
+      expectRejected(asText(j), code: BackupErrorCode.orphanAccountReference);
     });
 
     test('suspicious but possible data only warns', () {
@@ -189,18 +228,29 @@ void main() {
           '1970-01-01T00:00:00.000';
       final r = BackupCodec.decode(asText(j));
       expect(r.warnings.length, equals(1));
-      expect(r.warnings.first, contains('before 1990 or after 2100'));
+      expect(r.warnings, [
+        const BackupWarning(BackupWarningCode.oddTransactionDates, 1),
+      ]);
     });
 
     test('zero or negative transaction amounts are rejected externally but allowed when trusted', () {
       for (final badAmount in [0, -5]) {
         final j = sampleJson();
         ((j['transactions'] as List).first as Map)['amount'] = badAmount;
-        expectRejected(asText(j), mentioning: 'greater than zero');
+        expectRejected(
+          asText(j),
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.mustBeGreaterThanZero,
+        );
         final trusted = BackupCodec.decode(asText(j), trusted: true);
         expect(trusted.data.transactions.first.amount, equals(badAmount));
         if (badAmount < 0) {
-          expect(trusted.warnings.single, contains('negative amount'));
+          expect(trusted.warnings, [
+            const BackupWarning(
+              BackupWarningCode.negativeTransactionAmounts,
+              1,
+            ),
+          ]);
         }
       }
     });
@@ -212,7 +262,11 @@ void main() {
       }
       final j = sampleJson();
       ((j['accounts'] as List).first as Map)['extra'] = nested;
-      expectRejected(asText(j), mentioning: 'nested too deeply');
+      expectRejected(
+        asText(j),
+        code: BackupErrorCode.invalidRecord,
+        reason: BackupRecordReason.nestedTooDeeply,
+      );
     });
 
     test('total record count cap rejects oversized external backups', () {
@@ -235,7 +289,7 @@ void main() {
         ...(j['counts'] as Map),
         'templates': BackupCodec.maxTotalRecords,
       };
-      expectRejected(asText(j), mentioning: 'too many records');
+      expectRejected(asText(j), code: BackupErrorCode.tooManyRecords);
     });
 
     test(
@@ -251,17 +305,30 @@ void main() {
         // Account non-string name
         final badAcc = sampleJson();
         ((badAcc['accounts'] as List).first as Map)['name'] = 123;
-        expectRejected(asText(badAcc), mentioning: 'name must be text');
+        expectRejected(
+          asText(badAcc),
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.mustBeText,
+          field: 'name',
+        );
 
         // Category empty name
         final badCat = sampleJson();
         ((badCat['categories'] as List).first as Map)['name'] = '   ';
-        expectRejected(asText(badCat), mentioning: 'category name');
+        expectRejected(
+          asText(badCat),
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.categoryNameMissing,
+        );
 
         // Transaction tags must be list of strings
         final badTags = sampleJson();
         ((badTags['transactions'] as List).first as Map)['tags'] = ['ok', 42];
-        expectRejected(asText(badTags), mentioning: 'list of strings');
+        expectRejected(
+          asText(badTags),
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.mustBeStringList,
+        );
 
         // Budget invalid period & non-positive limit
         expectRejected(
@@ -275,7 +342,9 @@ void main() {
               'createdAt': '2026-01-01T00:00:00.000',
             }),
           ),
-          mentioning: 'limitAmount',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.missingOrOutOfRange,
+          field: 'limitAmount',
         );
         expectRejected(
           asText(
@@ -288,7 +357,8 @@ void main() {
               'createdAt': '2026-01-01T00:00:00.000',
             }),
           ),
-          mentioning: 'unknown budget period',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.unknownBudgetPeriod,
         );
 
         // Goal bad contribution & negative currentAmount
@@ -302,7 +372,9 @@ void main() {
               'targetDate': '2027-01-01T00:00:00.000',
             }),
           ),
-          mentioning: 'currentAmount',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.missingOrOutOfRange,
+          field: 'currentAmount',
         );
         expectRejected(
           asText(
@@ -317,7 +389,8 @@ void main() {
               ],
             }),
           ),
-          mentioning: 'contribution is missing id',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.contributionMissingId,
         );
 
         // Subscription invalid cycle, billingDay, billingMonth
@@ -333,7 +406,8 @@ void main() {
               'accountId': 'a1',
             }),
           ),
-          mentioning: 'unknown billing cycle',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.unknownBillingCycle,
         );
         expectRejected(
           asText(
@@ -347,7 +421,8 @@ void main() {
               'accountId': 'a1',
             }),
           ),
-          mentioning: 'billingDay',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.billingDayOutOfRange,
         );
         expectRejected(
           asText(
@@ -362,7 +437,8 @@ void main() {
               'accountId': 'a1',
             }),
           ),
-          mentioning: 'billingMonth',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.billingMonthOutOfRange,
         );
 
         // Loan invalid type & payment amount <= 0
@@ -376,7 +452,8 @@ void main() {
               'type': 'gift',
             }),
           ),
-          mentioning: 'unknown loan type',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.unknownLoanType,
         );
         expectRejected(
           asText(
@@ -391,7 +468,9 @@ void main() {
               ],
             }),
           ),
-          mentioning: 'payment amount',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.missingOrOutOfRange,
+          field: 'payment.amount',
         );
 
         // BillSplit invalid participant owed
@@ -407,7 +486,9 @@ void main() {
               ],
             }),
           ),
-          mentioning: 'amountOwed',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.missingOrOutOfRange,
+          field: 'participant.amountOwed',
         );
 
         // Asset unknown type & negative value
@@ -421,7 +502,8 @@ void main() {
               'updatedAt': '2026-01-01T00:00:00.000',
             }),
           ),
-          mentioning: 'unknown asset type',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.unknownAssetType,
         );
         expectRejected(
           asText(
@@ -433,7 +515,9 @@ void main() {
               'updatedAt': '2026-01-01T00:00:00.000',
             }),
           ),
-          mentioning: 'value',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.missingOrOutOfRange,
+          field: 'value',
         );
 
         // Template transfer type & non-positive amount
@@ -449,7 +533,8 @@ void main() {
               'categoryId': 'c1',
             }),
           ),
-          mentioning: 'invalid template type',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.invalidTemplateType,
         );
         expectRejected(
           asText(
@@ -463,7 +548,9 @@ void main() {
               'categoryId': 'c1',
             }),
           ),
-          mentioning: 'amount',
+          code: BackupErrorCode.invalidRecord,
+          reason: BackupRecordReason.missingOrOutOfRange,
+          field: 'amount',
         );
       },
     );
@@ -471,7 +558,7 @@ void main() {
     test('counts that are not a map are refused', () {
       expectRejected(
         asText(sampleJson()..['counts'] = 5),
-        mentioning: 'record counts',
+        code: BackupErrorCode.invalidCounts,
       );
     });
   });

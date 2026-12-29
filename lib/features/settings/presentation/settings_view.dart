@@ -15,6 +15,7 @@ import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/confirm_dialog.dart';
+import 'package:coinpath/data/backup_codec.dart';
 import 'package:coinpath/data/transaction_csv.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/capture/presentation/capture_view.dart';
@@ -306,7 +307,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     );
     if (!ok || !context.mounted) return;
 
-    final warnings = <String>[];
+    final warnings = <BackupWarning>[];
     final error = await runWithProgress(
       context,
       l10n.settingsRestoring,
@@ -327,7 +328,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       kind: NoticeKind.success,
     );
     if (warnings.isNotEmpty) {
-      await _showDetails(context, l10n.settingsRestoredWithNotes, warnings);
+      await _showDetails(
+        context,
+        l10n.settingsRestoredWithNotes,
+        warnings.map((w) => localizedBackupWarning(w, l10n)).toList(),
+      );
     }
   }
 

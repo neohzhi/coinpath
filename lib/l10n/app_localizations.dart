@@ -4649,8 +4649,8 @@ abstract class AppLocalizations {
   /// Error when a backup fails consistency checks on apply.
   ///
   /// In en, this message translates to:
-  /// **'This backup is inconsistent: {reason}. Nothing was changed.'**
-  String restoreErrInconsistent(String reason);
+  /// **'This backup is inconsistent and cannot be restored. Nothing was changed.'**
+  String get restoreErrInconsistent;
 
   /// Error when saving restored backup data to local storage fails.
   ///
@@ -4957,6 +4957,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Row {row}: transfer needs a different, existing destination account'**
   String csvErrRowInvalidTransfer(int row);
+
+  /// Fallback error when decoding a backup hits an unexpected value.
+  ///
+  /// In en, this message translates to:
+  /// **'This file contains unexpected or damaged values, so nothing was imported.'**
+  String get backupErrUnexpected;
+
+  /// Error when a backup file cannot be parsed as JSON.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not valid JSON.'**
+  String get backupErrInvalidJson;
+
+  /// Error when the root of a backup JSON file is not an object.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected file structure (expected a JSON object).'**
+  String get backupErrNotJsonObject;
+
+  /// Error when a backup's app identifier does not match Coinpath.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a different app.'**
+  String get backupErrDifferentApp;
+
+  /// Error when schemaVersion is missing, non-integer, or less than 1.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has an invalid version number.'**
+  String get backupErrInvalidVersion;
+
+  /// Error when a backup schema version is newer than supported.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup comes from a newer app version (schema {version}). Update the app and try again.'**
+  String backupErrNewerSchema(int version);
+
+  /// Error when no Coinpath collections exist in the backup JSON.
+  ///
+  /// In en, this message translates to:
+  /// **'No Coinpath data found in this file.'**
+  String get backupErrNoData;
+
+  /// Error when one or more collections are missing from a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is incomplete (missing {collections}). It may have been cut off or edited, so nothing was imported.'**
+  String backupErrIncomplete(String collections);
+
+  /// Error when a backup collection value is not a JSON array.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{collection}\" must be a list.'**
+  String backupErrCollectionNotList(String collection);
+
+  /// Error when total records exceed the backup safety cap.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup contains too many records (over {limit}); nothing was imported.'**
+  String backupErrTooManyRecords(int limit);
+
+  /// Error when duplicate record ids appear in a backup collection.
+  ///
+  /// In en, this message translates to:
+  /// **'Two {collection} share the same id (\"{id}\"); nothing was imported.'**
+  String backupErrDuplicateId(String collection, String id);
+
+  /// Error when a specific record fails validation during restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Record #{record} in \"{collection}\" is not valid ({reason}); nothing was imported.'**
+  String backupErrInvalidRecord(int record, String collection, String reason);
+
+  /// Error when a specific record cannot be parsed during restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Record #{record} in \"{collection}\" is damaged; nothing was imported.'**
+  String backupErrDamagedRecord(int record, String collection);
+
+  /// Error when an optional top-level backup field such as currency is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The {field} in this backup is not valid.'**
+  String backupErrInvalidHeaderField(String field);
+
+  /// Error when a backup contains zero accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup contains no accounts, so restoring it would erase your data and leave nothing. Nothing was imported.'**
+  String get backupErrNoAccounts;
+
+  /// Error when the counts manifest is malformed.
+  ///
+  /// In en, this message translates to:
+  /// **'The record counts in this file are not valid.'**
+  String get backupErrInvalidCounts;
+
+  /// Error when declared and actual record counts disagree.
+  ///
+  /// In en, this message translates to:
+  /// **'This file lists {expected} {collection} but contains {actual}. It may have been cut off or edited, so nothing was imported.'**
+  String backupErrCountMismatch(int expected, String collection, int actual);
+
+  /// Error when transactions reference missing accounts in a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction refers to an account that is not in this backup, so it cannot be restored safely.} other{{count} transactions refer to an account that is not in this backup, so it cannot be restored safely.}}'**
+  String backupErrOrphanAccount(int count);
+
+  /// Backup record validation reason for a missing id field.
+  ///
+  /// In en, this message translates to:
+  /// **'missing id'**
+  String get backupReasonMissingId;
+
+  /// Backup record validation reason for excessive JSON nesting.
+  ///
+  /// In en, this message translates to:
+  /// **'record is nested too deeply'**
+  String get backupReasonNestedTooDeeply;
+
+  /// Backup record validation reason for an out-of-range numeric field.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is out of range'**
+  String backupReasonOutOfRange(String field);
+
+  /// Backup record validation reason for a string field exceeding max length.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is too long'**
+  String backupReasonTooLong(String field);
+
+  /// Backup record validation reason for an unparseable or impossible date.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is not a real date'**
+  String backupReasonInvalidDate(String field);
+
+  /// Backup record validation reason when a field must be a string array.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be a list of strings'**
+  String backupReasonMustBeStringList(String field);
+
+  /// Backup record validation reason when a numeric field is missing or out of range.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is missing or out of range'**
+  String backupReasonMissingOrOutOfRange(String field);
+
+  /// Backup record validation reason when an amount must be positive.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be greater than zero'**
+  String backupReasonMustBeGreaterThanZero(String field);
+
+  /// Backup record validation reason for an unrecognised enum type.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown {field} type \"{value}\"'**
+  String backupReasonUnknownType(String field, String value);
+
+  /// Backup record validation reason when a field must be a string.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be text'**
+  String backupReasonMustBeText(String field);
+
+  /// Backup record validation reason when a category has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'category name is missing'**
+  String get backupReasonCategoryNameMissing;
+
+  /// Backup record validation reason for invalid transfer destination.
+  ///
+  /// In en, this message translates to:
+  /// **'transfer needs a different destination account'**
+  String get backupReasonTransferDestination;
+
+  /// Backup record validation reason for an unknown budget period.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown budget period \"{value}\"'**
+  String backupReasonUnknownBudgetPeriod(String value);
+
+  /// Backup record validation reason when a field must be an array.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be a list'**
+  String backupReasonMustBeList(String field);
+
+  /// Backup record validation reason when an item must be a JSON object.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be an object'**
+  String backupReasonMustBeObject(String field);
+
+  /// Backup record validation reason when a goal contribution lacks an id.
+  ///
+  /// In en, this message translates to:
+  /// **'contribution is missing id'**
+  String get backupReasonContributionMissingId;
+
+  /// Backup record validation reason for an unknown subscription cycle.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown billing cycle \"{value}\"'**
+  String backupReasonUnknownBillingCycle(String value);
+
+  /// Backup record validation reason for an out-of-range billingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'billingDay must be between 1 and 31'**
+  String get backupReasonBillingDayRange;
+
+  /// Backup record validation reason for an out-of-range billingMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'billingMonth must be between 1 and 12'**
+  String get backupReasonBillingMonthRange;
+
+  /// Backup record validation reason for an unknown loan type.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown loan type \"{value}\"'**
+  String backupReasonUnknownLoanType(String value);
+
+  /// Backup record validation reason when a bill-split participant lacks an id.
+  ///
+  /// In en, this message translates to:
+  /// **'participant is missing id'**
+  String get backupReasonParticipantMissingId;
+
+  /// Backup record validation reason when a bill-split participant name is not text.
+  ///
+  /// In en, this message translates to:
+  /// **'participant name must be text'**
+  String get backupReasonParticipantNameText;
+
+  /// Backup record validation reason for an unknown asset type.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown asset type \"{value}\"'**
+  String backupReasonUnknownAssetType(String value);
+
+  /// Backup record validation reason for an invalid template type.
+  ///
+  /// In en, this message translates to:
+  /// **'invalid template type \"{value}\"'**
+  String backupReasonInvalidTemplateType(String value);
+
+  /// Non-fatal backup warning for transactions referencing missing categories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction references a category that is not in the backup.} other{{count} transactions reference a category that is not in the backup.}}'**
+  String backupWarnOrphanCategoryTx(int count);
+
+  /// Non-fatal backup warning for budgets referencing missing categories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 budget includes a category that is not in the backup.} other{{count} budgets include a category that is not in the backup.}}'**
+  String backupWarnOrphanCategoryBudgets(int count);
+
+  /// Non-fatal backup warning for subscriptions referencing missing accounts or categories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subscription refers to an account or category that is not in the backup.} other{{count} subscriptions refer to an account or category that is not in the backup.}}'**
+  String backupWarnInvalidSubRef(int count);
+
+  /// Non-fatal backup warning for negative transaction amounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction has a negative amount.} other{{count} transactions have a negative amount.}}'**
+  String backupWarnNegativeTxAmount(int count);
+
+  /// Non-fatal backup warning for transaction dates outside 1990-2100.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction has a date before 1990 or after 2100.} other{{count} transactions have a date before 1990 or after 2100.}}'**
+  String backupWarnOddTxDate(int count);
 }
 
 class _AppLocalizationsDelegate

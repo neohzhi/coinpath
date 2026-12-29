@@ -2875,9 +2875,8 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்தப் பரிவர்த்தனையைச் சேமிக்க முடியவில்லை; எதுவும் பதிவாகவில்லை.';
 
   @override
-  String restoreErrInconsistent(String reason) {
-    return 'இந்தக் காப்பு முரண்பாடாக உள்ளது: $reason. எதுவும் மாற்றப்படவில்லை.';
-  }
+  String get restoreErrInconsistent =>
+      'இந்தக் காப்பு முரண்பாடாக உள்ளதால் மீட்க முடியாது. எதுவும் மாற்றப்படவில்லை.';
 
   @override
   String get restoreErrSaveFailed =>
@@ -3108,5 +3107,257 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String csvErrRowInvalidTransfer(int row) {
     return 'வரிசை $row: பரிமாற்றத்திற்கு வேறொரு, உள்ள சேருமிடக் கணக்கு தேவை';
+  }
+
+  @override
+  String get backupErrUnexpected =>
+      'இந்தக் கோப்பில் எதிர்பாராத அல்லது சேதமடைந்த மதிப்புகள் உள்ளதால் எதுவும் இறக்குமதி செய்யப்படவில்லை.';
+
+  @override
+  String get backupErrInvalidJson => 'இந்தக் கோப்பு செல்லுபடியாகும் JSON அல்ல.';
+
+  @override
+  String get backupErrNotJsonObject =>
+      'எதிர்பாராத கோப்பு அமைப்பு (JSON பொருள் தேவை).';
+
+  @override
+  String get backupErrDifferentApp =>
+      'இந்தக் காப்பு வேறொரு செயலியால் உருவாக்கப்பட்டது.';
+
+  @override
+  String get backupErrInvalidVersion =>
+      'இந்தக் கோப்பில் தவறான பதிப்பு எண் உள்ளது.';
+
+  @override
+  String backupErrNewerSchema(int version) {
+    return 'இந்தக் காப்பு புதிய செயலிப் பதிப்பில் இருந்து வந்தது (schema $version). செயலியைப் புதுப்பித்து மீண்டும் முயலவும்.';
+  }
+
+  @override
+  String get backupErrNoData =>
+      'இந்தக் கோப்பில் Coinpath தரவு எதுவும் கிடைக்கவில்லை.';
+
+  @override
+  String backupErrIncomplete(String collections) {
+    return 'இந்தக் காப்பு முழுமையடையவில்லை ($collections இல்லை). இது துண்டிக்கப்பட்டிருக்கலாம் அல்லது திருத்தப்பட்டிருக்கலாம்; எதுவும் இறக்குமதி செய்யப்படவில்லை.';
+  }
+
+  @override
+  String backupErrCollectionNotList(String collection) {
+    return '\"$collection\" ஒரு பட்டியலாக இருக்க வேண்டும்.';
+  }
+
+  @override
+  String backupErrTooManyRecords(int limit) {
+    return 'இந்தக் காப்பில் அதிக பதிவுகள் உள்ளன ($limit இக்கும் மேல்); எதுவும் இறக்குமதி செய்யப்படவில்லை.';
+  }
+
+  @override
+  String backupErrDuplicateId(String collection, String id) {
+    return 'இரண்டு $collection ஒரே id (\"$id\") கொண்டுள்ளன; எதுவும் இறக்குமதி செய்யப்படவில்லை.';
+  }
+
+  @override
+  String backupErrInvalidRecord(int record, String collection, String reason) {
+    return '\"$collection\" இல் பதிவு #$record செல்லாது ($reason); எதுவும் இறக்குமதி செய்யப்படவில்லை.';
+  }
+
+  @override
+  String backupErrDamagedRecord(int record, String collection) {
+    return '\"$collection\" இல் பதிவு #$record சேதமடைந்துள்ளது; எதுவும் இறக்குமதி செய்யப்படவில்லை.';
+  }
+
+  @override
+  String backupErrInvalidHeaderField(String field) {
+    return 'இந்தக் காப்பில் உள்ள $field செல்லுபடியாகாது.';
+  }
+
+  @override
+  String get backupErrNoAccounts =>
+      'இந்தக் காப்பில் கணக்குகள் எதுவும் இல்லை. இதை மீட்டால் உங்கள் தரவு முழுவதும் அழிந்துவிடும்; எதுவும் இறக்குமதி செய்யப்படவில்லை.';
+
+  @override
+  String get backupErrInvalidCounts =>
+      'இந்தக் கோப்பின் பதிவு எண்ணிக்கைகள் செல்லுபடியாகாது.';
+
+  @override
+  String backupErrCountMismatch(int expected, String collection, int actual) {
+    return 'இந்தக் கோப்பு $expected $collection எனக் குறிப்பிடுகிறது, ஆனால் $actual மட்டுமே உள்ளன. எதுவும் இறக்குமதி செய்யப்படவில்லை.';
+  }
+
+  @override
+  String backupErrOrphanAccount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count பரிவர்த்தனைகள் இந்தக் காப்பில் இல்லாத கணக்கைக் குறிக்கின்றன; பாதுகாப்பாக மீட்க முடியாது.',
+      one: '1 பரிவர்த்தனை இந்தக் காப்பில் இல்லாத கணக்கைக் குறிக்கிறது; பாதுகாப்பாக மீட்க முடியாது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupReasonMissingId => 'id இல்லை';
+
+  @override
+  String get backupReasonNestedTooDeeply =>
+      'பதிவு மிக ஆழமாக உள்ளமைக்கப்பட்டுள்ளது';
+
+  @override
+  String backupReasonOutOfRange(String field) {
+    return '$field வரம்பிற்கு வெளியே உள்ளது';
+  }
+
+  @override
+  String backupReasonTooLong(String field) {
+    return '$field மிக நீளமானது';
+  }
+
+  @override
+  String backupReasonInvalidDate(String field) {
+    return '$field செல்லுபடியாகும் தேதி அல்ல';
+  }
+
+  @override
+  String backupReasonMustBeStringList(String field) {
+    return '$field உரைப் பட்டியலாக இருக்க வேண்டும்';
+  }
+
+  @override
+  String backupReasonMissingOrOutOfRange(String field) {
+    return '$field இல்லை அல்லது வரம்பிற்கு வெளியே உள்ளது';
+  }
+
+  @override
+  String backupReasonMustBeGreaterThanZero(String field) {
+    return '$field பூச்சியத்தை விட அதிகமாக இருக்க வேண்டும்';
+  }
+
+  @override
+  String backupReasonUnknownType(String field, String value) {
+    return 'தெரியாத $field வகை \"$value\"';
+  }
+
+  @override
+  String backupReasonMustBeText(String field) {
+    return '$field உரையாக இருக்க வேண்டும்';
+  }
+
+  @override
+  String get backupReasonCategoryNameMissing => 'பிரிவுப் பெயர் இல்லை';
+
+  @override
+  String get backupReasonTransferDestination =>
+      'பரிமாற்றத்திற்கு வேறொரு சேருமிடக் கணக்கு தேவை';
+
+  @override
+  String backupReasonUnknownBudgetPeriod(String value) {
+    return 'தெரியாத பட்ஜெட் காலம் \"$value\"';
+  }
+
+  @override
+  String backupReasonMustBeList(String field) {
+    return '$field பட்டியலாக இருக்க வேண்டும்';
+  }
+
+  @override
+  String backupReasonMustBeObject(String field) {
+    return '$field பொருளாக இருக்க வேண்டும்';
+  }
+
+  @override
+  String get backupReasonContributionMissingId => 'பங்களிப்பில் id இல்லை';
+
+  @override
+  String backupReasonUnknownBillingCycle(String value) {
+    return 'தெரியாத கட்டணச் சுழற்சி \"$value\"';
+  }
+
+  @override
+  String get backupReasonBillingDayRange =>
+      'billingDay 1 முதல் 31 வரை இருக்க வேண்டும்';
+
+  @override
+  String get backupReasonBillingMonthRange =>
+      'billingMonth 1 முதல் 12 வரை இருக்க வேண்டும்';
+
+  @override
+  String backupReasonUnknownLoanType(String value) {
+    return 'தெரியாத கடன் வகை \"$value\"';
+  }
+
+  @override
+  String get backupReasonParticipantMissingId => 'பங்கேற்பாளரில் id இல்லை';
+
+  @override
+  String get backupReasonParticipantNameText =>
+      'பங்கேற்பாளர் பெயர் உரையாக இருக்க வேண்டும்';
+
+  @override
+  String backupReasonUnknownAssetType(String value) {
+    return 'தெரியாத சொத்து வகை \"$value\"';
+  }
+
+  @override
+  String backupReasonInvalidTemplateType(String value) {
+    return 'தவறான வார்ப்புரு வகை \"$value\"';
+  }
+
+  @override
+  String backupWarnOrphanCategoryTx(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பரிவர்த்தனைகள் காப்பில் இல்லாத பிரிவைக் குறிக்கின்றன.',
+      one: '1 பரிவர்த்தனை காப்பில் இல்லாத பிரிவைக் குறிக்கிறது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOrphanCategoryBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பட்ஜெட்டுகள் காப்பில் இல்லாத பிரிவை உள்ளடக்கியுள்ளன.',
+      one: '1 பட்ஜெட் காப்பில் இல்லாத பிரிவை உள்ளடக்கியுள்ளது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnInvalidSubRef(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count சந்தாக்கள் காப்பில் இல்லாத கணக்கு அல்லது பிரிவைக் குறிக்கின்றன.',
+      one: '1 சந்தா காப்பில் இல்லாத கணக்கு அல்லது பிரிவைக் குறிக்கிறது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnNegativeTxAmount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பரிவர்த்தனைகள் எதிர்மறைத் தொகையைக் கொண்டுள்ளன.',
+      one: '1 பரிவர்த்தனை எதிர்மறைத் தொகையைக் கொண்டுள்ளது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOddTxDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count பரிவர்த்தனைகள் 1990க்கு முன் அல்லது 2100க்குப் பின் தேதியைக் கொண்டுள்ளன.',
+      one: '1 பரிவர்த்தனை 1990க்கு முன் அல்லது 2100க்குப் பின் தேதியைக் கொண்டுள்ளது.',
+    );
+    return '$_temp0';
   }
 }

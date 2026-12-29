@@ -1,7 +1,11 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:coinpath/app/state/restore_preview.dart';
 import 'package:coinpath/data/backup_codec.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 import '../support/in_memory_ledger_repository.dart';
 
@@ -147,18 +151,27 @@ void main() {
   });
 
   group('restore preview text', () {
+    setUpAll(() async => initializeDateFormatting());
+
     test('shows what is inside, what gets replaced and the undo promise', () {
       final parsed = BackupCodec.decode(BackupCodec.encode(sampleData()));
       final text = RestorePreview(
         result: parsed,
         current: {'accounts': 1, 'transactions': 80},
-      ).summary();
+      ).summaryLocalized(lookupSafeAppLocalizations(const Locale('en')), 'en');
       expect(text, contains('2 accounts'));
       expect(text, contains('2 transactions'));
       expect(text, contains('1 account'));
       expect(text, contains('80 transactions'));
       expect(text, contains('REPLACE'));
       expect(text, contains('undo'));
+
+      final ms = RestorePreview(
+        result: parsed,
+        current: {'accounts': 1, 'transactions': 80},
+      ).summaryLocalized(lookupSafeAppLocalizations(const Locale('ms')), 'ms');
+      expect(ms, isNot(text));
+      expect(ms, isNotEmpty);
     });
   });
 }

@@ -2752,9 +2752,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get templatesErrSaveFailed => '无法保存此笔交易，未记录任何内容。';
 
   @override
-  String restoreErrInconsistent(String reason) {
-    return '此备份数据不一致：$reason。未做任何更改。';
-  }
+  String get restoreErrInconsistent => '此备份数据不一致，无法恢复。未做任何更改。';
 
   @override
   String get restoreErrSaveFailed => '无法将备份保存到此设备，未做任何更改。';
@@ -2964,6 +2962,237 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String csvErrRowInvalidTransfer(int row) {
     return '第 $row 行：转账需要一个不同的有效目标账户';
+  }
+
+  @override
+  String get backupErrUnexpected => '此文件包含意外或损坏的值，未导入任何内容。';
+
+  @override
+  String get backupErrInvalidJson => '此文件不是有效的 JSON。';
+
+  @override
+  String get backupErrNotJsonObject => '文件结构意外（应为 JSON 对象）。';
+
+  @override
+  String get backupErrDifferentApp => '此备份由其他应用生成。';
+
+  @override
+  String get backupErrInvalidVersion => '此文件的版本号无效。';
+
+  @override
+  String backupErrNewerSchema(int version) {
+    return '此备份来自更新的应用版本（架构 $version）。请更新应用后重试。';
+  }
+
+  @override
+  String get backupErrNoData => '此文件中未找到 Coinpath 数据。';
+
+  @override
+  String backupErrIncomplete(String collections) {
+    return '此备份不完整（缺少 $collections）。可能已被截断或修改，未导入任何内容。';
+  }
+
+  @override
+  String backupErrCollectionNotList(String collection) {
+    return '“$collection”必须是一个列表。';
+  }
+
+  @override
+  String backupErrTooManyRecords(int limit) {
+    return '此备份记录过多（超过 $limit 条）；未导入任何内容。';
+  }
+
+  @override
+  String backupErrDuplicateId(String collection, String id) {
+    return '两条$collection共用了相同的 id（“$id”）；未导入任何内容。';
+  }
+
+  @override
+  String backupErrInvalidRecord(int record, String collection, String reason) {
+    return '“$collection”中的第 $record 条记录无效（$reason）；未导入任何内容。';
+  }
+
+  @override
+  String backupErrDamagedRecord(int record, String collection) {
+    return '“$collection”中的第 $record 条记录已损坏；未导入任何内容。';
+  }
+
+  @override
+  String backupErrInvalidHeaderField(String field) {
+    return '此备份中的 $field 无效。';
+  }
+
+  @override
+  String get backupErrNoAccounts => '此备份不包含任何账户，恢复会清空所有数据。未导入任何内容。';
+
+  @override
+  String get backupErrInvalidCounts => '此文件中的记录计数无效。';
+
+  @override
+  String backupErrCountMismatch(int expected, String collection, int actual) {
+    return '此文件列出 $expected 条$collection，但实际只有 $actual 条。可能已被截断或修改，未导入任何内容。';
+  }
+
+  @override
+  String backupErrOrphanAccount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 笔交易引用了不在此备份中的账户，无法安全恢复。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupReasonMissingId => '缺少 id';
+
+  @override
+  String get backupReasonNestedTooDeeply => '记录嵌套过深';
+
+  @override
+  String backupReasonOutOfRange(String field) {
+    return '$field 超出范围';
+  }
+
+  @override
+  String backupReasonTooLong(String field) {
+    return '$field 过长';
+  }
+
+  @override
+  String backupReasonInvalidDate(String field) {
+    return '$field 不是有效日期';
+  }
+
+  @override
+  String backupReasonMustBeStringList(String field) {
+    return '$field 必须是字符串列表';
+  }
+
+  @override
+  String backupReasonMissingOrOutOfRange(String field) {
+    return '$field 缺失或超出范围';
+  }
+
+  @override
+  String backupReasonMustBeGreaterThanZero(String field) {
+    return '$field 必须大于零';
+  }
+
+  @override
+  String backupReasonUnknownType(String field, String value) {
+    return '未知的 $field 类型“$value”';
+  }
+
+  @override
+  String backupReasonMustBeText(String field) {
+    return '$field 必须是文本';
+  }
+
+  @override
+  String get backupReasonCategoryNameMissing => '缺少分类名称';
+
+  @override
+  String get backupReasonTransferDestination => '转账需要一个不同的目标账户';
+
+  @override
+  String backupReasonUnknownBudgetPeriod(String value) {
+    return '未知的预算周期“$value”';
+  }
+
+  @override
+  String backupReasonMustBeList(String field) {
+    return '$field 必须是列表';
+  }
+
+  @override
+  String backupReasonMustBeObject(String field) {
+    return '$field 必须是对象';
+  }
+
+  @override
+  String get backupReasonContributionMissingId => '存入记录缺少 id';
+
+  @override
+  String backupReasonUnknownBillingCycle(String value) {
+    return '未知的账单周期“$value”';
+  }
+
+  @override
+  String get backupReasonBillingDayRange => 'billingDay 必须在 1 到 31 之间';
+
+  @override
+  String get backupReasonBillingMonthRange => 'billingMonth 必须在 1 到 12 之间';
+
+  @override
+  String backupReasonUnknownLoanType(String value) {
+    return '未知的借贷类型“$value”';
+  }
+
+  @override
+  String get backupReasonParticipantMissingId => '参与者缺少 id';
+
+  @override
+  String get backupReasonParticipantNameText => '参与者姓名必须是文本';
+
+  @override
+  String backupReasonUnknownAssetType(String value) {
+    return '未知的资产类型“$value”';
+  }
+
+  @override
+  String backupReasonInvalidTemplateType(String value) {
+    return '无效的模板类型“$value”';
+  }
+
+  @override
+  String backupWarnOrphanCategoryTx(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 笔交易引用了不在此备份中的分类。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOrphanCategoryBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个预算包含不在此备份中的分类。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnInvalidSubRef(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个订阅引用了不在此备份中的账户或分类。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnNegativeTxAmount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 笔交易金额为负数。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOddTxDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 笔交易日期早于 1990 年或晚于 2100 年。',
+    );
+    return '$_temp0';
   }
 }
 
@@ -5712,9 +5941,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get templatesErrSaveFailed => '無法儲存此筆交易，未記錄任何內容。';
 
   @override
-  String restoreErrInconsistent(String reason) {
-    return '此備份資料不一致：$reason。未做任何變更。';
-  }
+  String get restoreErrInconsistent => '此備份資料不一致，無法還原。未做任何變更。';
 
   @override
   String get restoreErrSaveFailed => '無法將備份儲存至此裝置，未做任何變更。';
@@ -5924,5 +6151,236 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String csvErrRowInvalidTransfer(int row) {
     return '第 $row 列：轉帳需要一個不同的有效目標帳戶';
+  }
+
+  @override
+  String get backupErrUnexpected => '此檔案包含非預期或損毀的值，未匯入任何內容。';
+
+  @override
+  String get backupErrInvalidJson => '此檔案不是有效的 JSON。';
+
+  @override
+  String get backupErrNotJsonObject => '檔案結構非預期（應為 JSON 物件）。';
+
+  @override
+  String get backupErrDifferentApp => '此備份由其他應用程式產生。';
+
+  @override
+  String get backupErrInvalidVersion => '此檔案的版本號無效。';
+
+  @override
+  String backupErrNewerSchema(int version) {
+    return '此備份來自更新的應用程式版本（結構 $version）。請更新應用程式後重試。';
+  }
+
+  @override
+  String get backupErrNoData => '此檔案中未找到 Coinpath 資料。';
+
+  @override
+  String backupErrIncomplete(String collections) {
+    return '此備份不完整（缺少 $collections）。可能已被截斷或修改，未匯入任何內容。';
+  }
+
+  @override
+  String backupErrCollectionNotList(String collection) {
+    return '「$collection」必須是一個清單。';
+  }
+
+  @override
+  String backupErrTooManyRecords(int limit) {
+    return '此備份記錄過多（超過 $limit 筆）；未匯入任何內容。';
+  }
+
+  @override
+  String backupErrDuplicateId(String collection, String id) {
+    return '兩筆$collection共用了相同的 id（「$id」）；未匯入任何內容。';
+  }
+
+  @override
+  String backupErrInvalidRecord(int record, String collection, String reason) {
+    return '「$collection」中的第 $record 筆記錄無效（$reason）；未匯入任何內容。';
+  }
+
+  @override
+  String backupErrDamagedRecord(int record, String collection) {
+    return '「$collection」中的第 $record 筆記錄已損毀；未匯入任何內容。';
+  }
+
+  @override
+  String backupErrInvalidHeaderField(String field) {
+    return '此備份中的 $field 無效。';
+  }
+
+  @override
+  String get backupErrNoAccounts => '此備份不包含任何帳戶，還原會清空所有資料。未匯入任何內容。';
+
+  @override
+  String get backupErrInvalidCounts => '此檔案中的記錄計數無效。';
+
+  @override
+  String backupErrCountMismatch(int expected, String collection, int actual) {
+    return '此檔案列出 $expected 筆$collection，但實際只有 $actual 筆。可能已被截斷或修改，未匯入任何內容。';
+  }
+
+  @override
+  String backupErrOrphanAccount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 筆交易參照了不在此備份中的帳戶，無法安全還原。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupReasonMissingId => '缺少 id';
+
+  @override
+  String get backupReasonNestedTooDeeply => '記錄巢狀過深';
+
+  @override
+  String backupReasonOutOfRange(String field) {
+    return '$field 超出範圍';
+  }
+
+  @override
+  String backupReasonTooLong(String field) {
+    return '$field 過長';
+  }
+
+  @override
+  String backupReasonInvalidDate(String field) {
+    return '$field 不是有效日期';
+  }
+
+  @override
+  String backupReasonMustBeStringList(String field) {
+    return '$field 必須是字串清單';
+  }
+
+  @override
+  String backupReasonMissingOrOutOfRange(String field) {
+    return '$field 缺失或超出範圍';
+  }
+
+  @override
+  String backupReasonMustBeGreaterThanZero(String field) {
+    return '$field 必須大於零';
+  }
+
+  @override
+  String backupReasonUnknownType(String field, String value) {
+    return '未知的 $field 類型「$value」';
+  }
+
+  @override
+  String backupReasonMustBeText(String field) {
+    return '$field 必須是文字';
+  }
+
+  @override
+  String get backupReasonCategoryNameMissing => '缺少分類名稱';
+
+  @override
+  String get backupReasonTransferDestination => '轉帳需要一個不同的目標帳戶';
+
+  @override
+  String backupReasonUnknownBudgetPeriod(String value) {
+    return '未知的預算週期「$value」';
+  }
+
+  @override
+  String backupReasonMustBeList(String field) {
+    return '$field 必須是清單';
+  }
+
+  @override
+  String backupReasonMustBeObject(String field) {
+    return '$field 必須是物件';
+  }
+
+  @override
+  String get backupReasonContributionMissingId => '存入記錄缺少 id';
+
+  @override
+  String backupReasonUnknownBillingCycle(String value) {
+    return '未知的帳單週期「$value」';
+  }
+
+  @override
+  String get backupReasonBillingDayRange => 'billingDay 必須在 1 到 31 之間';
+
+  @override
+  String get backupReasonBillingMonthRange => 'billingMonth 必須在 1 到 12 之間';
+
+  @override
+  String backupReasonUnknownLoanType(String value) {
+    return '未知的借貸類型「$value」';
+  }
+
+  @override
+  String get backupReasonParticipantMissingId => '參與者缺少 id';
+
+  @override
+  String get backupReasonParticipantNameText => '參與者姓名必須是文字';
+
+  @override
+  String backupReasonUnknownAssetType(String value) {
+    return '未知的資產類型「$value」';
+  }
+
+  @override
+  String backupReasonInvalidTemplateType(String value) {
+    return '無效的範本類型「$value」';
+  }
+
+  @override
+  String backupWarnOrphanCategoryTx(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 筆交易參照了不在此備份中的分類。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOrphanCategoryBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個預算包含不在此備份中的分類。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnInvalidSubRef(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個訂閱參照了不在此備份中的帳戶或分類。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnNegativeTxAmount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 筆交易金額為負數。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOddTxDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 筆交易日期早於 1990 年或晚於 2100 年。',
+    );
+    return '$_temp0';
   }
 }
