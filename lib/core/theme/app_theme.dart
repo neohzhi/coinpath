@@ -167,6 +167,7 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: t.surface,
         indicatorColor: t.accent.withAlpha(t.indicatorAlpha),
+        labelPadding: const EdgeInsets.fromLTRB(2, 4, 2, 0),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return TextStyle(

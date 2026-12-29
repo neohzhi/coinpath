@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/core/widgets/app_navigation_bar.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/features/analytics/presentation/analytics_view.dart';
 import 'package:coinpath/features/budgets/presentation/budgets_view.dart';
@@ -22,13 +23,6 @@ class MainScaffold extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<MainScaffold> createState() => _MainScaffoldState();
-}
-
-class _Dest {
-  const _Dest(this.label, this.icon, this.selectedIcon);
-  final String label;
-  final IconData icon;
-  final IconData selectedIcon;
 }
 
 class _MainScaffoldState extends ConsumerState<MainScaffold> {
@@ -106,11 +100,31 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final destinations = [
-      _Dest(l10n.navHome, Icons.home_outlined, Icons.home),
-      _Dest(l10n.navActivity, Icons.receipt_long_outlined, Icons.receipt_long),
-      _Dest(l10n.navBudgets, Icons.pie_chart_outline, Icons.pie_chart),
-      _Dest(l10n.navAnalytics, Icons.bar_chart_outlined, Icons.bar_chart),
-      _Dest(l10n.navMore, Icons.grid_view_outlined, Icons.grid_view),
+      AppNavDestination(
+        label: l10n.navHome,
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home,
+      ),
+      AppNavDestination(
+        label: l10n.navActivity,
+        icon: Icons.receipt_long_outlined,
+        selectedIcon: Icons.receipt_long,
+      ),
+      AppNavDestination(
+        label: l10n.navBudgets,
+        icon: Icons.pie_chart_outline,
+        selectedIcon: Icons.pie_chart,
+      ),
+      AppNavDestination(
+        label: l10n.navAnalytics,
+        icon: Icons.bar_chart_outlined,
+        selectedIcon: Icons.bar_chart,
+      ),
+      AppNavDestination(
+        label: l10n.navMore,
+        icon: Icons.grid_view_outlined,
+        selectedIcon: Icons.grid_view,
+      ),
     ];
 
     ref.listen(pendingWidgetActionProvider, (_, next) {
@@ -195,18 +209,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
           ),
           bottomNavigationBar: isWide
               ? null
-              : NavigationBar(
+              : AppNavigationBar(
                   selectedIndex: _currentIndex,
                   onDestinationSelected: _onTabTapped,
-                  destinations: [
-                    for (final d in destinations)
-                      NavigationDestination(
-                        icon: Icon(d.icon),
-                        selectedIcon: Icon(d.selectedIcon),
-                        label: d.label,
-                        tooltip: d.label,
-                      ),
-                  ],
+                  destinations: destinations,
                 ),
         ),
       ),
