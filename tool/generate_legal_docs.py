@@ -8,10 +8,27 @@ and docs/legal/index.html.
     python3 tool/generate_legal_docs.py          # regenerate
     python3 tool/generate_legal_docs.py --check  # exit 1 if the files are stale
 """
+import datetime
 import html
 import re
 import sys
 from pathlib import Path
+
+MONTHS = (
+    "",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "lib/features/legal/domain/legal_documents.dart"
@@ -77,8 +94,19 @@ def parse_string_list(tokens, k):
 
 
 def parse(text):
-    version = int(re.search(r"const int kLegalPolicyVersion = (\d+);", text).group(1))
-    updated = re.search(r"const String kLegalLastUpdated = '([^']+)';", text).group(1)
+    version_match = re.search(r"const int kLegalPolicyVersion = (\d+);", text)
+    if version_match is None:
+        raise ValueError("Missing const int kLegalPolicyVersion")
+    version = int(version_match.group(1))
+
+    date_match = re.search(
+        r"(?:final|const) DateTime kLegalLastUpdatedDate = DateTime\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\);",
+        text,
+    )
+    if date_match is None:
+        raise ValueError("Missing kLegalLastUpdatedDate = DateTime(YYYY, M, D)")
+    d = datetime.date(int(date_match.group(1)), int(date_match.group(2)), int(date_match.group(3)))
+    updated = f"{d.day} {MONTHS[d.month]} {d.year}"
 
     tokens = tokenize(text)
     docs = {}
