@@ -2566,11 +2566,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String captureIgnoredApp(String app) {
-    return '$app புறக்கணிக்கப்பட்டது.';
-  }
-
-  @override
   String get captureNewApp => 'புதிய செயலி';
 
   @override
@@ -2582,22 +2577,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String captureDismissTooltip(String title) {
     return '$title தள்ளுபடி';
-  }
-
-  @override
-  String get captureReviewAndAllow => 'சரிபார்த்து அனுமதி';
-
-  @override
-  String captureReviewAndAllowA11y(String app) {
-    return '$app சரிபார்த்து அனுமதி';
-  }
-
-  @override
-  String get captureIgnoreApp => 'செயலியைப் புறக்கணி';
-
-  @override
-  String captureIgnoreAppA11y(String app) {
-    return '$app செயலியைப் புறக்கணி';
   }
 
   @override
@@ -2961,17 +2940,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get captureDismiss => 'நிராகரி';
 
   @override
-  String get captureJustSave => 'சேமிக்க மட்டும்';
-
-  @override
-  String get captureSaveAndAllow => 'சேமித்து அனுமதி';
-
-  @override
-  String captureSaveAndAllowA11y(String title, String app) {
-    return '$title ஐச் சேமித்து $app ஐ அனுமதி';
-  }
-
-  @override
   String captureSaveA11y(String title) {
     return '$title ஐச் சேமி';
   }
@@ -3061,4 +3029,9 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get captureQueueFull =>
       'சரிபார்ப்புப் பட்டியல் நிரம்பியது. புதிய கட்டணங்கள் பழையவற்றை மாற்றும்.';
+
+  @override
+  String captureAllowFuture(String app) {
+    return '$app இன் எதிர்கால கட்டணங்களைப் பதிவு செய்';
+  }
 }

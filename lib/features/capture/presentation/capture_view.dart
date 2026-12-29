@@ -165,6 +165,10 @@ class CaptureView extends ConsumerWidget {
     final category = ref.watch(categoriesByIdProvider)[item.choice.categoryId];
     final account = ref.watch(accountsByIdProvider)[item.choice.accountId];
     VoidCallback? idle(VoidCallback action) => busy ? null : action;
+    final expense = item.expense;
+    final allowApp =
+        expense.needsAppApproval &&
+        !ref.watch(declinedAppsProvider).contains(expense.id);
 
     return ReviewCard(
       item: item,
@@ -180,15 +184,17 @@ class CaptureView extends ConsumerWidget {
           : localizedAccountName(account, context.l10n),
       expiresSoon:
           DateTime.now().difference(item.expense.time) >= _expiryWarningAge,
-      onSave: idle(() => _save(context, ref, item)),
-      onSaveAndAllow: idle(() => _save(context, ref, item, allowApp: true)),
-      onReview: busy
+      allowApp: allowApp,
+      onAllowAppChanged: busy
           ? null
-          : (allowApp) => _openEditor(context, ref, item, allowApp),
+          : (allow) => ref
+                .read(declinedAppsProvider.notifier)
+                .setAllowed(expense.id, allow),
+      onSave: idle(() => _save(context, ref, item, allowApp: allowApp)),
+      onReview: idle(() => _openEditor(context, ref, item, allowApp)),
       onPickCategory: idle(() => _pickCategory(context, ref, item)),
       onPickAccount: idle(() => _pickAccount(context, ref, item)),
       onDismiss: idle(() => _dismiss(context, ref, item.expense)),
-      onIgnoreApp: idle(() => _ignoreApp(context, ref, item.expense)),
     );
   }
 
@@ -288,20 +294,6 @@ class CaptureView extends ConsumerWidget {
     );
   }
 
-  Future<void> _ignoreApp(
-    BuildContext context,
-    WidgetRef ref,
-    CapturedExpense expense,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    final undo = await ref
-        .read(captureReviewProvider.notifier)
-        .ignoreApp(expense);
-    if (undo == null) return;
-    _notifyUndoable(messenger, l10n.captureIgnoredApp(expense.app), undo);
-  }
-
   /// The full editor, filled in with what the card shows.
   void _openEditor(
     BuildContext context,
@@ -316,7 +308,9 @@ class CaptureView extends ConsumerWidget {
     final allow = allowApp && expense.appId.isNotEmpty;
 
     Future<void> finish() async {
-      await capture.resolve([expense.id], appId: allow ? expense.appId : null);
+      await capture.resolve([
+        expense.id,
+      ], allowAppId: allow ? expense.appId : null);
       if (allow) {
         showNotice(
           messenger,

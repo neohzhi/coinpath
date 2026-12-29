@@ -673,15 +673,10 @@
   "captureMissingSubtitle": "部分手機會在背景停止應用程式。請在應用程式資訊中將電池設為「無限制」。強制停止也會暫停識別，直到再次開啟 Coinpath。",
   "captureSavedEnabled": "已儲存並啟用 {app}。",
   "captureSavedStillOff": "已儲存。{app} 仍未啟用，可在下方開啟。",
-  "captureIgnoredApp": "已忽略 {app}，可隨時在下方重新開啟。",
   "captureNewApp": "新應用程式",
   "captureMaybeRecorded": "可能已記錄",
   "captureOtherCurrency": "其他貨幣：請手動輸入金額",
   "captureDismissTooltip": "忽略{title}",
-  "captureReviewAndAllow": "審核並允許",
-  "captureReviewAndAllowA11y": "審核並允許{app}",
-  "captureIgnoreApp": "忽略應用程式",
-  "captureIgnoreAppA11y": "忽略應用程式{app}",
   "captureReviewCount": "{count, plural, other{{count} 筆付款待審核}}",
   "widgetQuickAdd": "快速記帳",
   "widgetOverview": "總覽",
@@ -778,9 +773,6 @@
   "consentAgreementText": "我已閱讀並同意《{terms}》與《{privacy}》。",
   "captureSettingsTitle": "擷取設定",
   "captureDismiss": "略過",
-  "captureJustSave": "僅儲存",
-  "captureSaveAndAllow": "儲存並允許",
-  "captureSaveAndAllowA11y": "儲存 {title} 並允許 {app}",
   "captureSaveA11y": "儲存 {title}",
   "captureEditA11y": "編輯 {title}",
   "captureReviewAction": "核對",
@@ -802,5 +794,6 @@
   "captureTurnOffTitle": "關閉支出擷取？",
   "captureTurnOffBody": "待核對的付款和應用程式選擇將被刪除。",
   "captureExpiresSoon": "若不核對，即將移除",
-  "captureQueueFull": "待核對清單已滿，新付款將取代最早的紀錄。"
+  "captureQueueFull": "待核對清單已滿，新付款將取代最早的紀錄。",
+  "captureAllowFuture": "擷取 {app} 日後的付款"
 }

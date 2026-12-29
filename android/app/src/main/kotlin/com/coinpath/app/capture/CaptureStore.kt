@@ -155,13 +155,13 @@ internal class CaptureStore(context: Context) {
     }
 
     /**
-     * Removes [ids] and, when [appId] is given, switches that app on or off.
+     * Removes [ids] and, when [allowAppId] is given, switches that app on.
      * Returns a token holding the previous version of everything that changed.
      */
-    fun resolve(ids: Collection<String>, appId: String?, allowed: Boolean): String {
+    fun resolve(ids: Collection<String>, allowAppId: String?): String {
         val pendingBefore = read("pending").map { it.toString() }
-        val app = appId?.let { id -> read("apps").firstOrNull { it.getString("id") == id }?.toString() }
-        if (appId != null) setAllowed(appId, allowed)
+        val app = allowAppId?.let { id -> read("apps").firstOrNull { it.getString("id") == id }?.toString() }
+        if (allowAppId != null) setAllowed(allowAppId, true)
         write("pending", read("pending").filter { it.getString("id") !in ids })
         val pendingAfter = read("pending").map { it.toString() }.toSet()
         val token = JSONObject()

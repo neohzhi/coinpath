@@ -3336,15 +3336,6 @@
       }
     }
   },
-  "captureIgnoredApp": "Ignored {app}. You can switch it on below anytime.",
-  "@captureIgnoredApp": {
-    "description": "Notice when app ignored",
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
   "captureNewApp": "New app",
   "@captureNewApp": {
     "description": "Tag for new payment app"
@@ -3362,32 +3353,6 @@
     "description": "Dismiss pending payment tooltip",
     "placeholders": {
       "title": {
-        "type": "String"
-      }
-    }
-  },
-  "captureReviewAndAllow": "Review & allow",
-  "@captureReviewAndAllow": {
-    "description": "Review and allow button"
-  },
-  "captureReviewAndAllowA11y": "Review and allow {app}",
-  "@captureReviewAndAllowA11y": {
-    "description": "Review and allow accessibility label",
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "captureIgnoreApp": "Ignore app",
-  "@captureIgnoreApp": {
-    "description": "Ignore app button"
-  },
-  "captureIgnoreAppA11y": "Ignore app {app}",
-  "@captureIgnoreAppA11y": {
-    "description": "Ignore app accessibility label",
-    "placeholders": {
-      "app": {
         "type": "String"
       }
     }
@@ -3868,26 +3833,6 @@
   "@captureDismiss": {
     "description": "Dismiss a pending payment button"
   },
-  "captureJustSave": "Just save",
-  "@captureJustSave": {
-    "description": "Save without allowing the app button"
-  },
-  "captureSaveAndAllow": "Save & allow",
-  "@captureSaveAndAllow": {
-    "description": "Save and allow the app button"
-  },
-  "captureSaveAndAllowA11y": "Save {title} and allow {app}",
-  "@captureSaveAndAllowA11y": {
-    "description": "Save and allow accessibility label",
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "app": {
-        "type": "String"
-      }
-    }
-  },
   "captureSaveA11y": "Save {title}",
   "@captureSaveA11y": {
     "description": "Save button accessibility label",
@@ -4015,5 +3960,14 @@
   "captureQueueFull": "The review list is full. New payments will replace the oldest.",
   "@captureQueueFull": {
     "description": "Banner when the queue is at its limit"
+  },
+  "captureAllowFuture": "Capture future payments from {app}",
+  "@captureAllowFuture": {
+    "description": "Switch on a payment from a new app",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
   }
 }

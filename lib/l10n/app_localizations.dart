@@ -4142,12 +4142,6 @@ abstract class AppLocalizations {
   /// **'Saved. {app} is still off; switch it on below.'**
   String captureSavedStillOff(String app);
 
-  /// Notice when app ignored
-  ///
-  /// In en, this message translates to:
-  /// **'Ignored {app}. You can switch it on below anytime.'**
-  String captureIgnoredApp(String app);
-
   /// Tag for new payment app
   ///
   /// In en, this message translates to:
@@ -4171,30 +4165,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dismiss {title}'**
   String captureDismissTooltip(String title);
-
-  /// Review and allow button
-  ///
-  /// In en, this message translates to:
-  /// **'Review & allow'**
-  String get captureReviewAndAllow;
-
-  /// Review and allow accessibility label
-  ///
-  /// In en, this message translates to:
-  /// **'Review and allow {app}'**
-  String captureReviewAndAllowA11y(String app);
-
-  /// Ignore app button
-  ///
-  /// In en, this message translates to:
-  /// **'Ignore app'**
-  String get captureIgnoreApp;
-
-  /// Ignore app accessibility label
-  ///
-  /// In en, this message translates to:
-  /// **'Ignore app {app}'**
-  String captureIgnoreAppA11y(String app);
 
   /// Home screen capture prompt card
   ///
@@ -4772,24 +4742,6 @@ abstract class AppLocalizations {
   /// **'Dismiss'**
   String get captureDismiss;
 
-  /// Save without allowing the app button
-  ///
-  /// In en, this message translates to:
-  /// **'Just save'**
-  String get captureJustSave;
-
-  /// Save and allow the app button
-  ///
-  /// In en, this message translates to:
-  /// **'Save & allow'**
-  String get captureSaveAndAllow;
-
-  /// Save and allow accessibility label
-  ///
-  /// In en, this message translates to:
-  /// **'Save {title} and allow {app}'**
-  String captureSaveAndAllowA11y(String title, String app);
-
   /// Save button accessibility label
   ///
   /// In en, this message translates to:
@@ -4921,6 +4873,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The review list is full. New payments will replace the oldest.'**
   String get captureQueueFull;
+
+  /// Switch on a payment from a new app
+  ///
+  /// In en, this message translates to:
+  /// **'Capture future payments from {app}'**
+  String captureAllowFuture(String app);
 }
 
 class _AppLocalizationsDelegate

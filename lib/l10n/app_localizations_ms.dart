@@ -2533,11 +2533,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String captureIgnoredApp(String app) {
-    return '$app diabaikan. Anda boleh mengaktifkannya di bawah bila-bila masa.';
-  }
-
-  @override
   String get captureNewApp => 'Aplikasi baharu';
 
   @override
@@ -2549,22 +2544,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String captureDismissTooltip(String title) {
     return 'Ketepikan $title';
-  }
-
-  @override
-  String get captureReviewAndAllow => 'Semak & benarkan';
-
-  @override
-  String captureReviewAndAllowA11y(String app) {
-    return 'Semak dan benarkan $app';
-  }
-
-  @override
-  String get captureIgnoreApp => 'Abaikan aplikasi';
-
-  @override
-  String captureIgnoreAppA11y(String app) {
-    return 'Abaikan aplikasi $app';
   }
 
   @override
@@ -2924,17 +2903,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get captureDismiss => 'Ketepikan';
 
   @override
-  String get captureJustSave => 'Simpan sahaja';
-
-  @override
-  String get captureSaveAndAllow => 'Simpan & benarkan';
-
-  @override
-  String captureSaveAndAllowA11y(String title, String app) {
-    return 'Simpan $title dan benarkan $app';
-  }
-
-  @override
   String captureSaveA11y(String title) {
     return 'Simpan $title';
   }
@@ -3020,4 +2988,9 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get captureQueueFull =>
       'Senarai semakan penuh. Bayaran baharu akan menggantikan yang paling lama.';
+
+  @override
+  String captureAllowFuture(String app) {
+    return 'Tangkap bayaran akan datang daripada $app';
+  }
 }

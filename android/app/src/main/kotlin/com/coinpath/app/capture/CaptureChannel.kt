@@ -76,8 +76,7 @@ class CaptureChannel(
                 "resolve" -> result.success(
                     store.resolve(
                         call.argument<List<String>>("ids")!!,
-                        call.argument<String>("appId"),
-                        call.argument<Boolean>("allowed")!!,
+                        call.argument<String>("allowAppId"),
                     ),
                 )
                 "restore" -> {

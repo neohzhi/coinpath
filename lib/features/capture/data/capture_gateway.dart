@@ -47,9 +47,9 @@ abstract class CaptureGateway {
   Future<bool> openAppDetails();
   Future<void> setAllowed(String appId, bool allowed);
 
-  /// Removes [ids] from the queue and, when [appId] is given, switches that app
-  /// on or off, in one step. Returns a token for [restore], or null on failure.
-  Future<String?> resolve(List<String> ids, {String? appId, bool allowed});
+  /// Removes [ids] from the queue and switches [allowAppId] on, in one step.
+  /// Returns a token for [restore], or null on failure.
+  Future<String?> resolve(List<String> ids, {String? allowAppId});
 
   /// Puts back what a [resolve] changed, unless capture was cleared since.
   Future<void> restore(String token);
@@ -76,11 +76,7 @@ class NoopCaptureGateway implements CaptureGateway {
   @override
   Future<void> setAllowed(String appId, bool allowed) async {}
   @override
-  Future<String?> resolve(
-    List<String> ids, {
-    String? appId,
-    bool allowed = true,
-  }) async => null;
+  Future<String?> resolve(List<String> ids, {String? allowAppId}) async => null;
   @override
   Future<void> restore(String token) async {}
   @override
@@ -178,15 +174,8 @@ class ChannelCaptureGateway implements CaptureGateway {
   Future<void> setAllowed(String appId, bool allowed) =>
       _call<void>('setAllowed', {'id': appId, 'allowed': allowed});
   @override
-  Future<String?> resolve(
-    List<String> ids, {
-    String? appId,
-    bool allowed = true,
-  }) => _call<String>('resolve', {
-    'ids': ids,
-    'appId': appId,
-    'allowed': allowed,
-  });
+  Future<String?> resolve(List<String> ids, {String? allowAppId}) =>
+      _call<String>('resolve', {'ids': ids, 'allowAppId': allowAppId});
   @override
   Future<void> restore(String token) => _call<void>('restore', token);
   @override

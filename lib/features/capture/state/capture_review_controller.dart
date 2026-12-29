@@ -28,6 +28,20 @@ class ReviewPicks extends Notifier<Map<String, ReviewChoice>> {
   }
 }
 
+/// Captures whose new app the user chose not to switch on. Kept here so the
+/// choice survives the card being scrolled out of view.
+final declinedAppsProvider = NotifierProvider<DeclinedApps, Set<String>>(
+  DeclinedApps.new,
+);
+
+class DeclinedApps extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void setAllowed(String captureId, bool allowed) =>
+      state = allowed ? state.difference({captureId}) : {...state, captureId};
+}
+
 /// The review queue, rebuilt whenever the queue or the ledger changes.
 final reviewItemsProvider = Provider<List<ReviewItem>>((ref) {
   final money = ref.watch(moneyProvider);
@@ -55,7 +69,8 @@ class CaptureReviewController extends Notifier<bool> {
   @override
   bool build() => false;
 
-  /// Records [items], and switches the app on when [allowApp] is true.
+  /// Records [items], and switches the first one's app on when [allowApp] is
+  /// true.
   ///
   /// Returns null, leaving the queue untouched, if another action is running,
   /// an item is not ready or the database write failed.
@@ -68,11 +83,9 @@ class CaptureReviewController extends Notifier<bool> {
         final outcome = await commands.importTransactions(entries);
         if (!outcome.saved) return null;
         final first = items.first.expense;
-        final token = await capture.resolve(
-          [for (final i in items) i.expense.id],
-          appId: allowApp && first.appId.isNotEmpty ? first.appId : null,
-          allowed: true,
-        );
+        final token = await capture.resolve([
+          for (final i in items) i.expense.id,
+        ], allowAppId: allowApp && first.appId.isNotEmpty ? first.appId : null);
         return () async {
           // Queue first: an interruption then leaves a flagged duplicate
           // rather than a lost payment.
@@ -86,20 +99,6 @@ class CaptureReviewController extends Notifier<bool> {
     final token = await capture.resolve([expense.id]);
     return () => capture.restore(token);
   });
-
-  /// Switches the app off and drops everything waiting from it.
-  Future<ReviewUndo?> ignoreApp(CapturedExpense expense) {
-    if (expense.appId.isEmpty) return dismiss(expense);
-    return _exclusive(() async {
-      final capture = ref.read(captureProvider.notifier);
-      final token = await capture.resolve(
-        const [],
-        appId: expense.appId,
-        allowed: false,
-      );
-      return () => capture.restore(token);
-    });
-  }
 
   Future<T?> _exclusive<T>(Future<T?> Function() action) async {
     if (state) return null;

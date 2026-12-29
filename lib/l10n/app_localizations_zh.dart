@@ -2468,11 +2468,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String captureIgnoredApp(String app) {
-    return '已忽略 $app，可随时在下方重新开启。';
-  }
-
-  @override
   String get captureNewApp => '新应用';
 
   @override
@@ -2484,22 +2479,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String captureDismissTooltip(String title) {
     return '忽略$title';
-  }
-
-  @override
-  String get captureReviewAndAllow => '审核并允许';
-
-  @override
-  String captureReviewAndAllowA11y(String app) {
-    return '审核并允许$app';
-  }
-
-  @override
-  String get captureIgnoreApp => '忽略应用';
-
-  @override
-  String captureIgnoreAppA11y(String app) {
-    return '忽略应用$app';
   }
 
   @override
@@ -2834,17 +2813,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureDismiss => '忽略此笔';
 
   @override
-  String get captureJustSave => '仅保存';
-
-  @override
-  String get captureSaveAndAllow => '保存并允许';
-
-  @override
-  String captureSaveAndAllowA11y(String title, String app) {
-    return '保存 $title 并允许 $app';
-  }
-
-  @override
   String captureSaveA11y(String title) {
     return '保存 $title';
   }
@@ -2925,6 +2893,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get captureQueueFull => '待核对列表已满，新付款将替换最早的记录。';
+
+  @override
+  String captureAllowFuture(String app) {
+    return '捕获 $app 今后的付款';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5388,11 +5361,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String captureIgnoredApp(String app) {
-    return '已忽略 $app，可隨時在下方重新開啟。';
-  }
-
-  @override
   String get captureNewApp => '新應用程式';
 
   @override
@@ -5404,22 +5372,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String captureDismissTooltip(String title) {
     return '忽略$title';
-  }
-
-  @override
-  String get captureReviewAndAllow => '審核並允許';
-
-  @override
-  String captureReviewAndAllowA11y(String app) {
-    return '審核並允許$app';
-  }
-
-  @override
-  String get captureIgnoreApp => '忽略應用程式';
-
-  @override
-  String captureIgnoreAppA11y(String app) {
-    return '忽略應用程式$app';
   }
 
   @override
@@ -5754,17 +5706,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get captureDismiss => '略過';
 
   @override
-  String get captureJustSave => '僅儲存';
-
-  @override
-  String get captureSaveAndAllow => '儲存並允許';
-
-  @override
-  String captureSaveAndAllowA11y(String title, String app) {
-    return '儲存 $title 並允許 $app';
-  }
-
-  @override
   String captureSaveA11y(String title) {
     return '儲存 $title';
   }
@@ -5845,4 +5786,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get captureQueueFull => '待核對清單已滿，新付款將取代最早的紀錄。';
+
+  @override
+  String captureAllowFuture(String app) {
+    return '擷取 $app 日後的付款';
+  }
 }

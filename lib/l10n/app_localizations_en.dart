@@ -2564,11 +2564,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String captureIgnoredApp(String app) {
-    return 'Ignored $app. You can switch it on below anytime.';
-  }
-
-  @override
   String get captureNewApp => 'New app';
 
   @override
@@ -2581,22 +2576,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String captureDismissTooltip(String title) {
     return 'Dismiss $title';
-  }
-
-  @override
-  String get captureReviewAndAllow => 'Review & allow';
-
-  @override
-  String captureReviewAndAllowA11y(String app) {
-    return 'Review and allow $app';
-  }
-
-  @override
-  String get captureIgnoreApp => 'Ignore app';
-
-  @override
-  String captureIgnoreAppA11y(String app) {
-    return 'Ignore app $app';
   }
 
   @override
@@ -2955,17 +2934,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureDismiss => 'Dismiss';
 
   @override
-  String get captureJustSave => 'Just save';
-
-  @override
-  String get captureSaveAndAllow => 'Save & allow';
-
-  @override
-  String captureSaveAndAllowA11y(String title, String app) {
-    return 'Save $title and allow $app';
-  }
-
-  @override
   String captureSaveA11y(String title) {
     return 'Save $title';
   }
@@ -3055,4 +3023,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get captureQueueFull =>
       'The review list is full. New payments will replace the oldest.';
+
+  @override
+  String captureAllowFuture(String app) {
+    return 'Capture future payments from $app';
+  }
 }

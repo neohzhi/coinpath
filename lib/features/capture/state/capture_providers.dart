@@ -73,12 +73,8 @@ class CaptureNotifier extends Notifier<CaptureState> {
   Future<void> setAllowed(String appId, bool allowed) =>
       _apply(() => _gateway.setAllowed(appId, allowed));
 
-  Future<String?> resolve(
-    List<String> ids, {
-    String? appId,
-    bool allowed = true,
-  }) async {
-    final token = await _gateway.resolve(ids, appId: appId, allowed: allowed);
+  Future<String?> resolve(List<String> ids, {String? allowAppId}) async {
+    final token = await _gateway.resolve(ids, allowAppId: allowAppId);
     await refresh();
     return token;
   }

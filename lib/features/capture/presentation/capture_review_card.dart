@@ -18,13 +18,13 @@ class ReviewCard extends StatelessWidget {
     required this.accountName,
     required this.expiresSoon,
     required this.otherCurrency,
+    required this.allowApp,
+    required this.onAllowAppChanged,
     required this.onSave,
-    required this.onSaveAndAllow,
     required this.onReview,
     required this.onPickCategory,
     required this.onPickAccount,
     required this.onDismiss,
-    required this.onIgnoreApp,
   });
 
   final ReviewItem item;
@@ -34,16 +34,16 @@ class ReviewCard extends StatelessWidget {
   final bool expiresSoon;
   final bool otherCurrency;
 
-  /// Records the payment without changing whether its app is allowed.
+  /// For a new app: whether saving also switches it on.
+  final bool allowApp;
+  final ValueChanged<bool>? onAllowAppChanged;
   final VoidCallback? onSave;
-  final VoidCallback? onSaveAndAllow;
 
-  /// Opens the full editor; true also allows the app once saved.
-  final ValueChanged<bool>? onReview;
+  /// Opens the full editor.
+  final VoidCallback? onReview;
   final VoidCallback? onPickCategory;
   final VoidCallback? onPickAccount;
   final VoidCallback? onDismiss;
-  final VoidCallback? onIgnoreApp;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +58,6 @@ class ReviewCard extends StatelessWidget {
         '${DateText.shortDate(expense.time, locale: locale)}, '
         '${DateText.time(context, expense.time, locale: locale)}';
     final notes = [
-      if (newApp) l10n.captureNewApp,
       if (item.possibleDuplicate) l10n.captureMaybeRecorded,
       if (otherCurrency) l10n.captureOtherCurrency,
       if (expiresSoon) l10n.captureExpiresSoon,
@@ -130,9 +129,25 @@ class ReviewCard extends StatelessWidget {
               ),
             ],
           ),
+          if (newApp) ...[
+            const SizedBox(height: 8),
+            const Divider(height: 1),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                l10n.captureAllowFuture(app),
+                style: theme.textTheme.bodyMedium,
+              ),
+              subtitle: Text(l10n.captureNewApp),
+              value: allowApp,
+              onChanged: onAllowAppChanged,
+            ),
+          ],
           const SizedBox(height: 12),
+          // Dismiss sits apart from the actions that keep the payment.
           Wrap(
-            alignment: WrapAlignment.end,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
             runSpacing: 8,
             children: [
@@ -143,31 +158,24 @@ class ReviewCard extends StatelessWidget {
                   semanticsLabel: l10n.captureDismissTooltip(title),
                 ),
               ),
-              if (newApp)
-                TextButton(
-                  onPressed: onIgnoreApp,
-                  child: Text(
-                    l10n.captureIgnoreApp,
-                    semanticsLabel: l10n.captureIgnoreAppA11y(app),
-                  ),
-                ),
-              if (item.canSave && newApp)
-                TextButton(
-                  onPressed: onSave,
-                  child: Text(l10n.captureJustSave),
-                ),
-              // Otherwise the main button already opens the editor.
-              if (item.canSave ||
-                  item.block == ReviewBlock.missingCategory ||
-                  item.block == ReviewBlock.missingAccount)
-                TextButton(
-                  onPressed: _call(onReview, false),
-                  child: Text(
-                    l10n.actionEdit,
-                    semanticsLabel: l10n.captureEditA11y(title),
-                  ),
-                ),
-              _primary(context),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  // Otherwise the main button already opens the editor.
+                  if (item.canSave ||
+                      item.block == ReviewBlock.missingCategory ||
+                      item.block == ReviewBlock.missingAccount)
+                    OutlinedButton(
+                      onPressed: onReview,
+                      child: Text(
+                        l10n.actionEdit,
+                        semanticsLabel: l10n.captureEditA11y(title),
+                      ),
+                    ),
+                  _primary(context),
+                ],
+              ),
             ],
           ),
         ],
@@ -175,24 +183,14 @@ class ReviewCard extends StatelessWidget {
     );
   }
 
-  static VoidCallback? _call(ValueChanged<bool>? action, bool value) =>
-      action == null ? null : () => action(value);
-
   Widget _primary(BuildContext context) {
     final l10n = context.l10n;
     final title = item.expense.title;
-    final app = item.expense.app;
-    final newApp = item.expense.needsAppApproval;
     final (
       String label,
       String? semantics,
       VoidCallback? action,
     ) = switch (item.block) {
-      null when newApp => (
-        l10n.captureSaveAndAllow,
-        l10n.captureSaveAndAllowA11y(title, app),
-        onSaveAndAllow,
-      ),
       null => (l10n.actionSave, l10n.captureSaveA11y(title), onSave),
       ReviewBlock.missingCategory => (
         l10n.captureChooseCategory,
@@ -204,21 +202,8 @@ class ReviewCard extends StatelessWidget {
         null,
         onPickAccount,
       ),
-      _ when newApp => (
-        l10n.captureReviewAndAllow,
-        l10n.captureReviewAndAllowA11y(app),
-        _call(onReview, true),
-      ),
-      ReviewBlock.needsAmount => (
-        l10n.captureEnterAmount,
-        null,
-        _call(onReview, false),
-      ),
-      _ => (
-        l10n.captureReviewAction,
-        l10n.captureReviewA11y(title),
-        _call(onReview, false),
-      ),
+      ReviewBlock.needsAmount => (l10n.captureEnterAmount, null, onReview),
+      _ => (l10n.captureReviewAction, l10n.captureReviewA11y(title), onReview),
     };
     return FilledButton(
       onPressed: action,
