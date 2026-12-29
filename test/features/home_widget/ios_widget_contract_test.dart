@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
@@ -20,6 +21,8 @@ import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 /// checks them against each other. When one of these tests fails, change the
 /// Dart and the Swift together.
 void main() {
+  setUpAll(() async => initializeDateFormatting());
+
   const appId = 'com.coinpath.app';
   const extensionId = '$appId.CoinpathWidgets';
   const group = 'group.$appId';
@@ -163,7 +166,62 @@ void main() {
     expect(dartJson['budgets'], isNotEmpty);
     expect(dartJson.containsKey('template'), isFalse);
     expect(swiftJson.containsKey('template'), isFalse);
+    expect(dartJson['locale'], isA<String>());
+    expect(dartJson['labels'], isA<Map<Object?, Object?>>());
   });
+
+  test(
+    'iOS widget extension ships Localizable.xcstrings for all 5 locales',
+    () {
+      const locales = ['en', 'ms', 'ta', 'zh-Hans', 'zh-Hant'];
+
+      final knownRegionsBlock = RegExp(
+        r'knownRegions = \(([^)]+)\);',
+        dotAll: true,
+      ).firstMatch(project);
+      expect(knownRegionsBlock, isNotNull);
+      for (final loc in locales) {
+        expect(knownRegionsBlock!.group(1), contains(loc), reason: loc);
+      }
+
+      expect(
+        project,
+        contains('Localizable.xcstrings in Resources'),
+        reason: 'CoinpathWidgetsExtension Resources must include Localizable.xcstrings',
+      );
+
+      final widgetPlist = File('ios/CoinpathWidgets/Info.plist')
+          .readAsStringSync();
+      expect(widgetPlist, contains('CFBundleLocalizations'));
+      for (final loc in locales) {
+        expect(widgetPlist, contains('<string>$loc</string>'), reason: loc);
+      }
+
+      final catalogFile = File('ios/CoinpathWidgets/Localizable.xcstrings');
+      expect(catalogFile.existsSync(), isTrue);
+      final catalog = jsonDecode(catalogFile.readAsStringSync()) as Map;
+      expect(catalog['sourceLanguage'], 'en');
+      final strings = catalog['strings'] as Map<String, dynamic>;
+      expect(strings, isNotEmpty);
+      for (final entry in strings.entries) {
+        final locs =
+            (entry.value as Map)['localizations'] as Map<String, dynamic>;
+        for (final loc in locales) {
+          final value = ((locs[loc] as Map?)?['stringUnit'] as Map?)?['value'];
+          expect(
+            value,
+            isA<String>(),
+            reason: 'Missing $loc for "${entry.key}"',
+          );
+          expect(
+            (value as String).trim(),
+            isNotEmpty,
+            reason: 'Empty $loc for "${entry.key}"',
+          );
+        }
+      }
+    },
+  );
 }
 
 /// Every non-null value in [swift] must exist in [dart] with a compatible type.

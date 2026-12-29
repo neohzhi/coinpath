@@ -203,8 +203,12 @@ class CaptureView extends ConsumerWidget {
     final amount = item.amount;
     if (amount != null) return money.format(amount);
     final expense = item.expense;
-    final value = money.hidden ? '••••' : expense.amount.toStringAsFixed(2);
-    return '${expense.currency} $value';
+    return MoneyFormat(
+      code: expense.currency,
+      symbol: '${expense.currency} ',
+      hidden: money.hidden,
+      locale: money.locale,
+    ).format(expense.amount);
   }
 
   static void _notifyUndoable(

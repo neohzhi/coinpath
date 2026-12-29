@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cp_widget_quick_add_label">Coinpath · விரைவு சேர்</string>
+    <string name="cp_widget_overview_label">Coinpath · சுருக்கம்</string>
+    <string name="cp_widget_budgets_label">Coinpath · பட்ஜெட்டுகள்</string>
+
+    <string name="cp_expense">செலவு</string>
+    <string name="cp_income">வருமானம்</string>
+    <string name="cp_transfer">பரிமாற்றம்</string>
+    <string name="cp_templates">வார்ப்புருக்கள்</string>
+    <string name="cp_total_balance">மொத்த இருப்பு</string>
+    <string name="cp_budgets">பட்ஜெட்டுகள்</string>
+    <string name="cp_budget_near">வரம்பை நெருங்குகிறது</string>
+    <string name="cp_budget_over">அதிகம்</string>
+    <string name="cp_no_budgets">பட்ஜெட் இல்லை. உருவாக்கத் தட்டவும்.</string>
+    <string name="cp_open_to_load">தரவை ஏற்ற Coinpath ஐத் திறக்கவும்</string>
+    <string name="cp_new_month">புதிய மாதம் · புதுப்பிக்க Coinpath ஐத் திறக்கவும்</string>
+    <string name="cp_new_period">புதிய காலம் · புதுப்பிக்கத் தட்டவும்</string>
+    <string name="cp_next_bill">அடுத்த பில் · %1$s · %2$s · %3$s</string>
+    <plurals name="cp_budgets_count">
+        <item quantity="one">1 பட்ஜெட்</item>
+        <item quantity="other">%1$d பட்ஜெட்டுகள்</item>
+    </plurals>
+    <string name="cp_n_more">+%1$d மேலும்</string>
+    <string name="cp_income_month">வருமானம் · %1$s</string>
+    <string name="cp_expense_month">செலவு · %1$s</string>
+    <string name="cp_net_month">நிகரம் · %1$s</string>
+    <string name="cp_next_bill_title">அடுத்த பில் · %1$s</string>
+    <string name="cp_next_bill_detail">%1$s · %2$s</string>
+    <string name="cp_next_bill_short">பில் %1$s · %2$s</string>
+    <string name="cp_new_month_title">புதிய மாதம்</string>
+    <string name="cp_open_to_refresh">புதுப்பிக்க செயலியைத் திறக்கவும்</string>
+    <string name="cp_open_app">Coinpath ஐத் திறக்கவும்</string>
+    <string name="cp_today">இன்று</string>
+    <string name="cp_tomorrow">நாளை</string>
+    <plurals name="cp_in_days">
+        <item quantity="one">%1$d நாளில்</item>
+        <item quantity="other">%1$d நாட்களில்</item>
+    </plurals>
+    <string name="cp_add_expense_desc">செலவைச் சேர்</string>
+    <string name="cp_capture_label">Coinpath செலவுப் பதிவு</string>
+
+    <string name="cp_preview_budgets_count">3 பட்ஜெட்டுகள்</string>
+    <string name="cp_preview_budget_1_name">உணவகம்</string>
+    <string name="cp_preview_budget_1_left">RM64.00 மீதி</string>
+    <string name="cp_preview_budget_2_name">மளிகை</string>
+    <string name="cp_preview_budget_2_left">RM216.00 மீதி</string>
+    <string name="cp_preview_spent_month">செலவு · நவ</string>
+    <string name="cp_preview_income_month">வருமானம் · நவ</string>
+</resources>

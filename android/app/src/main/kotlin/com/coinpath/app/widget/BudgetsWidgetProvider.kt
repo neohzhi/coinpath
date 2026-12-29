@@ -93,6 +93,7 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
     )
 
     private fun build(context: Context, snap: JSONObject?, widthDp: Int, rawHeightDp: Int): RemoteViews {
+        val locCtx = WidgetData.localizedContext(context, snap)
         val heightDp = WidgetData.contentHeightDp(context, rawHeightDp)
         val kind = WidgetSizing.budgetsKind(widthDp.toFloat(), heightDp.toFloat())
         val count = snap?.optInt("budgetCount", 0) ?: 0
@@ -102,13 +103,14 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         val hasBudgets = count > 0 && budgets.isNotEmpty()
 
         if (kind == WidgetSizing.BudgetsKind.HERO && hasBudgets) {
-            return buildHero(context, budgets[0], count, widthDp, heightDp)
+            return buildHero(context, locCtx, budgets[0], count, widthDp, heightDp)
         }
 
         // Colours come from res/values and res/values-night: the widget follows the
         // PHONE's light/dark setting, not the app's own theme.
         val v = RemoteViews(context.packageName, R.layout.cp_widget_budgets)
         v.setOnClickPendingIntent(R.id.cp_bd_root, WidgetData.link(context, WidgetData.LINK_BUDGETS))
+        v.setTextViewText(R.id.cp_bd_title, locCtx.getString(R.string.cp_budgets))
 
         // The launcher may re-apply this update onto the view it already shows, so
         // always clear the rows first; otherwise they would pile up.
@@ -125,20 +127,19 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
             if (!glance) WidgetScaling.padding(context, v, R.id.cp_bd_root, 16f, 14f, 12f)
             v.setTextViewText(
                 R.id.cp_bd_empty,
-                context.getString(if (snap == null) R.string.cp_open_to_load else R.string.cp_no_budgets),
+                locCtx.getString(if (snap == null) R.string.cp_open_to_load else R.string.cp_no_budgets),
             )
             showEmptyMessage(v)
             return v
         }
         v.setTextViewText(
             R.id.cp_bd_count,
-            if (count == 1) context.getString(R.string.cp_one_budget)
-            else context.getString(R.string.cp_n_budgets, count),
+            locCtx.resources.getQuantityString(R.plurals.cp_budgets_count, count, count),
         )
 
         val today = WidgetData.todayEpochDay()
-        val entries = budgets.map { item(context, it, today) }
-        val texts = entries.map { rowText(context, it) }
+        val entries = budgets.map { item(locCtx, it, today) }
+        val texts = entries.map { rowText(locCtx, it) }
         val fontScale = context.resources.configuration.fontScale
 
         val plan: WidgetSizing.BudgetsPlan
@@ -160,11 +161,15 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         val rowLayout =
             if (plan.stacked) R.layout.cp_widget_budget_row_stacked else R.layout.cp_widget_budget_row
 
+        val nearLabel = locCtx.getString(R.string.cp_budget_near)
+        val overLabel = locCtx.getString(R.string.cp_budget_over)
         for (entry in entries.take(plan.rows)) {
             val row = RemoteViews(context.packageName, rowLayout)
             row.setTextViewText(R.id.cp_bd_name, entry.name)
             row.setTextViewText(R.id.cp_bd_pct, pctText(entry))
             row.setTextViewText(R.id.cp_bd_left, entry.left)
+            row.setTextViewText(R.id.cp_bd_chip_near, nearLabel)
+            row.setTextViewText(R.id.cp_bd_chip_over, overLabel)
             row.setViewVisibility(R.id.cp_bd_left, if (showLeft) View.VISIBLE else View.GONE)
             row.setViewVisibility(R.id.cp_bd_chip_near, if (entry.state == "near") View.VISIBLE else View.GONE)
             row.setViewVisibility(R.id.cp_bd_chip_over, if (entry.state == "over") View.VISIBLE else View.GONE)
@@ -196,14 +201,23 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
     }
 
     /** 2 x 2: the most-used budget as a card, with a hint that there are more. */
-    private fun buildHero(context: Context, budget: JSONObject, count: Int, widthDp: Int, heightDp: Int): RemoteViews {
+    private fun buildHero(
+        context: Context,
+        locCtx: Context,
+        budget: JSONObject,
+        count: Int,
+        widthDp: Int,
+        heightDp: Int,
+    ): RemoteViews {
         val v = RemoteViews(context.packageName, R.layout.cp_widget_budgets_hero)
         v.setOnClickPendingIntent(R.id.cp_bh_root, WidgetData.link(context, WidgetData.LINK_BUDGETS))
 
-        val entry = item(context, budget, WidgetData.todayEpochDay())
+        val entry = item(locCtx, budget, WidgetData.todayEpochDay())
         v.setTextViewText(R.id.cp_bh_name, entry.name)
         v.setTextViewText(R.id.cp_bh_pct, if (entry.stale) "—" else "${entry.pct}%")
         v.setTextViewText(R.id.cp_bh_left, entry.left)
+        v.setTextViewText(R.id.cp_bh_chip_near, locCtx.getString(R.string.cp_budget_near))
+        v.setTextViewText(R.id.cp_bh_chip_over, locCtx.getString(R.string.cp_budget_over))
         v.setViewVisibility(R.id.cp_bh_chip_near, if (entry.state == "near") View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.cp_bh_chip_over, if (entry.state == "over") View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.cp_bh_bar_ok, if (entry.state == "ok") View.VISIBLE else View.GONE)
@@ -214,7 +228,7 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         v.setProgressBar(R.id.cp_bh_bar_over, 100, entry.pct, false)
         val s = WidgetSizing.budgetsHeroScale(widthDp.toFloat(), heightDp.toFloat())
         // The amount left is never cut to make room for the "+N more" hint.
-        val more = if (count > 1) context.getString(R.string.cp_n_more, count - 1) else ""
+        val more = if (count > 1) locCtx.getString(R.string.cp_n_more, count - 1) else ""
         val sp = s * context.resources.configuration.fontScale
         val footer = WidgetSizing.textWidth(entry.left, 12f * sp) + 6f + WidgetSizing.textWidth(more, 11f * sp)
         if (more.isNotEmpty() && footer <= widthDp - 28f) {

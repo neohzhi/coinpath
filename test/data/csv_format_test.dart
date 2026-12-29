@@ -169,7 +169,8 @@ void main() {
         final r = imp('title,amount,date\nOk,5,\nBad,abc,\nZero,0,\n');
         expect(r.transactions.length, 1);
         expect(r.skipped.length, 2);
-        expect(r.skipped.first.contains('Row 3'), isTrue);
+        expect(r.skipped.first.code, CsvIssueCode.invalidAmount);
+        expect(r.skipped.first.row, 3);
       },
     );
     test('transfer without a valid destination is skipped (would corrupt balances)', () {
@@ -218,7 +219,7 @@ void main() {
       );
       expect(r.transactions, isEmpty);
       expect(r.skipped.length, 1);
-      expect(r.skipped.single.toLowerCase(), contains('account'));
+      expect(r.skipped.single.code, CsvIssueCode.noAccounts);
     });
     test('header only / empty', () {
       expect(imp('title,amount').transactions, isEmpty);

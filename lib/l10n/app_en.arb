@@ -3746,14 +3746,9 @@
   "@templatesErrSaveFailed": {
     "description": "Error when saving a transaction from a template fails."
   },
-  "restoreErrInconsistent": "This backup is inconsistent: {reason}. Nothing was changed.",
+  "restoreErrInconsistent": "This backup is inconsistent and cannot be restored. Nothing was changed.",
   "@restoreErrInconsistent": {
-    "description": "Error when a backup fails consistency checks on apply.",
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
+    "description": "Error when a backup fails consistency checks on apply."
   },
   "restoreErrSaveFailed": "The backup could not be saved to this device, so nothing was changed.",
   "@restoreErrSaveFailed": {
@@ -3969,5 +3964,651 @@
         "type": "String"
       }
     }
+  },
+  "csvImportedItem": "Imported item",
+  "@csvImportedItem": {
+    "description": "Display fallback title for a transaction imported from CSV with an empty title."
+  },
+  "csvErrNotTextCsv": "This is not a text CSV file. Export it as CSV (UTF-8) and try again.",
+  "@csvErrNotTextCsv": {
+    "description": "Error when an imported CSV contains NUL bytes or binary data."
+  },
+  "csvErrUnclosedQuote": "A quoted value is never closed, so the file is damaged. Nothing was imported.",
+  "@csvErrUnclosedQuote": {
+    "description": "Error when a CSV file has an unclosed quotation mark."
+  },
+  "csvErrTooManyRows": "{limit, plural, one{This file has {rowCount} rows; the limit is 1 row per import. Split it and import the parts.} other{This file has {rowCount} rows; the limit is {limit} rows per import. Split it and import the parts.}}",
+  "@csvErrTooManyRows": {
+    "description": "Error when a CSV file exceeds the row limit with a known row count.",
+    "placeholders": {
+      "rowCount": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrTooManyRowsOverLimit": "{limit, plural, one{This file has more than 1 row; the limit is 1 row per import. Split it and import the parts.} other{This file has more than {limit} rows; the limit is {limit} rows per import. Split it and import the parts.}}",
+  "@csvErrTooManyRowsOverLimit": {
+    "description": "Error when a CSV file stops parsing after exceeding the row limit.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrMissingRequiredColumn": "No {column} column found. The first row must contain column names such as Date, Title, Amount.",
+  "@csvErrMissingRequiredColumn": {
+    "description": "Error when a required CSV header column is missing.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "csvErrNoAccounts": "There are no accounts to import into. Create an account first.",
+  "@csvErrNoAccounts": {
+    "description": "Error when importing a CSV while no accounts exist."
+  },
+  "csvErrRowExtraValues": "Row {row}: has more values than there are columns",
+  "@csvErrRowExtraValues": {
+    "description": "Skipped CSV row reason when a row has extra cells.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrRowTextTooLongOrTags": "Row {row}: text is too long or there are too many tags",
+  "@csvErrRowTextTooLongOrTags": {
+    "description": "Skipped CSV row reason when text fields or tag count exceed limits.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrRowInvalidAmount": "Row {row}: amount is missing or not a number",
+  "@csvErrRowInvalidAmount": {
+    "description": "Skipped CSV row reason when amount is missing, zero, or not numeric.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrRowAmountTooLarge": "Row {row}: amount is unrealistically large",
+  "@csvErrRowAmountTooLarge": {
+    "description": "Skipped CSV row reason when amount exceeds the maximum bound.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "csvErrRowInvalidDate": "Row {row}: unrecognised or impossible date \"{value}\"",
+  "@csvErrRowInvalidDate": {
+    "description": "Skipped CSV row reason when a date cannot be parsed.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "csvErrRowInvalidTransfer": "Row {row}: transfer needs a different, existing destination account",
+  "@csvErrRowInvalidTransfer": {
+    "description": "Skipped CSV row reason when a transfer lacks a distinct valid destination account.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrUnexpected": "This file contains unexpected or damaged values, so nothing was imported.",
+  "@backupErrUnexpected": {
+    "description": "Fallback error when decoding a backup hits an unexpected value."
+  },
+  "backupErrInvalidJson": "The file is not valid JSON.",
+  "@backupErrInvalidJson": {
+    "description": "Error when a backup file cannot be parsed as JSON."
+  },
+  "backupErrNotJsonObject": "Unexpected file structure (expected a JSON object).",
+  "@backupErrNotJsonObject": {
+    "description": "Error when the root of a backup JSON file is not an object."
+  },
+  "backupErrDifferentApp": "This backup was made by a different app.",
+  "@backupErrDifferentApp": {
+    "description": "Error when a backup's app identifier does not match Coinpath."
+  },
+  "backupErrInvalidVersion": "This file has an invalid version number.",
+  "@backupErrInvalidVersion": {
+    "description": "Error when schemaVersion is missing, non-integer, or less than 1."
+  },
+  "backupErrNewerSchema": "This backup comes from a newer app version (schema {version}). Update the app and try again.",
+  "@backupErrNewerSchema": {
+    "description": "Error when a backup schema version is newer than supported.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrNoData": "No Coinpath data found in this file.",
+  "@backupErrNoData": {
+    "description": "Error when no Coinpath collections exist in the backup JSON."
+  },
+  "backupErrIncomplete": "This backup is incomplete (missing {collections}). It may have been cut off or edited, so nothing was imported.",
+  "@backupErrIncomplete": {
+    "description": "Error when one or more collections are missing from a backup.",
+    "placeholders": {
+      "collections": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrCollectionNotList": "\"{collection}\" must be a list.",
+  "@backupErrCollectionNotList": {
+    "description": "Error when a backup collection value is not a JSON array.",
+    "placeholders": {
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrTooManyRecords": "This backup contains too many records (over {limit}); nothing was imported.",
+  "@backupErrTooManyRecords": {
+    "description": "Error when total records exceed the backup safety cap.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrDuplicateId": "Two {collection} share the same id (\"{id}\"); nothing was imported.",
+  "@backupErrDuplicateId": {
+    "description": "Error when duplicate record ids appear in a backup collection.",
+    "placeholders": {
+      "collection": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrInvalidRecord": "Record #{record} in \"{collection}\" is not valid ({reason}); nothing was imported.",
+  "@backupErrInvalidRecord": {
+    "description": "Error when a specific record fails validation during restore.",
+    "placeholders": {
+      "record": {
+        "type": "int"
+      },
+      "collection": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrDamagedRecord": "Record #{record} in \"{collection}\" is damaged; nothing was imported.",
+  "@backupErrDamagedRecord": {
+    "description": "Error when a specific record cannot be parsed during restore.",
+    "placeholders": {
+      "record": {
+        "type": "int"
+      },
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrInvalidHeaderField": "The {field} in this backup is not valid.",
+  "@backupErrInvalidHeaderField": {
+    "description": "Error when an optional top-level backup field such as currency is invalid.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupErrNoAccounts": "This backup contains no accounts, so restoring it would erase your data and leave nothing. Nothing was imported.",
+  "@backupErrNoAccounts": {
+    "description": "Error when a backup contains zero accounts."
+  },
+  "backupErrInvalidCounts": "The record counts in this file are not valid.",
+  "@backupErrInvalidCounts": {
+    "description": "Error when the counts manifest is malformed."
+  },
+  "backupErrCountMismatch": "This file lists {expected} {collection} but contains {actual}. It may have been cut off or edited, so nothing was imported.",
+  "@backupErrCountMismatch": {
+    "description": "Error when declared and actual record counts disagree.",
+    "placeholders": {
+      "expected": {
+        "type": "int"
+      },
+      "collection": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrOrphanAccount": "{count, plural, =1{1 transaction refers to an account that is not in this backup, so it cannot be restored safely.} other{{count} transactions refer to an account that is not in this backup, so it cannot be restored safely.}}",
+  "@backupErrOrphanAccount": {
+    "description": "Error when transactions reference missing accounts in a backup.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReasonMissingId": "missing id",
+  "@backupReasonMissingId": {
+    "description": "Backup record validation reason for a missing id field."
+  },
+  "backupReasonNestedTooDeeply": "record is nested too deeply",
+  "@backupReasonNestedTooDeeply": {
+    "description": "Backup record validation reason for excessive JSON nesting."
+  },
+  "backupReasonOutOfRange": "{field} is out of range",
+  "@backupReasonOutOfRange": {
+    "description": "Backup record validation reason for an out-of-range numeric field.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonTooLong": "{field} is too long",
+  "@backupReasonTooLong": {
+    "description": "Backup record validation reason for a string field exceeding max length.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonInvalidDate": "{field} is not a real date",
+  "@backupReasonInvalidDate": {
+    "description": "Backup record validation reason for an unparseable or impossible date.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeStringList": "{field} must be a list of strings",
+  "@backupReasonMustBeStringList": {
+    "description": "Backup record validation reason when a field must be a string array.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMissingOrOutOfRange": "{field} is missing or out of range",
+  "@backupReasonMissingOrOutOfRange": {
+    "description": "Backup record validation reason when a numeric field is missing or out of range.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeGreaterThanZero": "{field} must be greater than zero",
+  "@backupReasonMustBeGreaterThanZero": {
+    "description": "Backup record validation reason when an amount must be positive.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonUnknownType": "unknown {field} type \"{value}\"",
+  "@backupReasonUnknownType": {
+    "description": "Backup record validation reason for an unrecognised enum type.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeText": "{field} must be text",
+  "@backupReasonMustBeText": {
+    "description": "Backup record validation reason when a field must be a string.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonCategoryNameMissing": "category name is missing",
+  "@backupReasonCategoryNameMissing": {
+    "description": "Backup record validation reason when a category has no name."
+  },
+  "backupReasonTransferDestination": "transfer needs a different destination account",
+  "@backupReasonTransferDestination": {
+    "description": "Backup record validation reason for invalid transfer destination."
+  },
+  "backupReasonUnknownBudgetPeriod": "unknown budget period \"{value}\"",
+  "@backupReasonUnknownBudgetPeriod": {
+    "description": "Backup record validation reason for an unknown budget period.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeList": "{field} must be a list",
+  "@backupReasonMustBeList": {
+    "description": "Backup record validation reason when a field must be an array.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonMustBeObject": "{field} must be an object",
+  "@backupReasonMustBeObject": {
+    "description": "Backup record validation reason when an item must be a JSON object.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonContributionMissingId": "contribution is missing id",
+  "@backupReasonContributionMissingId": {
+    "description": "Backup record validation reason when a goal contribution lacks an id."
+  },
+  "backupReasonUnknownBillingCycle": "unknown billing cycle \"{value}\"",
+  "@backupReasonUnknownBillingCycle": {
+    "description": "Backup record validation reason for an unknown subscription cycle.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonBillingDayRange": "billingDay must be between 1 and 31",
+  "@backupReasonBillingDayRange": {
+    "description": "Backup record validation reason for an out-of-range billingDay."
+  },
+  "backupReasonBillingMonthRange": "billingMonth must be between 1 and 12",
+  "@backupReasonBillingMonthRange": {
+    "description": "Backup record validation reason for an out-of-range billingMonth."
+  },
+  "backupReasonUnknownLoanType": "unknown loan type \"{value}\"",
+  "@backupReasonUnknownLoanType": {
+    "description": "Backup record validation reason for an unknown loan type.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonParticipantMissingId": "participant is missing id",
+  "@backupReasonParticipantMissingId": {
+    "description": "Backup record validation reason when a bill-split participant lacks an id."
+  },
+  "backupReasonParticipantNameText": "participant name must be text",
+  "@backupReasonParticipantNameText": {
+    "description": "Backup record validation reason when a bill-split participant name is not text."
+  },
+  "backupReasonUnknownAssetType": "unknown asset type \"{value}\"",
+  "@backupReasonUnknownAssetType": {
+    "description": "Backup record validation reason for an unknown asset type.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReasonInvalidTemplateType": "invalid template type \"{value}\"",
+  "@backupReasonInvalidTemplateType": {
+    "description": "Backup record validation reason for an invalid template type.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "backupWarnOrphanCategoryTx": "{count, plural, =1{1 transaction references a category that is not in the backup.} other{{count} transactions reference a category that is not in the backup.}}",
+  "@backupWarnOrphanCategoryTx": {
+    "description": "Non-fatal backup warning for transactions referencing missing categories.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarnOrphanCategoryBudgets": "{count, plural, =1{1 budget includes a category that is not in the backup.} other{{count} budgets include a category that is not in the backup.}}",
+  "@backupWarnOrphanCategoryBudgets": {
+    "description": "Non-fatal backup warning for budgets referencing missing categories.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarnInvalidSubRef": "{count, plural, =1{1 subscription refers to an account or category that is not in the backup.} other{{count} subscriptions refer to an account or category that is not in the backup.}}",
+  "@backupWarnInvalidSubRef": {
+    "description": "Non-fatal backup warning for subscriptions referencing missing accounts or categories.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarnNegativeTxAmount": "{count, plural, =1{1 transaction has a negative amount.} other{{count} transactions have a negative amount.}}",
+  "@backupWarnNegativeTxAmount": {
+    "description": "Non-fatal backup warning for negative transaction amounts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWarnOddTxDate": "{count, plural, =1{1 transaction has a date before 1990 or after 2100.} other{{count} transactions have a date before 1990 or after 2100.}}",
+  "@backupWarnOddTxDate": {
+    "description": "Non-fatal backup warning for transaction dates outside 1990-2100.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startupUnreadableRecordsSkipped": "{count, plural, =1{1 unreadable record ({collection}) was skipped.} other{{count} unreadable records ({collection}) were skipped.}}",
+  "@startupUnreadableRecordsSkipped": {
+    "description": "Startup warning shown once when corrupted database records are skipped during load.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
+  "legalEmailBodyPrompt": "Describe your question or request here:",
+  "@legalEmailBodyPrompt": {
+    "description": "Localized prompt line inside the pre-filled support email body."
+  },
+  "widgetBudgetLeft": "{amount} left",
+  "@widgetBudgetLeft": {
+    "description": "Amount remaining in a budget shown on home-screen widgets.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetBudgetOver": "{amount} over",
+  "@widgetBudgetOver": {
+    "description": "Amount over limit in a budget shown on home-screen widgets.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetExpense": "Expense",
+  "@widgetExpense": {
+    "description": "Expense button label on home-screen widgets."
+  },
+  "widgetIncome": "Income",
+  "@widgetIncome": {
+    "description": "Income button label on home-screen widgets."
+  },
+  "widgetTransfer": "Transfer",
+  "@widgetTransfer": {
+    "description": "Transfer button label on home-screen widgets."
+  },
+  "widgetTemplates": "Templates",
+  "@widgetTemplates": {
+    "description": "Templates button label on home-screen widgets."
+  },
+  "widgetTotalBalance": "Total balance",
+  "@widgetTotalBalance": {
+    "description": "Total balance caption on the Overview home-screen widget."
+  },
+  "widgetBudgetsTitle": "Budgets",
+  "@widgetBudgetsTitle": {
+    "description": "Header title on the Budgets home-screen widget."
+  },
+  "widgetBudgetNear": "Near limit",
+  "@widgetBudgetNear": {
+    "description": "Status chip for budgets approaching their limit on home-screen widgets."
+  },
+  "widgetBudgetOverChip": "Over",
+  "@widgetBudgetOverChip": {
+    "description": "Status chip for over-limit budgets on home-screen widgets."
+  },
+  "widgetNoBudgets": "No budgets yet. Tap to create one.",
+  "@widgetNoBudgets": {
+    "description": "Empty state shown on the Budgets home-screen widget."
+  },
+  "widgetOpenToLoad": "Open Coinpath to load your data",
+  "@widgetOpenToLoad": {
+    "description": "Placeholder message on home-screen widgets before the first snapshot."
+  },
+  "widgetNewMonth": "New month · open Coinpath to refresh",
+  "@widgetNewMonth": {
+    "description": "Stale month notice on the Overview home-screen widget."
+  },
+  "widgetNewPeriod": "New period · tap to refresh",
+  "@widgetNewPeriod": {
+    "description": "Stale budget period notice on the Budgets home-screen widget."
+  },
+  "widgetBudgetCount": "{count, plural, =1{1 budget} other{{count} budgets}}",
+  "@widgetBudgetCount": {
+    "description": "Total budget count label on the Budgets home-screen widget.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetMoreBudgets": "+{count} more",
+  "@widgetMoreBudgets": {
+    "description": "Overflow indicator showing additional budgets on the small Budgets widget.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetIncomeMonth": "Income · {month}",
+  "@widgetIncomeMonth": {
+    "description": "Monthly income caption on the Overview home-screen widget.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetSpentMonth": "Spent · {month}",
+  "@widgetSpentMonth": {
+    "description": "Monthly spending caption on the Overview home-screen widget.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetNetMonth": "Net · {month}",
+  "@widgetNetMonth": {
+    "description": "Monthly net total caption on the Overview home-screen widget.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetNextBillLine": "Next bill · {name} · {when} · {amount}",
+  "@widgetNextBillLine": {
+    "description": "Upcoming subscription line on the Overview home-screen widget.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetRelativeToday": "today",
+  "@widgetRelativeToday": {
+    "description": "Relative day label when a bill is due today on home-screen widgets."
+  },
+  "widgetRelativeTomorrow": "tomorrow",
+  "@widgetRelativeTomorrow": {
+    "description": "Relative day label when a bill is due tomorrow on home-screen widgets."
+  },
+  "widgetRelativeInDays": "{days, plural, =1{in 1 day} other{in {days} days}}",
+  "@widgetRelativeInDays": {
+    "description": "Relative day label when a bill is due in multiple days on home-screen widgets.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "templateCopySuffix": "{name} copy",
+  "@templateCopySuffix": {
+    "description": "Name generated when duplicating a template.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templateCopySuffixNumbered": "{name} copy {number}",
+  "@templateCopySuffixNumbered": {
+    "description": "Name generated when duplicating a template whose copy name already exists.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "billsSelfWord": "me",
+  "@billsSelfWord": {
+    "description": "Self-reference word in the localized Bill Splitter participants hint used to auto-mark the user as paid."
   }
 }

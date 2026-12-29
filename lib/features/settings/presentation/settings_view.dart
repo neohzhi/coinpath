@@ -15,6 +15,7 @@ import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/confirm_dialog.dart';
+import 'package:coinpath/data/backup_codec.dart';
 import 'package:coinpath/data/transaction_csv.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/capture/presentation/capture_view.dart';
@@ -25,6 +26,7 @@ import 'package:coinpath/features/settings/presentation/csv_import_sheet.dart';
 import 'package:coinpath/features/settings/presentation/language_settings_page.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/l10n/domain_l10n.dart';
+import 'package:coinpath/l10n/import_l10n.dart';
 import 'package:coinpath/l10n/locale_config.dart';
 import 'package:coinpath/l10n/locale_controller.dart';
 
@@ -305,7 +307,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     );
     if (!ok || !context.mounted) return;
 
-    final warnings = <String>[];
+    final warnings = <BackupWarning>[];
     final error = await runWithProgress(
       context,
       l10n.settingsRestoring,
@@ -326,7 +328,11 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       kind: NoticeKind.success,
     );
     if (warnings.isNotEmpty) {
-      await _showDetails(context, l10n.settingsRestoredWithNotes, warnings);
+      await _showDetails(
+        context,
+        l10n.settingsRestoredWithNotes,
+        warnings.map((w) => localizedBackupWarning(w, l10n)).toList(),
+      );
     }
   }
 
@@ -378,7 +384,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       if (result.signInferred > 0)
         l10n.settingsCsvSignInferred(result.signInferred),
       if (result.signInferenceUnavailable) l10n.settingsCsvSignUnavailable,
-      ...result.skipped,
+      ...result.skipped.map((issue) => localizedCsvIssue(issue, l10n)),
     ];
 
     if (result.transactions.isEmpty) {

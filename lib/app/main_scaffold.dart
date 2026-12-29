@@ -16,6 +16,7 @@ import 'package:coinpath/features/home_widget/state/widget_providers.dart';
 import 'package:coinpath/features/more/presentation/more_view.dart';
 import 'package:coinpath/features/transactions/presentation/add_edit_transaction_view.dart';
 import 'package:coinpath/features/transactions/presentation/transactions_view.dart';
+import 'package:coinpath/l10n/import_l10n.dart';
 import 'package:coinpath/l10n/locale_config.dart';
 
 class MainScaffold extends ConsumerStatefulWidget {
@@ -38,9 +39,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       if (!mounted) return;
       final warnings = ref.read(appControllerProvider).startupWarnings;
       if (warnings.isEmpty) return;
+      final l10n = context.l10n;
       showNotice(
         ScaffoldMessenger.of(context),
-        warnings.join('\n'),
+        warnings.map((w) => localizedLoadWarning(w, l10n)).join('\n'),
         kind: NoticeKind.warning,
         duration: const Duration(seconds: 10),
         showCloseIcon: true,

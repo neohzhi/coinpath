@@ -17,8 +17,10 @@
     <string name="cp_new_month">New month · open Coinpath to refresh</string>
     <string name="cp_new_period">New period · tap to refresh</string>
     <string name="cp_next_bill">Next bill · %1$s · %2$s · %3$s</string>
-    <string name="cp_n_budgets">%1$d budgets</string>
-    <string name="cp_one_budget">1 budget</string>
+    <plurals name="cp_budgets_count">
+        <item quantity="one">1 budget</item>
+        <item quantity="other">%1$d budgets</item>
+    </plurals>
     <string name="cp_n_more">+%1$d more</string>
     <string name="cp_income_month">Income · %1$s</string>
     <string name="cp_expense_month">Spent · %1$s</string>
@@ -31,7 +33,18 @@
     <string name="cp_open_app">Open Coinpath</string>
     <string name="cp_today">today</string>
     <string name="cp_tomorrow">tomorrow</string>
-    <string name="cp_in_days">in %1$d days</string>
+    <plurals name="cp_in_days">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
     <string name="cp_add_expense_desc">Add expense</string>
     <string name="cp_capture_label">Coinpath expense capture</string>
+
+    <string name="cp_preview_budgets_count">3 budgets</string>
+    <string name="cp_preview_budget_1_name">Dining Out</string>
+    <string name="cp_preview_budget_1_left">RM64.00 left</string>
+    <string name="cp_preview_budget_2_name">Groceries</string>
+    <string name="cp_preview_budget_2_left">RM216.00 left</string>
+    <string name="cp_preview_spent_month">Spent · Nov</string>
+    <string name="cp_preview_income_month">Income · Nov</string>
 </resources>

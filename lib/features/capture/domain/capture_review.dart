@@ -138,6 +138,7 @@ Map<String, TransactionItem> _latestByTitle(
   for (final t in transactions) {
     if (t.type != TransactionType.expense) continue;
     final key = _key(t.title);
+    if (key.isEmpty) continue;
     final current = latest[key];
     if (current == null || t.date.isAfter(current.date)) latest[key] = t;
   }

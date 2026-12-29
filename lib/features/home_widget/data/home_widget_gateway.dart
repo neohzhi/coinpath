@@ -136,7 +136,6 @@ class PluginHomeWidgetGateway implements HomeWidgetGateway {
     try {
       await HomeWidget.saveWidgetData<String>(snapshotKey, snapshotJson);
       for (final w in CoinpathWidget.values) {
-        if (w == CoinpathWidget.quickAdd) continue; // static widget
         await HomeWidget.updateWidget(
           qualifiedAndroidName: w.androidProvider,
           iOSName: w.iosKind,

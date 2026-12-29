@@ -2839,9 +2839,8 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tidak dapat menyimpan transaksi ini, jadi tiada apa direkodkan.';
 
   @override
-  String restoreErrInconsistent(String reason) {
-    return 'Sandaran ini tidak konsisten: $reason. Tiada apa yang diubah.';
-  }
+  String get restoreErrInconsistent =>
+      'Sandaran ini tidak konsisten dan tidak dapat dipulihkan. Tiada apa yang diubah.';
 
   @override
   String get restoreErrSaveFailed =>
@@ -2909,7 +2908,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String captureEditA11y(String title) {
-    return 'Edit $title';
+    return 'Sunting $title';
   }
 
   @override
@@ -2993,4 +2992,444 @@ class AppLocalizationsMs extends AppLocalizations {
   String captureAllowFuture(String app) {
     return 'Tangkap bayaran akan datang daripada $app';
   }
+
+  @override
+  String get csvImportedItem => 'Item diimport';
+
+  @override
+  String get csvErrNotTextCsv =>
+      'Ini bukan fail CSV teks. Eksport sebagai CSV (UTF-8) dan cuba lagi.';
+
+  @override
+  String get csvErrUnclosedQuote =>
+      'Nilai bertanda petik tidak ditutup, jadi fail ini rosak. Tiada apa yang diimport.';
+
+  @override
+  String csvErrTooManyRows(int rowCount, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Fail ini mempunyai $rowCount baris; hadnya ialah $limit baris setiap import. Bahagikan fail dan import secara berperingkat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrTooManyRowsOverLimit(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      limit,
+      locale: localeName,
+      other:
+          'Fail ini mempunyai lebih daripada $limit baris; hadnya ialah $limit baris setiap import. Bahagikan fail dan import secara berperingkat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvErrMissingRequiredColumn(String column) {
+    return 'Tiada lajur $column ditemui. Baris pertama mesti mengandungi nama lajur seperti Date, Title, Amount.';
+  }
+
+  @override
+  String get csvErrNoAccounts =>
+      'Tiada akaun untuk diimport. Cipta satu akaun terlebih dahulu.';
+
+  @override
+  String csvErrRowExtraValues(int row) {
+    return 'Baris $row: mempunyai lebih banyak nilai daripada bilangan lajur';
+  }
+
+  @override
+  String csvErrRowTextTooLongOrTags(int row) {
+    return 'Baris $row: teks terlalu panjang atau terlalu banyak tag';
+  }
+
+  @override
+  String csvErrRowInvalidAmount(int row) {
+    return 'Baris $row: amaun tiada atau bukan nombor';
+  }
+
+  @override
+  String csvErrRowAmountTooLarge(int row) {
+    return 'Baris $row: amaun terlalu besar dan tidak munasabah';
+  }
+
+  @override
+  String csvErrRowInvalidDate(int row, String value) {
+    return 'Baris $row: tarikh tidak dikenali atau tidak sah \"$value\"';
+  }
+
+  @override
+  String csvErrRowInvalidTransfer(int row) {
+    return 'Baris $row: pindahan memerlukan akaun destinasi lain yang sedia ada';
+  }
+
+  @override
+  String get backupErrUnexpected =>
+      'Fail ini mengandungi nilai yang tidak dijangka atau rosak, jadi tiada apa yang diimport.';
+
+  @override
+  String get backupErrInvalidJson => 'Fail ini bukan JSON yang sah.';
+
+  @override
+  String get backupErrNotJsonObject =>
+      'Struktur fail tidak dijangka (objek JSON diperlukan).';
+
+  @override
+  String get backupErrDifferentApp => 'Sandaran ini dibuat oleh aplikasi lain.';
+
+  @override
+  String get backupErrInvalidVersion =>
+      'Fail ini mempunyai nombor versi yang tidak sah.';
+
+  @override
+  String backupErrNewerSchema(int version) {
+    return 'Sandaran ini datang daripada versi aplikasi yang lebih baharu (skema $version). Kemas kini aplikasi dan cuba lagi.';
+  }
+
+  @override
+  String get backupErrNoData => 'Tiada data Coinpath ditemui dalam fail ini.';
+
+  @override
+  String backupErrIncomplete(String collections) {
+    return 'Sandaran ini tidak lengkap (tiada $collections). Ia mungkin terpotong atau disunting, jadi tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrCollectionNotList(String collection) {
+    return '\"$collection\" mestilah berbentuk senarai.';
+  }
+
+  @override
+  String backupErrTooManyRecords(int limit) {
+    return 'Sandaran ini mengandungi terlalu banyak rekod (melebihi $limit); tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrDuplicateId(String collection, String id) {
+    return 'Dua $collection berkongsi id yang sama (\"$id\"); tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrInvalidRecord(int record, String collection, String reason) {
+    return 'Rekod #$record dalam \"$collection\" tidak sah ($reason); tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrDamagedRecord(int record, String collection) {
+    return 'Rekod #$record dalam \"$collection\" rosak; tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrInvalidHeaderField(String field) {
+    return 'Medan $field dalam sandaran ini tidak sah.';
+  }
+
+  @override
+  String get backupErrNoAccounts =>
+      'Sandaran ini tidak mengandungi sebarang akaun, jadi memulihkannya akan memadamkan semua data anda. Tiada apa yang diimport.';
+
+  @override
+  String get backupErrInvalidCounts =>
+      'Bilangan rekod dalam fail ini tidak sah.';
+
+  @override
+  String backupErrCountMismatch(int expected, String collection, int actual) {
+    return 'Fail ini menyenaraikan $expected $collection tetapi mengandungi $actual. Ia mungkin terpotong atau disunting, jadi tiada apa yang diimport.';
+  }
+
+  @override
+  String backupErrOrphanAccount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count transaksi merujuk kepada akaun yang tiada dalam sandaran ini, jadi ia tidak boleh dipulihkan dengan selamat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupReasonMissingId => 'id tiada';
+
+  @override
+  String get backupReasonNestedTooDeeply => 'rekod bersarang terlalu dalam';
+
+  @override
+  String backupReasonOutOfRange(String field) {
+    return '$field di luar julat';
+  }
+
+  @override
+  String backupReasonTooLong(String field) {
+    return '$field terlalu panjang';
+  }
+
+  @override
+  String backupReasonInvalidDate(String field) {
+    return '$field bukan tarikh yang sah';
+  }
+
+  @override
+  String backupReasonMustBeStringList(String field) {
+    return '$field mestilah senarai teks';
+  }
+
+  @override
+  String backupReasonMissingOrOutOfRange(String field) {
+    return '$field tiada atau di luar julat';
+  }
+
+  @override
+  String backupReasonMustBeGreaterThanZero(String field) {
+    return '$field mestilah lebih besar daripada sifar';
+  }
+
+  @override
+  String backupReasonUnknownType(String field, String value) {
+    return 'jenis $field tidak dikenali \"$value\"';
+  }
+
+  @override
+  String backupReasonMustBeText(String field) {
+    return '$field mestilah teks';
+  }
+
+  @override
+  String get backupReasonCategoryNameMissing => 'nama kategori tiada';
+
+  @override
+  String get backupReasonTransferDestination =>
+      'pindahan memerlukan akaun destinasi yang berbeza';
+
+  @override
+  String backupReasonUnknownBudgetPeriod(String value) {
+    return 'tempoh bajet tidak dikenali \"$value\"';
+  }
+
+  @override
+  String backupReasonMustBeList(String field) {
+    return '$field mestilah senarai';
+  }
+
+  @override
+  String backupReasonMustBeObject(String field) {
+    return '$field mestilah objek';
+  }
+
+  @override
+  String get backupReasonContributionMissingId => 'sumbangan tiada id';
+
+  @override
+  String backupReasonUnknownBillingCycle(String value) {
+    return 'kitaran bil tidak dikenali \"$value\"';
+  }
+
+  @override
+  String get backupReasonBillingDayRange =>
+      'billingDay mestilah antara 1 dan 31';
+
+  @override
+  String get backupReasonBillingMonthRange =>
+      'billingMonth mestilah antara 1 dan 12';
+
+  @override
+  String backupReasonUnknownLoanType(String value) {
+    return 'jenis pinjaman tidak dikenali \"$value\"';
+  }
+
+  @override
+  String get backupReasonParticipantMissingId => 'peserta tiada id';
+
+  @override
+  String get backupReasonParticipantNameText => 'nama peserta mestilah teks';
+
+  @override
+  String backupReasonUnknownAssetType(String value) {
+    return 'jenis aset tidak dikenali \"$value\"';
+  }
+
+  @override
+  String backupReasonInvalidTemplateType(String value) {
+    return 'jenis templat tidak sah \"$value\"';
+  }
+
+  @override
+  String backupWarnOrphanCategoryTx(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transaksi merujuk kategori yang tiada dalam sandaran.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOrphanCategoryBudgets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bajet merangkumi kategori yang tiada dalam sandaran.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnInvalidSubRef(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count langganan merujuk akaun atau kategori yang tiada dalam sandaran.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnNegativeTxAmount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transaksi mempunyai amaun negatif.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupWarnOddTxDate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count transaksi mempunyai tarikh sebelum 1990 atau selepas 2100.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startupUnreadableRecordsSkipped(int count, String collection) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count rekod yang tidak boleh dibaca ($collection) telah dilangkau.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get legalEmailBodyPrompt =>
+      'Terangkan soalan atau permintaan anda di sini:';
+
+  @override
+  String widgetBudgetLeft(String amount) {
+    return 'Baki $amount';
+  }
+
+  @override
+  String widgetBudgetOver(String amount) {
+    return 'Lebih $amount';
+  }
+
+  @override
+  String get widgetExpense => 'Perbelanjaan';
+
+  @override
+  String get widgetIncome => 'Pendapatan';
+
+  @override
+  String get widgetTransfer => 'Pindahan';
+
+  @override
+  String get widgetTemplates => 'Templat';
+
+  @override
+  String get widgetTotalBalance => 'Jumlah baki';
+
+  @override
+  String get widgetBudgetsTitle => 'Bajet';
+
+  @override
+  String get widgetBudgetNear => 'Hampir had';
+
+  @override
+  String get widgetBudgetOverChip => 'Melebihi';
+
+  @override
+  String get widgetNoBudgets => 'Belum ada bajet. Ketik untuk mencipta.';
+
+  @override
+  String get widgetOpenToLoad => 'Buka Coinpath untuk memuatkan data anda';
+
+  @override
+  String get widgetNewMonth =>
+      'Bulan baharu · buka Coinpath untuk segar semula';
+
+  @override
+  String get widgetNewPeriod => 'Tempoh baharu · ketik untuk segar semula';
+
+  @override
+  String widgetBudgetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bajet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String widgetMoreBudgets(int count) {
+    return '+$count lagi';
+  }
+
+  @override
+  String widgetIncomeMonth(String month) {
+    return 'Pendapatan · $month';
+  }
+
+  @override
+  String widgetSpentMonth(String month) {
+    return 'Belanja · $month';
+  }
+
+  @override
+  String widgetNetMonth(String month) {
+    return 'Bersih · $month';
+  }
+
+  @override
+  String widgetNextBillLine(String name, String when, String amount) {
+    return 'Bil seterusnya · $name · $when · $amount';
+  }
+
+  @override
+  String get widgetRelativeToday => 'hari ini';
+
+  @override
+  String get widgetRelativeTomorrow => 'esok';
+
+  @override
+  String widgetRelativeInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'dalam $days hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String templateCopySuffix(String name) {
+    return '$name salinan';
+  }
+
+  @override
+  String templateCopySuffixNumbered(String name, int number) {
+    return '$name salinan $number';
+  }
+
+  @override
+  String get billsSelfWord => 'saya';
 }

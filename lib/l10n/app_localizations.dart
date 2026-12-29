@@ -4649,8 +4649,8 @@ abstract class AppLocalizations {
   /// Error when a backup fails consistency checks on apply.
   ///
   /// In en, this message translates to:
-  /// **'This backup is inconsistent: {reason}. Nothing was changed.'**
-  String restoreErrInconsistent(String reason);
+  /// **'This backup is inconsistent and cannot be restored. Nothing was changed.'**
+  String get restoreErrInconsistent;
 
   /// Error when saving restored backup data to local storage fails.
   ///
@@ -4879,6 +4879,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Capture future payments from {app}'**
   String captureAllowFuture(String app);
+
+  /// Display fallback title for a transaction imported from CSV with an empty title.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported item'**
+  String get csvImportedItem;
+
+  /// Error when an imported CSV contains NUL bytes or binary data.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a text CSV file. Export it as CSV (UTF-8) and try again.'**
+  String get csvErrNotTextCsv;
+
+  /// Error when a CSV file has an unclosed quotation mark.
+  ///
+  /// In en, this message translates to:
+  /// **'A quoted value is never closed, so the file is damaged. Nothing was imported.'**
+  String get csvErrUnclosedQuote;
+
+  /// Error when a CSV file exceeds the row limit with a known row count.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, one{This file has {rowCount} rows; the limit is 1 row per import. Split it and import the parts.} other{This file has {rowCount} rows; the limit is {limit} rows per import. Split it and import the parts.}}'**
+  String csvErrTooManyRows(int rowCount, int limit);
+
+  /// Error when a CSV file stops parsing after exceeding the row limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit, plural, one{This file has more than 1 row; the limit is 1 row per import. Split it and import the parts.} other{This file has more than {limit} rows; the limit is {limit} rows per import. Split it and import the parts.}}'**
+  String csvErrTooManyRowsOverLimit(int limit);
+
+  /// Error when a required CSV header column is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {column} column found. The first row must contain column names such as Date, Title, Amount.'**
+  String csvErrMissingRequiredColumn(String column);
+
+  /// Error when importing a CSV while no accounts exist.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no accounts to import into. Create an account first.'**
+  String get csvErrNoAccounts;
+
+  /// Skipped CSV row reason when a row has extra cells.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: has more values than there are columns'**
+  String csvErrRowExtraValues(int row);
+
+  /// Skipped CSV row reason when text fields or tag count exceed limits.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: text is too long or there are too many tags'**
+  String csvErrRowTextTooLongOrTags(int row);
+
+  /// Skipped CSV row reason when amount is missing, zero, or not numeric.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: amount is missing or not a number'**
+  String csvErrRowInvalidAmount(int row);
+
+  /// Skipped CSV row reason when amount exceeds the maximum bound.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: amount is unrealistically large'**
+  String csvErrRowAmountTooLarge(int row);
+
+  /// Skipped CSV row reason when a date cannot be parsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: unrecognised or impossible date \"{value}\"'**
+  String csvErrRowInvalidDate(int row, String value);
+
+  /// Skipped CSV row reason when a transfer lacks a distinct valid destination account.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: transfer needs a different, existing destination account'**
+  String csvErrRowInvalidTransfer(int row);
+
+  /// Fallback error when decoding a backup hits an unexpected value.
+  ///
+  /// In en, this message translates to:
+  /// **'This file contains unexpected or damaged values, so nothing was imported.'**
+  String get backupErrUnexpected;
+
+  /// Error when a backup file cannot be parsed as JSON.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not valid JSON.'**
+  String get backupErrInvalidJson;
+
+  /// Error when the root of a backup JSON file is not an object.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected file structure (expected a JSON object).'**
+  String get backupErrNotJsonObject;
+
+  /// Error when a backup's app identifier does not match Coinpath.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a different app.'**
+  String get backupErrDifferentApp;
+
+  /// Error when schemaVersion is missing, non-integer, or less than 1.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has an invalid version number.'**
+  String get backupErrInvalidVersion;
+
+  /// Error when a backup schema version is newer than supported.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup comes from a newer app version (schema {version}). Update the app and try again.'**
+  String backupErrNewerSchema(int version);
+
+  /// Error when no Coinpath collections exist in the backup JSON.
+  ///
+  /// In en, this message translates to:
+  /// **'No Coinpath data found in this file.'**
+  String get backupErrNoData;
+
+  /// Error when one or more collections are missing from a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is incomplete (missing {collections}). It may have been cut off or edited, so nothing was imported.'**
+  String backupErrIncomplete(String collections);
+
+  /// Error when a backup collection value is not a JSON array.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{collection}\" must be a list.'**
+  String backupErrCollectionNotList(String collection);
+
+  /// Error when total records exceed the backup safety cap.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup contains too many records (over {limit}); nothing was imported.'**
+  String backupErrTooManyRecords(int limit);
+
+  /// Error when duplicate record ids appear in a backup collection.
+  ///
+  /// In en, this message translates to:
+  /// **'Two {collection} share the same id (\"{id}\"); nothing was imported.'**
+  String backupErrDuplicateId(String collection, String id);
+
+  /// Error when a specific record fails validation during restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Record #{record} in \"{collection}\" is not valid ({reason}); nothing was imported.'**
+  String backupErrInvalidRecord(int record, String collection, String reason);
+
+  /// Error when a specific record cannot be parsed during restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Record #{record} in \"{collection}\" is damaged; nothing was imported.'**
+  String backupErrDamagedRecord(int record, String collection);
+
+  /// Error when an optional top-level backup field such as currency is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The {field} in this backup is not valid.'**
+  String backupErrInvalidHeaderField(String field);
+
+  /// Error when a backup contains zero accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup contains no accounts, so restoring it would erase your data and leave nothing. Nothing was imported.'**
+  String get backupErrNoAccounts;
+
+  /// Error when the counts manifest is malformed.
+  ///
+  /// In en, this message translates to:
+  /// **'The record counts in this file are not valid.'**
+  String get backupErrInvalidCounts;
+
+  /// Error when declared and actual record counts disagree.
+  ///
+  /// In en, this message translates to:
+  /// **'This file lists {expected} {collection} but contains {actual}. It may have been cut off or edited, so nothing was imported.'**
+  String backupErrCountMismatch(int expected, String collection, int actual);
+
+  /// Error when transactions reference missing accounts in a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction refers to an account that is not in this backup, so it cannot be restored safely.} other{{count} transactions refer to an account that is not in this backup, so it cannot be restored safely.}}'**
+  String backupErrOrphanAccount(int count);
+
+  /// Backup record validation reason for a missing id field.
+  ///
+  /// In en, this message translates to:
+  /// **'missing id'**
+  String get backupReasonMissingId;
+
+  /// Backup record validation reason for excessive JSON nesting.
+  ///
+  /// In en, this message translates to:
+  /// **'record is nested too deeply'**
+  String get backupReasonNestedTooDeeply;
+
+  /// Backup record validation reason for an out-of-range numeric field.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is out of range'**
+  String backupReasonOutOfRange(String field);
+
+  /// Backup record validation reason for a string field exceeding max length.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is too long'**
+  String backupReasonTooLong(String field);
+
+  /// Backup record validation reason for an unparseable or impossible date.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is not a real date'**
+  String backupReasonInvalidDate(String field);
+
+  /// Backup record validation reason when a field must be a string array.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be a list of strings'**
+  String backupReasonMustBeStringList(String field);
+
+  /// Backup record validation reason when a numeric field is missing or out of range.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is missing or out of range'**
+  String backupReasonMissingOrOutOfRange(String field);
+
+  /// Backup record validation reason when an amount must be positive.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be greater than zero'**
+  String backupReasonMustBeGreaterThanZero(String field);
+
+  /// Backup record validation reason for an unrecognised enum type.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown {field} type \"{value}\"'**
+  String backupReasonUnknownType(String field, String value);
+
+  /// Backup record validation reason when a field must be a string.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be text'**
+  String backupReasonMustBeText(String field);
+
+  /// Backup record validation reason when a category has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'category name is missing'**
+  String get backupReasonCategoryNameMissing;
+
+  /// Backup record validation reason for invalid transfer destination.
+  ///
+  /// In en, this message translates to:
+  /// **'transfer needs a different destination account'**
+  String get backupReasonTransferDestination;
+
+  /// Backup record validation reason for an unknown budget period.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown budget period \"{value}\"'**
+  String backupReasonUnknownBudgetPeriod(String value);
+
+  /// Backup record validation reason when a field must be an array.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be a list'**
+  String backupReasonMustBeList(String field);
+
+  /// Backup record validation reason when an item must be a JSON object.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be an object'**
+  String backupReasonMustBeObject(String field);
+
+  /// Backup record validation reason when a goal contribution lacks an id.
+  ///
+  /// In en, this message translates to:
+  /// **'contribution is missing id'**
+  String get backupReasonContributionMissingId;
+
+  /// Backup record validation reason for an unknown subscription cycle.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown billing cycle \"{value}\"'**
+  String backupReasonUnknownBillingCycle(String value);
+
+  /// Backup record validation reason for an out-of-range billingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'billingDay must be between 1 and 31'**
+  String get backupReasonBillingDayRange;
+
+  /// Backup record validation reason for an out-of-range billingMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'billingMonth must be between 1 and 12'**
+  String get backupReasonBillingMonthRange;
+
+  /// Backup record validation reason for an unknown loan type.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown loan type \"{value}\"'**
+  String backupReasonUnknownLoanType(String value);
+
+  /// Backup record validation reason when a bill-split participant lacks an id.
+  ///
+  /// In en, this message translates to:
+  /// **'participant is missing id'**
+  String get backupReasonParticipantMissingId;
+
+  /// Backup record validation reason when a bill-split participant name is not text.
+  ///
+  /// In en, this message translates to:
+  /// **'participant name must be text'**
+  String get backupReasonParticipantNameText;
+
+  /// Backup record validation reason for an unknown asset type.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown asset type \"{value}\"'**
+  String backupReasonUnknownAssetType(String value);
+
+  /// Backup record validation reason for an invalid template type.
+  ///
+  /// In en, this message translates to:
+  /// **'invalid template type \"{value}\"'**
+  String backupReasonInvalidTemplateType(String value);
+
+  /// Non-fatal backup warning for transactions referencing missing categories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction references a category that is not in the backup.} other{{count} transactions reference a category that is not in the backup.}}'**
+  String backupWarnOrphanCategoryTx(int count);
+
+  /// Non-fatal backup warning for budgets referencing missing categories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 budget includes a category that is not in the backup.} other{{count} budgets include a category that is not in the backup.}}'**
+  String backupWarnOrphanCategoryBudgets(int count);
+
+  /// Non-fatal backup warning for subscriptions referencing missing accounts or categories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subscription refers to an account or category that is not in the backup.} other{{count} subscriptions refer to an account or category that is not in the backup.}}'**
+  String backupWarnInvalidSubRef(int count);
+
+  /// Non-fatal backup warning for negative transaction amounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction has a negative amount.} other{{count} transactions have a negative amount.}}'**
+  String backupWarnNegativeTxAmount(int count);
+
+  /// Non-fatal backup warning for transaction dates outside 1990-2100.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction has a date before 1990 or after 2100.} other{{count} transactions have a date before 1990 or after 2100.}}'**
+  String backupWarnOddTxDate(int count);
+
+  /// Startup warning shown once when corrupted database records are skipped during load.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unreadable record ({collection}) was skipped.} other{{count} unreadable records ({collection}) were skipped.}}'**
+  String startupUnreadableRecordsSkipped(int count, String collection);
+
+  /// Localized prompt line inside the pre-filled support email body.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your question or request here:'**
+  String get legalEmailBodyPrompt;
+
+  /// Amount remaining in a budget shown on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String widgetBudgetLeft(String amount);
+
+  /// Amount over limit in a budget shown on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String widgetBudgetOver(String amount);
+
+  /// Expense button label on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get widgetExpense;
+
+  /// Income button label on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get widgetIncome;
+
+  /// Transfer button label on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get widgetTransfer;
+
+  /// Templates button label on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get widgetTemplates;
+
+  /// Total balance caption on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Total balance'**
+  String get widgetTotalBalance;
+
+  /// Header title on the Budgets home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get widgetBudgetsTitle;
+
+  /// Status chip for budgets approaching their limit on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Near limit'**
+  String get widgetBudgetNear;
+
+  /// Status chip for over-limit budgets on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Over'**
+  String get widgetBudgetOverChip;
+
+  /// Empty state shown on the Budgets home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'No budgets yet. Tap to create one.'**
+  String get widgetNoBudgets;
+
+  /// Placeholder message on home-screen widgets before the first snapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Coinpath to load your data'**
+  String get widgetOpenToLoad;
+
+  /// Stale month notice on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'New month · open Coinpath to refresh'**
+  String get widgetNewMonth;
+
+  /// Stale budget period notice on the Budgets home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'New period · tap to refresh'**
+  String get widgetNewPeriod;
+
+  /// Total budget count label on the Budgets home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 budget} other{{count} budgets}}'**
+  String widgetBudgetCount(int count);
+
+  /// Overflow indicator showing additional budgets on the small Budgets widget.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String widgetMoreBudgets(int count);
+
+  /// Monthly income caption on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Income · {month}'**
+  String widgetIncomeMonth(String month);
+
+  /// Monthly spending caption on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent · {month}'**
+  String widgetSpentMonth(String month);
+
+  /// Monthly net total caption on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Net · {month}'**
+  String widgetNetMonth(String month);
+
+  /// Upcoming subscription line on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Next bill · {name} · {when} · {amount}'**
+  String widgetNextBillLine(String name, String when, String amount);
+
+  /// Relative day label when a bill is due today on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get widgetRelativeToday;
+
+  /// Relative day label when a bill is due tomorrow on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get widgetRelativeTomorrow;
+
+  /// Relative day label when a bill is due in multiple days on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{in 1 day} other{in {days} days}}'**
+  String widgetRelativeInDays(int days);
+
+  /// Name generated when duplicating a template.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy'**
+  String templateCopySuffix(String name);
+
+  /// Name generated when duplicating a template whose copy name already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy {number}'**
+  String templateCopySuffixNumbered(String name, int number);
+
+  /// Self-reference word in the localized Bill Splitter participants hint used to auto-mark the user as paid.
+  ///
+  /// In en, this message translates to:
+  /// **'me'**
+  String get billsSelfWord;
 }
 
 class _AppLocalizationsDelegate

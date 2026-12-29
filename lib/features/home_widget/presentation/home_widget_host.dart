@@ -9,6 +9,8 @@ import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
 import 'package:coinpath/features/home_widget/domain/widget_action.dart';
 import 'package:coinpath/features/home_widget/domain/widget_snapshot.dart';
 import 'package:coinpath/features/home_widget/state/widget_providers.dart';
+import 'package:coinpath/l10n/locale_config.dart';
+import 'package:coinpath/l10n/locale_controller.dart';
 
 /// Sits above the whole app (see `coinpath_app.dart`) and does two things:
 ///
@@ -99,8 +101,11 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
       do {
         _publishQueued = false;
         if (!mounted) return;
+        final locale = ref.read(resolvedLocaleProvider);
         final json = WidgetSnapshotBuilder.build(
           ref.read(appControllerProvider),
+          locale: locale,
+          l10n: lookupSafeAppLocalizations(locale),
         );
         if (json == _lastPublished) continue;
         final ok = await ref.read(homeWidgetGatewayProvider).publish(json);
@@ -144,10 +149,12 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
           d.currency,
           d.currencySymbol,
           d.isPrivacyMode,
+          d.themeMode,
         ),
       ),
       (_, _) => _schedule(),
     );
+    ref.listen(resolvedLocaleProvider, (_, _) => _schedule());
     ref.listen(todayProvider, (_, _) => _schedule());
     return widget.child;
   }

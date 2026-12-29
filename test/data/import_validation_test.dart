@@ -50,7 +50,8 @@ void main() {
     for (final text in ['Amount\n5', 'id,name,amount\n1,User 1,99.95']) {
       final result = csv(text);
       expect(result.transactions, isEmpty, reason: text);
-      expect(result.skipped.single, contains('No Date column'));
+      expect(result.skipped.single.code, CsvIssueCode.missingRequiredColumn);
+      expect(result.skipped.single.column, 'Date');
     }
   });
 

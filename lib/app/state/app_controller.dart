@@ -29,6 +29,7 @@ import 'package:coinpath/features/templates/domain/template_rules.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
 import 'package:coinpath/l10n/app_localizations.dart';
+import 'package:coinpath/l10n/import_l10n.dart';
 import 'package:coinpath/l10n/locale_config.dart';
 import 'package:coinpath/l10n/locale_controller.dart';
 
@@ -887,7 +888,7 @@ class AppController extends Notifier<AppData> {
     final original = state.templates[index];
     final copy = original.copyWith(
       id: _newId(),
-      name: uniqueCopyName(original.name, state.templates),
+      name: uniqueCopyName(original.name, state.templates, l10n: _l10n),
     );
     final ordered = [...state.templates]..insert(index + 1, copy);
     await _setTemplateOrder(ordered, alsoPersist: {copy.id});
@@ -996,8 +997,10 @@ class AppController extends Notifier<AppData> {
     final BackupParseResult parsed;
     try {
       parsed = await _decodeInIsolate(jsonText);
-    } on FormatException catch (e) {
-      return RestorePrep.error(e.message);
+    } on BackupFormatException catch (e) {
+      return RestorePrep.error(localizedBackupError(e, _l10n));
+    } on FormatException {
+      return RestorePrep.error(_l10n.backupErrUnexpected);
     }
     return RestorePrep.ok(
       RestorePreview(result: parsed, current: _snapshot().counts),
@@ -1012,7 +1015,7 @@ class AppController extends Notifier<AppData> {
   /// and a successful one always has its undo point.
   Future<String?> applyRestore(
     RestorePreview preview, {
-    List<String>? warningsOut,
+    List<BackupWarning>? warningsOut,
   }) {
     return _exclusive<String?>((markReplaced) async {
       try {
@@ -1031,7 +1034,8 @@ class AppController extends Notifier<AppData> {
         await _repo.replaceAll(data, undoSnapshot: encoded);
         markReplaced();
       } on StateError catch (e) {
-        return _l10n.restoreErrInconsistent(e.message);
+        developer.log('Coinpath: restore inconsistent: $e', name: 'coinpath');
+        return _l10n.restoreErrInconsistent;
       } catch (e) {
         developer.log('Coinpath: restore failed: $e', name: 'coinpath');
         return _l10n.restoreErrSaveFailed;
@@ -1046,7 +1050,7 @@ class AppController extends Notifier<AppData> {
   @visibleForTesting
   Future<String?> restoreBackup(
     String jsonText, {
-    List<String>? warningsOut,
+    List<BackupWarning>? warningsOut,
   }) async {
     final prep = await prepareRestore(jsonText);
     final preview = prep.preview;

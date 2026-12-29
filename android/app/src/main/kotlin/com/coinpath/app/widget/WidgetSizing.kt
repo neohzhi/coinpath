@@ -131,6 +131,7 @@ internal object WidgetSizing {
         c == '-' || c == '+' -> 0.40f
         c.isDigit() -> 0.60f
         c.isUpperCase() -> 0.72f
+        c.code in 0x0B80..0x0BFF -> 0.85f  // Tamil
         c.code >= 0x2E80 -> 1.0f            // CJK
         else -> 0.62f
     }
@@ -699,9 +700,15 @@ internal object WidgetSizing {
      * small for a button of at least [QA_LABELLED_MIN_CIRCLE]). The button gets exactly what the label
      * leaves, so nothing can overflow, and it never grows past [QA_MAX_CIRCLE].
      */
-    private fun fitLabelled(cellW: Float, availH: Float, fs: Float): Triple<Float, Float, Boolean>? {
+    private fun fitLabelled(
+        cellW: Float,
+        availH: Float,
+        fs: Float,
+        longestLabel: String = "Templates",
+    ): Triple<Float, Float, Boolean>? {
         if (cellW < QA_LABEL_MIN_CELL) return null
-        val spFit = clamp((cellW - 4f) / 5.2f, 10f, 15f)
+        val labelEm = max(5.2f, textWidth(longestLabel, 1f))
+        val spFit = clamp((cellW - 4f) / labelEm, 10f, 15f)
         var sp = min(13f, spFit)
         repeat(3) {
             val d = clamp(min(cellW - QA_CELL_MARGIN, availH - labelBlock(sp, fs)), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
@@ -723,7 +730,12 @@ internal object WidgetSizing {
      *  - GRID: 2 x 2, from about a 4 x 2 up, where a single row would leave the height empty.
      * The label's height is reserved first and the button takes the rest, so the layout never overflows.
      */
-    fun quickAdd(widthDp: Float, heightDp: Float, fontScale: Float): QuickAddPlan {
+    fun quickAdd(
+        widthDp: Float,
+        heightDp: Float,
+        fontScale: Float,
+        longestLabel: String = "Templates",
+    ): QuickAddPlan {
         val w = if (widthDp > 0f) widthDp else 250f
         val h = if (heightDp > 0f) heightDp else 110f
         val fs = if (fontScale > 0f) fontScale else 1f
@@ -732,7 +744,7 @@ internal object WidgetSizing {
 
         // --- 2 x 2 grid (padding 8 across, 6 down)
         val cellW = (w - 16f) / 2f
-        val grid = fitLabelled(cellW, (hs - 12f) / 2f, fs)
+        val grid = fitLabelled(cellW, (hs - 12f) / 2f, fs, longestLabel)
         val gridShape = h >= w * gridMinAspect(w)
         if (grid != null && gridShape && grid.first >= QA_GRID_MIN_CIRCLE) {
             return QuickAddPlan(QuickAddMode.GRID, grid.first, grid.second, grid.third)
@@ -741,13 +753,13 @@ internal object WidgetSizing {
         // --- 2 x 1: Expense and Income only (padding 8 across, 4 down)
         if (quickAddIsPair(w, h)) {
             val cellP = (w - 16f) / 2f
-            fitLabelled(cellP, hs - 12f, fs)?.let { return QuickAddPlan(QuickAddMode.PAIR, it.first, it.second, it.third) }
+            fitLabelled(cellP, hs - 12f, fs, longestLabel)?.let { return QuickAddPlan(QuickAddMode.PAIR, it.first, it.second, it.third) }
             val dP = clamp(min(cellP - QA_CELL_MARGIN, h - 12f), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
             return QuickAddPlan(QuickAddMode.PAIR, dP, 0f)
         }
 
         // --- one row of four (labelled: padding 6 across, 4 down)
-        fitLabelled((w - 12f) / 4f, hs - 12f, fs)?.let { return QuickAddPlan(QuickAddMode.ROW_LABELLED, it.first, it.second, it.third) }
+        fitLabelled((w - 12f) / 4f, hs - 12f, fs, longestLabel)?.let { return QuickAddPlan(QuickAddMode.ROW_LABELLED, it.first, it.second, it.third) }
         val cellC = (w - 16f) / 4f
         val dC = clamp(min(cellC - QA_CELL_MARGIN, h - 12f), QA_MIN_CIRCLE, QA_MAX_CIRCLE)
         return QuickAddPlan(QuickAddMode.ROW_COMPACT, dC, 0f)

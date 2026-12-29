@@ -30,7 +30,7 @@ class DriftLedgerRepository implements LedgerRepository {
 
   /// Rows that could not be read (shown to the user once at startup).
   @override
-  final List<String> loadWarnings = [];
+  final List<LoadWarning> loadWarnings = [];
 
   Future<void> close() => _db.close();
 
@@ -40,7 +40,11 @@ class DriftLedgerRepository implements LedgerRepository {
   Future<BackupData> loadData() async {
     loadWarnings.clear();
 
-    List<T> rows<T, R>(List<R> source, T Function(R) map, String label) {
+    List<T> rows<T, R>(
+      List<R> source,
+      T Function(R) map,
+      String collectionKey,
+    ) {
       final out = <T>[];
       var skipped = 0;
       for (final r in source) {
@@ -51,7 +55,9 @@ class DriftLedgerRepository implements LedgerRepository {
         }
       }
       if (skipped > 0) {
-        loadWarnings.add('$skipped unreadable $label record(s) were skipped.');
+        loadWarnings.add(
+          LoadWarning(collectionKey: collectionKey, count: skipped),
+        );
       }
       return out;
     }
@@ -59,11 +65,11 @@ class DriftLedgerRepository implements LedgerRepository {
     List<T> docs<T>(
       List<String> json,
       T Function(Map<String, dynamic>) from,
-      String label,
+      String collectionKey,
     ) => rows<T, String>(
       json,
       (s) => from(jsonDecode(s) as Map<String, dynamic>),
-      label,
+      collectionKey,
     );
 
     final results = await Future.wait<Object>([
@@ -103,39 +109,39 @@ class DriftLedgerRepository implements LedgerRepository {
     };
 
     return BackupData(
-      accounts: rows(accounts, _toAccount, 'account'),
-      categories: rows(categories, _toCategory, 'category'),
-      transactions: rows(txs, _toTransaction, 'transaction'),
-      budgets: rows(budgets, _toBudget, 'budget'),
+      accounts: rows(accounts, _toAccount, 'accounts'),
+      categories: rows(categories, _toCategory, 'categories'),
+      transactions: rows(txs, _toTransaction, 'transactions'),
+      budgets: rows(budgets, _toBudget, 'budgets'),
       goals: docs(
         goalRows.map((r) => r.data).toList(),
         SavingsGoal.fromJson,
-        'goal',
+        'goals',
       ),
       subscriptions: docs(
         subRows.map((r) => r.data).toList(),
         Subscription.fromJson,
-        'subscription',
+        'subscriptions',
       ),
       loans: docs(
         loanRows.map((r) => r.data).toList(),
         LoanItem.fromJson,
-        'loan',
+        'loans',
       ),
       billSplits: docs(
         splitRows.map((r) => r.data).toList(),
         BillSplit.fromJson,
-        'bill split',
+        'billSplits',
       ),
       assets: docs(
         assetRows.map((r) => r.data).toList(),
         AssetItem.fromJson,
-        'asset',
+        'assets',
       ),
       templates: docs(
         templateRows.map((r) => r.data).toList(),
         TransactionTemplate.fromJson,
-        'template',
+        'templates',
       ),
       currency: settings[SettingKeys.currency],
       currencySymbol: settings[SettingKeys.currencySymbol],

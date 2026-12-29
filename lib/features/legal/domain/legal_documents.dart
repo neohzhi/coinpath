@@ -11,6 +11,7 @@ library;
 const int kLegalPolicyVersion = 1;
 
 const String kLegalLastUpdated = '24 December 2026';
+final DateTime kLegalLastUpdatedDate = DateTime(2026, 12, 24);
 const String kSupportEmail = 'neohkaizhi.dev@gmail.com';
 
 class LegalSection {

@@ -257,8 +257,10 @@ class _AddEditTransactionViewState
     if (_saving) return;
     final l10n = context.l10n;
 
+    final edit = widget.transactionToEdit;
+    final allowEmptyTitle = edit != null && edit.title.trim().isEmpty;
     final title = _titleController.text.trim();
-    if (title.isEmpty) return _warn(l10n.txErrEnterTitle);
+    if (title.isEmpty && !allowEmptyTitle) return _warn(l10n.txErrEnterTitle);
     final total = _amountController.total;
     if (total == null) {
       return _warn(l10n.txErrInvalidCalc);
@@ -281,7 +283,6 @@ class _AddEditTransactionViewState
 
     final commands = ref.commands;
     final categories = ref.read(categoriesProvider);
-    final edit = widget.transactionToEdit;
     final isEditing = edit != null;
 
     final validCategoryId =
@@ -531,7 +532,11 @@ class _AddEditTransactionViewState
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    hintText: l10n.txFormTitleHint,
+                    hintText:
+                        isEditing &&
+                            widget.transactionToEdit!.title.trim().isEmpty
+                        ? l10n.csvImportedItem
+                        : l10n.txFormTitleHint,
                     prefixIcon: const Icon(Icons.edit_note),
                   ),
                 ),

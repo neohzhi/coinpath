@@ -73,4 +73,28 @@ void main() {
       expect(rows, hasLength(1));
     },
   );
+
+  test('loadData reports typed LoadWarning for unreadable rows', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DriftLedgerRepository(db);
+    await db.customStatement(
+      "INSERT INTO goals (id, data) VALUES ('bad_goal', '{not json')",
+    );
+    await db.customStatement(
+      "INSERT INTO bill_splits (id, data) VALUES ('bad_split_1', '{not json')",
+    );
+    await db.customStatement(
+      "INSERT INTO bill_splits (id, data) VALUES ('bad_split_2', '{not json')",
+    );
+
+    await repo.loadData();
+    expect(
+      repo.loadWarnings,
+      containsAll([
+        const LoadWarning(collectionKey: 'goals', count: 1),
+        const LoadWarning(collectionKey: 'billSplits', count: 2),
+      ]),
+    );
+  });
 }

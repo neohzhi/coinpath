@@ -52,22 +52,26 @@ class DateText {
     final normalized = intlLocaleTag(platformLocale);
     final cached = _localeCache[normalized];
     if (cached != null) return cached;
-    if (DateFormat.localeExists(normalized)) {
-      _localeCache[normalized] = normalized;
-      return normalized;
+    try {
+      if (DateFormat.localeExists(normalized)) {
+        _localeCache[normalized] = normalized;
+        return normalized;
+      }
+      final resolved =
+          Intl.verifiedLocale(
+            normalized,
+            DateFormat.localeExists,
+            onFailure: (_) => 'en_US',
+          ) ??
+          'en_US';
+      // Only cache fallbacks once date formatting data is actually initialized.
+      if (DateFormat.localeExists(resolved)) {
+        _localeCache[normalized] = resolved;
+      }
+      return resolved;
+    } catch (_) {
+      return 'en_US';
     }
-    final resolved =
-        Intl.verifiedLocale(
-          normalized,
-          DateFormat.localeExists,
-          onFailure: (_) => 'en_US',
-        ) ??
-        'en_US';
-    // Only cache fallbacks once date formatting data is actually initialized.
-    if (DateFormat.localeExists(resolved)) {
-      _localeCache[normalized] = resolved;
-    }
-    return resolved;
   }
 
   /// "Nov 2, 2026"
