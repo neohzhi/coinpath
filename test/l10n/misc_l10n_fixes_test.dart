@@ -177,9 +177,9 @@ void main() {
   test(
     'C18: MoneyFormat handles foreign zero-decimal currency and standard mask',
     () {
-      final jpy = MoneyFormat(code: 'JPY', symbol: 'JPY ', locale: 'en');
+      const jpy = MoneyFormat(code: 'JPY', symbol: 'JPY ', locale: 'en');
       expect(jpy.format(1234), 'JPY 1,234');
-      final hidden = MoneyFormat(
+      const hidden = MoneyFormat(
         code: 'JPY',
         symbol: 'JPY ',
         hidden: true,
