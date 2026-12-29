@@ -12,6 +12,7 @@ import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/core/widgets/empty_state.dart';
+import 'package:coinpath/core/widgets/form_sheet.dart';
 import 'package:coinpath/features/capture/domain/capture_review.dart';
 import 'package:coinpath/features/capture/domain/captured_expense.dart';
 import 'package:coinpath/features/capture/presentation/capture_actions.dart';
@@ -381,32 +382,27 @@ class CaptureView extends ConsumerWidget {
     required String title,
     required String? selected,
     required Map<String, String> options,
-  }) => showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (ctx) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Semantics(
-              header: true,
-              child: Text(title, style: Theme.of(ctx).textTheme.titleMedium),
-            ),
-          ),
-          for (final option in options.entries)
-            ListTile(
-              title: Text(option.value),
-              selected: option.key == selected,
-              trailing: option.key == selected ? const Icon(Icons.check) : null,
-              onTap: () => Navigator.pop(ctx, option.key),
-            ),
-        ],
+  }) => showFormSheet<String>(
+    context,
+    builder: (sheetContext, _) => [
+      Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: Theme.of(sheetContext).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.bold),
+        ),
       ),
-    ),
+      const SizedBox(height: 8),
+      for (final option in options.entries)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(option.value),
+          selected: option.key == selected,
+          trailing: option.key == selected ? const Icon(Icons.check) : null,
+          onTap: () => Navigator.pop(sheetContext, option.key),
+        ),
+    ],
   );
 }
 
