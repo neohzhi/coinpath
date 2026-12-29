@@ -3362,4 +3362,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get legalEmailBodyPrompt => 'Describe your question or request here:';
 }

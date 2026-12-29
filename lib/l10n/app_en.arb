@@ -4438,5 +4438,9 @@
         "type": "String"
       }
     }
+  },
+  "legalEmailBodyPrompt": "Describe your question or request here:",
+  "@legalEmailBodyPrompt": {
+    "description": "Localized prompt line inside the pre-filled support email body."
   }
 }

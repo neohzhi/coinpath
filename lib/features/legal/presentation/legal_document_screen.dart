@@ -1,9 +1,11 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
@@ -127,7 +129,13 @@ class LegalDocumentView extends StatelessWidget {
             ],
           ),
         Text(
-          context.l10n.legalMeta(kLegalLastUpdated, kLegalPolicyVersion),
+          context.l10n.legalMeta(
+            DateText.longDate(
+              kLegalLastUpdatedDate,
+              locale: context.activeLanguageTag,
+            ),
+            kLegalPolicyVersion,
+          ),
           style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurface.withAlpha(170),
           ),
@@ -182,6 +190,26 @@ String _encodeQuery(Map<String, String> params) => params.entries
     .map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
     .join('&');
 
+/// Builds the support `mailto:` URI, keeping subject and diagnostic labels in
+/// English for triage while localizing the prompt the user writes under.
+@visibleForTesting
+Uri buildSupportMailtoUri({
+  required String version,
+  required String os,
+  required String prompt,
+}) => Uri(
+  scheme: 'mailto',
+  path: kSupportEmail,
+  query: _encodeQuery({
+    'subject': 'Coinpath - Privacy / Data Request',
+    'body':
+        'App Version: $version\n'
+        'Policy version: $kLegalPolicyVersion\n'
+        'Device OS: $os\n\n'
+        '$prompt\n',
+  }),
+);
+
 class _ContactCard extends StatefulWidget {
   const _ContactCard();
 
@@ -210,17 +238,10 @@ class _ContactCardState extends State<_ContactCard> {
       } catch (_) {
         // Version is a nicety for the report; never block sending on it.
       }
-      final uri = Uri(
-        scheme: 'mailto',
-        path: kSupportEmail,
-        query: _encodeQuery({
-          'subject': 'Coinpath - Privacy / Data Request',
-          'body':
-              'App Version: $version\n'
-              'Policy version: $kLegalPolicyVersion\n'
-              'Device OS: $os\n\n'
-              'Describe your question or request here:\n',
-        }),
+      final uri = buildSupportMailtoUri(
+        version: version,
+        os: os,
+        prompt: l10n.legalEmailBodyPrompt,
       );
 
       var launched = false;

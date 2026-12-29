@@ -3371,4 +3371,8 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get legalEmailBodyPrompt =>
+      'உங்கள் கேள்வி அல்லது கோரிக்கையை இங்கே விவரிக்கவும்:';
 }

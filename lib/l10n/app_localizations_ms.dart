@@ -3317,4 +3317,8 @@ class AppLocalizationsMs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get legalEmailBodyPrompt =>
+      'Terangkan soalan atau permintaan anda di sini:';
 }

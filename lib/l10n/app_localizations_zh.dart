@@ -3204,6 +3204,9 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get legalEmailBodyPrompt => '请在此描述您的问题或请求：';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6403,4 +6406,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get legalEmailBodyPrompt => '請在此描述您的問題或請求：';
 }

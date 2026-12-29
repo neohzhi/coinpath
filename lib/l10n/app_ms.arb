@@ -856,5 +856,6 @@
   "backupWarnInvalidSubRef": "{count, plural, other{{count} langganan merujuk akaun atau kategori yang tiada dalam sandaran.}}",
   "backupWarnNegativeTxAmount": "{count, plural, other{{count} transaksi mempunyai amaun negatif.}}",
   "backupWarnOddTxDate": "{count, plural, other{{count} transaksi mempunyai tarikh sebelum 1990 atau selepas 2100.}}",
-  "startupUnreadableRecordsSkipped": "{count, plural, other{{count} rekod yang tidak boleh dibaca ({collection}) telah dilangkau.}}"
+  "startupUnreadableRecordsSkipped": "{count, plural, other{{count} rekod yang tidak boleh dibaca ({collection}) telah dilangkau.}}",
+  "legalEmailBodyPrompt": "Terangkan soalan atau permintaan anda di sini:"
 }

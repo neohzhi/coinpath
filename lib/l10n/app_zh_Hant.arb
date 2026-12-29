@@ -856,5 +856,6 @@
   "backupWarnInvalidSubRef": "{count, plural, other{{count} 個訂閱參照了不在此備份中的帳戶或分類。}}",
   "backupWarnNegativeTxAmount": "{count, plural, other{{count} 筆交易金額為負數。}}",
   "backupWarnOddTxDate": "{count, plural, other{{count} 筆交易日期早於 1990 年或晚於 2100 年。}}",
-  "startupUnreadableRecordsSkipped": "{count, plural, other{已略過 {count} 筆無法讀取的記錄（{collection}）。}}"
+  "startupUnreadableRecordsSkipped": "{count, plural, other{已略過 {count} 筆無法讀取的記錄（{collection}）。}}",
+  "legalEmailBodyPrompt": "請在此描述您的問題或請求："
 }

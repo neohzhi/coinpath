@@ -5245,6 +5245,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 unreadable record ({collection}) was skipped.} other{{count} unreadable records ({collection}) were skipped.}}'**
   String startupUnreadableRecordsSkipped(int count, String collection);
+
+  /// Localized prompt line inside the pre-filled support email body.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your question or request here:'**
+  String get legalEmailBodyPrompt;
 }
 
 class _AppLocalizationsDelegate
