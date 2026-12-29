@@ -166,7 +166,62 @@ void main() {
     expect(dartJson['budgets'], isNotEmpty);
     expect(dartJson.containsKey('template'), isFalse);
     expect(swiftJson.containsKey('template'), isFalse);
+    expect(dartJson['locale'], isA<String>());
+    expect(dartJson['labels'], isA<Map<Object?, Object?>>());
   });
+
+  test(
+    'iOS widget extension ships Localizable.xcstrings for all 5 locales',
+    () {
+      const locales = ['en', 'ms', 'ta', 'zh-Hans', 'zh-Hant'];
+
+      final knownRegionsBlock = RegExp(
+        r'knownRegions = \(([^)]+)\);',
+        dotAll: true,
+      ).firstMatch(project);
+      expect(knownRegionsBlock, isNotNull);
+      for (final loc in locales) {
+        expect(knownRegionsBlock!.group(1), contains(loc), reason: loc);
+      }
+
+      expect(
+        project,
+        contains('Localizable.xcstrings in Resources'),
+        reason: 'CoinpathWidgetsExtension Resources must include Localizable.xcstrings',
+      );
+
+      final widgetPlist = File('ios/CoinpathWidgets/Info.plist')
+          .readAsStringSync();
+      expect(widgetPlist, contains('CFBundleLocalizations'));
+      for (final loc in locales) {
+        expect(widgetPlist, contains('<string>$loc</string>'), reason: loc);
+      }
+
+      final catalogFile = File('ios/CoinpathWidgets/Localizable.xcstrings');
+      expect(catalogFile.existsSync(), isTrue);
+      final catalog = jsonDecode(catalogFile.readAsStringSync()) as Map;
+      expect(catalog['sourceLanguage'], 'en');
+      final strings = catalog['strings'] as Map<String, dynamic>;
+      expect(strings, isNotEmpty);
+      for (final entry in strings.entries) {
+        final locs =
+            (entry.value as Map)['localizations'] as Map<String, dynamic>;
+        for (final loc in locales) {
+          final value = ((locs[loc] as Map?)?['stringUnit'] as Map?)?['value'];
+          expect(
+            value,
+            isA<String>(),
+            reason: 'Missing $loc for "${entry.key}"',
+          );
+          expect(
+            (value as String).trim(),
+            isNotEmpty,
+            reason: 'Empty $loc for "${entry.key}"',
+          );
+        }
+      }
+    },
+  );
 }
 
 /// Every non-null value in [swift] must exist in [dart] with a compatible type.

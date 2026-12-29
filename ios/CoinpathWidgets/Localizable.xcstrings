@@ -1,0 +1,312 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "1 budget" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "1 budget" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "1 bajet" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "1 பட்ஜெட்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "1 个预算" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "1 個預算" } }
+      }
+    },
+    "%lld budgets" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld budgets" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "%lld bajet" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "%lld பட்ஜெட்டுகள்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 个预算" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "%lld 個預算" } }
+      }
+    },
+    "+%lld more" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "+%lld more" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "+%lld lagi" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "+%lld மேலும்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "+%lld 项" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "+%lld 項" } }
+      }
+    },
+    "Add an expense, income or transfer in one tap" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add an expense, income or transfer in one tap" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Tambah perbelanjaan, pendapatan atau pindahan dengan satu ketikan" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "ஒரே தட்டலில் செலவு, வருமானம் அல்லது பரிமாற்றம் சேர்க்கவும்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "轻点一下即可添加支出、收入或转账" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "輕點一下即可新增支出、收入或轉帳" } }
+      }
+    },
+    "Balance, this month and your next bill" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Balance, this month and your next bill" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Baki, bulan ini dan bil seterusnya anda" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "இருப்பு, இந்த மாதம் மற்றும் அடுத்த பில்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "余额、本月收支与下笔账单" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "餘額、本月收支與下筆帳單" } }
+      }
+    },
+    "Budgets" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Budgets" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Bajet" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "பட்ஜெட்டுகள்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "预算" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "預算" } }
+      }
+    },
+    "Dining Out" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dining Out" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Makan di Luar" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "உணவகம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "餐饮" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "餐飲" } }
+      }
+    },
+    "Expense" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expense" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Perbelanjaan" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "செலவு" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "支出" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "支出" } }
+      }
+    },
+    "Groceries" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Groceries" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Barangan Runcit" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "மளிகை" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "日用百货" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "日用百貨" } }
+      }
+    },
+    "in %lld days" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "in %lld days" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "dalam %lld hari" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "%lld நாட்களில்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 天后" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "%lld 天後" } }
+      }
+    },
+    "Income" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Income" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Pendapatan" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "வருமானம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "收入" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "收入" } }
+      }
+    },
+    "Income · %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Income · %@" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Pendapatan · %@" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "வருமானம் · %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "收入 · %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "收入 · %@" } }
+      }
+    },
+    "Near limit" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Near limit" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Hampir had" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "வரம்பை நெருங்குகிறது" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "接近上限" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "接近上限" } }
+      }
+    },
+    "Net · %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Net · %@" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Bersih · %@" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "நிகரம் · %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "净额 · %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "淨額 · %@" } }
+      }
+    },
+    "New month · open Coinpath to refresh" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New month · open Coinpath to refresh" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Bulan baharu · buka Coinpath untuk segar semula" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "புதிய மாதம் · புதுப்பிக்க Coinpath ஐத் திறக்கவும்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新月份 · 打开 Coinpath 刷新" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "新月份 · 開啟 Coinpath 重新整理" } }
+      }
+    },
+    "New period · tap to refresh" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New period · tap to refresh" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Tempoh baharu · ketik untuk segar semula" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "புதிய காலம் · புதுப்பிக்கத் தட்டவும்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新周期 · 点击刷新" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "新週期 · 點擊重新整理" } }
+      }
+    },
+    "Next bill · %@ · %@ · %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Next bill · %@ · %@ · %@" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Bil seterusnya · %@ · %@ · %@" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "அடுத்த பில் · %@ · %@ · %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "下笔账单 · %@ · %@ · %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "下筆帳單 · %@ · %@ · %@" } }
+      }
+    },
+    "No budgets yet. Tap to create one." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No budgets yet. Tap to create one." } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Belum ada bajet. Ketik untuk mencipta." } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "பட்ஜெட் இல்லை. உருவாக்கத் தட்டவும்." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂无预算，点击创建。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "尚無預算，點擊建立。" } }
+      }
+    },
+    "Nov" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nov" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Nov" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "நவ" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "11月" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "11月" } }
+      }
+    },
+    "Open Coinpath to load your data" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Coinpath to load your data" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Buka Coinpath untuk memuatkan data anda" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "தரவை ஏற்ற Coinpath ஐத் திறக்கவும்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开 Coinpath 以加载数据" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "開啟 Coinpath 以載入資料" } }
+      }
+    },
+    "Over" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Over" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Melebihi" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "அதிகம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已超支" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "已超支" } }
+      }
+    },
+    "Overview" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Overview" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Ringkasan" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "சுருக்கம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "总览" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "總覽" } }
+      }
+    },
+    "Quick Add" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Add" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Tambah Pantas" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "விரைவு சேர்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "快速记账" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "快速記帳" } }
+      }
+    },
+    "RM18.00 over" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "RM18.00 over" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Lebih RM18.00" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "RM18.00 அதிகம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "超支 RM18.00" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "超支 RM18.00" } }
+      }
+    },
+    "RM64.00 left" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "RM64.00 left" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Baki RM64.00" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "RM64.00 மீதி" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "剩余 RM64.00" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "剩餘 RM64.00" } }
+      }
+    },
+    "RM216.00 left" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "RM216.00 left" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Baki RM216.00" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "RM216.00 மீதி" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "剩余 RM216.00" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "剩餘 RM216.00" } }
+      }
+    },
+    "See which budgets need attention" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "See which budgets need attention" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Lihat bajet yang memerlukan perhatian" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "கவனம் தேவைப்படும் பட்ஜெட்டுகளைப் பார்க்கவும்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "查看需要关注的预算" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "查看需要關注的預算" } }
+      }
+    },
+    "Spent · %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Spent · %@" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Belanja · %@" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "செலவு · %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "支出 · %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "支出 · %@" } }
+      }
+    },
+    "Templates" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Templates" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Templat" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "வார்ப்புருக்கள்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "模板" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "範本" } }
+      }
+    },
+    "today" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "today" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "hari ini" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "இன்று" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今天" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "今天" } }
+      }
+    },
+    "tomorrow" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "tomorrow" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "esok" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "நாளை" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "明天" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "明天" } }
+      }
+    },
+    "Total balance" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Total balance" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Jumlah baki" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "மொத்த இருப்பு" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "总余额" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "總餘額" } }
+      }
+    },
+    "Transfer" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transfer" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Pindahan" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "பரிமாற்றம்" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "转账" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "轉帳" } }
+      }
+    },
+    "Transport" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transport" } },
+        "ms" : { "stringUnit" : { "state" : "translated", "value" : "Pengangkutan" } },
+        "ta" : { "stringUnit" : { "state" : "translated", "value" : "போக்குவரத்து" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "交通" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "交通" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
