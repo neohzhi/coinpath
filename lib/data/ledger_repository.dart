@@ -9,6 +9,27 @@ import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 /// schema without adding capability.
 enum DocKind { goals, subscriptions, loans, billSplits, assets, templates }
 
+/// Structured warning for records skipped during [LedgerRepository.loadData].
+class LoadWarning {
+  const LoadWarning({required this.collectionKey, required this.count});
+
+  /// Canonical collection key matching `domain_l10n.dart` (e.g. `'billSplits'`).
+  final String collectionKey;
+  final int count;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LoadWarning &&
+      other.collectionKey == collectionKey &&
+      other.count == count;
+
+  @override
+  int get hashCode => Object.hash(collectionKey, count);
+
+  @override
+  String toString() => 'LoadWarning($collectionKey, count: $count)';
+}
+
 /// Persistence boundary. The app depends on this interface only; SQLite (Drift)
 /// is one implementation, an in-memory one backs the tests.
 ///
@@ -18,7 +39,7 @@ enum DocKind { goals, subscriptions, loans, billSplits, assets, templates }
 ///  * An account that still has transactions cannot be deleted.
 abstract class LedgerRepository {
   /// Rows that could not be read during the last [loadData] (empty when clean).
-  List<String> get loadWarnings;
+  List<LoadWarning> get loadWarnings;
 
   Future<BackupData> loadData();
 

@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:coinpath/data/ledger_repository.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/assets/domain/asset_item.dart';
 import 'package:coinpath/features/bill_split/domain/bill_split.dart';
@@ -37,7 +38,7 @@ class AppData {
     bool isPrivacyMode = false,
     AppThemeMode themeMode = AppThemeMode.system,
     bool hasUndoSnapshot = false,
-    List<String> startupWarnings = const [],
+    List<LoadWarning> startupWarnings = const [],
   }) : this._(
          accounts: UnmodifiableListView(accounts),
          categories: UnmodifiableListView(categories),
@@ -97,7 +98,7 @@ class AppData {
   final bool hasUndoSnapshot;
 
   /// Problems detected while loading saved data; shown once by the UI.
-  final List<String> startupWarnings;
+  final List<LoadWarning> startupWarnings;
 
   AppData copyWith({
     List<Account>? accounts,
@@ -115,7 +116,7 @@ class AppData {
     bool? isPrivacyMode,
     AppThemeMode? themeMode,
     bool? hasUndoSnapshot,
-    List<String>? startupWarnings,
+    List<LoadWarning>? startupWarnings,
   }) {
     List<T> wrap<T>(List<T>? incoming, List<T> current) =>
         incoming == null ? current : UnmodifiableListView<T>(incoming);

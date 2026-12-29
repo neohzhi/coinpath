@@ -3306,4 +3306,15 @@ class AppLocalizationsMs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String startupUnreadableRecordsSkipped(int count, String collection) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count rekod yang tidak boleh dibaca ($collection) telah dilangkau.',
+    );
+    return '$_temp0';
+  }
 }

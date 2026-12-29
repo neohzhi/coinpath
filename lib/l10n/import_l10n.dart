@@ -1,4 +1,5 @@
 import 'package:coinpath/data/backup_codec.dart';
+import 'package:coinpath/data/ledger_repository.dart';
 import 'package:coinpath/data/transaction_csv.dart';
 import 'package:coinpath/l10n/app_localizations.dart';
 import 'package:coinpath/l10n/domain_l10n.dart';
@@ -157,3 +158,10 @@ String localizedBackupWarning(BackupWarning warning, AppLocalizations l10n) =>
         warning.count,
       ),
     };
+
+/// Translates a startup unreadable-record warning into the active UI language.
+String localizedLoadWarning(LoadWarning warning, AppLocalizations l10n) =>
+    l10n.startupUnreadableRecordsSkipped(
+      warning.count,
+      localizedCollectionPluralName(warning.collectionKey, l10n),
+    );

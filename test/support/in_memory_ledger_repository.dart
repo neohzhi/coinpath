@@ -28,7 +28,7 @@ class InMemoryLedgerRepository implements LedgerRepository {
   final Map<String, String> _settings = {};
 
   @override
-  final List<String> loadWarnings = [];
+  final List<LoadWarning> loadWarnings = [];
 
   Map<String, dynamic> _copy(Map<String, dynamic> m) =>
       jsonDecode(jsonEncode(m)) as Map<String, dynamic>;

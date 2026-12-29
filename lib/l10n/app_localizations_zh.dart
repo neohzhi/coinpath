@@ -3194,6 +3194,16 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String startupUnreadableRecordsSkipped(int count, String collection) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已跳过 $count 条无法读取的记录（$collection）。',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6380,6 +6390,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       count,
       locale: localeName,
       other: '$count 筆交易日期早於 1990 年或晚於 2100 年。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String startupUnreadableRecordsSkipped(int count, String collection) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已略過 $count 筆無法讀取的記錄（$collection）。',
     );
     return '$_temp0';
   }

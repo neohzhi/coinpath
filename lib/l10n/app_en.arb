@@ -4426,5 +4426,17 @@
         "type": "int"
       }
     }
+  },
+  "startupUnreadableRecordsSkipped": "{count, plural, =1{1 unreadable record ({collection}) was skipped.} other{{count} unreadable records ({collection}) were skipped.}}",
+  "@startupUnreadableRecordsSkipped": {
+    "description": "Startup warning shown once when corrupted database records are skipped during load.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "collection": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -5239,6 +5239,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 transaction has a date before 1990 or after 2100.} other{{count} transactions have a date before 1990 or after 2100.}}'**
   String backupWarnOddTxDate(int count);
+
+  /// Startup warning shown once when corrupted database records are skipped during load.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unreadable record ({collection}) was skipped.} other{{count} unreadable records ({collection}) were skipped.}}'**
+  String startupUnreadableRecordsSkipped(int count, String collection);
 }
 
 class _AppLocalizationsDelegate
