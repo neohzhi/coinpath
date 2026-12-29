@@ -5251,6 +5251,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Describe your question or request here:'**
   String get legalEmailBodyPrompt;
+
+  /// Amount remaining in a budget shown on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String widgetBudgetLeft(String amount);
+
+  /// Amount over limit in a budget shown on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String widgetBudgetOver(String amount);
+
+  /// Expense button label on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get widgetExpense;
+
+  /// Income button label on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get widgetIncome;
+
+  /// Transfer button label on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get widgetTransfer;
+
+  /// Templates button label on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get widgetTemplates;
+
+  /// Total balance caption on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Total balance'**
+  String get widgetTotalBalance;
+
+  /// Header title on the Budgets home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get widgetBudgetsTitle;
+
+  /// Status chip for budgets approaching their limit on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Near limit'**
+  String get widgetBudgetNear;
+
+  /// Status chip for over-limit budgets on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Over'**
+  String get widgetBudgetOverChip;
+
+  /// Empty state shown on the Budgets home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'No budgets yet. Tap to create one.'**
+  String get widgetNoBudgets;
+
+  /// Placeholder message on home-screen widgets before the first snapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Coinpath to load your data'**
+  String get widgetOpenToLoad;
+
+  /// Stale month notice on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'New month · open Coinpath to refresh'**
+  String get widgetNewMonth;
+
+  /// Stale budget period notice on the Budgets home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'New period · tap to refresh'**
+  String get widgetNewPeriod;
+
+  /// Total budget count label on the Budgets home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 budget} other{{count} budgets}}'**
+  String widgetBudgetCount(int count);
+
+  /// Overflow indicator showing additional budgets on the small Budgets widget.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String widgetMoreBudgets(int count);
+
+  /// Monthly income caption on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Income · {month}'**
+  String widgetIncomeMonth(String month);
+
+  /// Monthly spending caption on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent · {month}'**
+  String widgetSpentMonth(String month);
+
+  /// Monthly net total caption on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Net · {month}'**
+  String widgetNetMonth(String month);
+
+  /// Upcoming subscription line on the Overview home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Next bill · {name} · {when} · {amount}'**
+  String widgetNextBillLine(String name, String when, String amount);
+
+  /// Relative day label when a bill is due today on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get widgetRelativeToday;
+
+  /// Relative day label when a bill is due tomorrow on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get widgetRelativeTomorrow;
+
+  /// Relative day label when a bill is due in multiple days on home-screen widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{in 1 day} other{in {days} days}}'**
+  String widgetRelativeInDays(int days);
 }
 
 class _AppLocalizationsDelegate

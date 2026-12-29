@@ -1,12 +1,16 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/money_format.dart';
 import 'package:coinpath/app/state/app_data.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/features/budgets/domain/budget.dart';
 import 'package:coinpath/features/budgets/domain/budget_calculator.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 /// Builds the one JSON document that the Android / iOS home-screen widgets read.
 ///
@@ -47,35 +51,28 @@ class WidgetSnapshotBuilder {
   /// Shown instead of any amount while Privacy Mode is on.
   static const String hiddenAmount = '••••••';
 
-  static const List<String> _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
   /// The JSON string handed to the platform layer.
-  static String build(AppData data, {DateTime? now}) =>
-      jsonEncode(buildSchedule(data, now: now ?? DateTime.now()));
+  static String build(
+    AppData data, {
+    DateTime? now,
+    Locale? locale,
+    AppLocalizations? l10n,
+  }) => jsonEncode(
+    buildSchedule(data, now: now ?? DateTime.now(), locale: locale, l10n: l10n),
+  );
 
   /// Today's state plus `future`: each later state and the day it starts.
   static Map<String, Object?> buildSchedule(
     AppData data, {
     required DateTime now,
+    Locale? locale,
+    AppLocalizations? l10n,
   }) {
-    final root = buildMap(data, now: now);
+    final root = buildMap(data, now: now, locale: locale, l10n: l10n);
     final future = <Map<String, Object?>>[];
     var previous = jsonEncode(root);
     for (final day in _changeDays(data, now)) {
-      final snapshot = buildMap(data, now: day);
+      final snapshot = buildMap(data, now: day, locale: locale, l10n: l10n);
       final encoded = jsonEncode(snapshot);
       if (encoded == previous) continue;
       previous = encoded;
@@ -117,12 +114,24 @@ class WidgetSnapshotBuilder {
     return days.toList()..sort();
   }
 
-  static Map<String, Object?> buildMap(AppData data, {required DateTime now}) {
+  static Map<String, Object?> buildMap(
+    AppData data, {
+    required DateTime now,
+    Locale? locale,
+    AppLocalizations? l10n,
+  }) {
+    final resolvedLocale = resolveAppLocaleList(
+      locale == null ? null : <Locale>[locale],
+      kSupportedLocales,
+    );
+    final languageTag = resolvedLocale.toLanguageTag();
+    final loc = l10n ?? lookupSafeAppLocalizations(resolvedLocale);
     final privacy = data.isPrivacyMode;
     final money = MoneyFormat(
       code: data.currency,
       symbol: data.currencySymbol,
       hidden: privacy,
+      locale: languageTag,
     );
     String fmt(double amount) =>
         money.hidden ? hiddenAmount : money.format(amount);
@@ -156,8 +165,8 @@ class WidgetSnapshotBuilder {
           'left': privacy
               ? hiddenAmount
               : (r.status.remaining >= 0
-                    ? '${fmt(r.status.remaining)} left'
-                    : '${fmt(-r.status.remaining)} over'),
+                    ? loc.widgetBudgetLeft(fmt(r.status.remaining))
+                    : loc.widgetBudgetOver(fmt(-r.status.remaining))),
           // Exclusive end of the budget's current period. Once today reaches
           // it, the widget knows this row is out of date.
           'endEpochDay': epochDay(r.status.periodEnd),
@@ -166,6 +175,8 @@ class WidgetSnapshotBuilder {
 
     // ---- soonest renewal inside the look-ahead window
     Map<String, Object?>? nextBill;
+    String? nextBillName;
+    String? nextBillAmount;
     var bestDays = billLookaheadDays + 1;
     double bestAmount = 0;
     for (final s in data.subscriptions) {
@@ -175,10 +186,12 @@ class WidgetSnapshotBuilder {
       if (days < bestDays || (days == bestDays && s.amount > bestAmount)) {
         bestDays = days;
         bestAmount = s.amount;
+        nextBillName = s.name;
+        nextBillAmount = fmt(s.amount);
         nextBill = {
-          'name': s.name,
+          'name': nextBillName,
           'dueEpochDay': epochDay(s.nextBillingDateFrom(now)),
-          'amount': fmt(s.amount),
+          'amount': nextBillAmount,
         };
       }
     }
@@ -186,11 +199,12 @@ class WidgetSnapshotBuilder {
     final income = monthSum(TransactionType.income);
     final expense = monthSum(TransactionType.expense);
     final net = Money.round2(income - expense);
+    final monthLabel = DateText.monthShort(now, locale: languageTag);
 
     return {
       'v': schemaVersion,
-      // The app's own Theme setting: 'system' | 'light' | 'dark'. The widget
-      // follows it, so it matches the app even when the phone's theme differs.
+      'locale': languageTag,
+      // The app's own Theme setting: 'system' | 'light' | 'dark'.
       'theme': data.themeMode.name,
       'privacy': privacy,
       'balance': {
@@ -200,7 +214,7 @@ class WidgetSnapshotBuilder {
       },
       'month': {
         'key': monthKey(now),
-        'label': _months[now.month - 1],
+        'label': monthLabel,
         'income': fmt(income),
         'expense': fmt(expense),
         // Income minus spending this month, with an explicit "+" so a gain
@@ -211,6 +225,42 @@ class WidgetSnapshotBuilder {
       'nextBill': nextBill,
       'budgets': budgets,
       'budgetCount': data.budgets.length,
+      // Pre-localized runtime copy so ARB files stay the single source of truth.
+      'labels': {
+        'expense': loc.widgetExpense,
+        'income': loc.widgetIncome,
+        'transfer': loc.widgetTransfer,
+        'templates': loc.widgetTemplates,
+        'totalBalance': loc.widgetTotalBalance,
+        'budgets': loc.widgetBudgetsTitle,
+        'budgetNear': loc.widgetBudgetNear,
+        'budgetOver': loc.widgetBudgetOverChip,
+        'noBudgets': loc.widgetNoBudgets,
+        'openToLoad': loc.widgetOpenToLoad,
+        'newMonth': loc.widgetNewMonth,
+        'newPeriod': loc.widgetNewPeriod,
+        'incomeMonth': loc.widgetIncomeMonth(monthLabel),
+        'spentMonth': loc.widgetSpentMonth(monthLabel),
+        'netMonth': loc.widgetNetMonth(monthLabel),
+        'budgetCount': loc.widgetBudgetCount(data.budgets.length),
+        'moreBudgets': data.budgets.length > 1
+            ? loc.widgetMoreBudgets(data.budgets.length - 1)
+            : '',
+        'nextBillByDays': nextBill == null
+            ? null
+            : [
+                for (var d = 0; d <= billLookaheadDays; d++)
+                  loc.widgetNextBillLine(
+                    nextBillName!,
+                    d == 0
+                        ? loc.widgetRelativeToday
+                        : (d == 1
+                              ? loc.widgetRelativeTomorrow
+                              : loc.widgetRelativeInDays(d)),
+                    nextBillAmount!,
+                  ),
+              ],
+      },
     };
   }
 

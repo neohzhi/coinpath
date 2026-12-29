@@ -3365,4 +3365,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalEmailBodyPrompt => 'Describe your question or request here:';
+
+  @override
+  String widgetBudgetLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String widgetBudgetOver(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String get widgetExpense => 'Expense';
+
+  @override
+  String get widgetIncome => 'Income';
+
+  @override
+  String get widgetTransfer => 'Transfer';
+
+  @override
+  String get widgetTemplates => 'Templates';
+
+  @override
+  String get widgetTotalBalance => 'Total balance';
+
+  @override
+  String get widgetBudgetsTitle => 'Budgets';
+
+  @override
+  String get widgetBudgetNear => 'Near limit';
+
+  @override
+  String get widgetBudgetOverChip => 'Over';
+
+  @override
+  String get widgetNoBudgets => 'No budgets yet. Tap to create one.';
+
+  @override
+  String get widgetOpenToLoad => 'Open Coinpath to load your data';
+
+  @override
+  String get widgetNewMonth => 'New month · open Coinpath to refresh';
+
+  @override
+  String get widgetNewPeriod => 'New period · tap to refresh';
+
+  @override
+  String widgetBudgetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count budgets',
+      one: '1 budget',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String widgetMoreBudgets(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String widgetIncomeMonth(String month) {
+    return 'Income · $month';
+  }
+
+  @override
+  String widgetSpentMonth(String month) {
+    return 'Spent · $month';
+  }
+
+  @override
+  String widgetNetMonth(String month) {
+    return 'Net · $month';
+  }
+
+  @override
+  String widgetNextBillLine(String name, String when, String amount) {
+    return 'Next bill · $name · $when · $amount';
+  }
+
+  @override
+  String get widgetRelativeToday => 'today';
+
+  @override
+  String get widgetRelativeTomorrow => 'tomorrow';
+
+  @override
+  String widgetRelativeInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'in 1 day',
+    );
+    return '$_temp0';
+  }
 }

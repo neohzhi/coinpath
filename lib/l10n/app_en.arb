@@ -4442,5 +4442,148 @@
   "legalEmailBodyPrompt": "Describe your question or request here:",
   "@legalEmailBodyPrompt": {
     "description": "Localized prompt line inside the pre-filled support email body."
+  },
+  "widgetBudgetLeft": "{amount} left",
+  "@widgetBudgetLeft": {
+    "description": "Amount remaining in a budget shown on home-screen widgets.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetBudgetOver": "{amount} over",
+  "@widgetBudgetOver": {
+    "description": "Amount over limit in a budget shown on home-screen widgets.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetExpense": "Expense",
+  "@widgetExpense": {
+    "description": "Expense button label on home-screen widgets."
+  },
+  "widgetIncome": "Income",
+  "@widgetIncome": {
+    "description": "Income button label on home-screen widgets."
+  },
+  "widgetTransfer": "Transfer",
+  "@widgetTransfer": {
+    "description": "Transfer button label on home-screen widgets."
+  },
+  "widgetTemplates": "Templates",
+  "@widgetTemplates": {
+    "description": "Templates button label on home-screen widgets."
+  },
+  "widgetTotalBalance": "Total balance",
+  "@widgetTotalBalance": {
+    "description": "Total balance caption on the Overview home-screen widget."
+  },
+  "widgetBudgetsTitle": "Budgets",
+  "@widgetBudgetsTitle": {
+    "description": "Header title on the Budgets home-screen widget."
+  },
+  "widgetBudgetNear": "Near limit",
+  "@widgetBudgetNear": {
+    "description": "Status chip for budgets approaching their limit on home-screen widgets."
+  },
+  "widgetBudgetOverChip": "Over",
+  "@widgetBudgetOverChip": {
+    "description": "Status chip for over-limit budgets on home-screen widgets."
+  },
+  "widgetNoBudgets": "No budgets yet. Tap to create one.",
+  "@widgetNoBudgets": {
+    "description": "Empty state shown on the Budgets home-screen widget."
+  },
+  "widgetOpenToLoad": "Open Coinpath to load your data",
+  "@widgetOpenToLoad": {
+    "description": "Placeholder message on home-screen widgets before the first snapshot."
+  },
+  "widgetNewMonth": "New month · open Coinpath to refresh",
+  "@widgetNewMonth": {
+    "description": "Stale month notice on the Overview home-screen widget."
+  },
+  "widgetNewPeriod": "New period · tap to refresh",
+  "@widgetNewPeriod": {
+    "description": "Stale budget period notice on the Budgets home-screen widget."
+  },
+  "widgetBudgetCount": "{count, plural, =1{1 budget} other{{count} budgets}}",
+  "@widgetBudgetCount": {
+    "description": "Total budget count label on the Budgets home-screen widget.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetMoreBudgets": "+{count} more",
+  "@widgetMoreBudgets": {
+    "description": "Overflow indicator showing additional budgets on the small Budgets widget.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetIncomeMonth": "Income · {month}",
+  "@widgetIncomeMonth": {
+    "description": "Monthly income caption on the Overview home-screen widget.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetSpentMonth": "Spent · {month}",
+  "@widgetSpentMonth": {
+    "description": "Monthly spending caption on the Overview home-screen widget.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetNetMonth": "Net · {month}",
+  "@widgetNetMonth": {
+    "description": "Monthly net total caption on the Overview home-screen widget.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetNextBillLine": "Next bill · {name} · {when} · {amount}",
+  "@widgetNextBillLine": {
+    "description": "Upcoming subscription line on the Overview home-screen widget.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetRelativeToday": "today",
+  "@widgetRelativeToday": {
+    "description": "Relative day label when a bill is due today on home-screen widgets."
+  },
+  "widgetRelativeTomorrow": "tomorrow",
+  "@widgetRelativeTomorrow": {
+    "description": "Relative day label when a bill is due tomorrow on home-screen widgets."
+  },
+  "widgetRelativeInDays": "{days, plural, =1{in 1 day} other{in {days} days}}",
+  "@widgetRelativeInDays": {
+    "description": "Relative day label when a bill is due in multiple days on home-screen widgets.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

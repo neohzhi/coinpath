@@ -1,8 +1,11 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:coinpath/app/state/app_data.dart';
+import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/budgets/domain/budget.dart';
 import 'package:coinpath/features/categories/domain/category.dart';
@@ -10,6 +13,7 @@ import 'package:coinpath/features/home_widget/domain/widget_snapshot.dart';
 import 'package:coinpath/features/subscriptions/domain/subscription.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
+import 'package:coinpath/l10n/locale_config.dart';
 
 Account _acct(String id, double balance, {bool excluded = false}) => Account(
   id: id,
@@ -71,6 +75,8 @@ Subscription _sub(
 );
 
 void main() {
+  setUpAll(() async => initializeDateFormatting());
+
   final now = DateTime(2026, 11, 18, 10);
 
   AppData sample({bool privacy = false}) => AppData(
@@ -248,5 +254,51 @@ void main() {
     final budgets = map['budgets'] as List;
     expect((budgets.first as Map)['name'], 'Deficit');
     expect((budgets.first as Map)['state'], 'over');
+  });
+
+  test('localizes month label, budget left/over, labels, and nextBillByDays across all 5 locales', () {
+    for (final locale in kSupportedLocales) {
+      final tag = locale.toLanguageTag();
+      final l10n = lookupSafeAppLocalizations(locale);
+      final map = WidgetSnapshotBuilder.buildMap(
+        sample(),
+        now: now,
+        locale: locale,
+        l10n: l10n,
+      );
+      expect(map['locale'], tag);
+      final month = map['month'] as Map;
+      expect(month['label'], DateText.monthShort(now, locale: tag));
+      final labels = map['labels'] as Map;
+      expect(labels['expense'], l10n.widgetExpense);
+      expect(labels['templates'], l10n.widgetTemplates);
+      expect(
+        labels['incomeMonth'],
+        l10n.widgetIncomeMonth(month['label'] as String),
+      );
+      final byDays = (labels['nextBillByDays'] as List).cast<String>();
+      expect(byDays, hasLength(WidgetSnapshotBuilder.billLookaheadDays + 1));
+      expect(byDays.first, contains(l10n.widgetRelativeToday));
+      expect(byDays[1], contains(l10n.widgetRelativeTomorrow));
+      expect(byDays[3], contains(l10n.widgetRelativeInDays(3)));
+
+      final b = (map['budgets'] as List).cast<Map<Object?, Object?>>();
+      expect(b.first['left'], contains(l10n.widgetBudgetLeft('').trim()));
+    }
+  });
+
+  test('privacy mode masks amounts inside nextBillByDays and budget left', () {
+    final map = WidgetSnapshotBuilder.buildMap(
+      sample(privacy: true),
+      now: now,
+      locale: const Locale('ms'),
+    );
+    final json = jsonEncode(map);
+    expect(json, isNot(contains('99.00')));
+    expect(json, isNot(contains('1,234')));
+    final labels = map['labels'] as Map;
+    for (final line in (labels['nextBillByDays'] as List).cast<String>()) {
+      expect(line, contains(WidgetSnapshotBuilder.hiddenAmount));
+    }
   });
 }

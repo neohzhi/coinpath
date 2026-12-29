@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:coinpath/app/state/app_data.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
@@ -20,6 +21,8 @@ import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 /// checks them against each other. When one of these tests fails, change the
 /// Dart and the Swift together.
 void main() {
+  setUpAll(() async => initializeDateFormatting());
+
   const appId = 'com.coinpath.app';
   const extensionId = '$appId.CoinpathWidgets';
   const group = 'group.$appId';

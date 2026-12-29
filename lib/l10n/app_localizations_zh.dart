@@ -3207,6 +3207,103 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legalEmailBodyPrompt => '请在此描述您的问题或请求：';
+
+  @override
+  String widgetBudgetLeft(String amount) {
+    return '剩余 $amount';
+  }
+
+  @override
+  String widgetBudgetOver(String amount) {
+    return '超支 $amount';
+  }
+
+  @override
+  String get widgetExpense => '支出';
+
+  @override
+  String get widgetIncome => '收入';
+
+  @override
+  String get widgetTransfer => '转账';
+
+  @override
+  String get widgetTemplates => '模板';
+
+  @override
+  String get widgetTotalBalance => '总余额';
+
+  @override
+  String get widgetBudgetsTitle => '预算';
+
+  @override
+  String get widgetBudgetNear => '接近上限';
+
+  @override
+  String get widgetBudgetOverChip => '已超支';
+
+  @override
+  String get widgetNoBudgets => '暂无预算，点击创建。';
+
+  @override
+  String get widgetOpenToLoad => '打开 Coinpath 以加载数据';
+
+  @override
+  String get widgetNewMonth => '新月份 · 打开 Coinpath 刷新';
+
+  @override
+  String get widgetNewPeriod => '新周期 · 点击刷新';
+
+  @override
+  String widgetBudgetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个预算',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String widgetMoreBudgets(int count) {
+    return '+$count 项';
+  }
+
+  @override
+  String widgetIncomeMonth(String month) {
+    return '收入 · $month';
+  }
+
+  @override
+  String widgetSpentMonth(String month) {
+    return '支出 · $month';
+  }
+
+  @override
+  String widgetNetMonth(String month) {
+    return '净额 · $month';
+  }
+
+  @override
+  String widgetNextBillLine(String name, String when, String amount) {
+    return '下笔账单 · $name · $when · $amount';
+  }
+
+  @override
+  String get widgetRelativeToday => '今天';
+
+  @override
+  String get widgetRelativeTomorrow => '明天';
+
+  @override
+  String widgetRelativeInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天后',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6409,4 +6506,101 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get legalEmailBodyPrompt => '請在此描述您的問題或請求：';
+
+  @override
+  String widgetBudgetLeft(String amount) {
+    return '剩餘 $amount';
+  }
+
+  @override
+  String widgetBudgetOver(String amount) {
+    return '超支 $amount';
+  }
+
+  @override
+  String get widgetExpense => '支出';
+
+  @override
+  String get widgetIncome => '收入';
+
+  @override
+  String get widgetTransfer => '轉帳';
+
+  @override
+  String get widgetTemplates => '範本';
+
+  @override
+  String get widgetTotalBalance => '總餘額';
+
+  @override
+  String get widgetBudgetsTitle => '預算';
+
+  @override
+  String get widgetBudgetNear => '接近上限';
+
+  @override
+  String get widgetBudgetOverChip => '已超支';
+
+  @override
+  String get widgetNoBudgets => '尚無預算，點擊建立。';
+
+  @override
+  String get widgetOpenToLoad => '開啟 Coinpath 以載入資料';
+
+  @override
+  String get widgetNewMonth => '新月份 · 開啟 Coinpath 重新整理';
+
+  @override
+  String get widgetNewPeriod => '新週期 · 點擊重新整理';
+
+  @override
+  String widgetBudgetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個預算',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String widgetMoreBudgets(int count) {
+    return '+$count 項';
+  }
+
+  @override
+  String widgetIncomeMonth(String month) {
+    return '收入 · $month';
+  }
+
+  @override
+  String widgetSpentMonth(String month) {
+    return '支出 · $month';
+  }
+
+  @override
+  String widgetNetMonth(String month) {
+    return '淨額 · $month';
+  }
+
+  @override
+  String widgetNextBillLine(String name, String when, String amount) {
+    return '下筆帳單 · $name · $when · $amount';
+  }
+
+  @override
+  String get widgetRelativeToday => '今天';
+
+  @override
+  String get widgetRelativeTomorrow => '明天';
+
+  @override
+  String widgetRelativeInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天後',
+    );
+    return '$_temp0';
+  }
 }

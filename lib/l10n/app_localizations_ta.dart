@@ -3375,4 +3375,104 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get legalEmailBodyPrompt =>
       'உங்கள் கேள்வி அல்லது கோரிக்கையை இங்கே விவரிக்கவும்:';
+
+  @override
+  String widgetBudgetLeft(String amount) {
+    return '$amount மீதி';
+  }
+
+  @override
+  String widgetBudgetOver(String amount) {
+    return '$amount அதிகம்';
+  }
+
+  @override
+  String get widgetExpense => 'செலவு';
+
+  @override
+  String get widgetIncome => 'வருமானம்';
+
+  @override
+  String get widgetTransfer => 'பரிமாற்றம்';
+
+  @override
+  String get widgetTemplates => 'வார்ப்புருக்கள்';
+
+  @override
+  String get widgetTotalBalance => 'மொத்த இருப்பு';
+
+  @override
+  String get widgetBudgetsTitle => 'பட்ஜெட்டுகள்';
+
+  @override
+  String get widgetBudgetNear => 'வரம்பை நெருங்குகிறது';
+
+  @override
+  String get widgetBudgetOverChip => 'அதிகம்';
+
+  @override
+  String get widgetNoBudgets => 'பட்ஜெட் இல்லை. உருவாக்கத் தட்டவும்.';
+
+  @override
+  String get widgetOpenToLoad => 'தரவை ஏற்ற Coinpath ஐத் திறக்கவும்';
+
+  @override
+  String get widgetNewMonth =>
+      'புதிய மாதம் · புதுப்பிக்க Coinpath ஐத் திறக்கவும்';
+
+  @override
+  String get widgetNewPeriod => 'புதிய காலம் · புதுப்பிக்கத் தட்டவும்';
+
+  @override
+  String widgetBudgetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பட்ஜெட்டுகள்',
+      one: '1 பட்ஜெட்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String widgetMoreBudgets(int count) {
+    return '+$count மேலும்';
+  }
+
+  @override
+  String widgetIncomeMonth(String month) {
+    return 'வருமானம் · $month';
+  }
+
+  @override
+  String widgetSpentMonth(String month) {
+    return 'செலவு · $month';
+  }
+
+  @override
+  String widgetNetMonth(String month) {
+    return 'நிகரம் · $month';
+  }
+
+  @override
+  String widgetNextBillLine(String name, String when, String amount) {
+    return 'அடுத்த பில் · $name · $when · $amount';
+  }
+
+  @override
+  String get widgetRelativeToday => 'இன்று';
+
+  @override
+  String get widgetRelativeTomorrow => 'நாளை';
+
+  @override
+  String widgetRelativeInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days நாட்களில்',
+      one: '1 நாளில்',
+    );
+    return '$_temp0';
+  }
 }
