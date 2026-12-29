@@ -62,6 +62,7 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
     }
 
     private fun build(context: Context, snap: JSONObject?, widthDp: Int, heightDp: Int): RemoteViews {
+        val locCtx = WidgetData.localizedContext(context, snap)
         val fontScale = context.resources.configuration.fontScale
         val balance = snap?.optJSONObject("balance")
         val month = snap?.optJSONObject("month")
@@ -72,9 +73,9 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         var text = WidgetSizing.OverviewText(
             income = if (monthIsCurrent) month?.optString("income", "—") ?: "—" else "—",
             expense = if (monthIsCurrent) month?.optString("expense", "—") ?: "—" else "—",
-            incomeLabel = context.getString(R.string.cp_income_month, label),
-            expenseLabel = context.getString(R.string.cp_expense_month, label),
-            netLabel = context.getString(R.string.cp_net_month, label),
+            incomeLabel = locCtx.getString(R.string.cp_income_month, label),
+            expenseLabel = locCtx.getString(R.string.cp_expense_month, label),
+            netLabel = locCtx.getString(R.string.cp_net_month, label),
             net = if (monthIsCurrent) month?.optString("net").orEmpty() else "",
         )
 
@@ -82,25 +83,25 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         val bill = snap?.optJSONObject("nextBill")
         val days = bill?.let { it.optLong("dueEpochDay", Long.MIN_VALUE) - WidgetData.todayEpochDay() }
         if (snap == null) {
-            val load = context.getString(R.string.cp_open_to_load)
-            val open = context.getString(R.string.cp_open_app)
+            val load = locCtx.getString(R.string.cp_open_to_load)
+            val open = locCtx.getString(R.string.cp_open_app)
             text = text.copy(note = load, noteShort = open)
         } else if (!monthIsCurrent) {
             text = text.copy(
-                note = context.getString(R.string.cp_new_month),
-                noteTitle = context.getString(R.string.cp_new_month_title),
-                noteDetail = context.getString(R.string.cp_open_to_refresh),
-                noteShort = context.getString(R.string.cp_open_to_refresh),
+                note = locCtx.getString(R.string.cp_new_month),
+                noteTitle = locCtx.getString(R.string.cp_new_month_title),
+                noteDetail = locCtx.getString(R.string.cp_open_to_refresh),
+                noteShort = locCtx.getString(R.string.cp_open_to_refresh),
             )
         } else if (bill != null && days != null && days in 0..WidgetData.BILL_LOOKAHEAD_DAYS) {
             val name = bill.optString("name")
-            val due = WidgetData.daysLabel(context, days)
+            val due = WidgetData.daysLabel(locCtx, days)
             val amount = bill.optString("amount")
             text = text.copy(
-                note = context.getString(R.string.cp_next_bill, name, due, amount),
-                noteTitle = context.getString(R.string.cp_next_bill_title, name),
-                noteDetail = context.getString(R.string.cp_next_bill_detail, due, amount),
-                noteShort = context.getString(R.string.cp_next_bill_short, due, amount),
+                note = locCtx.getString(R.string.cp_next_bill, name, due, amount),
+                noteTitle = locCtx.getString(R.string.cp_next_bill_title, name),
+                noteDetail = locCtx.getString(R.string.cp_next_bill_detail, due, amount),
+                noteShort = locCtx.getString(R.string.cp_next_bill_short, due, amount),
             )
         }
 
@@ -109,7 +110,7 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         ) ?: run {
             val kind = if (widthDp < 180) WidgetSizing.OverviewKind.TINY else WidgetSizing.OverviewKind.STRIP
             val content = WidgetData.contentHeightDp(context, heightDp)
-            return buildGlance(context, snap, kind, widthDp, content)
+            return buildGlance(context, locCtx, snap, kind, widthDp, content)
         }
         val mini = plan.mini
         val narrow = widthDp < 180
@@ -122,6 +123,9 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
         )
         v.setOnClickPendingIntent(R.id.cp_ov_root, WidgetData.link(context, WidgetData.LINK_HOME))
         v.setOnClickPendingIntent(R.id.cp_ov_add, WidgetData.link(context, WidgetData.LINK_ADD_EXPENSE))
+        v.setTextViewText(R.id.cp_ov_label, locCtx.getString(R.string.cp_total_balance))
+        v.setTextViewText(R.id.cp_ov_add_label, locCtx.getString(R.string.cp_expense))
+        v.setContentDescription(R.id.cp_ov_add, locCtx.getString(R.string.cp_add_expense_desc))
         // Narrow (about 2 wide): the button keeps its "+" and drops the word.
         v.setViewVisibility(R.id.cp_ov_add_label, if (narrow) View.GONE else View.VISIBLE)
 
@@ -184,6 +188,7 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
      */
     private fun buildGlance(
         context: Context,
+        locCtx: Context,
         snap: JSONObject?,
         kind: WidgetSizing.OverviewKind,
         widthDp: Int,
@@ -195,6 +200,7 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
             if (strip) R.layout.cp_widget_overview_strip else R.layout.cp_widget_overview_tiny,
         )
         v.setOnClickPendingIntent(R.id.cp_ov_root, WidgetData.link(context, WidgetData.LINK_HOME))
+        v.setTextViewText(R.id.cp_ov_label, locCtx.getString(R.string.cp_total_balance))
 
         val balance = snap?.optJSONObject("balance")
         val text = balance?.optString("text", "—") ?: "—"
@@ -211,6 +217,8 @@ class OverviewWidgetProvider : HomeWidgetProvider() {
 
         if (strip) {
             v.setOnClickPendingIntent(R.id.cp_ov_add, WidgetData.link(context, WidgetData.LINK_ADD_EXPENSE))
+            v.setTextViewText(R.id.cp_ov_add_label, locCtx.getString(R.string.cp_expense))
+            v.setContentDescription(R.id.cp_ov_add, locCtx.getString(R.string.cp_add_expense_desc))
             // Narrower than ~250dp the button keeps its "+" and drops the word.
             v.setViewVisibility(R.id.cp_ov_add_label, if (widthDp >= 250) View.VISIBLE else View.GONE)
         }

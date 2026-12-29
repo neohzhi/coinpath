@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cp_widget_quick_add_label">Coinpath · Tambah Pantas</string>
+    <string name="cp_widget_overview_label">Coinpath · Ringkasan</string>
+    <string name="cp_widget_budgets_label">Coinpath · Bajet</string>
+
+    <string name="cp_expense">Perbelanjaan</string>
+    <string name="cp_income">Pendapatan</string>
+    <string name="cp_transfer">Pindahan</string>
+    <string name="cp_templates">Templat</string>
+    <string name="cp_total_balance">Jumlah baki</string>
+    <string name="cp_budgets">Bajet</string>
+    <string name="cp_budget_near">Hampir had</string>
+    <string name="cp_budget_over">Melebihi</string>
+    <string name="cp_no_budgets">Belum ada bajet. Ketik untuk mencipta.</string>
+    <string name="cp_open_to_load">Buka Coinpath untuk memuatkan data anda</string>
+    <string name="cp_new_month">Bulan baharu · buka Coinpath untuk segar semula</string>
+    <string name="cp_new_period">Tempoh baharu · ketik untuk segar semula</string>
+    <string name="cp_next_bill">Bil seterusnya · %1$s · %2$s · %3$s</string>
+    <plurals name="cp_budgets_count">
+        <item quantity="other">%1$d bajet</item>
+    </plurals>
+    <string name="cp_n_more">+%1$d lagi</string>
+    <string name="cp_income_month">Pendapatan · %1$s</string>
+    <string name="cp_expense_month">Belanja · %1$s</string>
+    <string name="cp_net_month">Bersih · %1$s</string>
+    <string name="cp_next_bill_title">Bil seterusnya · %1$s</string>
+    <string name="cp_next_bill_detail">%1$s · %2$s</string>
+    <string name="cp_next_bill_short">Bil %1$s · %2$s</string>
+    <string name="cp_new_month_title">Bulan baharu</string>
+    <string name="cp_open_to_refresh">Buka aplikasi untuk segar semula</string>
+    <string name="cp_open_app">Buka Coinpath</string>
+    <string name="cp_today">hari ini</string>
+    <string name="cp_tomorrow">esok</string>
+    <plurals name="cp_in_days">
+        <item quantity="other">dalam %1$d hari</item>
+    </plurals>
+    <string name="cp_add_expense_desc">Tambah perbelanjaan</string>
+    <string name="cp_capture_label">Tangkapan perbelanjaan Coinpath</string>
+
+    <string name="cp_preview_budgets_count">3 bajet</string>
+    <string name="cp_preview_budget_1_name">Makan di Luar</string>
+    <string name="cp_preview_budget_1_left">Baki RM64.00</string>
+    <string name="cp_preview_budget_2_name">Barangan Runcit</string>
+    <string name="cp_preview_budget_2_left">Baki RM216.00</string>
+    <string name="cp_preview_spent_month">Belanja · Nov</string>
+    <string name="cp_preview_income_month">Pendapatan · Nov</string>
+</resources>

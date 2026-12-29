@@ -28,7 +28,7 @@
             android:textSize="12sp" />
         <TextView
             android:id="@+id/cp_bd_count"
-        android:text="3 budgets"
+        android:text="@string/cp_preview_budgets_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
@@ -57,7 +57,7 @@
                 android:orientation="horizontal">
                 <TextView
                     android:id="@+id/cp_bd_name1"
-        android:text="Dining Out"
+        android:text="@string/cp_preview_budget_1_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -98,7 +98,7 @@
             </LinearLayout>
             <TextView
                 android:id="@+id/cp_bd_left1"
-        android:text="RM64.00 left"
+        android:text="@string/cp_preview_budget_1_left"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
@@ -191,7 +191,7 @@
                 android:orientation="horizontal">
                 <TextView
                     android:id="@+id/cp_bd_name2"
-        android:text="Groceries"
+        android:text="@string/cp_preview_budget_2_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -232,7 +232,7 @@
             </LinearLayout>
             <TextView
                 android:id="@+id/cp_bd_left2"
-        android:text="RM216.00 left"
+        android:text="@string/cp_preview_budget_2_left"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"

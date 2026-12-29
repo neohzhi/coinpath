@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cp_widget_quick_add_label">Coinpath · 快速記帳</string>
+    <string name="cp_widget_overview_label">Coinpath · 總覽</string>
+    <string name="cp_widget_budgets_label">Coinpath · 預算</string>
+
+    <string name="cp_expense">支出</string>
+    <string name="cp_income">收入</string>
+    <string name="cp_transfer">轉帳</string>
+    <string name="cp_templates">範本</string>
+    <string name="cp_total_balance">總餘額</string>
+    <string name="cp_budgets">預算</string>
+    <string name="cp_budget_near">接近上限</string>
+    <string name="cp_budget_over">已超支</string>
+    <string name="cp_no_budgets">尚無預算，點擊建立。</string>
+    <string name="cp_open_to_load">開啟 Coinpath 以載入資料</string>
+    <string name="cp_new_month">新月份 · 開啟 Coinpath 重新整理</string>
+    <string name="cp_new_period">新週期 · 點擊重新整理</string>
+    <string name="cp_next_bill">下筆帳單 · %1$s · %2$s · %3$s</string>
+    <plurals name="cp_budgets_count">
+        <item quantity="other">%1$d 個預算</item>
+    </plurals>
+    <string name="cp_n_more">+%1$d 項</string>
+    <string name="cp_income_month">收入 · %1$s</string>
+    <string name="cp_expense_month">支出 · %1$s</string>
+    <string name="cp_net_month">淨額 · %1$s</string>
+    <string name="cp_next_bill_title">下筆帳單 · %1$s</string>
+    <string name="cp_next_bill_detail">%1$s · %2$s</string>
+    <string name="cp_next_bill_short">帳單 %1$s · %2$s</string>
+    <string name="cp_new_month_title">新月份</string>
+    <string name="cp_open_to_refresh">開啟應用程式重新整理</string>
+    <string name="cp_open_app">開啟 Coinpath</string>
+    <string name="cp_today">今天</string>
+    <string name="cp_tomorrow">明天</string>
+    <plurals name="cp_in_days">
+        <item quantity="other">%1$d 天後</item>
+    </plurals>
+    <string name="cp_add_expense_desc">新增支出</string>
+    <string name="cp_capture_label">Coinpath 支出擷取</string>
+
+    <string name="cp_preview_budgets_count">3 個預算</string>
+    <string name="cp_preview_budget_1_name">餐飲</string>
+    <string name="cp_preview_budget_1_left">剩餘 RM64.00</string>
+    <string name="cp_preview_budget_2_name">日用百貨</string>
+    <string name="cp_preview_budget_2_left">剩餘 RM216.00</string>
+    <string name="cp_preview_spent_month">支出 · 11月</string>
+    <string name="cp_preview_income_month">收入 · 11月</string>
+</resources>

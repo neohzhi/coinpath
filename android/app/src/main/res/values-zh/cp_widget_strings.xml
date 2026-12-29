@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cp_widget_quick_add_label">Coinpath · 快速记账</string>
+    <string name="cp_widget_overview_label">Coinpath · 总览</string>
+    <string name="cp_widget_budgets_label">Coinpath · 预算</string>
+
+    <string name="cp_expense">支出</string>
+    <string name="cp_income">收入</string>
+    <string name="cp_transfer">转账</string>
+    <string name="cp_templates">模板</string>
+    <string name="cp_total_balance">总余额</string>
+    <string name="cp_budgets">预算</string>
+    <string name="cp_budget_near">接近上限</string>
+    <string name="cp_budget_over">已超支</string>
+    <string name="cp_no_budgets">暂无预算，点击创建。</string>
+    <string name="cp_open_to_load">打开 Coinpath 以加载数据</string>
+    <string name="cp_new_month">新月份 · 打开 Coinpath 刷新</string>
+    <string name="cp_new_period">新周期 · 点击刷新</string>
+    <string name="cp_next_bill">下笔账单 · %1$s · %2$s · %3$s</string>
+    <plurals name="cp_budgets_count">
+        <item quantity="other">%1$d 个预算</item>
+    </plurals>
+    <string name="cp_n_more">+%1$d 项</string>
+    <string name="cp_income_month">收入 · %1$s</string>
+    <string name="cp_expense_month">支出 · %1$s</string>
+    <string name="cp_net_month">净额 · %1$s</string>
+    <string name="cp_next_bill_title">下笔账单 · %1$s</string>
+    <string name="cp_next_bill_detail">%1$s · %2$s</string>
+    <string name="cp_next_bill_short">账单 %1$s · %2$s</string>
+    <string name="cp_new_month_title">新月份</string>
+    <string name="cp_open_to_refresh">打开应用刷新</string>
+    <string name="cp_open_app">打开 Coinpath</string>
+    <string name="cp_today">今天</string>
+    <string name="cp_tomorrow">明天</string>
+    <plurals name="cp_in_days">
+        <item quantity="other">%1$d 天后</item>
+    </plurals>
+    <string name="cp_add_expense_desc">添加支出</string>
+    <string name="cp_capture_label">Coinpath 支出捕获</string>
+
+    <string name="cp_preview_budgets_count">3 个预算</string>
+    <string name="cp_preview_budget_1_name">餐饮</string>
+    <string name="cp_preview_budget_1_left">剩余 RM64.00</string>
+    <string name="cp_preview_budget_2_name">日用百货</string>
+    <string name="cp_preview_budget_2_left">剩余 RM216.00</string>
+    <string name="cp_preview_spent_month">支出 · 11月</string>
+    <string name="cp_preview_income_month">收入 · 11月</string>
+</resources>

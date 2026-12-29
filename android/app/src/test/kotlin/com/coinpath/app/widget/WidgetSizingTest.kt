@@ -752,4 +752,21 @@ class WidgetSizingTest {
         assertEquals(WidgetSizing.NetRow.STACKED, row(150f, 30f))
         assertEquals(WidgetSizing.NetRow.HIDDEN, row(150f, 5f))
     }
+
+    @Test
+    fun tamilAndMalayLongLabelsFitWithoutOverflow() {
+        assertTrue(WidgetSizing.textWidth("வார்ப்புருக்கள்", 12f) > WidgetSizing.textWidth("Templates", 12f))
+        val en = WidgetSizing.quickAdd(310f, 115f, 1.0f, "Templates")
+        val ta = WidgetSizing.quickAdd(310f, 115f, 1.0f, "வார்ப்புருக்கள்")
+        val ms = WidgetSizing.quickAdd(310f, 115f, 1.5f, "Perbelanjaan")
+        if (ta.labels) assertTrue(ta.labelSp <= en.labelSp)
+        if (ms.labels) assertTrue(ms.labelSp in 10f..15f)
+        val budgetsTa = WidgetSizing.budgetsList(
+            300f,
+            236f,
+            1.5f,
+            listOf(WidgetSizing.BudgetText("உணவகம்", "வரம்பை நெருங்குகிறது", "RM64.00 மீதி", "84%")),
+        )
+        assertTrue(WidgetSizing.budgetsUsedHeight(budgetsTa.plan) <= 236f)
+    }
 }

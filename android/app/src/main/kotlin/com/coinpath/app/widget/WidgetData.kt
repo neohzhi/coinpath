@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.appwidget.AppWidgetManager
+import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import android.util.SizeF
 import android.net.Uri
 import com.coinpath.app.MainActivity
@@ -14,6 +16,7 @@ import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import org.json.JSONObject
 import java.util.Calendar
 import java.util.GregorianCalendar
+import java.util.Locale
 
 /**
  * Reads the snapshot written by Dart (lib/features/home_widget/domain/widget_snapshot.dart)
@@ -116,10 +119,28 @@ internal object WidgetData {
         )
     }
 
+    /**
+     * Returns a [Context] configured with the snapshot's BCP-47 `"locale"` tag
+     * so widgets follow the in-app language choice. Falls back to [context]
+     * (phone language) before the first snapshot exists.
+     */
+    fun localizedContext(context: Context, snap: JSONObject?): Context {
+        val tag = snap?.optString("locale").orEmpty().trim()
+        if (tag.isEmpty()) return context
+        val locale = Locale.forLanguageTag(tag)
+        if (locale.language.isEmpty()) return context
+        val config = Configuration(context.resources.configuration)
+        config.setLocale(locale)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            config.setLocales(LocaleList(locale))
+        }
+        return context.createConfigurationContext(config)
+    }
+
     fun daysLabel(context: Context, days: Long): String = when (days) {
         0L -> context.getString(R.string.cp_today)
         1L -> context.getString(R.string.cp_tomorrow)
-        else -> context.getString(R.string.cp_in_days, days.toInt())
+        else -> context.resources.getQuantityString(R.plurals.cp_in_days, days.toInt(), days.toInt())
     }
 
     /** A tap target that opens the app with a widget link (see WidgetAction in Dart). */

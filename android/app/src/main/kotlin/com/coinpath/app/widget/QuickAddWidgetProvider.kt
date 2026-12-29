@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import com.coinpath.app.R
+import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
@@ -30,7 +31,9 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
-        appWidgetIds.forEach { render(context, appWidgetManager, it, appWidgetManager.getAppWidgetOptions(it)) }
+        appWidgetIds.forEach {
+            render(context, appWidgetManager, it, widgetData, appWidgetManager.getAppWidgetOptions(it))
+        }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -42,37 +45,63 @@ class QuickAddWidgetProvider : HomeWidgetProvider() {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
         // Use the options this callback delivers: re-reading them from the manager right after a resize can still
         // return the previous size.
-        render(context, appWidgetManager, appWidgetId, newOptions)
+        render(context, appWidgetManager, appWidgetId, HomeWidgetPlugin.getData(context), newOptions)
     }
 
-    private fun render(context: Context, mgr: AppWidgetManager, id: Int, options: Bundle) {
+    private fun render(
+        context: Context,
+        mgr: AppWidgetManager,
+        id: Int,
+        prefs: SharedPreferences,
+        options: Bundle,
+    ) {
+        val snap = WidgetData.read(prefs)
+        val locCtx = WidgetData.localizedContext(context, snap)
         // The launcher's own list of sizes for this widget joins the fixed list, so the arrangement is chosen
         // for the widget's real shape on any phone and launcher grid.
         val sizes = WidgetSizing.withExactSizes(WidgetSizing.QUICK_ADD_SIZES, WidgetData.reportedSizes(options))
         val views = ResponsiveViews.sized(sizes) { w, h ->
-            build(context, w, h)
+            build(context, locCtx, w, h)
         } ?: run {
             // Android 11 and older: one layout for the size the launcher reports.
             val (w, h) = WidgetData.sizeDp(context, options)
-            build(context, w, h)
+            build(context, locCtx, w, h)
         }
         mgr.updateAppWidget(id, views)
     }
 
-    private fun build(context: Context, widthDp: Int, heightDp: Int): RemoteViews {
-        val plan = WidgetSizing.quickAdd(widthDp.toFloat(), heightDp.toFloat(), context.resources.configuration.fontScale)
+    private fun build(context: Context, locCtx: Context, widthDp: Int, heightDp: Int): RemoteViews {
+        val expenseLabel = locCtx.getString(R.string.cp_expense)
+        val incomeLabel = locCtx.getString(R.string.cp_income)
+        val transferLabel = locCtx.getString(R.string.cp_transfer)
+        val templatesLabel = locCtx.getString(R.string.cp_templates)
+        val longest = listOf(expenseLabel, incomeLabel, transferLabel, templatesLabel)
+            .maxByOrNull { WidgetSizing.textWidth(it, 1f) } ?: templatesLabel
+
+        val plan = WidgetSizing.quickAdd(
+            widthDp.toFloat(),
+            heightDp.toFloat(),
+            context.resources.configuration.fontScale,
+            longestLabel = longest,
+        )
         // A 2 x 1 has no Transfer or Templates button: their views are not in its layout.
         val pair = plan.mode == WidgetSizing.QuickAddMode.PAIR
         val v = RemoteViews(context.packageName, layoutFor(plan))
 
+        v.setTextViewText(R.id.cp_lbl_expense, expenseLabel)
+        v.setContentDescription(R.id.cp_btn_expense, expenseLabel)
         v.setOnClickPendingIntent(R.id.cp_btn_expense, WidgetData.link(context, WidgetData.LINK_ADD_EXPENSE))
+
+        v.setTextViewText(R.id.cp_lbl_income, incomeLabel)
+        v.setContentDescription(R.id.cp_btn_income, incomeLabel)
         v.setOnClickPendingIntent(R.id.cp_btn_income, WidgetData.link(context, WidgetData.LINK_ADD_INCOME))
         if (!pair) {
+            v.setTextViewText(R.id.cp_lbl_transfer, transferLabel)
+            v.setContentDescription(R.id.cp_btn_transfer, transferLabel)
             v.setOnClickPendingIntent(R.id.cp_btn_transfer, WidgetData.link(context, WidgetData.LINK_ADD_TRANSFER))
 
-            // The fourth button always opens the template picker in the app, so the user chooses which
-            // template to add. Its label stays fixed ("Templates"); it must not turn into a template's name.
-            v.setTextViewText(R.id.cp_lbl_template, context.getString(R.string.cp_templates))
+            v.setTextViewText(R.id.cp_lbl_template, templatesLabel)
+            v.setContentDescription(R.id.cp_btn_template, templatesLabel)
             v.setOnClickPendingIntent(R.id.cp_btn_template, WidgetData.link(context, WidgetData.LINK_TEMPLATES))
         }
 
