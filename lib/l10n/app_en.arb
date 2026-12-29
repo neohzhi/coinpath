@@ -3859,5 +3859,161 @@
         "type": "String"
       }
     }
+  },
+  "captureSettingsTitle": "Capture settings",
+  "@captureSettingsTitle": {
+    "description": "Capture settings screen title"
+  },
+  "captureDismiss": "Dismiss",
+  "@captureDismiss": {
+    "description": "Dismiss a pending payment button"
+  },
+  "captureJustSave": "Just save",
+  "@captureJustSave": {
+    "description": "Save without allowing the app button"
+  },
+  "captureSaveAndAllow": "Save & allow",
+  "@captureSaveAndAllow": {
+    "description": "Save and allow the app button"
+  },
+  "captureSaveAndAllowA11y": "Save {title} and allow {app}",
+  "@captureSaveAndAllowA11y": {
+    "description": "Save and allow accessibility label",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "captureSaveA11y": "Save {title}",
+  "@captureSaveA11y": {
+    "description": "Save button accessibility label",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "captureEditA11y": "Edit {title}",
+  "@captureEditA11y": {
+    "description": "Edit button accessibility label",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "captureReviewAction": "Review",
+  "@captureReviewAction": {
+    "description": "Open the editor to check a payment"
+  },
+  "captureReviewA11y": "Review {title}",
+  "@captureReviewA11y": {
+    "description": "Review button accessibility label",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "captureEnterAmount": "Enter amount",
+  "@captureEnterAmount": {
+    "description": "Button when the amount must be typed"
+  },
+  "captureChooseCategory": "Choose category",
+  "@captureChooseCategory": {
+    "description": "Button when no category is chosen"
+  },
+  "captureChooseAccount": "Choose account",
+  "@captureChooseAccount": {
+    "description": "Button when no account is chosen"
+  },
+  "captureSaveReady": "Save {count} ready",
+  "@captureSaveReady": {
+    "description": "Bulk save button and dialog title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureSavedOne": "Saved {title}",
+  "@captureSavedOne": {
+    "description": "Notice after saving one payment",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "captureSavedMany": "{count, plural, one{1 payment saved} other{{count} payments saved}}",
+  "@captureSavedMany": {
+    "description": "Notice after bulk saving",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "captureDismissed": "Dismissed {title}",
+  "@captureDismissed": {
+    "description": "Notice after dismissing a payment",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "captureDismissedNewApp": "Dismissed. {app} stays off; turn it on in Capture settings.",
+  "@captureDismissedNewApp": {
+    "description": "Notice after dismissing the only preview from a new app",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "captureAllCaughtUp": "All caught up",
+  "@captureAllCaughtUp": {
+    "description": "Empty queue title"
+  },
+  "captureAllCaughtUpBody": "New payment notifications will appear here.",
+  "@captureAllCaughtUpBody": {
+    "description": "Empty queue message"
+  },
+  "captureLoadFailed": "Couldn’t load captured payments.",
+  "@captureLoadFailed": {
+    "description": "Queue could not be read"
+  },
+  "captureRetry": "Try again",
+  "@captureRetry": {
+    "description": "Try loading again button"
+  },
+  "captureTurnOn": "Turn on",
+  "@captureTurnOn": {
+    "description": "Turn capture on button"
+  },
+  "captureTurnOff": "Turn off",
+  "@captureTurnOff": {
+    "description": "Turn capture off button"
+  },
+  "captureTurnOffTitle": "Turn off expense capture?",
+  "@captureTurnOffTitle": {
+    "description": "Turn off confirmation title"
+  },
+  "captureTurnOffBody": "Payments waiting for review and your app choices will be deleted.",
+  "@captureTurnOffBody": {
+    "description": "Turn off confirmation message"
+  },
+  "captureExpiresSoon": "Removed soon if not reviewed",
+  "@captureExpiresSoon": {
+    "description": "Card note for an old pending payment"
+  },
+  "captureQueueFull": "The review list is full. New payments will replace the oldest.",
+  "@captureQueueFull": {
+    "description": "Banner when the queue is at its limit"
   }
 }

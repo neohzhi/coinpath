@@ -28,11 +28,15 @@ class TransactionDraft {
     required this.title,
     required this.date,
     this.amount,
+    this.categoryId,
+    this.accountId,
   });
 
   final String title;
   final DateTime date;
   final double? amount;
+  final String? categoryId;
+  final String? accountId;
 }
 
 class AddEditTransactionView extends ConsumerStatefulWidget {
@@ -106,9 +110,9 @@ class _AddEditTransactionViewState
     _placeController = TextEditingController(text: edit?.place ?? '');
     _tagInputController = TextEditingController();
 
-    _selectedAccountId = edit?.accountId;
+    _selectedAccountId = edit?.accountId ?? widget.draft?.accountId;
     _selectedToAccountId = edit?.toAccountId;
-    _selectedCategoryId = edit?.categoryId;
+    _selectedCategoryId = edit?.categoryId ?? widget.draft?.categoryId;
     _selectedDate = edit?.date ?? widget.draft?.date ?? DateTime.now();
     _tags = edit != null ? List.from(edit.tags) : [];
     _hasAttachment = edit?.hasAttachment ?? false;
@@ -323,7 +327,10 @@ class _AddEditTransactionViewState
         await commands.updateTransaction(item);
         if (mounted) Navigator.pop(context);
       } else {
-        await commands.addTransaction(item);
+        final outcome = await commands.importTransactions([item]);
+        // Keep the form, and whatever supplied the draft, if nothing was
+        // written. The app reports the failure itself.
+        if (!outcome.saved) return;
         if (!_reportedSave) {
           _reportedSave = true;
           widget.onSaved?.call();

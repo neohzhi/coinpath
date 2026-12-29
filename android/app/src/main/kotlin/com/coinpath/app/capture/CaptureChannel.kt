@@ -73,8 +73,15 @@ class CaptureChannel(
                     result.success(null)
                 }
                 "pending" -> result.success(store.pending())
-                "remove" -> {
-                    store.remove(call.arguments<List<String>>()!!)
+                "resolve" -> result.success(
+                    store.resolve(
+                        call.argument<List<String>>("ids")!!,
+                        call.argument<String>("appId"),
+                        call.argument<Boolean>("allowed")!!,
+                    ),
+                )
+                "restore" -> {
+                    store.restore(call.arguments as String)
                     result.success(null)
                 }
                 "clearPending" -> {

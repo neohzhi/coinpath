@@ -2826,6 +2826,105 @@ class AppLocalizationsZh extends AppLocalizations {
   String consentAgreementText(String terms, String privacy) {
     return '我已阅读并同意《$terms》和《$privacy》。';
   }
+
+  @override
+  String get captureSettingsTitle => '捕获设置';
+
+  @override
+  String get captureDismiss => '忽略此笔';
+
+  @override
+  String get captureJustSave => '仅保存';
+
+  @override
+  String get captureSaveAndAllow => '保存并允许';
+
+  @override
+  String captureSaveAndAllowA11y(String title, String app) {
+    return '保存 $title 并允许 $app';
+  }
+
+  @override
+  String captureSaveA11y(String title) {
+    return '保存 $title';
+  }
+
+  @override
+  String captureEditA11y(String title) {
+    return '编辑 $title';
+  }
+
+  @override
+  String get captureReviewAction => '核对';
+
+  @override
+  String captureReviewA11y(String title) {
+    return '核对 $title';
+  }
+
+  @override
+  String get captureEnterAmount => '输入金额';
+
+  @override
+  String get captureChooseCategory => '选择类别';
+
+  @override
+  String get captureChooseAccount => '选择账户';
+
+  @override
+  String captureSaveReady(int count) {
+    return '保存 $count 笔待保存款项';
+  }
+
+  @override
+  String captureSavedOne(String title) {
+    return '已保存 $title';
+  }
+
+  @override
+  String captureSavedMany(int count) {
+    return '已保存 $count 笔付款';
+  }
+
+  @override
+  String captureDismissed(String title) {
+    return '已忽略 $title';
+  }
+
+  @override
+  String captureDismissedNewApp(String app) {
+    return '已忽略。$app 保持关闭，可在捕获设置中开启。';
+  }
+
+  @override
+  String get captureAllCaughtUp => '全部处理完毕';
+
+  @override
+  String get captureAllCaughtUpBody => '新的付款通知会显示在这里。';
+
+  @override
+  String get captureLoadFailed => '无法加载捕获的付款。';
+
+  @override
+  String get captureRetry => '重试';
+
+  @override
+  String get captureTurnOn => '开启';
+
+  @override
+  String get captureTurnOff => '关闭';
+
+  @override
+  String get captureTurnOffTitle => '关闭支出捕获？';
+
+  @override
+  String get captureTurnOffBody => '待核对的付款和应用选择将被删除。';
+
+  @override
+  String get captureExpiresSoon => '若不核对，即将移除';
+
+  @override
+  String get captureQueueFull => '待核对列表已满，新付款将替换最早的记录。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5647,4 +5746,103 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String consentAgreementText(String terms, String privacy) {
     return '我已閱讀並同意《$terms》與《$privacy》。';
   }
+
+  @override
+  String get captureSettingsTitle => '擷取設定';
+
+  @override
+  String get captureDismiss => '略過';
+
+  @override
+  String get captureJustSave => '僅儲存';
+
+  @override
+  String get captureSaveAndAllow => '儲存並允許';
+
+  @override
+  String captureSaveAndAllowA11y(String title, String app) {
+    return '儲存 $title 並允許 $app';
+  }
+
+  @override
+  String captureSaveA11y(String title) {
+    return '儲存 $title';
+  }
+
+  @override
+  String captureEditA11y(String title) {
+    return '編輯 $title';
+  }
+
+  @override
+  String get captureReviewAction => '核對';
+
+  @override
+  String captureReviewA11y(String title) {
+    return '核對 $title';
+  }
+
+  @override
+  String get captureEnterAmount => '輸入金額';
+
+  @override
+  String get captureChooseCategory => '選擇類別';
+
+  @override
+  String get captureChooseAccount => '選擇帳戶';
+
+  @override
+  String captureSaveReady(int count) {
+    return '儲存 $count 筆就緒款項';
+  }
+
+  @override
+  String captureSavedOne(String title) {
+    return '已儲存 $title';
+  }
+
+  @override
+  String captureSavedMany(int count) {
+    return '已儲存 $count 筆付款';
+  }
+
+  @override
+  String captureDismissed(String title) {
+    return '已略過 $title';
+  }
+
+  @override
+  String captureDismissedNewApp(String app) {
+    return '已略過。$app 保持關閉，可在擷取設定中開啟。';
+  }
+
+  @override
+  String get captureAllCaughtUp => '全部處理完畢';
+
+  @override
+  String get captureAllCaughtUpBody => '新的付款通知會顯示在這裡。';
+
+  @override
+  String get captureLoadFailed => '無法載入擷取的付款。';
+
+  @override
+  String get captureRetry => '重試';
+
+  @override
+  String get captureTurnOn => '開啟';
+
+  @override
+  String get captureTurnOff => '關閉';
+
+  @override
+  String get captureTurnOffTitle => '關閉支出擷取？';
+
+  @override
+  String get captureTurnOffBody => '待核對的付款和應用程式選擇將被刪除。';
+
+  @override
+  String get captureExpiresSoon => '若不核對，即將移除';
+
+  @override
+  String get captureQueueFull => '待核對清單已滿，新付款將取代最早的紀錄。';
 }

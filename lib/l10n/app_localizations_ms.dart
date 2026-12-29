@@ -2916,4 +2916,108 @@ class AppLocalizationsMs extends AppLocalizations {
   String consentAgreementText(String terms, String privacy) {
     return 'Saya telah membaca dan bersetuju dengan $terms dan $privacy.';
   }
+
+  @override
+  String get captureSettingsTitle => 'Tetapan tangkapan';
+
+  @override
+  String get captureDismiss => 'Ketepikan';
+
+  @override
+  String get captureJustSave => 'Simpan sahaja';
+
+  @override
+  String get captureSaveAndAllow => 'Simpan & benarkan';
+
+  @override
+  String captureSaveAndAllowA11y(String title, String app) {
+    return 'Simpan $title dan benarkan $app';
+  }
+
+  @override
+  String captureSaveA11y(String title) {
+    return 'Simpan $title';
+  }
+
+  @override
+  String captureEditA11y(String title) {
+    return 'Edit $title';
+  }
+
+  @override
+  String get captureReviewAction => 'Semak';
+
+  @override
+  String captureReviewA11y(String title) {
+    return 'Semak $title';
+  }
+
+  @override
+  String get captureEnterAmount => 'Masukkan amaun';
+
+  @override
+  String get captureChooseCategory => 'Pilih kategori';
+
+  @override
+  String get captureChooseAccount => 'Pilih akaun';
+
+  @override
+  String captureSaveReady(int count) {
+    return 'Simpan $count yang sedia';
+  }
+
+  @override
+  String captureSavedOne(String title) {
+    return '$title disimpan';
+  }
+
+  @override
+  String captureSavedMany(int count) {
+    return '$count bayaran disimpan';
+  }
+
+  @override
+  String captureDismissed(String title) {
+    return '$title diketepikan';
+  }
+
+  @override
+  String captureDismissedNewApp(String app) {
+    return 'Diketepikan. $app kekal dimatikan; hidupkannya dalam Tetapan tangkapan.';
+  }
+
+  @override
+  String get captureAllCaughtUp => 'Semua sudah disemak';
+
+  @override
+  String get captureAllCaughtUpBody =>
+      'Pemberitahuan bayaran baharu akan muncul di sini.';
+
+  @override
+  String get captureLoadFailed =>
+      'Tidak dapat memuatkan bayaran yang ditangkap.';
+
+  @override
+  String get captureRetry => 'Cuba lagi';
+
+  @override
+  String get captureTurnOn => 'Hidupkan';
+
+  @override
+  String get captureTurnOff => 'Matikan';
+
+  @override
+  String get captureTurnOffTitle => 'Matikan tangkapan perbelanjaan?';
+
+  @override
+  String get captureTurnOffBody =>
+      'Bayaran yang menunggu semakan dan pilihan aplikasi anda akan dipadamkan.';
+
+  @override
+  String get captureExpiresSoon =>
+      'Akan dibuang tidak lama lagi jika tidak disemak';
+
+  @override
+  String get captureQueueFull =>
+      'Senarai semakan penuh. Bayaran baharu akan menggantikan yang paling lama.';
 }

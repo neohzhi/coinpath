@@ -154,7 +154,45 @@ internal class CaptureStore(context: Context) {
         return true
     }
 
-    fun remove(ids: Collection<String>) = write("pending", read("pending").filter { it.getString("id") !in ids })
+    /**
+     * Removes [ids] and, when [appId] is given, switches that app on or off.
+     * Returns a token holding the previous version of everything that changed.
+     */
+    fun resolve(ids: Collection<String>, appId: String?, allowed: Boolean): String {
+        val pendingBefore = read("pending").map { it.toString() }
+        val app = appId?.let { id -> read("apps").firstOrNull { it.getString("id") == id }?.toString() }
+        if (appId != null) setAllowed(appId, allowed)
+        write("pending", read("pending").filter { it.getString("id") !in ids })
+        val pendingAfter = read("pending").map { it.toString() }.toSet()
+        val token = JSONObject()
+            .put("since", catchUpSince())
+            .put("pending", JSONArray(pendingBefore.filter { it !in pendingAfter }.map { JSONObject(it) }))
+        if (app != null) token.put("app", JSONObject(app))
+        return token.toString()
+    }
+
+    /** Undoes [resolve]. Does nothing once capture was turned off, cleared or reset. */
+    fun restore(token: String, now: Long = System.currentTimeMillis()) {
+        if (!enabled) return
+        try {
+            val saved = JSONObject(token)
+            if (saved.getLong("since") != catchUpSince()) return
+            saved.optJSONObject("app")?.let { app ->
+                val id = app.getString("id")
+                write("apps", read("apps").map { if (it.getString("id") == id) app else it })
+            }
+            val array = saved.getJSONArray("pending")
+            val items = List(array.length()) { array.getJSONObject(it) }
+            val ids = items.map { it.getString("id") }.toSet()
+            val merged = (read("pending").filter { it.getString("id") !in ids } + items)
+                .filter { it.getLong("time") >= now - KEEP_MS }
+                .sortedBy { it.getLong("time") }
+                .takeLast(MAX_ITEMS)
+            write("pending", merged)
+        } catch (e: org.json.JSONException) {
+            // A token this version cannot read restores nothing.
+        }
+    }
 
     fun clearPending() {
         restartCatchUp()

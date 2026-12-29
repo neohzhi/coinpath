@@ -38,7 +38,10 @@ class CaptureNotifier extends Notifier<CaptureState> {
     final load = ++_latestLoad;
     final next = await _gateway.load();
     // A slower, older load must not overwrite a newer one.
-    if (ref.mounted && load == _latestLoad) state = next;
+    if (!ref.mounted || load != _latestLoad) return;
+    // A failed read keeps the last good state on screen.
+    if (next.failed && state.loaded && !state.failed) return;
+    state = next;
   }
 
   Future<void> _apply(Future<void> Function() change) async {
@@ -70,15 +73,19 @@ class CaptureNotifier extends Notifier<CaptureState> {
   Future<void> setAllowed(String appId, bool allowed) =>
       _apply(() => _gateway.setAllowed(appId, allowed));
 
-  /// Saves the user's decision on a first-payment review: enables the app for
-  /// future payments and removes the reviewed item in one refresh cycle.
-  Future<void> approveAppAndRemove(String expenseId, String appId) =>
-      _apply(() async {
-        if (appId.isNotEmpty) await _gateway.setAllowed(appId, true);
-        await _gateway.remove([expenseId]);
-      });
+  Future<String?> resolve(
+    List<String> ids, {
+    String? appId,
+    bool allowed = true,
+  }) async {
+    final token = await _gateway.resolve(ids, appId: appId, allowed: allowed);
+    await refresh();
+    return token;
+  }
 
-  Future<void> remove(List<String> ids) => _apply(() => _gateway.remove(ids));
+  Future<void> restore(String? token) async {
+    if (token != null) await _apply(() => _gateway.restore(token));
+  }
 
   Future<void> clearPending() => _apply(_gateway.clearPending);
 

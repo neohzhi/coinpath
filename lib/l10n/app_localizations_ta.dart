@@ -2953,4 +2953,112 @@ class AppLocalizationsTa extends AppLocalizations {
   String consentAgreementText(String terms, String privacy) {
     return '$terms மற்றும் $privacy ஆகியவற்றைப் படித்து ஏற்றுக்கொள்கிறேன்.';
   }
+
+  @override
+  String get captureSettingsTitle => 'பதிவு அமைப்புகள்';
+
+  @override
+  String get captureDismiss => 'நிராகரி';
+
+  @override
+  String get captureJustSave => 'சேமிக்க மட்டும்';
+
+  @override
+  String get captureSaveAndAllow => 'சேமித்து அனுமதி';
+
+  @override
+  String captureSaveAndAllowA11y(String title, String app) {
+    return '$title ஐச் சேமித்து $app ஐ அனுமதி';
+  }
+
+  @override
+  String captureSaveA11y(String title) {
+    return '$title ஐச் சேமி';
+  }
+
+  @override
+  String captureEditA11y(String title) {
+    return '$title ஐத் திருத்து';
+  }
+
+  @override
+  String get captureReviewAction => 'சரிபார்';
+
+  @override
+  String captureReviewA11y(String title) {
+    return '$title ஐச் சரிபார்';
+  }
+
+  @override
+  String get captureEnterAmount => 'தொகையை உள்ளிடு';
+
+  @override
+  String get captureChooseCategory => 'வகையைத் தேர்ந்தெடு';
+
+  @override
+  String get captureChooseAccount => 'கணக்கைத் தேர்ந்தெடு';
+
+  @override
+  String captureSaveReady(int count) {
+    return 'தயாரான $count ஐச் சேமி';
+  }
+
+  @override
+  String captureSavedOne(String title) {
+    return '$title சேமிக்கப்பட்டது';
+  }
+
+  @override
+  String captureSavedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count கட்டணங்கள் சேமிக்கப்பட்டன',
+      one: '1 கட்டணம் சேமிக்கப்பட்டது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String captureDismissed(String title) {
+    return '$title நிராகரிக்கப்பட்டது';
+  }
+
+  @override
+  String captureDismissedNewApp(String app) {
+    return 'நிராகரிக்கப்பட்டது. $app முடக்கத்திலேயே இருக்கும்; பதிவு அமைப்புகளில் இயக்கவும்.';
+  }
+
+  @override
+  String get captureAllCaughtUp => 'அனைத்தும் முடிந்தது';
+
+  @override
+  String get captureAllCaughtUpBody =>
+      'புதிய கட்டண அறிவிப்புகள் இங்கே தோன்றும்.';
+
+  @override
+  String get captureLoadFailed => 'பதிவான கட்டணங்களை ஏற்ற முடியவில்லை.';
+
+  @override
+  String get captureRetry => 'மீண்டும் முயல்';
+
+  @override
+  String get captureTurnOn => 'இயக்கு';
+
+  @override
+  String get captureTurnOff => 'முடக்கு';
+
+  @override
+  String get captureTurnOffTitle => 'செலவுப் பதிவை முடக்கவா?';
+
+  @override
+  String get captureTurnOffBody =>
+      'சரிபார்ப்புக்குக் காத்திருக்கும் கட்டணங்களும் ஆப் தேர்வுகளும் நீக்கப்படும்.';
+
+  @override
+  String get captureExpiresSoon => 'சரிபார்க்காவிட்டால் விரைவில் நீக்கப்படும்';
+
+  @override
+  String get captureQueueFull =>
+      'சரிபார்ப்புப் பட்டியல் நிரம்பியது. புதிய கட்டணங்கள் பழையவற்றை மாற்றும்.';
 }

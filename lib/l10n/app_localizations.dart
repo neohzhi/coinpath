@@ -4759,6 +4759,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I have read and agree to the {terms} and {privacy}.'**
   String consentAgreementText(String terms, String privacy);
+
+  /// Capture settings screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Capture settings'**
+  String get captureSettingsTitle;
+
+  /// Dismiss a pending payment button
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get captureDismiss;
+
+  /// Save without allowing the app button
+  ///
+  /// In en, this message translates to:
+  /// **'Just save'**
+  String get captureJustSave;
+
+  /// Save and allow the app button
+  ///
+  /// In en, this message translates to:
+  /// **'Save & allow'**
+  String get captureSaveAndAllow;
+
+  /// Save and allow accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Save {title} and allow {app}'**
+  String captureSaveAndAllowA11y(String title, String app);
+
+  /// Save button accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Save {title}'**
+  String captureSaveA11y(String title);
+
+  /// Edit button accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {title}'**
+  String captureEditA11y(String title);
+
+  /// Open the editor to check a payment
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get captureReviewAction;
+
+  /// Review button accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Review {title}'**
+  String captureReviewA11y(String title);
+
+  /// Button when the amount must be typed
+  ///
+  /// In en, this message translates to:
+  /// **'Enter amount'**
+  String get captureEnterAmount;
+
+  /// Button when no category is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose category'**
+  String get captureChooseCategory;
+
+  /// Button when no account is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose account'**
+  String get captureChooseAccount;
+
+  /// Bulk save button and dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Save {count} ready'**
+  String captureSaveReady(int count);
+
+  /// Notice after saving one payment
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {title}'**
+  String captureSavedOne(String title);
+
+  /// Notice after bulk saving
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 payment saved} other{{count} payments saved}}'**
+  String captureSavedMany(int count);
+
+  /// Notice after dismissing a payment
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed {title}'**
+  String captureDismissed(String title);
+
+  /// Notice after dismissing the only preview from a new app
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed. {app} stays off; turn it on in Capture settings.'**
+  String captureDismissedNewApp(String app);
+
+  /// Empty queue title
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get captureAllCaughtUp;
+
+  /// Empty queue message
+  ///
+  /// In en, this message translates to:
+  /// **'New payment notifications will appear here.'**
+  String get captureAllCaughtUpBody;
+
+  /// Queue could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load captured payments.'**
+  String get captureLoadFailed;
+
+  /// Try loading again button
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get captureRetry;
+
+  /// Turn capture on button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get captureTurnOn;
+
+  /// Turn capture off button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get captureTurnOff;
+
+  /// Turn off confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off expense capture?'**
+  String get captureTurnOffTitle;
+
+  /// Turn off confirmation message
+  ///
+  /// In en, this message translates to:
+  /// **'Payments waiting for review and your app choices will be deleted.'**
+  String get captureTurnOffBody;
+
+  /// Card note for an old pending payment
+  ///
+  /// In en, this message translates to:
+  /// **'Removed soon if not reviewed'**
+  String get captureExpiresSoon;
+
+  /// Banner when the queue is at its limit
+  ///
+  /// In en, this message translates to:
+  /// **'The review list is full. New payments will replace the oldest.'**
+  String get captureQueueFull;
 }
 
 class _AppLocalizationsDelegate

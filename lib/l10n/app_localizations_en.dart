@@ -2947,4 +2947,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String consentAgreementText(String terms, String privacy) {
     return 'I have read and agree to the $terms and $privacy.';
   }
+
+  @override
+  String get captureSettingsTitle => 'Capture settings';
+
+  @override
+  String get captureDismiss => 'Dismiss';
+
+  @override
+  String get captureJustSave => 'Just save';
+
+  @override
+  String get captureSaveAndAllow => 'Save & allow';
+
+  @override
+  String captureSaveAndAllowA11y(String title, String app) {
+    return 'Save $title and allow $app';
+  }
+
+  @override
+  String captureSaveA11y(String title) {
+    return 'Save $title';
+  }
+
+  @override
+  String captureEditA11y(String title) {
+    return 'Edit $title';
+  }
+
+  @override
+  String get captureReviewAction => 'Review';
+
+  @override
+  String captureReviewA11y(String title) {
+    return 'Review $title';
+  }
+
+  @override
+  String get captureEnterAmount => 'Enter amount';
+
+  @override
+  String get captureChooseCategory => 'Choose category';
+
+  @override
+  String get captureChooseAccount => 'Choose account';
+
+  @override
+  String captureSaveReady(int count) {
+    return 'Save $count ready';
+  }
+
+  @override
+  String captureSavedOne(String title) {
+    return 'Saved $title';
+  }
+
+  @override
+  String captureSavedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments saved',
+      one: '1 payment saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String captureDismissed(String title) {
+    return 'Dismissed $title';
+  }
+
+  @override
+  String captureDismissedNewApp(String app) {
+    return 'Dismissed. $app stays off; turn it on in Capture settings.';
+  }
+
+  @override
+  String get captureAllCaughtUp => 'All caught up';
+
+  @override
+  String get captureAllCaughtUpBody =>
+      'New payment notifications will appear here.';
+
+  @override
+  String get captureLoadFailed => 'Couldn’t load captured payments.';
+
+  @override
+  String get captureRetry => 'Try again';
+
+  @override
+  String get captureTurnOn => 'Turn on';
+
+  @override
+  String get captureTurnOff => 'Turn off';
+
+  @override
+  String get captureTurnOffTitle => 'Turn off expense capture?';
+
+  @override
+  String get captureTurnOffBody =>
+      'Payments waiting for review and your app choices will be deleted.';
+
+  @override
+  String get captureExpiresSoon => 'Removed soon if not reviewed';
+
+  @override
+  String get captureQueueFull =>
+      'The review list is full. New payments will replace the oldest.';
 }
