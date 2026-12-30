@@ -3332,6 +3332,257 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get consentAgeConfirm => '我确认我已年满 13 周岁（或达到所在国家/地区规定的最低年龄）。';
+
+  @override
+  String get privacyTitle => '隐私政策';
+
+  @override
+  String get privacySummary =>
+      'Coinpath 是一款完全在您设备上运行的个人理财追踪应用，由一位常驻马来西亚的个人开发者（“我们”）开发和维护。我们不为其运行服务器，不收集您的数据，也没有账号、广告或分析功能。';
+
+  @override
+  String get privacyS1Heading => '关于我们';
+
+  @override
+  String privacyS1P1(String email) {
+    return 'Coinpath 由一位常驻马来西亚的个人开发者（“我们”）开发和维护。您可以通过 $email 联系我们。';
+  }
+
+  @override
+  String get privacyS2Heading => 'Coinpath 存储的内容';
+
+  @override
+  String get privacyS2P1 => '您输入的一切内容都保存在设备上本应用的私有存储数据库中，包括：';
+
+  @override
+  String get privacyS2B1 => '账户、余额、交易、分类、标签、关联到交易的人物与地点以及备注。';
+
+  @override
+  String get privacyS2B2 => '预算、储蓄目标、订阅与账单、借贷与债务、账单分摊、资产以及快速添加模板。';
+
+  @override
+  String get privacyS2B3 => '您的偏好设置：货币、主题和隐私模式。';
+
+  @override
+  String get privacyS2B4 =>
+      '如您开启了通知记账，从通知中捕获的付款信息：金额、货币、商户、应用名称和时间，以及发送付款通知的应用名称。';
+
+  @override
+  String get privacyS2B5 =>
+      '您接受这些文件的记录：版本、日期与时间、您确认满足最低年龄要求（仅记录“是”，绝不记录年龄或出生日期），以及已完成引导。';
+
+  @override
+  String get privacyS3Heading => '读取通知（可选，Android）';
+
+  @override
+  String get privacyS3P1 =>
+      '消费捕获功能默认关闭，仅在您手动开启、同意屏幕上的说明并在手机设置中授予通知访问权限后才会运行。随后，Coinpath 会在您的设备上读取新通知（包括应用关闭时）以识别付款，并会忽略即时通讯、短信和电子邮件应用。';
+
+  @override
+  String get privacyS3P2 =>
+      '对于您开启的应用，它会保留上述字段供您审核；对于新检测到的支付应用，它仅保留首笔付款供您审核并决定是否开启该应用。通知原文绝不会被保存，也不会有任何内容离开您的设备。捕获的条目不包含在设备备份中，会在您审核后或 30 天后清除，并在您关闭该功能时全部删除（功能开启期间，不含可读详情的编码去重记录可能会保留约一天）。您也可以在手机设置中撤销通知访问权限。';
+
+  @override
+  String get privacyS4Heading => '我们不收集的内容';
+
+  @override
+  String get privacyS4P1 =>
+      '我们不会收到上述任何信息。Coinpath 没有账号系统、没有服务器、没有广告、没有分析，也没有崩溃报告。截至 1.0.0 版本，本应用完全不请求网络权限，因此无法自行将您的数据发送到任何地方。';
+
+  @override
+  String get privacyS4P2 => 'Coinpath 不会访问您的位置、通讯录、相机、麦克风、照片或广告标识符。';
+
+  @override
+  String get privacyS5Heading => '权限说明';
+
+  @override
+  String get privacyS5P1 =>
+      'Coinpath 唯一可能请求的特殊权限是用于上述可选消费捕获的通知访问权限。当您选择备份、恢复、导出或分享报告时，系统会打开手机自带的文件选择器、保存界面、分享面板或打印对话框。Coinpath 仅在您主动操作时读取您选择的文件或写入您指定的位置。';
+
+  @override
+  String get privacyS6Heading => '备份、导出与分享';
+
+  @override
+  String get privacyS6P1 =>
+      '备份（JSON）、电子表格（CSV）和 PDF 报告文件以可读形式包含您的财务信息，且未经 Coinpath 加密。当您将其保存或分享至其他应用或服务时，文件将离开 Coinpath 的控制范围，并适用该应用或服务的隐私政策。请妥善保管这些文件。';
+
+  @override
+  String get privacyS6P2 =>
+      '根据您的设备设置，手机操作系统也可能会备份应用数据（例如通过 Google 或 Apple 设备备份）。该备份由您与设备提供商管理，不由我们控制。';
+
+  @override
+  String get privacyS7Heading => '保留与删除您的数据';
+
+  @override
+  String get privacyS7P1 =>
+      '在您主动移除前，您的数据始终留在您的设备上。因为我们从不接收您的数据，所以我们在自身一侧没有任何副本可供访问、归还或删除。';
+
+  @override
+  String get privacyS7B1 => '“设置 > 重置所有数据”会清空您的记录。出于安全考虑，它会在设备上保留一份副本，以便您撤销重置。';
+
+  @override
+  String get privacyS7B2 => '如需移除包括该副本在内的全部内容，请卸载 Coinpath 或在设备设置中清除其存储空间。';
+
+  @override
+  String get privacyS7B3 => '您可以随时在应用内编辑或删除单条记录。';
+
+  @override
+  String get privacyS8Heading => '您的选择';
+
+  @override
+  String privacyS8P1(String email) {
+    return '您可以在应用内查看和更正记录、导出数据（备份我的数据、导出为电子表格、财务报告），并按上述方式删除数据。如对您的数据有疑问或请求，请发送电子邮件至 $email。';
+  }
+
+  @override
+  String get privacyS9Heading => '安全性';
+
+  @override
+  String get privacyS9P1 =>
+      '您的数据保存在应用的私有存储空间中，受您设备操作系统的保护。Coinpath 不额外添加自身的加密或应用锁，请为您的设备启用锁屏并妥善保护您创建的备份文件。';
+
+  @override
+  String get privacyS10Heading => '儿童隐私';
+
+  @override
+  String get privacyS10P1 =>
+      'Coinpath 面向年满 13 周岁（或达到所在国家/地区规定的最低年龄）的用户，我们不会刻意收集任何人的信息。本应用会在初始设置时请您确认此事。该确认属用户自行声明且不作核验，应用仅记录“是”，绝不保存您的年龄或出生日期。';
+
+  @override
+  String get privacyS11Heading => '本政策的变更';
+
+  @override
+  String get privacyS11P1 =>
+      '如果 Coinpath 发生影响您隐私的变更（例如添加云同步或分析功能），我们会先更新本政策，并在您下次打开应用时重新征求您的同意。上方的版本号和“最后更新”日期标明了适用的文本。';
+
+  @override
+  String get privacyS12Heading => '联系方式';
+
+  @override
+  String privacyS12P1(String email) {
+    return '如有疑问、隐私请求或关切，请联系：$email。';
+  }
+
+  @override
+  String get termsTitle => '服务条款';
+
+  @override
+  String get termsSummary =>
+      '本条款是您与 Coinpath 开发者（“我们”）之间关于使用本应用的协议。简而言之：Coinpath 是一款记录工具，您的数据归您所有并保存在您的设备上，由您负责备份。';
+
+  @override
+  String get termsS1Heading => '协议';
+
+  @override
+  String get termsS1P1 =>
+      '在应用内勾选同意框并使用 Coinpath，即表示您同意本服务条款和隐私政策。如您不同意，请勿使用本应用。';
+
+  @override
+  String get termsS2Heading => 'Coinpath 是什么';
+
+  @override
+  String get termsS2P1 =>
+      'Coinpath 是一款用于记录账户、收入、支出、预算、目标、订阅、借贷、资产和分摊账单的个人理财追踪工具。它不是银行，不会连接到您的银行，也不会转移或保管资金。';
+
+  @override
+  String get termsS3Heading => '非财务建议';
+
+  @override
+  String get termsS3P1 =>
+      '总额、余额、预算、分析、净资产和报告均根据您输入的内容计算，仅供参考，不构成财务、税务、投资或法律建议。依赖重要数据前，请先与您的官方对账单核对。';
+
+  @override
+  String get termsS4Heading => '您的数据';
+
+  @override
+  String get termsS4P1 =>
+      '您拥有自己输入的所有信息。我们不会接收、访问这些信息，也不对其主张任何权利。您须对自己记录内容的准确性负责。';
+
+  @override
+  String get termsS5Heading => '备份与数据丢失';
+
+  @override
+  String get termsS5P1 =>
+      '您的数据仅保存在您的设备上。如果您卸载应用、重置数据、丢失或更换设备，或者设备存储故障，数据可能会丢失。请定期使用“备份我的数据”并将文件妥善保存。';
+
+  @override
+  String get termsS5P2 =>
+      '恢复备份会替换应用当前的数据。Coinpath 会在设备上保留一份副本以便撤销最近的恢复或重置，但这仅作便利之用，并非有保障的备份。';
+
+  @override
+  String get termsS6Heading => '合理使用';
+
+  @override
+  String get termsS6P1 =>
+      '请合法并按预期用途使用 Coinpath。除法律允许外，请勿篡改、干扰、复制、修改或逆向工程本应用，也不要将导出的报告虚假表述为官方财务报表。';
+
+  @override
+  String get termsS7Heading => '许可与所有权';
+
+  @override
+  String get termsS7P1 =>
+      '我们授予您在您自己的设备上安装和使用 Coinpath 的个人、非排他、不可转让、可撤销的许可。本应用及其名称与图标归我们所有。应用中使用的开源组件仍受其各自许可约束，可在“设置 > 关于与法律 > 开源许可”中查看。';
+
+  @override
+  String get termsS8Heading => '免费应用';
+
+  @override
+  String get termsS8P1 => 'Coinpath 目前免费，不含内购、订阅或广告。如果未来发生变化，我们会先更新本条款。';
+
+  @override
+  String get termsS9Heading => '可用性与变更';
+
+  @override
+  String get termsS9P1 => '我们可能会更新、修改或停止提供本应用。我们会尽量避免危及您已存储数据的变更，但仍建议您自行保留备份。';
+
+  @override
+  String get termsS10Heading => '免责声明';
+
+  @override
+  String get termsS10P1 =>
+      '在法律允许的最大范围内，Coinpath 按“现状”和“可用”基础提供，不附带任何形式的保证。我们不承诺其无错误、不中断，或计算结果在所有情况下都完全准确。';
+
+  @override
+  String get termsS11Heading => '责任限制';
+
+  @override
+  String get termsS11P1 =>
+      '在法律允许的最大范围内，我们不对任何间接或后果性损失、数据丢失、利润损失或您基于本应用作出的决定承担责任。本条款中的任何内容均不限制依法不得限制的权利或责任，包括您所在地区的消费者权利。';
+
+  @override
+  String get termsS12Heading => '年龄要求';
+
+  @override
+  String get termsS12P1 =>
+      '您必须年满 13 周岁（或达到所在国家/地区规定的最低年龄）方可使用 Coinpath。在您首次接受本条款时，应用会请您确认此事。该确认属用户自行声明且不作核验，应用仅保存“是”，不会记录您的年龄或出生日期。如果您在所在地区尚未成年，请在父母或监护人许可下使用。';
+
+  @override
+  String get termsS13Heading => '终止本条款';
+
+  @override
+  String get termsS13P1 =>
+      '您可以随时通过卸载本应用停止使用。如果您严重违反本条款，我们可能会终止您的许可。按其性质应当继续有效的条款（如免责声明和责任限制）在终止后继续有效。';
+
+  @override
+  String get termsS14Heading => '适用法律';
+
+  @override
+  String get termsS14P1 =>
+      '本条款受马来西亚法律管辖，但您所在国家/地区的强制性消费者保护法律优先适用并赋予您额外权利的情况除外。';
+
+  @override
+  String get termsS15Heading => '本条款的变更';
+
+  @override
+  String get termsS15P1 => '如果我们对本条款作出重大变更，我们将更新版本号和“最后更新”日期，并在您下次打开应用时请您重新同意。';
+
+  @override
+  String get termsS16Heading => '联系方式';
+
+  @override
+  String termsS16P1(String email) {
+    return '有关本条款的疑问：$email。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6659,4 +6910,257 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get consentAgeConfirm => '我確認我已年滿 13 歲（或達到所在國家/地區規定的最低年齡）。';
+
+  @override
+  String get privacyTitle => '隱私權政策';
+
+  @override
+  String get privacySummary =>
+      'Coinpath 是一款完全在您裝置上執行的個人理財追蹤應用程式，由一位常駐馬來西亞的個人開發者（「我們」）開發與維護。我們不為其運作伺服器，不收集您的資料，也沒有帳號、廣告或分析功能。';
+
+  @override
+  String get privacyS1Heading => '關於我們';
+
+  @override
+  String privacyS1P1(String email) {
+    return 'Coinpath 由一位常駐馬來西亞的個人開發者（「我們」）開發與維護。您可以透過 $email 聯絡我們。';
+  }
+
+  @override
+  String get privacyS2Heading => 'Coinpath 儲存的內容';
+
+  @override
+  String get privacyS2P1 => '您輸入的一切內容都儲存在裝置上本應用程式的私有儲存資料庫中，包括：';
+
+  @override
+  String get privacyS2B1 => '帳戶、餘額、交易、分類、標籤、關聯到交易的人物與地點以及備註。';
+
+  @override
+  String get privacyS2B2 => '預算、儲蓄目標、訂閱與帳單、借貸與債務、帳單分攤、資產以及快速新增範本。';
+
+  @override
+  String get privacyS2B3 => '您的偏好設定：貨幣、主題與隱私模式。';
+
+  @override
+  String get privacyS2B4 =>
+      '如您開啟了通知記帳，從通知中擷取的付款資訊：金額、貨幣、商戶、應用程式名稱與時間，以及傳送付款通知的應用程式名稱。';
+
+  @override
+  String get privacyS2B5 =>
+      '您接受這些文件的紀錄：版本、日期與時間、您確認符合最低年齡要求（僅記錄「是」，絕不記錄年齡或出生日期），以及已完成引導。';
+
+  @override
+  String get privacyS3Heading => '讀取通知（選用，Android）';
+
+  @override
+  String get privacyS3P1 =>
+      '消費擷取功能預設關閉，僅在您手動開啟、同意畫面上的說明並在手機設定中授予通知存取權限後才會執行。隨後，Coinpath 會在您的裝置上讀取新通知（包括應用程式關閉時）以識別付款，並會忽略即時通訊、簡訊與電子郵件應用程式。';
+
+  @override
+  String get privacyS3P2 =>
+      '對於您開啟的應用程式，它會保留上述欄位供您審核；對於新偵測到的支付應用程式，它僅保留首筆付款供您審核並決定是否開啟該應用程式。通知原文絕不會被儲存，也不會有任何內容離開您的裝置。擷取的項目不包含在裝置備份中，會在您審核後或 30 天後清除，並在您關閉該功能時全部刪除（功能開啟期間，不含可讀詳情的編碼去重紀錄可能會保留約一天）。您也可以在手機設定中撤銷通知存取權限。';
+
+  @override
+  String get privacyS4Heading => '我們不收集的內容';
+
+  @override
+  String get privacyS4P1 =>
+      '我們不會收到上述任何資訊。Coinpath 沒有帳號系統、沒有伺服器、沒有廣告、沒有分析，也沒有當機報告。截至 1.0.0 版本，本應用程式完全不請求網路權限，因此無法自行將您的資料傳送到任何地方。';
+
+  @override
+  String get privacyS4P2 => 'Coinpath 不會存取您的位置、通訊錄、相機、麥克風、相片或廣告識別碼。';
+
+  @override
+  String get privacyS5Heading => '權限說明';
+
+  @override
+  String get privacyS5P1 =>
+      'Coinpath 唯一可能請求的特殊權限是用於上述選用消費擷取的通知存取權限。當您選擇備份、還原、匯出或分享報表時，系統會開啟手機內建的檔案選取器、儲存畫面、分享面板或列印對話方塊。Coinpath 僅在您主動操作時讀取您選取的檔案或寫入您指定的位置。';
+
+  @override
+  String get privacyS6Heading => '備份、匯出與分享';
+
+  @override
+  String get privacyS6P1 =>
+      '備份（JSON）、試算表（CSV）與 PDF 報表檔案以可讀形式包含您的財務資訊，且未經 Coinpath 加密。當您將其儲存或分享至其他應用程式或服務時，檔案將離開 Coinpath 的控制範圍，並適用該應用程式或服務的隱私權政策。請妥善保管這些檔案。';
+
+  @override
+  String get privacyS6P2 =>
+      '根據您的裝置設定，手機作業系統也可能會備份應用程式資料（例如透過 Google 或 Apple 裝置備份）。該備份由您與裝置提供商管理，不由我們控制。';
+
+  @override
+  String get privacyS7Heading => '保留與刪除您的資料';
+
+  @override
+  String get privacyS7P1 =>
+      '在您主動移除前，您的資料始終留在您的裝置上。因為我們從不接收您的資料，所以我們在自身一側沒有任何副本可供存取、歸還或刪除。';
+
+  @override
+  String get privacyS7B1 => '「設定 > 重設所有資料」會清空您的紀錄。出於安全考量，它會在裝置上保留一份副本，以便您復原重設。';
+
+  @override
+  String get privacyS7B2 => '如需移除包括該副本在內的全部內容，請解除安裝 Coinpath 或在裝置設定中清除其儲存空間。';
+
+  @override
+  String get privacyS7B3 => '您可以隨時在應用程式內編輯或刪除單筆紀錄。';
+
+  @override
+  String get privacyS8Heading => '您的選擇';
+
+  @override
+  String privacyS8P1(String email) {
+    return '您可以在應用程式內檢視與更正紀錄、匯出資料（備份我的資料、匯出為試算表、財務報表），並按上述方式刪除資料。如對您的資料有疑問或請求，請寄送電子郵件至 $email。';
+  }
+
+  @override
+  String get privacyS9Heading => '安全性';
+
+  @override
+  String get privacyS9P1 =>
+      '您的資料儲存在應用程式的私有儲存空間中，受您裝置作業系統的保護。Coinpath 不額外加入自身的加密或應用程式鎖，請為您的裝置啟用螢幕鎖定並妥善保護您建立的備份檔案。';
+
+  @override
+  String get privacyS10Heading => '兒童隱私';
+
+  @override
+  String get privacyS10P1 =>
+      'Coinpath 面向年滿 13 歲（或達到所在國家/地區規定的最低年齡）的使用者，我們不會刻意收集任何人的資訊。本應用程式會在初始設定時請您確認此事。該確認屬使用者自行聲明且不作核驗，應用程式僅記錄「是」，絕不儲存您的年齡或出生日期。';
+
+  @override
+  String get privacyS11Heading => '本政策的變更';
+
+  @override
+  String get privacyS11P1 =>
+      '如果 Coinpath 發生影響您隱私權的變更（例如新增雲端同步或分析功能），我們會先更新本政策，並在您下次開啟應用程式時重新徵求您的同意。上方的版本號與「最後更新」日期標明了適用的文字。';
+
+  @override
+  String get privacyS12Heading => '聯絡方式';
+
+  @override
+  String privacyS12P1(String email) {
+    return '如有疑問、隱私權請求或關切，請聯絡：$email。';
+  }
+
+  @override
+  String get termsTitle => '服務條款';
+
+  @override
+  String get termsSummary =>
+      '本條款是您與 Coinpath 開發者（「我們」）之間關於使用本應用程式的協議。簡而言之：Coinpath 是一款紀錄工具，您的資料歸您所有並儲存在您的裝置上，由您負責備份。';
+
+  @override
+  String get termsS1Heading => '協議';
+
+  @override
+  String get termsS1P1 =>
+      '在應用程式內勾選同意框並使用 Coinpath，即表示您同意本服務條款與隱私權政策。如您不同意，請勿使用本應用程式。';
+
+  @override
+  String get termsS2Heading => 'Coinpath 是什麼';
+
+  @override
+  String get termsS2P1 =>
+      'Coinpath 是一款用於記錄帳戶、收入、支出、預算、目標、訂閱、借貸、資產與分攤帳單的個人理財追蹤工具。它不是銀行，不會連接到您的銀行，也不會轉移或保管資金。';
+
+  @override
+  String get termsS3Heading => '非財務建議';
+
+  @override
+  String get termsS3P1 =>
+      '總額、餘額、預算、分析、淨資產與報表均根據您輸入的內容計算，僅供參考，不構成財務、稅務、投資或法律建議。依賴重要數據前，請先與您的官方對帳單核對。';
+
+  @override
+  String get termsS4Heading => '您的資料';
+
+  @override
+  String get termsS4P1 =>
+      '您擁有自己輸入的所有資訊。我們不會接收、存取這些資訊，也不對其主張任何權利。您須對自己記錄內容的準確性負責。';
+
+  @override
+  String get termsS5Heading => '備份與資料遺失';
+
+  @override
+  String get termsS5P1 =>
+      '您的資料僅儲存在您的裝置上。如果您解除安裝應用程式、重設資料、遺失或更換裝置，或者裝置儲存故障，資料可能會遺失。請定期使用「備份我的資料」並將檔案妥善保存。';
+
+  @override
+  String get termsS5P2 =>
+      '還原備份會取代應用程式目前的資料。Coinpath 會在裝置上保留一份副本以便復原最近的還原或重設，但這僅作便利之用，並非有保障的備份。';
+
+  @override
+  String get termsS6Heading => '合理使用';
+
+  @override
+  String get termsS6P1 =>
+      '請合法並按預期用途使用 Coinpath。除法律允許外，請勿竄改、干擾、複製、修改或逆向工程本應用程式，也不要將匯出的報表虛假表述為官方財務報表。';
+
+  @override
+  String get termsS7Heading => '授權與所有權';
+
+  @override
+  String get termsS7P1 =>
+      '我們授予您在您自己的裝置上安裝與使用 Coinpath 的個人、非排他、不可轉讓、可撤銷的授權。本應用程式及其名稱與圖示歸我們所有。應用程式中使用的開源元件仍受其各自授權約束，可在「設定 > 關於與法律 > 開源授權」中檢視。';
+
+  @override
+  String get termsS8Heading => '免費應用程式';
+
+  @override
+  String get termsS8P1 => 'Coinpath 目前免費，不含內購、訂閱或廣告。如果未來發生變化，我們會先更新本條款。';
+
+  @override
+  String get termsS9Heading => '可用性與變更';
+
+  @override
+  String get termsS9P1 =>
+      '我們可能會更新、修改或停止提供本應用程式。我們會盡量避免危及您已儲存資料的變更，但仍建議您自行保留備份。';
+
+  @override
+  String get termsS10Heading => '免責聲明';
+
+  @override
+  String get termsS10P1 =>
+      '在法律允許的最大範圍內，Coinpath 按「現狀」與「可用」基礎提供，不附帶任何形式的保證。我們不承諾其無錯誤、不中斷，或計算結果在所有情況下都完全準確。';
+
+  @override
+  String get termsS11Heading => '責任限制';
+
+  @override
+  String get termsS11P1 =>
+      '在法律允許的最大範圍內，我們不對任何間接或後果性損失、資料遺失、利潤損失或您基於本應用程式作出的決定承擔責任。本條款中的任何內容均不限制依法不得限制的權利或責任，包括您所在地區的消費者權利。';
+
+  @override
+  String get termsS12Heading => '年齡要求';
+
+  @override
+  String get termsS12P1 =>
+      '您必須年滿 13 歲（或達到所在國家/地區規定的最低年齡）方可使用 Coinpath。在您首次接受本條款時，應用程式會請您確認此事。該確認屬使用者自行聲明且不作核驗，應用程式僅儲存「是」，不會記錄您的年齡或出生日期。如果您在所在地區尚未成年，請在父母或監護人許可下使用。';
+
+  @override
+  String get termsS13Heading => '終止本條款';
+
+  @override
+  String get termsS13P1 =>
+      '您可以隨時透過解除安裝本應用程式停止使用。如果您嚴重違反本條款，我們可能會終止您的授權。按其性質應當繼續有效的條款（如免責聲明與責任限制）在終止後繼續有效。';
+
+  @override
+  String get termsS14Heading => '準據法';
+
+  @override
+  String get termsS14P1 =>
+      '本條款受馬來西亞法律管轄，但您所在國家/地區的強制性消費者保護法律優先適用並賦予您額外權利的情況除外。';
+
+  @override
+  String get termsS15Heading => '本條款的變更';
+
+  @override
+  String get termsS15P1 =>
+      '如果我們對本條款作出重大變更，我們將更新版本號與「最後更新」日期，並在您下次開啟應用程式時請您重新同意。';
+
+  @override
+  String get termsS16Heading => '聯絡方式';
+
+  @override
+  String termsS16P1(String email) {
+    return '有關本條款的疑問：$email。';
+  }
 }

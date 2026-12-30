@@ -3448,4 +3448,265 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get consentAgeConfirm =>
       'Saya mengesahkan bahawa saya berumur sekurang-kurangnya 13 tahun (atau umur minimum yang diperlukan di negara saya).';
+
+  @override
+  String get privacyTitle => 'Dasar Privasi';
+
+  @override
+  String get privacySummary =>
+      'Coinpath ialah penjejak kewangan peribadi yang berfungsi sepenuhnya pada peranti anda. Ia dibangunkan dan diselenggara oleh pembangun individu yang berpangkalan di Malaysia (“kami”). Kami tidak mengendalikan pelayan untuknya, kami tidak mengumpul data anda, dan tiada akaun, iklan atau analitik.';
+
+  @override
+  String get privacyS1Heading => 'Siapa kami';
+
+  @override
+  String privacyS1P1(String email) {
+    return 'Coinpath dibangunkan dan diselenggara oleh pembangun individu yang berpangkalan di Malaysia (“kami”). Anda boleh menghubungi kami di $email.';
+  }
+
+  @override
+  String get privacyS2Heading => 'Perkara yang disimpan oleh Coinpath';
+
+  @override
+  String get privacyS2P1 =>
+      'Semua yang anda masukkan kekal dalam pangkalan data di dalam storan peribadi aplikasi pada peranti anda. Ini termasuk:';
+
+  @override
+  String get privacyS2B1 =>
+      'Akaun, baki, transaksi, kategori, tag, orang dan tempat yang anda lampirkan pada transaksi, serta nota.';
+
+  @override
+  String get privacyS2B2 =>
+      'Belanjawan, matlamat simpanan, langganan dan bil, pinjaman dan hutang, pembahagian bil, aset serta templat tambah pantas.';
+
+  @override
+  String get privacyS2B3 => 'Keutamaan anda: mata wang, tema dan Mod Privasi.';
+
+  @override
+  String get privacyS2B4 =>
+      'Pembayaran yang dirakam daripada pemberitahuan, jika anda mengaktifkannya: jumlah, mata wang, peniaga, nama aplikasi dan masa, serta nama aplikasi yang menghantar pemberitahuan pembayaran.';
+
+  @override
+  String get privacyS2B5 =>
+      'Rekod bahawa anda telah menerima dokumen ini: versi, tarikh dan masa, pengesahan bahawa anda memenuhi keperluan umur minimum (hanya jawapan ya itu, bukan umur atau tarikh lahir anda), dan bahawa pengenalan awal telah diselesaikan.';
+
+  @override
+  String get privacyS3Heading => 'Membaca pemberitahuan (pilihan, Android)';
+
+  @override
+  String get privacyS3P1 =>
+      'Rakaman perbelanjaan dimatikan sehingga anda mengaktifkannya, bersetuju dengan penerangan pada skrin dan membenarkan akses pemberitahuan dalam tetapan telefon anda. Coinpath kemudian membaca pemberitahuan baharu pada peranti anda, termasuk semasa aplikasi ditutup, untuk mencari pembayaran. Ia mengabaikan aplikasi pemesejan, SMS dan e-mel.';
+
+  @override
+  String get privacyS3P2 =>
+      'Bagi aplikasi yang anda hidupkan, ia menyimpan medan yang disenaraikan di atas untuk anda semak; bagi aplikasi pembayaran yang baru dikesan, ia hanya menyimpan pembayaran pertama untuk anda semak dan membuat keputusan sama ada mahu menghidupkan aplikasi tersebut. Teks pemberitahuan tidak pernah disimpan, dan tiada apa-apa dihantar keluar dari peranti anda. Item yang dirakam dikecualikan daripada sandaran peranti, dipadam selepas anda menyemaknya atau selepas 30 hari, dan semuanya dipadam apabila anda mematikan ciri ini (semakan pendua berkod tanpa butiran boleh dibaca mungkin kekal kira-kira sehari semasa ciri ini dihidupkan). Anda juga boleh membuang akses dalam tetapan telefon anda.';
+
+  @override
+  String get privacyS4Heading => 'Perkara yang kami tidak kumpul';
+
+  @override
+  String get privacyS4P1 =>
+      'Kami tidak menerima mana-mana maklumat di atas. Coinpath tidak mempunyai sistem akaun, tiada pelayan, tiada pengiklanan, tiada analitik dan tiada pelaporan ranap. Setakat versi 1.0.0 aplikasi ini langsung tidak meminta akses internet, jadi ia tidak boleh menghantar data anda ke mana-mana secara sendiri.';
+
+  @override
+  String get privacyS4P2 =>
+      'Coinpath tidak mengakses lokasi, kenalan, kamera, mikrofon, foto atau pengecam pengiklanan anda.';
+
+  @override
+  String get privacyS5Heading => 'Kebenaran';
+
+  @override
+  String get privacyS5P1 =>
+      'Satu-satunya akses khas yang mungkin diminta oleh Coinpath ialah akses pemberitahuan, untuk rakaman perbelanjaan pilihan yang diterangkan di atas. Apabila anda memilih untuk menyandarkan, memulihkan, mengeksport atau berkongsi laporan, pemilih fail, skrin simpan, helaian kongsi atau dialog cetak telefon anda sendiri akan dibuka. Coinpath hanya membaca fail yang anda pilih atau menulis ke tempat yang anda tentukan, dan hanya apabila anda memintanya.';
+
+  @override
+  String get privacyS6Heading => 'Sandaran, eksport dan perkongsian';
+
+  @override
+  String get privacyS6P1 =>
+      'Fail sandaran (JSON), hamparan (CSV) dan laporan PDF mengandungi maklumat kewangan anda dalam bentuk boleh dibaca dan tidak disulitkan oleh Coinpath. Apabila anda menyimpan atau berkongsinya dengan aplikasi atau perkhidmatan lain, ia keluar daripada kawalan Coinpath dan dasar privasi aplikasi atau perkhidmatan tersebut akan terpakai. Sila simpan fail ini di tempat yang selamat.';
+
+  @override
+  String get privacyS6P2 =>
+      'Sistem operasi telefon anda juga mungkin menyandarkan data aplikasi (contohnya melalui sandaran peranti Google atau Apple) bergantung pada tetapan peranti anda. Perkara itu diuruskan oleh anda dan pembekal peranti anda, bukan oleh kami.';
+
+  @override
+  String get privacyS7Heading => 'Menyimpan dan memadam data anda';
+
+  @override
+  String get privacyS7P1 =>
+      'Data anda kekal pada peranti anda sehingga anda memadamnya. Oleh kerana kami tidak pernah menerimanya, kami tiada salinan untuk diakses, dipulangkan atau dipadam di pihak kami.';
+
+  @override
+  String get privacyS7B1 =>
+      'Tetapan > Set Semula Semua Data mengosongkan rekod anda. Untuk keselamatan, ia menyimpan satu salinan pada peranti anda supaya anda boleh membuat asal tetapan semula tersebut.';
+
+  @override
+  String get privacyS7B2 =>
+      'Untuk membuang semuanya, termasuk salinan tersebut, nyahpasang Coinpath atau kosongkan storannya dalam tetapan peranti anda.';
+
+  @override
+  String get privacyS7B3 =>
+      'Rekod individu boleh disunting atau dipadam di dalam aplikasi pada bila-bila masa.';
+
+  @override
+  String get privacyS8Heading => 'Pilihan anda';
+
+  @override
+  String privacyS8P1(String email) {
+    return 'Anda boleh melihat dan membetulkan rekod anda dalam aplikasi, mengeksportnya (Sandar Data Saya, Eksport ke Hamparan, laporan kewangan), dan memadamnya seperti yang diterangkan di atas. Jika anda mempunyai soalan atau permintaan mengenai data anda, e-mel $email.';
+  }
+
+  @override
+  String get privacyS9Heading => 'Keselamatan';
+
+  @override
+  String get privacyS9P1 =>
+      'Data anda disimpan dalam storan peribadi aplikasi, dilindungi oleh sistem operasi peranti anda. Coinpath tidak menambah penyulitan atau kuncinya sendiri, jadi sila gunakan kunci skrin pada peranti anda dan lindungi sebarang fail sandaran yang anda cipta.';
+
+  @override
+  String get privacyS10Heading => 'Kanak-kanak';
+
+  @override
+  String get privacyS10P1 =>
+      'Coinpath ditujukan kepada pengguna yang berumur sekurang-kurangnya 13 tahun (atau umur minimum yang diperlukan di negara anda), dan kami tidak mengumpul maklumat dengan sengaja daripada sesiapa pun. Aplikasi meminta anda mengesahkan perkara ini semasa persediaan. Pengesahan itu ialah akuan kendiri dan tidak disahkan, dan aplikasi hanya menyimpan jawapan ya itu, bukan umur atau tarikh lahir anda.';
+
+  @override
+  String get privacyS11Heading => 'Perubahan kepada dasar ini';
+
+  @override
+  String get privacyS11P1 =>
+      'Jika Coinpath berubah dengan cara yang menjejaskan privasi anda (contohnya, menambah penyegerakan awan atau analitik), kami akan mengemas kini dasar ini terlebih dahulu dan meminta persetujuan anda semula apabila anda membuka aplikasi seterusnya. Nombor versi dan tarikh “Kemas kini terakhir” di atas menunjukkan teks yang terpakai.';
+
+  @override
+  String get privacyS12Heading => 'Hubungi kami';
+
+  @override
+  String privacyS12P1(String email) {
+    return 'Soalan, permintaan privasi atau kebimbangan: $email.';
+  }
+
+  @override
+  String get termsTitle => 'Terma Perkhidmatan';
+
+  @override
+  String get termsSummary =>
+      'Terma ini ialah perjanjian antara anda dan pembangun Coinpath (“kami”) bagi penggunaan aplikasi ini. Ringkasnya: Coinpath ialah alat penyimpanan rekod, data anda adalah milik anda dan kekal pada peranti anda, dan anda bertanggungjawab untuk menyandarkannya.';
+
+  @override
+  String get termsS1Heading => 'Perjanjian';
+
+  @override
+  String get termsS1P1 =>
+      'Dengan menandakan kotak persetujuan dalam aplikasi dan menggunakan Coinpath, anda bersetuju dengan Terma Perkhidmatan ini dan Dasar Privasi. Jika anda tidak bersetuju, sila jangan gunakan aplikasi ini.';
+
+  @override
+  String get termsS2Heading => 'Apakah Coinpath';
+
+  @override
+  String get termsS2P1 =>
+      'Coinpath ialah penjejak kewangan peribadi untuk merekod akaun, pendapatan, perbelanjaan, belanjawan, matlamat, langganan, pinjaman, aset dan bil berkongsi. Ia bukan bank, tidak bersambung dengan bank anda, dan tidak memindahkan atau menyimpan wang.';
+
+  @override
+  String get termsS3Heading => 'Bukan nasihat kewangan';
+
+  @override
+  String get termsS3P1 =>
+      'Jumlah, baki, belanjawan, analitik, nilai bersih dan laporan dikira daripada maklumat yang anda masukkan dan disediakan untuk maklumat sahaja. Ia bukan nasihat kewangan, cukai, pelaburan atau undang-undang. Sila semak angka penting dengan penyata rasmi anda sebelum bergantung padanya.';
+
+  @override
+  String get termsS4Heading => 'Data anda';
+
+  @override
+  String get termsS4P1 =>
+      'Anda memiliki maklumat yang anda masukkan. Kami tidak menerimanya, mengaksesnya atau menuntut sebarang hak ke atasnya. Anda bertanggungjawab atas ketepatan apa yang anda rekodkan.';
+
+  @override
+  String get termsS5Heading => 'Sandaran dan kehilangan data';
+
+  @override
+  String get termsS5P1 =>
+      'Data anda hanya disimpan pada peranti anda. Ia boleh hilang jika anda menyahpasang aplikasi, menetapkan semula data, kehilangan atau menggantikan peranti anda, atau jika storan peranti gagal. Gunakan Sandar Data Saya secara berkala dan simpan fail tersebut di tempat yang selamat.';
+
+  @override
+  String get termsS5P2 =>
+      'Memulihkan sandaran akan menggantikan data yang ada dalam aplikasi pada masa ini. Coinpath menyimpan satu salinan pada peranti supaya pemulihan atau tetapan semula terkini boleh dibuat asal, tetapi itu hanyalah kemudahan, bukan sandaran yang dijamin.';
+
+  @override
+  String get termsS6Heading => 'Penggunaan yang dibenarkan';
+
+  @override
+  String get termsS6P1 =>
+      'Gunakan Coinpath secara sah dan untuk tujuan yang dimaksudkan. Jangan cuba mengganggu aplikasi, merosakkannya, atau menyalin, mengubah suai atau kejuruteraan songsang kecuali apabila undang-undang membenarkannya walaupun terdapat sekatan ini. Jangan menyalahgambarkan laporan yang dieksport sebagai penyata kewangan rasmi.';
+
+  @override
+  String get termsS7Heading => 'Lesen dan pemilikan';
+
+  @override
+  String get termsS7P1 =>
+      'Kami memberi anda lesen peribadi, tidak eksklusif, tidak boleh dipindah milik dan boleh dibatalkan untuk memasang dan menggunakan Coinpath pada peranti anda sendiri. Aplikasi, nama dan ikonnya adalah milik kami. Komponen sumber terbuka yang digunakan dalam aplikasi kekal di bawah lesen masing-masing, yang disenaraikan dalam aplikasi di bawah Tetapan > Perihal & Undang-Undang > Lesen sumber terbuka.';
+
+  @override
+  String get termsS8Heading => 'Aplikasi percuma';
+
+  @override
+  String get termsS8P1 =>
+      'Coinpath pada masa ini adalah percuma, tanpa pembelian, langganan atau iklan. Jika itu berubah, kami akan mengemas kini terma ini terlebih dahulu.';
+
+  @override
+  String get termsS9Heading => 'Ketersediaan dan perubahan';
+
+  @override
+  String get termsS9P1 =>
+      'Kami boleh mengemas kini, mengubah atau berhenti menyediakan aplikasi ini. Kami akan cuba mengelakkan perubahan yang membahayakan data simpanan anda, tetapi anda harus menyimpan sandaran anda sendiri.';
+
+  @override
+  String get termsS10Heading => 'Tiada waranti';
+
+  @override
+  String get termsS10P1 =>
+      'Coinpath disediakan “sebagaimana adanya” dan “sebagaimana tersedia”, tanpa sebarang waranti, setakat sepenuhnya yang dibenarkan oleh undang-undang. Kami tidak berjanji bahawa ia bebas ralat, tidak terganggu atau pengiraannya tepat bagi setiap situasi.';
+
+  @override
+  String get termsS11Heading => 'Had liabiliti';
+
+  @override
+  String get termsS11P1 =>
+      'Setakat sepenuhnya yang dibenarkan oleh undang-undang, kami tidak bertanggungjawab atas sebarang kerugian tidak langsung atau turutan, kehilangan data, kehilangan keuntungan, atau keputusan yang anda buat berdasarkan aplikasi. Tiada apa-apa dalam terma ini yang mengehadkan sebarang hak atau liabiliti yang tidak boleh dihadkan oleh undang-undang, termasuk hak pengguna yang terpakai di tempat tinggal anda.';
+
+  @override
+  String get termsS12Heading => 'Umur';
+
+  @override
+  String get termsS12P1 =>
+      'Anda mestilah berumur sekurang-kurangnya 13 tahun (atau umur minimum yang diperlukan di negara anda) untuk menggunakan Coinpath. Aplikasi meminta anda mengesahkan perkara ini semasa anda mula-mula menerima terma ini. Pengesahan itu ialah akuan kendiri dan tidak disahkan, dan aplikasi hanya menyimpan jawapan ya anda, bukan umur atau tarikh lahir anda. Jika anda di bawah umur dewasa di tempat tinggal anda, sila gunakannya dengan kebenaran ibu bapa atau penjaga.';
+
+  @override
+  String get termsS13Heading => 'Menamatkan terma ini';
+
+  @override
+  String get termsS13P1 =>
+      'Anda boleh berhenti pada bila-bila masa dengan menyahpasang aplikasi. Kami boleh menamatkan lesen anda jika anda melanggar terma ini secara serius. Bahagian yang mengikut sifatnya perlu berterusan (seperti penafian dan had liabiliti) akan terus berkuat kuasa selepas itu.';
+
+  @override
+  String get termsS14Heading => 'Undang-undang yang mentadbir';
+
+  @override
+  String get termsS14P1 =>
+      'Terma ini ditadbir oleh undang-undang Malaysia, kecuali apabila undang-undang perlindungan pengguna mandatori di negara anda sendiri mengatasi perkara ini dan memberi anda hak tambahan.';
+
+  @override
+  String get termsS15Heading => 'Perubahan kepada terma ini';
+
+  @override
+  String get termsS15P1 =>
+      'Jika kami mengubah terma ini secara bermakna, kami akan mengemas kini nombor versi dan tarikh “Kemas kini terakhir” serta meminta anda bersetuju semula apabila anda membuka aplikasi seterusnya.';
+
+  @override
+  String get termsS16Heading => 'Hubungi kami';
+
+  @override
+  String termsS16P1(String email) {
+    return 'Soalan tentang terma ini: $email.';
+  }
 }
