@@ -3482,6 +3482,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutOpenSourceLicenses => 'Open-source licences';
 
   @override
+  String get commonLoading => 'Loading';
+
+  @override
   String get licensesTitle => 'Open-source licences';
 
   @override
@@ -3736,6 +3739,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsS14Heading => 'Governing law';
+
+  @override
+  String get termsS14P2 =>
+      'Translations of these terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.';
 
   @override
   String get termsS14P1 =>

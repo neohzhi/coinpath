@@ -92,7 +92,10 @@ LegalDocument localizedTermsOfService(AppLocalizations l10n) => LegalDocument(
     LegalSection(heading: l10n.termsS11Heading, paragraphs: [l10n.termsS11P1]),
     LegalSection(heading: l10n.termsS12Heading, paragraphs: [l10n.termsS12P1]),
     LegalSection(heading: l10n.termsS13Heading, paragraphs: [l10n.termsS13P1]),
-    LegalSection(heading: l10n.termsS14Heading, paragraphs: [l10n.termsS14P1]),
+    LegalSection(
+      heading: l10n.termsS14Heading,
+      paragraphs: [l10n.termsS14P1, l10n.termsS14P2],
+    ),
     LegalSection(heading: l10n.termsS15Heading, paragraphs: [l10n.termsS15P1]),
     LegalSection(
       heading: l10n.termsS16Heading,

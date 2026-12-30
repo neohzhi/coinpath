@@ -62,6 +62,8 @@ You can stop at any time by uninstalling the app. We may end your licence if you
 
 These terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.
 
+Translations of these terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.
+
 ## 15. Changes to these terms
 
 If we change these terms in a meaningful way, we will update the version number and “Last updated” date and ask you to agree again when you next open the app.

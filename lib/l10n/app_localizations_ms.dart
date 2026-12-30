@@ -3437,6 +3437,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String get aboutOpenSourceLicenses => 'Lesen sumber terbuka';
 
   @override
+  String get commonLoading => 'Memuatkan';
+
+  @override
   String get licensesTitle => 'Lesen sumber terbuka';
 
   @override
@@ -3690,6 +3693,10 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get termsS14Heading => 'Undang-undang yang mentadbir';
+
+  @override
+  String get termsS14P2 =>
+      'Terjemahan Terma ini dan Dasar Privasi disediakan untuk kemudahan. Jika terjemahan berbeza daripada versi bahasa Inggeris, versi bahasa Inggeris terpakai, melainkan undang-undang di tempat anda tinggal menetapkan sebaliknya.';
 
   @override
   String get termsS14P1 =>

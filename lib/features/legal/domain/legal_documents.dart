@@ -225,6 +225,7 @@ class LegalDocuments {
         heading: 'Governing law',
         paragraphs: [
           'These terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.',
+          'Translations of these terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.',
         ],
       ),
       LegalSection(

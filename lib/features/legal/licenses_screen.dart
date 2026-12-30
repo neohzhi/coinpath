@@ -2,6 +2,9 @@ import 'dart:convert' show utf8;
 
 import 'package:flutter/foundation.dart'
     show
+        ErrorDescription,
+        FlutterError,
+        FlutterErrorDetails,
         LicenseEntry,
         LicenseEntryWithLineBreaks,
         LicenseParagraph,
@@ -29,21 +32,33 @@ Future<String> _loadUtf8Asset(String path) async {
   );
 }
 
+const _bundledFontLicenses = <(String, String)>[
+  ('Noto Sans', 'assets/fonts/OFL-NotoSans.txt'),
+  ('Droid Sans Fallback', 'assets/fonts/LICENSE-DroidSansFallback.txt'),
+];
+
 /// Registers bundled font licence files in `assets/fonts/` with Flutter's
 /// [LicenseRegistry]. Safe to call more than once.
 void registerBundledFontLicenses() {
   if (_fontLicensesRegistered) return;
   _fontLicensesRegistered = true;
   LicenseRegistry.addLicense(() async* {
-    final noto = await _loadUtf8Asset('assets/fonts/OFL-NotoSans.txt');
-    yield LicenseEntryWithLineBreaks(const <String>['Noto Sans'], noto);
-
-    final droid = await _loadUtf8Asset(
-      'assets/fonts/LICENSE-DroidSansFallback.txt',
-    );
-    yield LicenseEntryWithLineBreaks(const <String>[
-      'Droid Sans Fallback',
-    ], droid);
+    for (final (name, path) in _bundledFontLicenses) {
+      // One unreadable file must not hide every other licence.
+      try {
+        final text = await _loadUtf8Asset(path);
+        yield LicenseEntryWithLineBreaks(<String>[name], text);
+      } catch (error, stack) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stack,
+            library: 'coinpath',
+            context: ErrorDescription('while loading the $name font licence'),
+          ),
+        );
+      }
+    }
   });
 }
 
@@ -125,9 +140,24 @@ class _LicensesScreenState extends State<LicensesScreen> {
       body: FutureBuilder<GroupedLicenses>(
         future: _future,
         builder: (context, snapshot) {
-          if (snapshot.hasError) {
+          // A retry keeps the previous error until the new load ends, so
+          // the connection state is checked first.
+          if (snapshot.connectionState != ConnectionState.done) {
             return Center(
-              child: Padding(
+              child: Semantics(
+                liveRegion: true,
+                child: CircularProgressIndicator(
+                  semanticsLabel: l10n.commonLoading,
+                ),
+              ),
+            );
+          }
+          final data = snapshot.data;
+          if (snapshot.hasError ||
+              data == null ||
+              (data.byPackage.isEmpty && data.other.isEmpty)) {
+            return Center(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -138,10 +168,18 @@ class _LicensesScreenState extends State<LicensesScreen> {
                       color: scheme.error,
                     ),
                     const SizedBox(height: 12),
-                    Text(l10n.licensesLoadError, textAlign: TextAlign.center),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        l10n.licensesLoadError,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
-                      onPressed: () => setState(() => _future = _load()),
+                      onPressed: () => setState(() {
+                        _future = _load();
+                      }),
                       icon: const Icon(Icons.refresh_rounded),
                       label: Text(l10n.bootstrapRetry),
                     ),
@@ -149,10 +187,6 @@ class _LicensesScreenState extends State<LicensesScreen> {
                 ),
               ),
             );
-          }
-          final data = snapshot.data;
-          if (data == null) {
-            return const Center(child: CircularProgressIndicator());
           }
           final rows = <(String, List<LicenseEntry>)>[
             for (final e in data.byPackage.entries) (e.key, e.value),

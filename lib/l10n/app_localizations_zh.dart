@@ -3322,6 +3322,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutOpenSourceLicenses => '开源许可';
 
   @override
+  String get commonLoading => '加载中';
+
+  @override
   String get licensesTitle => '开源许可';
 
   @override
@@ -3565,6 +3568,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get termsS14Heading => '适用法律';
+
+  @override
+  String get termsS14P2 =>
+      '本条款及隐私政策的译文仅为方便阅读而提供。若译文与英文版本不一致，以英文版本为准，但您居住地法律另有规定的除外。';
 
   @override
   String get termsS14P1 =>
@@ -6900,6 +6907,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aboutOpenSourceLicenses => '開源授權';
 
   @override
+  String get commonLoading => '載入中';
+
+  @override
   String get licensesTitle => '開源授權';
 
   @override
@@ -7144,6 +7154,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get termsS14Heading => '準據法';
+
+  @override
+  String get termsS14P2 =>
+      '本條款及隱私權政策的譯文僅為方便閱讀而提供。若譯文與英文版本不一致，以英文版本為準，但您居住地法律另有規定者除外。';
 
   @override
   String get termsS14P1 =>

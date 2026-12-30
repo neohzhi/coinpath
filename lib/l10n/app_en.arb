@@ -4615,6 +4615,10 @@
   "@aboutOpenSourceLicenses": {
     "description": "About & Legal row opening the open-source licences screen"
   },
+  "commonLoading": "Loading",
+  "@commonLoading": {
+    "description": "Spoken label for a loading spinner"
+  },
   "licensesTitle": "Open-source licences",
   "@licensesTitle": {
     "description": "Open-source licences screen title"
@@ -4916,6 +4920,10 @@
   "termsS14Heading": "Governing law",
   "@termsS14Heading": {
     "description": "Localized legal copy for termsS14Heading"
+  },
+  "termsS14P2": "Translations of these terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.",
+  "@termsS14P2": {
+    "description": "Terms: which language version applies"
   },
   "termsS14P1": "These terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.",
   "@termsS14P1": {

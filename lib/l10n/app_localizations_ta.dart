@@ -3493,6 +3493,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get aboutOpenSourceLicenses => 'திறந்த மூல உரிமங்கள்';
 
   @override
+  String get commonLoading => 'ஏற்றுகிறது';
+
+  @override
   String get licensesTitle => 'திறந்த மூல உரிமங்கள்';
 
   @override
@@ -3749,6 +3752,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get termsS14Heading => 'ஆளும் சட்டம்';
+
+  @override
+  String get termsS14P2 =>
+      'இந்த விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையின் மொழிபெயர்ப்புகள் வசதிக்காக வழங்கப்படுகின்றன. மொழிபெயர்ப்பு ஆங்கிலப் பதிப்பிலிருந்து வேறுபட்டால், நீங்கள் வசிக்கும் இடத்தின் சட்டம் வேறுவிதமாகக் கூறினால் தவிர, ஆங்கிலப் பதிப்பே பொருந்தும்.';
 
   @override
   String get termsS14P1 =>

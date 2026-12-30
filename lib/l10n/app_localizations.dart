@@ -5414,6 +5414,12 @@ abstract class AppLocalizations {
   /// **'Open-source licences'**
   String get aboutOpenSourceLicenses;
 
+  /// Spoken label for a loading spinner
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get commonLoading;
+
   /// Open-source licences screen title
   ///
   /// In en, this message translates to:
@@ -5839,6 +5845,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Governing law'**
   String get termsS14Heading;
+
+  /// Terms: which language version applies
+  ///
+  /// In en, this message translates to:
+  /// **'Translations of these terms and of the Privacy Policy are provided for convenience. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.'**
+  String get termsS14P2;
 
   /// Localized legal copy for termsS14P1
   ///
