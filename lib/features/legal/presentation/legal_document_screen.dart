@@ -10,6 +10,7 @@ import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/features/legal/domain/legal_documents.dart';
+import 'package:coinpath/features/legal/domain/localized_legal_content.dart';
 import 'package:coinpath/l10n/app_localizations.dart';
 import 'package:coinpath/l10n/locale_config.dart';
 
@@ -28,10 +29,12 @@ class LegalDocumentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final doc = localizedLegalDocument(document, l10n);
     return Scaffold(
-      appBar: AppBar(title: Text(_localizedLegalTitle(document, context.l10n))),
+      appBar: AppBar(title: Text(_localizedLegalTitle(doc, l10n))),
       body: LegalDocumentView(
-        document: document,
+        document: doc,
         padding: context.scrollPadding(top: 8),
       ),
     );
@@ -94,6 +97,8 @@ class LegalDocumentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final doc = localizedLegalDocument(document, l10n);
     final theme = Theme.of(context);
     final textColor = theme.colorScheme.onSurface.withAlpha(210);
     final bodyStyle = theme.textTheme.bodyMedium?.copyWith(
@@ -112,7 +117,7 @@ class LegalDocumentView extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    _localizedLegalTitle(document, context.l10n),
+                    _localizedLegalTitle(doc, l10n),
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
@@ -121,7 +126,7 @@ class LegalDocumentView extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: context.l10n.actionClose,
+                tooltip: l10n.actionClose,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: onClose,
                 icon: const Icon(Icons.close_rounded),
@@ -129,7 +134,7 @@ class LegalDocumentView extends StatelessWidget {
             ],
           ),
         Text(
-          context.l10n.legalMeta(
+          l10n.legalMeta(
             DateText.longDate(
               kLegalLastUpdatedDate,
               locale: context.activeLanguageTag,
@@ -143,11 +148,11 @@ class LegalDocumentView extends StatelessWidget {
         const SizedBox(height: 14),
         AppCard(
           child: Text(
-            document.summary,
+            doc.summary,
             style: bodyStyle?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
-        for (final section in document.sections) ...[
+        for (final section in doc.sections) ...[
           const SizedBox(height: 24),
           Semantics(
             header: true,
