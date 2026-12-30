@@ -64,6 +64,7 @@ void main() {
       find.text(l10n.legalMeta(expectedDate, kLegalPolicyVersion)),
       findsOneWidget,
     );
-    expect(find.textContaining('24 December 2026'), findsNothing);
+    final englishDate = DateText.longDate(kLegalLastUpdatedDate, locale: 'en');
+    expect(find.textContaining(englishDate), findsNothing);
   });
 }

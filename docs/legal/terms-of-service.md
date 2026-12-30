@@ -1,12 +1,12 @@
 # Coinpath Terms of Service
 
-Last updated: 24 December 2026 (version 1)
+Last updated: 30 December 2026 (version 1)
 
-These terms are the agreement between you and me, the developer of Coinpath, for using the app. In short: Coinpath is a record-keeping tool, your data is yours and stays on your device, and you are responsible for backing it up.
+These terms are the agreement between you and the developer of Coinpath (“we”, “us”, “our”) for using the app. In short: Coinpath is a record-keeping tool, your data is yours and stays on your device, and you are responsible for backing it up.
 
 ## 1. Agreement
 
-By ticking the box in the app and using Coinpath, you agree to these Terms of Service and to the Privacy Policy. If you do not agree, please do not use the app.
+By ticking the agreement box in the app and using Coinpath, you agree to these Terms of Service and to the Privacy Policy. If you do not agree, please do not use the app.
 
 ## 2. What Coinpath is
 
@@ -18,7 +18,7 @@ Totals, balances, budgets, analytics, net worth and reports are calculated from 
 
 ## 4. Your data
 
-You own the information you enter. I do not receive it, access it or claim any rights over it. You are responsible for the accuracy of what you record.
+You own the information you enter. We do not receive it, access it or claim any rights over it. You are responsible for the accuracy of what you record.
 
 ## 5. Backups and data loss
 
@@ -32,39 +32,39 @@ Use Coinpath lawfully and for its intended purpose. Do not try to tamper with th
 
 ## 7. Licence and ownership
 
-I give you a personal, non-exclusive, non-transferable, revocable licence to install and use Coinpath on your own devices. The app, its name and its icon belong to me. Open-source components used in the app remain under their own licences.
+We give you a personal, non-exclusive, non-transferable, revocable licence to install and use Coinpath on your own devices. The app, its name and its icon belong to us. Open-source components used in the app remain under their own licences, listed in the app under Settings > About & Legal > Open-source licences.
 
 ## 8. Free app
 
-Coinpath is currently free, with no purchases, subscriptions or ads. If that changes, I will update these terms first.
+Coinpath is currently free, with no purchases, subscriptions or ads. If that changes, we will update these terms first.
 
 ## 9. Availability and changes
 
-I may update, change or stop providing the app. I will try to avoid changes that put your stored data at risk, but you should keep your own backups.
+We may update, change or stop providing the app. We will try to avoid changes that put your stored data at risk, but you should keep your own backups.
 
 ## 10. No warranty
 
-Coinpath is provided “as is” and “as available”, without warranties of any kind, to the fullest extent the law allows. I do not promise that it will be error-free, uninterrupted or that calculations will be accurate for every situation.
+Coinpath is provided “as is” and “as available”, without warranties of any kind, to the fullest extent the law allows. We do not promise that it will be error-free, uninterrupted or that calculations will be accurate for every situation.
 
 ## 11. Limit of liability
 
-To the fullest extent the law allows, I am not liable for any indirect or consequential loss, lost data, lost profits, or decisions you make based on the app. Nothing in these terms limits any right or liability that cannot be limited by law, including consumer rights that apply where you live.
+To the fullest extent the law allows, we are not liable for any indirect or consequential loss, lost data, lost profits, or decisions you make based on the app. Nothing in these terms limits any right or liability that cannot be limited by law, including consumer rights that apply where you live.
 
 ## 12. Age
 
-You must be at least 13 years old to use Coinpath. If you are under the age of majority where you live, please use it with a parent or guardian’s permission.
+You must be at least 13 years old (or the minimum age required in your country) to use Coinpath. The app asks you to confirm this when you first accept these terms. That confirmation is self-declared and is not verified, and the app keeps only your yes, not your age or birthdate. If you are under the age of majority where you live, please use it with a parent or guardian’s permission.
 
 ## 13. Ending these terms
 
-You can stop at any time by uninstalling the app. I may end your licence if you seriously breach these terms. Sections that by their nature should continue (such as the disclaimers and limit of liability) continue afterwards.
+You can stop at any time by uninstalling the app. We may end your licence if you seriously breach these terms. Sections that by their nature should continue (such as the disclaimers and limit of liability) continue afterwards.
 
 ## 14. Governing law
 
-These terms are governed by the laws of Malaysia, and the courts of Malaysia have jurisdiction, subject to any mandatory consumer protection rules of the country where you live.
+These terms are governed by the laws of Malaysia, except where the mandatory consumer protection laws of your own country override this and give you additional rights.
 
 ## 15. Changes to these terms
 
-If I change these terms in a meaningful way, I will update the version number and “Last updated” date and ask you to agree again when you next open the app.
+If we change these terms in a meaningful way, we will update the version number and “Last updated” date and ask you to agree again when you next open the app.
 
 ## 16. Contact
 

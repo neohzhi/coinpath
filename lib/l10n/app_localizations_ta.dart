@@ -2759,7 +2759,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingTickToContinue =>
-      'தொடர மேலே உள்ள பெட்டியைத் தேர்ந்தெடுக்கவும்.';
+      'தொடர மேலே உள்ள பெட்டிகளைத் தேர்ந்தெடுக்கவும்.';
 
   @override
   String onboardingPageOf(int index, int count) {
@@ -3500,4 +3500,8 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get licensesOtherGroup => 'மற்றவை';
+
+  @override
+  String get consentAgeConfirm =>
+      'எனக்கு குறைந்தது 13 வயது (அல்லது எனது நாட்டில் தேவையான குறைந்தபட்ச வயது) என்பதை உறுதிப்படுத்துகிறேன்.';
 }

@@ -4457,7 +4457,7 @@ abstract class AppLocalizations {
   /// Hint under disabled Get Started button
   ///
   /// In en, this message translates to:
-  /// **'Tick the box above to continue.'**
+  /// **'Tick the boxes above to continue.'**
   String get onboardingTickToContinue;
 
   /// Onboarding page indicator semantics
@@ -5431,6 +5431,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get licensesOtherGroup;
+
+  /// Self-declared minimum age confirmation checkbox label during consent
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that I am at least 13 years old (or the minimum age required in my country).'**
+  String get consentAgeConfirm;
 }
 
 class _AppLocalizationsDelegate

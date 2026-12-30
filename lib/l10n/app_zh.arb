@@ -887,5 +887,6 @@
   "aboutOpenSourceLicenses": "开源许可",
   "licensesTitle": "开源许可",
   "licensesLoadError": "无法加载开源许可。",
-  "licensesOtherGroup": "其他"
+  "licensesOtherGroup": "其他",
+  "consentAgeConfirm": "我确认我已年满 13 周岁（或达到所在国家/地区规定的最低年龄）。"
 }

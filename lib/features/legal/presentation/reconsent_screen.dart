@@ -21,14 +21,17 @@ class ReconsentScreen extends ConsumerStatefulWidget {
 
 class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
   bool _agreed = false;
+  bool _ageOk = false;
   bool _saving = false;
 
-  Future<void> _accept() async {
-    if (!_agreed || _saving) return;
+  Future<void> _accept({required bool showAgeCheck}) async {
+    if (!_agreed || (showAgeCheck && !_ageOk) || _saving) return;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     setState(() => _saving = true);
-    final ok = await ref.read(consentProvider.notifier).accept();
+    final ok = await ref
+        .read(consentProvider.notifier)
+        .accept(ageConfirmed: showAgeCheck ? _ageOk : true);
     if (!mounted) return; // success swaps this screen away in AppGate
     if (!ok) {
       setState(() => _saving = false);
@@ -41,6 +44,8 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
     final l10n = context.l10n;
+    final showAgeCheck = !ref.watch(consentProvider).ageConfirmed;
+    final canContinue = _agreed && (!showAgeCheck || _ageOk);
 
     return Scaffold(
       body: SafeArea(
@@ -141,9 +146,29 @@ class _ReconsentScreenState extends ConsumerState<ReconsentScreen> {
                     onOpenPrivacy: () =>
                         showLegalSheet(context, LegalDocuments.privacyPolicy),
                   ),
+                  if (showAgeCheck)
+                    CheckboxListTile(
+                      value: _ageOk,
+                      onChanged: _saving
+                          ? null
+                          : (v) => setState(() => _ageOk = v ?? false),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      title: Text(
+                        l10n.consentAgeConfirm,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   PrimaryButton(
-                    onPressed: _agreed && !_saving ? _accept : null,
+                    onPressed: canContinue && !_saving
+                        ? () => _accept(showAgeCheck: showAgeCheck)
+                        : null,
                     child: _saving
                         ? const SizedBox(
                             width: 20,

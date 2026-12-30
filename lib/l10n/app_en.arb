@@ -3587,7 +3587,7 @@
   "@onboardingGetStarted": {
     "description": "Onboarding get started button"
   },
-  "onboardingTickToContinue": "Tick the box above to continue.",
+  "onboardingTickToContinue": "Tick the boxes above to continue.",
   "@onboardingTickToContinue": {
     "description": "Hint under disabled Get Started button"
   },
@@ -4626,5 +4626,9 @@
   "licensesOtherGroup": "Other",
   "@licensesOtherGroup": {
     "description": "Group heading for licence entries without a valid package name"
+  },
+  "consentAgeConfirm": "I confirm that I am at least 13 years old (or the minimum age required in my country).",
+  "@consentAgeConfirm": {
+    "description": "Self-declared minimum age confirmation checkbox label during consent"
   }
 }

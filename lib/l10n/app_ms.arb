@@ -725,7 +725,7 @@
   "onboardingNext": "Seterusnya",
   "onboardingDone": "Selesai",
   "onboardingGetStarted": "Mulakan",
-  "onboardingTickToContinue": "Tandakan kotak di atas untuk meneruskan.",
+  "onboardingTickToContinue": "Tandakan kotak-kotak di atas untuk meneruskan.",
   "onboardingPageOf": "Halaman {index} daripada {count}",
   "onboardingReplayAgreed": "Anda telah bersetuju dengan syarat semasa.",
   "onboardingReplayAgreedOn": "Anda telah bersetuju dengan syarat semasa pada {date}.",
@@ -887,5 +887,6 @@
   "aboutOpenSourceLicenses": "Lesen sumber terbuka",
   "licensesTitle": "Lesen sumber terbuka",
   "licensesLoadError": "Tidak dapat memuatkan lesen sumber terbuka.",
-  "licensesOtherGroup": "Lain-lain"
+  "licensesOtherGroup": "Lain-lain",
+  "consentAgeConfirm": "Saya mengesahkan bahawa saya berumur sekurang-kurangnya 13 tahun (atau umur minimum yang diperlukan di negara saya)."
 }

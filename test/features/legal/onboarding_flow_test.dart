@@ -42,12 +42,14 @@ Widget _app({
   );
 }
 
-ConsentRecord _accepted(int version) => ConsentRecord(
-  onboardingCompleted: true,
-  accepted: true,
-  acceptedAtIso: '2026-11-14T00:00:00.000Z',
-  policyVersion: version,
-);
+ConsentRecord _accepted(int version, {bool ageConfirmed = true}) =>
+    ConsentRecord(
+      onboardingCompleted: true,
+      accepted: true,
+      ageConfirmed: ageConfirmed,
+      acceptedAtIso: '2026-11-14T00:00:00.000Z',
+      policyVersion: version,
+    );
 
 Finder get _getStarted => find.widgetWithText(ElevatedButton, 'Get Started');
 
@@ -66,8 +68,23 @@ void main() {
       );
       expect(parsed.needsOnboarding, isFalse);
       expect(parsed.needsReconsent, isFalse);
+      expect(parsed.ageConfirmed, isTrue);
       expect(parsed.policyVersion, kLegalPolicyVersion);
       expect(parsed.acceptedAt, DateTime.utc(2026, 11, 14));
+    });
+
+    test('missing ageConfirmed defaults to false without re-consent', () {
+      final legacy = ConsentRecord.parse(
+        jsonEncode({
+          'onboardingCompleted': true,
+          'accepted': true,
+          'acceptedAt': '2026-11-14T00:00:00.000Z',
+          'policyVersion': kLegalPolicyVersion,
+        }),
+      );
+      expect(legacy.needsOnboarding, isFalse);
+      expect(legacy.needsReconsent, isFalse);
+      expect(legacy.ageConfirmed, isFalse);
     });
 
     test('an older policy version needs re-consent', () {
@@ -88,18 +105,61 @@ void main() {
       expect(find.byType(OnboardingScreen), findsNothing);
     });
 
-    testWidgets('outdated policy version shows re-consent', (tester) async {
-      await tester.pumpWidget(
-        _app(consent: _accepted(kLegalPolicyVersion - 1)),
-      );
-      expect(find.byType(ReconsentScreen), findsOneWidget);
-      expect(find.text('MAIN'), findsNothing);
-    });
+    testWidgets(
+      'outdated policy version shows re-consent with 1 box when age confirmed',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(consent: _accepted(kLegalPolicyVersion - 1, ageConfirmed: true)),
+        );
+        expect(find.byType(ReconsentScreen), findsOneWidget);
+        expect(find.byType(CheckboxListTile), findsOneWidget);
+        expect(find.text('MAIN'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'outdated policy version asks for age confirmation when not yet confirmed',
+      (tester) async {
+        final repo = InMemoryLedgerRepository();
+        await tester.pumpWidget(
+          _app(
+            repo: repo,
+            consent: _accepted(kLegalPolicyVersion - 1, ageConfirmed: false),
+          ),
+        );
+        expect(find.byType(ReconsentScreen), findsOneWidget);
+        expect(find.byType(CheckboxListTile), findsNWidgets(2));
+
+        final acceptBtn = find.widgetWithText(
+          ElevatedButton,
+          'Accept and continue',
+        );
+        expect(tester.widget<ElevatedButton>(acceptBtn).onPressed, isNull);
+
+        await tester.tap(find.byType(Checkbox).first);
+        await tester.pump();
+        expect(tester.widget<ElevatedButton>(acceptBtn).onPressed, isNull);
+
+        await tester.tap(find.byType(Checkbox).last);
+        await tester.pump();
+        expect(tester.widget<ElevatedButton>(acceptBtn).onPressed, isNotNull);
+
+        await tester.tap(acceptBtn);
+        await tester.pumpAndSettle();
+        expect(find.text('MAIN'), findsOneWidget);
+
+        final saved = ConsentRecord.parse(
+          (await repo.loadSettings())[SettingKeys.legalConsent],
+        );
+        expect(saved.ageConfirmed, isTrue);
+        expect(saved.policyVersion, kLegalPolicyVersion);
+      },
+    );
   });
 
   group('onboarding', () {
     testWidgets(
-      'Skip jumps to consent; Get Started needs the checkbox; consent is saved',
+      'Skip jumps to consent; Get Started needs both checkboxes; consent is saved',
       (tester) async {
         final repo = InMemoryLedgerRepository();
         await tester.pumpWidget(_app(repo: repo));
@@ -108,13 +168,24 @@ void main() {
         await tester.tap(find.text('Skip'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(CheckboxListTile), findsOneWidget);
+        expect(find.byType(CheckboxListTile), findsNWidgets(2));
         expect(tester.widget<ElevatedButton>(_getStarted).onPressed, isNull);
 
-        await tester.tap(find.byType(Checkbox));
+        await tester.ensureVisible(find.byType(Checkbox).first);
+        await tester.tap(find.byType(Checkbox).first);
+        await tester.pump();
+        expect(
+          tester.widget<ElevatedButton>(_getStarted).onPressed,
+          isNull,
+          reason: 'age confirmation box still unticked',
+        );
+
+        await tester.ensureVisible(find.byType(Checkbox).last);
+        await tester.tap(find.byType(Checkbox).last);
         await tester.pump();
         expect(tester.widget<ElevatedButton>(_getStarted).onPressed, isNotNull);
 
+        await tester.ensureVisible(_getStarted);
         await tester.tap(_getStarted);
         await tester.pumpAndSettle();
 
@@ -123,6 +194,7 @@ void main() {
           (await repo.loadSettings())[SettingKeys.legalConsent],
         );
         expect(saved.accepted, isTrue);
+        expect(saved.ageConfirmed, isTrue);
         expect(saved.onboardingCompleted, isTrue);
         expect(saved.policyVersion, kLegalPolicyVersion);
         expect(saved.acceptedAt, isNotNull);

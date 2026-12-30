@@ -2725,7 +2725,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingTickToContinue =>
-      'Tandakan kotak di atas untuk meneruskan.';
+      'Tandakan kotak-kotak di atas untuk meneruskan.';
 
   @override
   String onboardingPageOf(int index, int count) {
@@ -3444,4 +3444,8 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get licensesOtherGroup => 'Lain-lain';
+
+  @override
+  String get consentAgeConfirm =>
+      'Saya mengesahkan bahawa saya berumur sekurang-kurangnya 13 tahun (atau umur minimum yang diperlukan di negara saya).';
 }

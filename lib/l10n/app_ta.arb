@@ -725,7 +725,7 @@
   "onboardingNext": "அடுத்து",
   "onboardingDone": "முடிந்தது",
   "onboardingGetStarted": "தொடங்கவும்",
-  "onboardingTickToContinue": "தொடர மேலே உள்ள பெட்டியைத் தேர்ந்தெடுக்கவும்.",
+  "onboardingTickToContinue": "தொடர மேலே உள்ள பெட்டிகளைத் தேர்ந்தெடுக்கவும்.",
   "onboardingPageOf": "பக்கம் {index} / {count}",
   "onboardingReplayAgreed": "தற்போதைய விதிமுறைகளுக்கு ஒப்புக்கொண்டீர்கள்.",
   "onboardingReplayAgreedOn": "{date} அன்று விதிமுறைகளுக்கு ஒப்புக்கொண்டீர்கள்.",
@@ -887,5 +887,6 @@
   "aboutOpenSourceLicenses": "திறந்த மூல உரிமங்கள்",
   "licensesTitle": "திறந்த மூல உரிமங்கள்",
   "licensesLoadError": "திறந்த மூல உரிமங்களை ஏற்ற முடியவில்லை.",
-  "licensesOtherGroup": "மற்றவை"
+  "licensesOtherGroup": "மற்றவை",
+  "consentAgeConfirm": "எனக்கு குறைந்தது 13 வயது (அல்லது எனது நாட்டில் தேவையான குறைந்தபட்ச வயது) என்பதை உறுதிப்படுத்துகிறேன்."
 }

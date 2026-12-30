@@ -2757,7 +2757,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGetStarted => 'Get Started';
 
   @override
-  String get onboardingTickToContinue => 'Tick the box above to continue.';
+  String get onboardingTickToContinue => 'Tick the boxes above to continue.';
 
   @override
   String onboardingPageOf(int index, int count) {
@@ -3489,4 +3489,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesOtherGroup => 'Other';
+
+  @override
+  String get consentAgeConfirm =>
+      'I confirm that I am at least 13 years old (or the minimum age required in my country).';
 }

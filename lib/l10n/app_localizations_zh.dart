@@ -3329,6 +3329,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get licensesOtherGroup => '其他';
+
+  @override
+  String get consentAgeConfirm => '我确认我已年满 13 周岁（或达到所在国家/地区规定的最低年龄）。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6653,4 +6656,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get licensesOtherGroup => '其他';
+
+  @override
+  String get consentAgeConfirm => '我確認我已年滿 13 歲（或達到所在國家/地區規定的最低年齡）。';
 }

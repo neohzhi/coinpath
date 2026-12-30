@@ -53,6 +53,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
   bool _agreed = false;
+  bool _ageOk = false;
   bool _saving = false;
 
   static List<_Slide> _slidesFor(AppLocalizations l10n) => <_Slide>[
@@ -112,12 +113,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Navigator.of(context).pop();
       return;
     }
-    if (!_agreed || _saving) return;
+    if (!_agreed || !_ageOk || _saving) return;
 
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     setState(() => _saving = true);
-    final ok = await ref.read(consentProvider.notifier).accept();
+    final ok = await ref
+        .read(consentProvider.notifier)
+        .accept(ageConfirmed: _ageOk);
     if (!mounted) return; // success: AppGate has already replaced this screen
     if (!ok) {
       setState(() => _saving = false);
@@ -136,7 +139,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final animate = !MediaQuery.disableAnimationsOf(context);
     final isLast = _page == _lastPage;
     final consent = ref.watch(consentProvider);
-    final canProceed = !_saving && (!isLast || widget.replay || _agreed);
+    final canProceed =
+        !_saving && (!isLast || widget.replay || (_agreed && _ageOk));
     final label = !isLast
         ? l10n.onboardingNext
         : (widget.replay ? l10n.onboardingDone : l10n.onboardingGetStarted);
@@ -170,7 +174,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           onTerms: _openTerms,
                           onPrivacy: _openPrivacy,
                         )
-                      else
+                      else ...[
                         ConsentCheckbox(
                           value: _agreed,
                           enabled: !_saving,
@@ -178,6 +182,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           onOpenTerms: _openTerms,
                           onOpenPrivacy: _openPrivacy,
                         ),
+                        CheckboxListTile(
+                          value: _ageOk,
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() => _ageOk = v ?? false),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          title: Text(
+                            l10n.consentAgeConfirm,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                     ],
                     PrimaryButton(
@@ -190,7 +212,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             )
                           : Text(label),
                     ),
-                    if (isLast && !widget.replay && !_agreed)
+                    if (isLast && !widget.replay && !(_agreed && _ageOk))
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
@@ -206,7 +228,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               );
               final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
               final compactFooter =
-                  constraints.maxHeight < 520 || (isLast && textScale > 1.3);
+                  constraints.maxHeight < 660 || (isLast && textScale > 1.2);
               return Column(
                 children: [
                   SizedBox(

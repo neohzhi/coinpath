@@ -16,6 +16,7 @@ class ConsentRecord {
   const ConsentRecord({
     this.onboardingCompleted = false,
     this.accepted = false,
+    this.ageConfirmed = false,
     this.acceptedAtIso,
     this.policyVersion = 0,
   });
@@ -25,6 +26,10 @@ class ConsentRecord {
 
   final bool onboardingCompleted;
   final bool accepted;
+
+  /// Self-declared confirmation that the user meets the minimum age.
+  /// Only this yes is stored, never an age or birthdate.
+  final bool ageConfirmed;
 
   /// ISO-8601, UTC.
   final String? acceptedAtIso;
@@ -45,6 +50,7 @@ class ConsentRecord {
   Map<String, Object?> toJson() => {
     'onboardingCompleted': onboardingCompleted,
     'accepted': accepted,
+    'ageConfirmed': ageConfirmed,
     'acceptedAt': acceptedAtIso,
     'policyVersion': policyVersion,
   };
@@ -60,6 +66,7 @@ class ConsentRecord {
       return ConsentRecord(
         onboardingCompleted: json['onboardingCompleted'] == true,
         accepted: json['accepted'] == true,
+        ageConfirmed: json['ageConfirmed'] == true,
         acceptedAtIso: json['acceptedAt'] is String
             ? json['acceptedAt'] as String
             : null,
@@ -87,12 +94,15 @@ class ConsentController extends Notifier<ConsentRecord> {
   @override
   ConsentRecord build() => ref.read(initialConsentProvider);
 
-  /// Records acceptance of the current documents. The state only changes after
-  /// the write succeeded; returns false (and changes nothing) if saving failed.
-  Future<bool> accept() async {
+  /// Records acceptance of the current documents. [ageConfirmed] records the
+  /// self-declared minimum age answer; an earlier yes is kept. The state only
+  /// changes after the write succeeded; returns false (and changes nothing) if
+  /// saving failed.
+  Future<bool> accept({bool ageConfirmed = false}) async {
     final record = ConsentRecord(
       onboardingCompleted: true,
       accepted: true,
+      ageConfirmed: state.ageConfirmed || ageConfirmed,
       acceptedAtIso: DateTime.now().toUtc().toIso8601String(),
       policyVersion: kLegalPolicyVersion,
     );
