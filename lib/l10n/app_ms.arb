@@ -883,5 +883,9 @@
   "widgetRelativeInDays": "{days, plural, other{dalam {days} hari}}",
   "templateCopySuffix": "{name} salinan",
   "templateCopySuffixNumbered": "{name} salinan {number}",
-  "billsSelfWord": "saya"
+  "billsSelfWord": "saya",
+  "aboutOpenSourceLicenses": "Lesen sumber terbuka",
+  "licensesTitle": "Lesen sumber terbuka",
+  "licensesLoadError": "Tidak dapat memuatkan lesen sumber terbuka.",
+  "licensesOtherGroup": "Lain-lain"
 }

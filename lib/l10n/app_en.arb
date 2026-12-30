@@ -4610,5 +4610,21 @@
   "billsSelfWord": "me",
   "@billsSelfWord": {
     "description": "Self-reference word in the localized Bill Splitter participants hint used to auto-mark the user as paid."
+  },
+  "aboutOpenSourceLicenses": "Open-source licences",
+  "@aboutOpenSourceLicenses": {
+    "description": "About & Legal row opening the open-source licences screen"
+  },
+  "licensesTitle": "Open-source licences",
+  "@licensesTitle": {
+    "description": "Open-source licences screen title"
+  },
+  "licensesLoadError": "Could not load open-source licences.",
+  "@licensesLoadError": {
+    "description": "Error message when open-source licences fail to load"
+  },
+  "licensesOtherGroup": "Other",
+  "@licensesOtherGroup": {
+    "description": "Group heading for licence entries without a valid package name"
   }
 }

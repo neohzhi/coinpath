@@ -883,5 +883,9 @@
   "widgetRelativeInDays": "{days, plural, =1{1 நாளில்} other{{days} நாட்களில்}}",
   "templateCopySuffix": "{name} நகல்",
   "templateCopySuffixNumbered": "{name} நகல் {number}",
-  "billsSelfWord": "நான்"
+  "billsSelfWord": "நான்",
+  "aboutOpenSourceLicenses": "திறந்த மூல உரிமங்கள்",
+  "licensesTitle": "திறந்த மூல உரிமங்கள்",
+  "licensesLoadError": "திறந்த மூல உரிமங்களை ஏற்ற முடியவில்லை.",
+  "licensesOtherGroup": "மற்றவை"
 }

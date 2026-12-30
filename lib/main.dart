@@ -18,6 +18,7 @@ import 'package:coinpath/features/capture/data/capture_gateway.dart';
 import 'package:coinpath/features/capture/state/capture_providers.dart';
 import 'package:coinpath/features/home_widget/data/home_widget_gateway.dart';
 import 'package:coinpath/features/home_widget/state/widget_providers.dart';
+import 'package:coinpath/features/legal/licenses_screen.dart';
 import 'package:coinpath/features/legal/state/consent_state.dart';
 import 'package:coinpath/l10n/app_localizations.dart';
 import 'package:coinpath/l10n/locale_config.dart';
@@ -78,6 +79,7 @@ Widget _buildApp(_BootstrapResult result) {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerBundledFontLicenses();
   // Month names and date order follow the phone's language (see DateText).
   await initializeDateFormatting();
   // Draw behind the system bars (gesture bar / 3-button bar / status bar). Every

@@ -5407,6 +5407,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'me'**
   String get billsSelfWord;
+
+  /// About & Legal row opening the open-source licences screen
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get aboutOpenSourceLicenses;
+
+  /// Open-source licences screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get licensesTitle;
+
+  /// Error message when open-source licences fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load open-source licences.'**
+  String get licensesLoadError;
+
+  /// Group heading for licence entries without a valid package name
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get licensesOtherGroup;
 }
 
 class _AppLocalizationsDelegate

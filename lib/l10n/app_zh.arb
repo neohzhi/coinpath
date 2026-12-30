@@ -883,5 +883,9 @@
   "widgetRelativeInDays": "{days, plural, other{{days} 天后}}",
   "templateCopySuffix": "{name} 副本",
   "templateCopySuffixNumbered": "{name} 副本 {number}",
-  "billsSelfWord": "我"
+  "billsSelfWord": "我",
+  "aboutOpenSourceLicenses": "开源许可",
+  "licensesTitle": "开源许可",
+  "licensesLoadError": "无法加载开源许可。",
+  "licensesOtherGroup": "其他"
 }

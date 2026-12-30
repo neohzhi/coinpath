@@ -4,6 +4,7 @@ import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/features/legal/domain/legal_documents.dart';
+import 'package:coinpath/features/legal/licenses_screen.dart';
 import 'package:coinpath/features/legal/presentation/legal_document_screen.dart';
 import 'package:coinpath/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:coinpath/l10n/locale_config.dart';
@@ -54,6 +55,13 @@ class AboutLegalScreen extends StatelessWidget {
                   onTap: () => context.pushPage<void>(
                     const OnboardingScreen(replay: true),
                   ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.code_rounded),
+                  title: Text(l10n.aboutOpenSourceLicenses),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                  onTap: () => context.pushPage<void>(const LicensesScreen()),
                 ),
               ],
             ),

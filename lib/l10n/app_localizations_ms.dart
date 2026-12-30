@@ -3432,4 +3432,16 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get billsSelfWord => 'saya';
+
+  @override
+  String get aboutOpenSourceLicenses => 'Lesen sumber terbuka';
+
+  @override
+  String get licensesTitle => 'Lesen sumber terbuka';
+
+  @override
+  String get licensesLoadError => 'Tidak dapat memuatkan lesen sumber terbuka.';
+
+  @override
+  String get licensesOtherGroup => 'Lain-lain';
 }

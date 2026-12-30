@@ -3317,6 +3317,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get billsSelfWord => '我';
+
+  @override
+  String get aboutOpenSourceLicenses => '开源许可';
+
+  @override
+  String get licensesTitle => '开源许可';
+
+  @override
+  String get licensesLoadError => '无法加载开源许可。';
+
+  @override
+  String get licensesOtherGroup => '其他';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6629,4 +6641,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get billsSelfWord => '我';
+
+  @override
+  String get aboutOpenSourceLicenses => '開源授權';
+
+  @override
+  String get licensesTitle => '開源授權';
+
+  @override
+  String get licensesLoadError => '無法載入開源授權。';
+
+  @override
+  String get licensesOtherGroup => '其他';
 }

@@ -3477,4 +3477,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billsSelfWord => 'me';
+
+  @override
+  String get aboutOpenSourceLicenses => 'Open-source licences';
+
+  @override
+  String get licensesTitle => 'Open-source licences';
+
+  @override
+  String get licensesLoadError => 'Could not load open-source licences.';
+
+  @override
+  String get licensesOtherGroup => 'Other';
 }

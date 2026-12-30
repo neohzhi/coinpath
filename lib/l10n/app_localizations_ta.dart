@@ -3488,4 +3488,16 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get billsSelfWord => 'நான்';
+
+  @override
+  String get aboutOpenSourceLicenses => 'திறந்த மூல உரிமங்கள்';
+
+  @override
+  String get licensesTitle => 'திறந்த மூல உரிமங்கள்';
+
+  @override
+  String get licensesLoadError => 'திறந்த மூல உரிமங்களை ஏற்ற முடியவில்லை.';
+
+  @override
+  String get licensesOtherGroup => 'மற்றவை';
 }
