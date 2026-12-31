@@ -3,17 +3,6 @@ enum LoanType {
   borrowed, // Money borrowed from someone (Payable: I owe them)
 }
 
-extension LoanTypeExtension on LoanType {
-  String get displayName {
-    switch (this) {
-      case LoanType.lent:
-        return 'Lent (They owe me)';
-      case LoanType.borrowed:
-        return 'Borrowed (I owe them)';
-    }
-  }
-}
-
 class LoanPayment {
   final String id;
   final double amount;

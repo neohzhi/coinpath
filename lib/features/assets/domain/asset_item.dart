@@ -8,27 +8,6 @@ enum AssetType {
   other,
 }
 
-extension AssetTypeExtension on AssetType {
-  String get displayName {
-    switch (this) {
-      case AssetType.stocks:
-        return 'Stocks & ETFs';
-      case AssetType.crypto:
-        return 'Cryptocurrency';
-      case AssetType.realEstate:
-        return 'Real Estate';
-      case AssetType.cashEquivalent:
-        return 'Fixed Deposit / Bonds';
-      case AssetType.vehicle:
-        return 'Vehicles';
-      case AssetType.gold:
-        return 'Gold & Commodities';
-      case AssetType.other:
-        return 'Other Asset';
-    }
-  }
-}
-
 class AssetItem {
   final String id;
   final String name;

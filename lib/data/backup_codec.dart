@@ -267,22 +267,6 @@ class BackupCodec {
   static const int maxNestingDepth = 16;
   static const int maxTotalRecords = 200000;
 
-  static const _labels = {
-    'accounts': 'accounts',
-    'categories': 'categories',
-    'transactions': 'transactions',
-    'budgets': 'budgets',
-    'goals': 'goals',
-    'subscriptions': 'subscriptions',
-    'loans': 'loans',
-    'billSplits': 'bill splits',
-    'assets': 'assets',
-    'templates': 'templates',
-  };
-
-  /// Friendly name of a collection key, e.g. `billSplits` -> `bill splits`.
-  static String labelOf(String key) => _labels[key] ?? key;
-
   static String encode(BackupData d, {DateTime? now, bool compact = false}) {
     final map = <String, dynamic>{
       'app': appId,

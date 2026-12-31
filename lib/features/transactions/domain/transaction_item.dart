@@ -1,18 +1,5 @@
 enum TransactionType { expense, income, transfer }
 
-extension TransactionTypeExtension on TransactionType {
-  String get displayName {
-    switch (this) {
-      case TransactionType.expense:
-        return 'Expense';
-      case TransactionType.income:
-        return 'Income';
-      case TransactionType.transfer:
-        return 'Transfer';
-    }
-  }
-}
-
 class TransactionItem {
   final String id;
   final String title;

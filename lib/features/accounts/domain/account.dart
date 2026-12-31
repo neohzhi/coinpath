@@ -1,24 +1,5 @@
 enum AccountType { bank, cash, creditCard, wallet, savings, investment }
 
-extension AccountTypeExtension on AccountType {
-  String get displayName {
-    switch (this) {
-      case AccountType.bank:
-        return 'Bank Account';
-      case AccountType.cash:
-        return 'Cash';
-      case AccountType.creditCard:
-        return 'Credit Card';
-      case AccountType.wallet:
-        return 'Digital Wallet';
-      case AccountType.savings:
-        return 'Savings';
-      case AccountType.investment:
-        return 'Investment';
-    }
-  }
-}
-
 class Account {
   final String id;
   final String name;

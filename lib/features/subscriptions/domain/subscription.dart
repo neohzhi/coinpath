@@ -1,16 +1,5 @@
 enum BillingCycle { monthly, yearly }
 
-extension BillingCycleExtension on BillingCycle {
-  String get displayName {
-    switch (this) {
-      case BillingCycle.monthly:
-        return 'Monthly';
-      case BillingCycle.yearly:
-        return 'Yearly';
-    }
-  }
-}
-
 class Subscription {
   final String id;
   final String name;

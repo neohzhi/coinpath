@@ -24,28 +24,20 @@ bool get homeWidgetsAvailable =>
 /// `kind` string of the matching WidgetKit widget.
 enum CoinpathWidget {
   quickAdd(
-    title: 'Quick Add',
     androidProvider: 'com.coinpath.app.widget.QuickAddWidgetProvider',
     iosKind: 'CoinpathQuickAdd',
   ),
   overview(
-    title: 'Overview',
     androidProvider: 'com.coinpath.app.widget.OverviewWidgetProvider',
     iosKind: 'CoinpathOverview',
   ),
   budgets(
-    title: 'Budgets',
     androidProvider: 'com.coinpath.app.widget.BudgetsWidgetProvider',
     iosKind: 'CoinpathBudgets',
   );
 
-  const CoinpathWidget({
-    required this.title,
-    required this.androidProvider,
-    required this.iosKind,
-  });
+  const CoinpathWidget({required this.androidProvider, required this.iosKind});
 
-  final String title;
   final String androidProvider;
   final String iosKind;
 }

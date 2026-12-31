@@ -1,20 +1,5 @@
 enum BudgetPeriod { daily, weekly, monthly, yearly }
 
-extension BudgetPeriodExtension on BudgetPeriod {
-  String get displayName {
-    switch (this) {
-      case BudgetPeriod.daily:
-        return 'Daily';
-      case BudgetPeriod.weekly:
-        return 'Weekly';
-      case BudgetPeriod.monthly:
-        return 'Monthly';
-      case BudgetPeriod.yearly:
-        return 'Yearly';
-    }
-  }
-}
-
 class Budget {
   final String id;
   final String name;
