@@ -125,8 +125,8 @@ void main() {
     await tester.tap(find.byTooltip('Edit goal'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Save Changes'));
-    await tester.tap(find.text('Save Changes'));
+    await tester.ensureVisible(find.text('Save changes'));
+    await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect(
       container.read(goalsProvider).single.iconCode,

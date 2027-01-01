@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/paging.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
@@ -24,6 +25,11 @@ class BalanceCarousel extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<BalanceCarousel> createState() => _BalanceCarouselState();
+}
+
+bool _shouldStackFlows(BuildContext context, double innerWidth) {
+  final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+  return textScale > 1.2 || innerWidth < 245;
 }
 
 class _BalanceCarouselState extends ConsumerState<BalanceCarousel> {
@@ -52,11 +58,17 @@ class _BalanceCarouselState extends ConsumerState<BalanceCarousel> {
     }
   }
 
-  /// Cards hold text, so their height follows the user's text size.
+  /// Cards hold text, so their height follows the user's text size and
+  /// reflows when the two flow boxes stack vertically.
   double _cardHeight(BuildContext context) {
     final ratio = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final factor = (1 + (ratio - 1) * 0.9).clamp(1.0, 2.4);
-    return 200 * factor;
+    // Home uses 20dp horizontal padding; _CardShell uses 20dp padding + 1.5dp border per side.
+    final innerWidth = MediaQuery.sizeOf(context).width - 40 - 43;
+    if (!_shouldStackFlows(context, innerWidth)) {
+      final factor = (1 + (ratio - 1) * 0.9).clamp(1.0, 2.4);
+      return 224 * factor;
+    }
+    return (300 + (ratio - 1).clamp(0.0, 1.5) * 240).clamp(300.0, 660.0);
   }
 
   @override
@@ -285,7 +297,7 @@ class _CardShell extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: AppRadii.lgBorder,
         border: Border.all(color: borderColor, width: 1.5),
       ),
       child: child,
@@ -315,7 +327,7 @@ class _FlowBox extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: color.withAlpha(isDark ? 35 : 24),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadii.mdBorder,
         border: Border.all(color: color.withAlpha(isDark ? 60 : 42)),
       ),
       child: Row(
@@ -330,28 +342,21 @@ class _FlowBox extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
+                Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CurrencyText(
-                    amount: amount,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: textColor,
-                    ),
+                CurrencyText(
+                  amount: amount,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: textColor,
                   ),
                 ),
               ],
@@ -412,7 +417,7 @@ class _TotalCard extends ConsumerWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withAlpha(30),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadii.smBorder,
                   ),
                   child: Text(
                     chip,
@@ -445,26 +450,19 @@ class _TotalCard extends ConsumerWidget {
             ),
           ),
           const Spacer(),
-          Row(
-            children: [
-              Expanded(
-                child: _FlowBox(
-                  label: l10n.txTypeIncome,
-                  amount: monthTotals.income,
-                  color: context.incomeColor,
-                  icon: Icons.arrow_downward,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _FlowBox(
-                  label: l10n.txTypeExpense,
-                  amount: monthTotals.expense,
-                  color: context.expenseColor,
-                  icon: Icons.arrow_upward,
-                ),
-              ),
-            ],
+          _FlowPair(
+            first: _FlowBox(
+              label: l10n.txTypeIncome,
+              amount: monthTotals.income,
+              color: context.incomeColor,
+              icon: Icons.arrow_downward,
+            ),
+            second: _FlowBox(
+              label: l10n.txTypeExpense,
+              amount: monthTotals.expense,
+              color: context.expenseColor,
+              icon: Icons.arrow_upward,
+            ),
           ),
         ],
       ),
@@ -555,7 +553,7 @@ class _AccountCard extends ConsumerWidget {
                             ),
                             decoration: BoxDecoration(
                               color: theme.colorScheme.onSurface.withAlpha(20),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: AppRadii.smBorder,
                             ),
                             child: Text(
                               l10n.carouselNotInTotal,
@@ -589,26 +587,19 @@ class _AccountCard extends ConsumerWidget {
                   ),
                 ),
                 const Spacer(),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _FlowBox(
-                        label: l10n.carouselMoneyIn,
-                        amount: summary.moneyIn,
-                        color: context.incomeColor,
-                        icon: Icons.arrow_downward,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _FlowBox(
-                        label: l10n.carouselMoneyOut,
-                        amount: summary.moneyOut,
-                        color: context.expenseColor,
-                        icon: Icons.arrow_upward,
-                      ),
-                    ),
-                  ],
+                _FlowPair(
+                  first: _FlowBox(
+                    label: l10n.carouselMoneyIn,
+                    amount: summary.moneyIn,
+                    color: context.incomeColor,
+                    icon: Icons.arrow_downward,
+                  ),
+                  second: _FlowBox(
+                    label: l10n.carouselMoneyOut,
+                    amount: summary.moneyOut,
+                    color: context.expenseColor,
+                    icon: Icons.arrow_upward,
+                  ),
                 ),
               ],
             ),
@@ -618,14 +609,39 @@ class _AccountCard extends ConsumerWidget {
           Positioned.fill(
             child: Material(
               type: MaterialType.transparency,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(24),
-                onTap: onOpen,
-              ),
+              child: InkWell(borderRadius: AppRadii.lgBorder, onTap: onOpen),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _FlowPair extends StatelessWidget {
+  const _FlowPair({required this.first, required this.second});
+
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (_shouldStackFlows(context, constraints.maxWidth)) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [first, const SizedBox(height: 8), second],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: 12),
+            Expanded(child: second),
+          ],
+        );
+      },
     );
   }
 }

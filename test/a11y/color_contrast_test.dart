@@ -81,6 +81,31 @@ void main() {
           c,
         );
       }
+      for (final c in [
+        AppColors.transfer,
+        AppColors.transferDark,
+        AppColors.primary,
+        AppColors.expense,
+        AppColors.expenseDark,
+      ]) {
+        expectAA(
+          'onColor on #${c.toARGB32().toRadixString(16)}',
+          AppColors.onColor(c),
+          c,
+        );
+      }
+    });
+
+    test('Net Worth strip icon meets AA contrast in light mode', () {
+      final iconBg = Color.alphaBlend(
+        AppColors.primary.withAlpha(22),
+        Colors.white,
+      );
+      expectAA(
+        'primary icon on light tinted net worth circle',
+        AppColors.primary,
+        iconBg,
+      );
     });
   });
 

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/money_entry.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
 import 'package:coinpath/features/transactions/domain/amount_expression.dart';
@@ -23,11 +24,19 @@ class CalcAmountInput extends ConsumerStatefulWidget {
   /// Called with the current total (0 while the calculation is invalid).
   final ValueChanged<double> onAmountChanged;
 
+  /// Optional inline validation error displayed below the amount box.
+  final String? errorText;
+
+  /// Keyboard action for the underlying money field.
+  final TextInputAction? textInputAction;
+
   const CalcAmountInput({
     super.key,
     required this.controller,
     required this.currencySymbol,
     required this.onAmountChanged,
+    this.errorText,
+    this.textInputAction,
   });
 
   @override
@@ -80,9 +89,11 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: AppRadii.mdBorder,
             border: Border.all(
-              color: theme.colorScheme.primary.withAlpha(60),
+              color: widget.errorText != null
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.primary.withAlpha(60),
               width: 1.5,
             ),
           ),
@@ -128,6 +139,8 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                     child: MoneyField(
                       controller: c,
                       hero: true,
+                      textInputAction:
+                          widget.textInputAction ?? TextInputAction.next,
                       label: c.hasExpression
                           ? l10n.calcNextNumber
                           : l10n.fieldAmount,
@@ -189,6 +202,19 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
             ],
           ),
         ),
+        if (widget.errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 12, right: 12),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                widget.errorText!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ),
+          ),
         const SizedBox(height: 8),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,

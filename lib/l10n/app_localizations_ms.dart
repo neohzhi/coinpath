@@ -30,7 +30,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get actionSave => 'Simpan';
 
   @override
-  String get actionSaveChanges => 'Simpan Perubahan';
+  String get actionSaveChanges => 'Simpan perubahan';
 
   @override
   String get actionOk => 'OK';
@@ -132,7 +132,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get navMore => 'Lagi';
 
   @override
-  String get newTransactionTooltip => 'Transaksi Baharu';
+  String get newTransactionTooltip => 'Transaksi baharu';
 
   @override
   String get widgetActionFailed =>
@@ -165,7 +165,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get languagePreviewTitle => 'Pratonton Langsung';
+  String get languagePreviewTitle => 'Pratonton langsung';
 
   @override
   String get languagePreviewDateLabel => 'Contoh tarikh';
@@ -473,26 +473,26 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get homeDisablePrivacy => 'Matikan Mod Privasi';
+  String get homeDisablePrivacy => 'Matikan mod privasi';
 
   @override
-  String get homeEnablePrivacy => 'Aktifkan Mod Privasi';
+  String get homeEnablePrivacy => 'Aktifkan mod privasi';
 
   @override
-  String get homeBudgetHealth => 'Status Bajet';
+  String get homeBudgetHealth => 'Status bajet';
 
   @override
-  String get homeViewAll => 'Lihat Semua';
+  String get homeViewAll => 'Lihat semua';
 
   @override
-  String get homeRecentTransactions => 'Transaksi Terkini';
+  String get homeRecentTransactions => 'Transaksi terkini';
 
   @override
-  String get homeSeeAll => 'Lihat Semua';
+  String get homeSeeAll => 'Lihat semua';
 
   @override
   String get homeNoTransactions =>
-      'Tiada transaksi lagi. Gunakan tindakan pantas di atas untuk merekod!';
+      'Tiada transaksi lagi. Rekod perbelanjaan atau pendapatan pertama anda untuk bermula.';
 
   @override
   String get homeQuickTemplate => 'Templat';
@@ -535,13 +535,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get homeLimitHiddenA11y => 'Had: amaun disembunyikan';
 
   @override
-  String get homeEstimatedNetWorth => 'Anggaran Nilai Bersih';
+  String get homeEstimatedNetWorth => 'Anggaran nilai bersih';
 
   @override
-  String get homeNetWorthFormula => 'Aset + Baki - Hutang';
+  String get homeNetWorthFormula => 'Aset + baki - hutang';
 
   @override
-  String get carouselTotalBalance => 'Jumlah Baki';
+  String get carouselTotalBalance => 'Jumlah baki';
 
   @override
   String get carouselAllAccounts => 'Semua akaun';
@@ -564,7 +564,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String carouselExcludedSuffix(int count) {
-    return ' · $count dikecualikan';
+    return ' ($count dikecualikan)';
   }
 
   @override
@@ -619,7 +619,7 @@ class AppLocalizationsMs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Keputusan',
+      other: '$count keputusan',
     );
     return '$_temp0';
   }
@@ -645,7 +645,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get txEmptySubtitle =>
-      'Tambah transaksi pertama anda dengan butang + di atas.';
+      'Pendapatan, perbelanjaan dan pindahan anda akan dipaparkan di sini.';
 
   @override
   String get txOpenFilters => 'Buka penapis';
@@ -798,33 +798,33 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get txFormNewTitle => 'Transaksi Baharu';
+  String get txFormNewTitle => 'Transaksi baharu';
 
   @override
-  String get txFormEditTitle => 'Sunting Transaksi';
+  String get txFormEditTitle => 'Sunting transaksi';
 
   @override
   String get txFormDeleteTooltip => 'Padam transaksi';
 
   @override
-  String get txFormDeleteTitle => 'Padam Transaksi?';
+  String get txFormDeleteTitle => 'Padam transaksi?';
 
   @override
   String get txFormDeleteMessage =>
-      'Tindakan ini tidak boleh dibuat asal dan akan memulihkan baki akaun.';
+      'Ini akan memadamkan transaksi dan mengemas kini baki akaun anda. Anda boleh membuat asal seketika daripada notis di bawah.';
 
   @override
   String get txFormDeleted => 'Transaksi dipadamkan';
 
   @override
-  String get txFormDiscardTitle => 'Buang Perubahan?';
+  String get txFormDiscardTitle => 'Buang perubahan?';
 
   @override
   String get txFormDiscardMessage =>
       'Butiran transaksi yang belum disimpan akan hilang.';
 
   @override
-  String get txFormTitlePayee => 'Tajuk / Penerima';
+  String get txFormTitlePayee => 'Tajuk / penerima';
 
   @override
   String get txFormTitlePayeeA11y => 'Tajuk atau penerima';
@@ -839,10 +839,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get txFormAccount => 'Akaun';
 
   @override
-  String get txFormSourceAccount => 'Akaun Sumber';
+  String get txFormSourceAccount => 'Akaun sumber';
 
   @override
-  String get txFormDestAccount => 'Akaun Destinasi';
+  String get txFormDestAccount => 'Akaun destinasi';
 
   @override
   String txFormDateA11y(String date) {
@@ -856,7 +856,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get txFormAdditionalDetails =>
-      'Butiran Tambahan (Orang, Tempat, Label, Nota)';
+      'Butiran tambahan (orang, tempat, label, nota)';
 
   @override
   String get txFormNotes => 'Nota';
@@ -880,32 +880,32 @@ class AppLocalizationsMs extends AppLocalizations {
   String get txFormNewTag => 'Label baharu';
 
   @override
-  String get txFormAddTagHint => 'Tambah label (cth. Kerja, Cuti)';
+  String get txFormAddTagHint => 'Tambah label (cth. kerja, cuti)';
 
   @override
   String get txFormAddTagTooltip => 'Tambah label';
 
   @override
-  String get txFormHasAttachment => 'Ada Lampiran / Resit';
+  String get txFormHasAttachment => 'Saya simpan resit';
 
   @override
-  String get txFormRapidTitle => 'Mod Rekod Pantas';
+  String get txFormRapidTitle => 'Mod rekod pantas';
 
   @override
   String get txFormRapidSubtitle =>
       'Kekalkan tarikh, akaun dan kategori untuk rekod berangkai';
 
   @override
-  String get txFormSaveAsTemplate => 'Simpan sebagai Templat';
+  String get txFormSaveAsTemplate => 'Simpan sebagai templat';
 
   @override
   String get txFormTemplateSaved => 'Templat disimpan';
 
   @override
-  String get txFormSaveAndAdd => 'Simpan & Tambah Lagi';
+  String get txFormSaveAndAdd => 'Simpan & tambah lagi';
 
   @override
-  String get txFormSaveTransaction => 'Simpan Transaksi';
+  String get txFormSaveTransaction => 'Simpan transaksi';
 
   @override
   String get txFormSavedNext => 'Transaksi disimpan. Sedia untuk seterusnya.';
@@ -971,23 +971,23 @@ class AppLocalizationsMs extends AppLocalizations {
   String get budgetsTitle => 'Bajet';
 
   @override
-  String get budgetsAddTooltip => 'Tambah Bajet';
+  String get budgetsAddTooltip => 'Tambah bajet';
 
   @override
-  String get budgetsNewTooltip => 'Bajet Baharu';
+  String get budgetsNewTooltip => 'Bajet baharu';
 
   @override
-  String get budgetsEmptyTitle => 'Tiada Bajet Ditetapkan';
+  String get budgetsEmptyTitle => 'Tiada bajet ditetapkan';
 
   @override
   String get budgetsEmptySubtitle =>
       'Cipta bajet untuk mengawal perbelanjaan dengan baki bawa ke hadapan.';
 
   @override
-  String get budgetsCreate => 'Cipta Bajet';
+  String get budgetsCreate => 'Cipta bajet';
 
   @override
-  String get budgetsEditTitle => 'Sunting Bajet';
+  String get budgetsEditTitle => 'Sunting bajet';
 
   @override
   String get budgetsDeleteTooltip => 'Padam bajet';
@@ -1013,7 +1013,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get budgetsRemaining => 'Baki';
 
   @override
-  String get budgetsEffectiveLimit => 'Had Berkesan';
+  String get budgetsEffectiveLimit => 'Had berkesan';
 
   @override
   String budgetsCarriedOver(String amount) {
@@ -1034,19 +1034,19 @@ class AppLocalizationsMs extends AppLocalizations {
       'Terlebih belanja tempoh lalu: amaun disembunyikan';
 
   @override
-  String get budgetsNameLabel => 'Nama Bajet';
+  String get budgetsNameLabel => 'Nama bajet';
 
   @override
   String get budgetsNameHint => 'cth. Makan Luar, Hiburan, Barangan Dapur';
 
   @override
-  String get budgetsLimitLabel => 'Had Perbelanjaan';
+  String get budgetsLimitLabel => 'Had perbelanjaan';
 
   @override
-  String get budgetsPeriodLabel => 'Tempoh Kitaran Bajet';
+  String get budgetsPeriodLabel => 'Tempoh kitaran bajet';
 
   @override
-  String get budgetsRolloverTitle => 'Aktifkan Bawa ke Hadapan';
+  String get budgetsRolloverTitle => 'Aktifkan bawa ke hadapan';
 
   @override
   String get budgetsRolloverSubtitle =>
@@ -1056,7 +1056,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get budgetsInitialRollover => 'Baki awal bawa ke hadapan (+ atau -)';
 
   @override
-  String get budgetsIncludedCategories => 'Kategori Disertakan';
+  String get budgetsIncludedCategories => 'Kategori disertakan';
 
   @override
   String get budgetsAllCategoriesHint =>
@@ -1080,10 +1080,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get budgetsErrLimit => 'Sila masukkan had bajet lebih daripada 0';
 
   @override
-  String get analyticsTitle => 'Analitik & Laporan';
+  String get analyticsTitle => 'Analitik & laporan';
 
   @override
-  String get analyticsExportPdfTooltip => 'Eksport Penyata PDF';
+  String get analyticsExportPdfTooltip => 'Eksport penyata PDF';
 
   @override
   String get analyticsCreatingPdf => 'Menjana PDF';
@@ -1095,28 +1095,28 @@ class AppLocalizationsMs extends AppLocalizations {
   String get analyticsExportPdfTitle => 'Eksport penyata PDF';
 
   @override
-  String get analyticsPeriodThisMonth => 'Bulan Ini';
+  String get analyticsPeriodThisMonth => 'Bulan ini';
 
   @override
-  String get analyticsPeriodLast3Months => '3 Bulan Lepas';
+  String get analyticsPeriodLast3Months => '3 bulan lepas';
 
   @override
-  String get analyticsPeriodThisYear => 'Tahun Ini';
+  String get analyticsPeriodThisYear => 'Tahun ini';
 
   @override
-  String get analyticsPeriodAllTime => 'Sepanjang Masa';
+  String get analyticsPeriodAllTime => 'Sepanjang masa';
 
   @override
-  String get analyticsTotalIncome => 'Jumlah Pendapatan';
+  String get analyticsTotalIncome => 'Jumlah pendapatan';
 
   @override
-  String get analyticsTotalExpense => 'Jumlah Perbelanjaan';
+  String get analyticsTotalExpense => 'Jumlah perbelanjaan';
 
   @override
-  String get analyticsNetCashFlow => 'Aliran Tunai Bersih';
+  String get analyticsNetCashFlow => 'Aliran tunai bersih';
 
   @override
-  String get analyticsTrendTitle => 'Pendapatan lwn Perbelanjaan';
+  String get analyticsTrendTitle => 'Pendapatan lwn perbelanjaan';
 
   @override
   String get analyticsLegendIn => 'Masuk';
@@ -1140,21 +1140,21 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get analyticsSpendingByCategory => 'Perbelanjaan ikut Kategori';
+  String get analyticsSpendingByCategory => 'Perbelanjaan mengikut kategori';
 
   @override
   String get analyticsNoExpenses =>
       'Tiada perbelanjaan direkodkan untuk tempoh ini.';
 
   @override
-  String get analyticsPdfBannerTitle => 'Eksport Penyata Kewangan';
+  String get analyticsPdfBannerTitle => 'Eksport penyata kewangan';
 
   @override
   String get analyticsPdfBannerSubtitle =>
       'Jana PDF boleh cetak dengan baki akaun dan lejar transaksi.';
 
   @override
-  String get moreTitle => 'Lagi Ciri';
+  String get moreTitle => 'Ciri lain';
 
   @override
   String get moreAccounts => 'Akaun';
@@ -1183,7 +1183,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get moreGoals => 'Matlamat Simpanan';
+  String get moreGoals => 'Matlamat simpanan';
 
   @override
   String moreGoalsSub(int count) {
@@ -1196,7 +1196,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get moreSubscriptions => 'Langganan & Bil';
+  String get moreSubscriptions => 'Langganan & bil';
 
   @override
   String moreSubscriptionsSub(int count) {
@@ -1230,7 +1230,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get moreLoans => 'Pinjaman & Hutang';
+  String get moreLoans => 'Pinjaman & hutang';
 
   @override
   String moreLoansSub(int count) {
@@ -1243,7 +1243,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get moreBillSplitter => 'Pembahagi Bil';
+  String get moreBillSplitter => 'Pembahagi bil';
 
   @override
   String moreBillSplitterSub(int count) {
@@ -1256,7 +1256,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get moreAssets => 'Aset & Nilai Bersih';
+  String get moreAssets => 'Aset & nilai bersih';
 
   @override
   String moreAssetsSub(int count) {
@@ -1269,7 +1269,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get moreTags => 'Label, Orang & Tempat';
+  String get moreTags => 'Label, orang & tempat';
 
   @override
   String moreTagsSub(int tags, int people) {
@@ -1277,7 +1277,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get moreWidgets => 'Widget Skrin Utama';
+  String get moreWidgets => 'Widget skrin utama';
 
   @override
   String get moreSettings => 'Tetapan';
@@ -1301,10 +1301,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get settingsSectionPreferences => 'Keutamaan';
 
   @override
-  String get settingsPrimaryCurrency => 'Mata Wang Utama';
+  String get settingsPrimaryCurrency => 'Mata wang utama';
 
   @override
-  String get settingsPrivacyMode => 'Mod Privasi';
+  String get settingsPrivacyMode => 'Mod privasi';
 
   @override
   String get settingsExpenseCapture => 'Kesan perbelanjaan';
@@ -1314,31 +1314,31 @@ class AppLocalizationsMs extends AppLocalizations {
       'Cadangkan perbelanjaan daripada pemberitahuan bayaran';
 
   @override
-  String get settingsSectionBackup => 'Sandaran & Pulihkan';
+  String get settingsSectionBackup => 'Sandaran & pulih';
 
   @override
-  String get settingsBackupData => 'Sandarkan Data Saya';
+  String get settingsBackupData => 'Sandarkan data saya';
 
   @override
   String get settingsBackupDataSub =>
       'Sandaran penuh (JSON). Gunakan ini untuk memulihkan data anda.';
 
   @override
-  String get settingsRestoreData => 'Pulihkan Dari Sandaran';
+  String get settingsRestoreData => 'Pulihkan dari sandaran';
 
   @override
   String get settingsRestoreDataSub =>
       'Sandaran JSON menggantikan data anda. Fail CSV menambah transaksi.';
 
   @override
-  String get settingsExportCsv => 'Eksport ke Hamparan';
+  String get settingsExportCsv => 'Eksport ke hamparan';
 
   @override
   String get settingsExportCsvSub =>
       'Transaksi sahaja (CSV). Bukan sandaran penuh.';
 
   @override
-  String get settingsUndoRestore => 'Buat Asal Pemulihan / Tetap Semula';
+  String get settingsUndoRestore => 'Buat asal pulih / set semula';
 
   @override
   String get settingsUndoRestoreTitle =>
@@ -1361,13 +1361,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get settingsSectionAbout => 'Perihal';
 
   @override
-  String get settingsAboutLegal => 'Perihal & Perundangan';
+  String get settingsAboutLegal => 'Perihal & undang-undang';
 
   @override
-  String get settingsSectionDanger => 'Zon Bahaya';
+  String get settingsSectionDanger => 'Zon bahaya';
 
   @override
-  String get settingsResetAll => 'Tetap Semula Semua Data';
+  String get settingsResetAll => 'Set semula semua data';
 
   @override
   String get settingsResetTitle => 'Tetap semula semuanya?';
@@ -1377,7 +1377,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Semua akaun, transaksi, bajet, matlamat dan rekod lain akan dipadamkan. Satu salinan disimpan supaya anda boleh buat asal selepas ini.';
 
   @override
-  String get settingsResetConfirm => 'Tetap Semula';
+  String get settingsResetConfirm => 'Set semula semua';
 
   @override
   String get settingsResetting => 'Menetapkan semula data…';
@@ -1660,7 +1660,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get accountsTitle => 'Akaun';
 
   @override
-  String get accountsAddTooltip => 'Tambah Akaun';
+  String get accountsAddTooltip => 'Tambah akaun';
 
   @override
   String get accountsExcludedBadge => '• Dikecualikan';
@@ -1677,13 +1677,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get accountsDeleted => 'Akaun dipadamkan';
 
   @override
-  String get accountsEditTitle => 'Sunting Akaun';
+  String get accountsEditTitle => 'Sunting akaun';
 
   @override
-  String get accountsNewTitle => 'Akaun Baharu';
+  String get accountsNewTitle => 'Akaun baharu';
 
   @override
-  String get accountsNameLabel => 'Nama Akaun';
+  String get accountsNameLabel => 'Nama akaun';
 
   @override
   String get accountsNameHint => 'cth. Akaun Semasa, Dompet Tunai';
@@ -1698,16 +1698,16 @@ class AppLocalizationsMs extends AppLocalizations {
   String get accountsInitialBalance => 'Baki awal';
 
   @override
-  String get accountsTypeLabel => 'Jenis Akaun';
+  String get accountsTypeLabel => 'Jenis akaun';
 
   @override
-  String get accountsColorAccent => 'Warna Aksen';
+  String get accountsColorAccent => 'Warna aksen';
 
   @override
-  String get accountsExcludeSwitch => 'Kecualikan daripada Jumlah Baki';
+  String get accountsExcludeSwitch => 'Kecualikan dari jumlah baki';
 
   @override
-  String get accountsUpdateButton => 'Kemas Kini Akaun';
+  String get accountsUpdateButton => 'Kemas kini akaun';
 
   @override
   String get accountsMinOneRequired =>
@@ -1722,16 +1722,16 @@ class AppLocalizationsMs extends AppLocalizations {
   String get categoriesTitle => 'Kategori';
 
   @override
-  String get categoriesAddTooltip => 'Tambah Kategori';
+  String get categoriesAddTooltip => 'Tambah kategori';
 
   @override
-  String get categoriesEditTitle => 'Sunting Kategori';
+  String get categoriesEditTitle => 'Sunting kategori';
 
   @override
-  String get categoriesNewTitle => 'Kategori Baharu';
+  String get categoriesNewTitle => 'Kategori baharu';
 
   @override
-  String get categoriesNameLabel => 'Nama Kategori';
+  String get categoriesNameLabel => 'Nama kategori';
 
   @override
   String get categoriesNameHint => 'cth. Barangan Dapur, Gim, Gaji';
@@ -1743,13 +1743,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get categoriesErrDuplicate => 'Kategori dengan nama ini sudah wujud';
 
   @override
-  String get categoriesSelectIcon => 'Pilih Ikon';
+  String get categoriesSelectIcon => 'Pilih ikon';
 
   @override
-  String get categoriesColorPalette => 'Palet Warna';
+  String get categoriesColorPalette => 'Palet warna';
 
   @override
-  String get categoriesUpdateButton => 'Kemas Kini Kategori';
+  String get categoriesUpdateButton => 'Kemas kini kategori';
 
   @override
   String get categoriesDeleteAction => 'Padam kategori';
@@ -1767,32 +1767,32 @@ class AppLocalizationsMs extends AppLocalizations {
       'Ini ialah kategori umum dan tidak boleh dipadamkan.';
 
   @override
-  String get goalsTitle => 'Matlamat Simpanan';
+  String get goalsTitle => 'Matlamat simpanan';
 
   @override
-  String get goalsNewTooltip => 'Matlamat Baharu';
+  String get goalsNewTooltip => 'Matlamat baharu';
 
   @override
-  String get goalsEmptyTitle => 'Tiada Matlamat Simpanan';
+  String get goalsEmptyTitle => 'Tiada matlamat simpanan';
 
   @override
   String get goalsEmptySubtitle =>
       'Tetapkan sasaran untuk dana kecemasan, percutian atau pembelian besar!';
 
   @override
-  String get goalsCreate => 'Cipta Matlamat';
+  String get goalsCreate => 'Cipta matlamat';
 
   @override
-  String get goalsEditTitle => 'Sunting Matlamat';
+  String get goalsEditTitle => 'Sunting matlamat';
 
   @override
-  String get goalsNewTitle => 'Matlamat Simpanan Baharu';
+  String get goalsNewTitle => 'Matlamat simpanan baharu';
 
   @override
   String get goalsDeleteTooltip => 'Padam matlamat';
 
   @override
-  String get goalsDeleteTitle => 'Padam Matlamat?';
+  String get goalsDeleteTitle => 'Padam matlamat?';
 
   @override
   String goalsDeleteMessage(String name) {
@@ -1833,7 +1833,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get goalsTargetLabel => 'Sasaran';
 
   @override
-  String get goalsAddFunds => 'Tambah Dana';
+  String get goalsAddFunds => 'Tambah dana';
 
   @override
   String goalsContributeTitle(String name) {
@@ -1848,26 +1848,26 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String goalsAddedFunds(String amount, String name) {
-    return '$amount ditambah ke $name! 🎉';
+    return '$amount ditambah ke $name.';
   }
 
   @override
-  String get goalsNameLabel => 'Nama Matlamat';
+  String get goalsNameLabel => 'Nama matlamat';
 
   @override
   String get goalsNameHint => 'cth. Dana Kecemasan, Komputer Riba, Percutian';
 
   @override
-  String get goalsTargetAmount => 'Amaun Sasaran';
+  String get goalsTargetAmount => 'Jumlah sasaran';
 
   @override
-  String get goalsCurrentSaved => 'Simpanan Semasa';
+  String get goalsCurrentSaved => 'Simpanan semasa';
 
   @override
-  String get goalsStartingAmount => 'Amaun Permulaan';
+  String get goalsStartingAmount => 'Jumlah permulaan';
 
   @override
-  String get goalsTargetDate => 'Tarikh Sasaran';
+  String get goalsTargetDate => 'Tarikh sasaran';
 
   @override
   String goalsTargetDateA11y(String date) {
@@ -1887,21 +1887,21 @@ class AppLocalizationsMs extends AppLocalizations {
   String get errAmountGtZero => 'Masukkan amaun lebih daripada 0';
 
   @override
-  String get subsTitle => 'Langganan & Bil';
+  String get subsTitle => 'Langganan & bil';
 
   @override
-  String get subsAddTooltip => 'Tambah Langganan';
+  String get subsAddTooltip => 'Tambah langganan';
 
   @override
-  String get subsMonthlyBurnRate => 'Kos Bulanan';
+  String get subsMonthlyBurnRate => 'Kadar bulanan';
 
   @override
   String subsActiveCount(int count) {
-    return '$count Aktif';
+    return '$count aktif';
   }
 
   @override
-  String get subsEmptyTitle => 'Tiada Langganan';
+  String get subsEmptyTitle => 'Tiada langganan';
 
   @override
   String get subsEmptySubtitle =>
@@ -1972,13 +1972,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get subsDeleted => 'Langganan dipadamkan';
 
   @override
-  String get subsEditTitle => 'Sunting Langganan';
+  String get subsEditTitle => 'Sunting langganan';
 
   @override
-  String get subsNewTitle => 'Langganan Baharu';
+  String get subsNewTitle => 'Langganan baharu';
 
   @override
-  String get subsServiceName => 'Nama Perkhidmatan';
+  String get subsServiceName => 'Nama perkhidmatan';
 
   @override
   String get subsServiceHint => 'cth. Netflix, Spotify, Gim, iCloud';
@@ -1987,11 +1987,11 @@ class AppLocalizationsMs extends AppLocalizations {
   String get subsErrName => 'Sila masukkan nama perkhidmatan';
 
   @override
-  String get subsBillingCycle => 'Kitaran Bil';
+  String get subsBillingCycle => 'Kitaran bil';
 
   @override
   String subsBillingDay(int day) {
-    return 'Hari Bil Bulanan: $day';
+    return 'Hari bil setiap bulan: $day';
   }
 
   @override
@@ -2000,13 +2000,13 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get subsBillingMonth => 'Bulan Bil';
+  String get subsBillingMonth => 'Bulan bil';
 
   @override
-  String get subsUpdateButton => 'Kemas Kini Langganan';
+  String get subsUpdateButton => 'Kemas kini langganan';
 
   @override
-  String get loansTitle => 'Pinjaman & Wang Kongsi';
+  String get loansTitle => 'Pinjaman & wang dikongsi';
 
   @override
   String loansTabLent(int count) {
@@ -2019,19 +2019,19 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get loansAddTooltip => 'Tambah Pinjaman';
+  String get loansAddTooltip => 'Tambah pinjaman';
 
   @override
-  String get loansTheyOweMe => 'Mereka Berhutang';
+  String get loansTheyOweMe => 'Mereka berhutang';
 
   @override
-  String get loansIOweThem => 'Saya Berhutang';
+  String get loansIOweThem => 'Saya berhutang';
 
   @override
-  String get loansEmptyLentTitle => 'Tiada Wang Dipinjamkan';
+  String get loansEmptyLentTitle => 'Tiada wang dipinjamkan';
 
   @override
-  String get loansEmptyBorrowedTitle => 'Tiada Wang Dipinjam';
+  String get loansEmptyBorrowedTitle => 'Tiada wang dipinjam';
 
   @override
   String get loansEmptyLentSub =>
@@ -2041,10 +2041,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get loansEmptyBorrowedSub => 'Jejak wang yang anda pinjam.';
 
   @override
-  String get loansLogLent => 'Rekod Wang Dipinjamkan';
+  String get loansLogLent => 'Rekod wang dipinjamkan';
 
   @override
-  String get loansLogBorrowed => 'Rekod Wang Dipinjam';
+  String get loansLogBorrowed => 'Rekod wang dipinjam';
 
   @override
   String loansDueDatePrefix(String date) {
@@ -2079,19 +2079,19 @@ class AppLocalizationsMs extends AppLocalizations {
   String get loansDeleted => 'Pinjaman dipadamkan';
 
   @override
-  String get loansRecordPayment => 'Rekod Bayaran';
+  String get loansRecordPayment => 'Rekod bayaran';
 
   @override
-  String get loansNewTitle => 'Pinjaman / Hutang Baharu';
+  String get loansNewTitle => 'Pinjaman / hutang baharu';
 
   @override
-  String get loansSegLent => 'Saya Pinjamkan';
+  String get loansSegLent => 'Saya pinjamkan (mereka berhutang)';
 
   @override
-  String get loansSegBorrowed => 'Saya Pinjam';
+  String get loansSegBorrowed => 'Saya pinjam (saya berhutang)';
 
   @override
-  String get loansContactName => 'Nama Kenalan';
+  String get loansContactName => 'Nama kenalan';
 
   @override
   String get loansContactHint => 'cth. Ahmad, Ali, Ibu';
@@ -2100,7 +2100,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get loansErrContact => 'Sila masukkan nama kenalan';
 
   @override
-  String get loansNotesReason => 'Nota / Sebab (pilihan)';
+  String get loansNotesReason => 'Nota / sebab (pilihan)';
 
   @override
   String loansDueDateA11y(String date) {
@@ -2108,7 +2108,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get loansSelectDueDate => 'Pilih Tarikh Akhir';
+  String get loansSelectDueDate => 'Pilih tarikh akhir';
 
   @override
   String loansDueLabel(String date) {
@@ -2117,7 +2117,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String loansRecordTitle(String name) {
-    return 'Rekod Bayaran ($name)';
+    return 'Rekod bayaran ($name)';
   }
 
   @override
@@ -2127,7 +2127,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get loansPaymentNoteHint => 'Nota (cth. DuitNow, Tunai)';
 
   @override
-  String get loansConfirmPayment => 'Sahkan Bayaran';
+  String get loansConfirmPayment => 'Sahkan bayaran';
 
   @override
   String loansCappedNotice(String amount) {
@@ -2135,20 +2135,20 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get billsTitle => 'Pembahagi Bil';
+  String get billsTitle => 'Pembahagi bil';
 
   @override
-  String get billsNewTooltip => 'Pembahagi Bil Baharu';
+  String get billsNewTooltip => 'Pecahan bil baharu';
 
   @override
-  String get billsEmptyTitle => 'Tiada Bil Kongsi';
+  String get billsEmptyTitle => 'Tiada bil dikongsi';
 
   @override
   String get billsEmptySubtitle =>
       'Bahagikan bil makan, percutian berkumpulan dan barangan dapur bersama rakan.';
 
   @override
-  String get billsSplitAction => 'Bahagi Bil';
+  String get billsSplitAction => 'Bahagi bil';
 
   @override
   String billsSummary(String total, String collected) {
@@ -2189,10 +2189,10 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get billsNewSheetTitle => 'Bahagikan Bil Baharu';
+  String get billsNewSheetTitle => 'Bahagi bil baharu';
 
   @override
-  String get billsTitleLabel => 'Tajuk Bil';
+  String get billsTitleLabel => 'Tajuk bil';
 
   @override
   String get billsTitleHint => 'cth. Makan Malam, Penginapan, Percutian';
@@ -2213,38 +2213,38 @@ class AppLocalizationsMs extends AppLocalizations {
   String get billsErrNames => 'Masukkan sekurang-kurangnya seorang peserta';
 
   @override
-  String get billsCreateButton => 'Bahagi Sama Rata & Cipta';
+  String get billsCreateButton => 'Bahagi rata & cipta';
 
   @override
-  String get assetsTitle => 'Aset & Nilai Bersih';
+  String get assetsTitle => 'Aset & nilai bersih';
 
   @override
-  String get assetsAddTooltip => 'Tambah Aset';
+  String get assetsAddTooltip => 'Tambah aset';
 
   @override
-  String get assetsTotalNetWorth => 'Jumlah Nilai Bersih';
+  String get assetsTotalNetWorth => 'Jumlah nilai bersih';
 
   @override
-  String get assetsBankAndCash => 'Bank & Tunai';
+  String get assetsBankAndCash => 'Bank & tunai';
 
   @override
-  String get assetsTrackedAssets => 'Aset Dijejak';
+  String get assetsTrackedAssets => 'Aset dijejak';
 
   @override
-  String get assetsMoneyLent => 'Wang Dipinjamkan';
+  String get assetsMoneyLent => 'Wang dipinjamkan';
 
   @override
-  String get assetsDebtsOwed => 'Baki Hutang';
+  String get assetsDebtsOwed => 'Hutang belum dibayar';
 
   @override
-  String get assetsEmptyTitle => 'Tiada Aset Direkod';
+  String get assetsEmptyTitle => 'Tiada aset direkod';
 
   @override
   String get assetsEmptySubtitle =>
       'Jejak pelaburan, hartanah, emas dan portfolio kripto bersama perbelanjaan harian.';
 
   @override
-  String get assetsAddFirst => 'Tambah Aset Pertama';
+  String get assetsAddFirst => 'Tambah aset pertama';
 
   @override
   String assetsUpdatedMeta(String type, String date) {
@@ -2269,13 +2269,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get assetsDeleted => 'Aset dipadamkan';
 
   @override
-  String get assetsEditTitle => 'Sunting Aset';
+  String get assetsEditTitle => 'Sunting aset';
 
   @override
-  String get assetsNewTitle => 'Aset Baharu';
+  String get assetsNewTitle => 'Aset baharu';
 
   @override
-  String get assetsNameLabel => 'Nama Aset';
+  String get assetsNameLabel => 'Nama aset';
 
   @override
   String get assetsNameHint => 'cth. Indeks Saham, Bitcoin, Pangsapuri';
@@ -2290,13 +2290,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get assetsCurrentValue => 'Nilai semasa';
 
   @override
-  String get assetsCategoryLabel => 'Kategori Aset';
+  String get assetsCategoryLabel => 'Kategori aset';
 
   @override
-  String get assetsUpdateButton => 'Kemas Kini Aset';
+  String get assetsUpdateButton => 'Kemas kini aset';
 
   @override
-  String get tagsTitle => 'Label, Orang & Tempat';
+  String get tagsTitle => 'Label, orang & tempat';
 
   @override
   String tagsTabLabels(int count) {
@@ -2557,7 +2557,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get widgetQuickAdd => 'Tambah Pantas';
+  String get widgetQuickAdd => 'Tambah pantas';
 
   @override
   String get widgetOverview => 'Ringkasan';
@@ -2566,7 +2566,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get widgetBudgets => 'Bajet';
 
   @override
-  String get widgetsTitle => 'Widget Skrin Utama';
+  String get widgetsTitle => 'Widget skrin utama';
 
   @override
   String get widgetsPinFallback =>
@@ -2613,7 +2613,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tidak dapat mengeksport fail. Sila cuba lagi.';
 
   @override
-  String get aboutLegalTitle => 'Perihal & Perundangan';
+  String get aboutLegalTitle => 'Perihal & undang-undang';
 
   @override
   String get aboutPrivacyPolicy => 'Dasar Privasi';
@@ -2622,7 +2622,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get aboutTermsOfService => 'Syarat Perkhidmatan';
 
   @override
-  String get aboutReplayIntro => 'Ulang Pengenalan';
+  String get aboutReplayIntro => 'Ulang pengenalan';
 
   @override
   String legalMeta(String date, int version) {
@@ -2694,14 +2694,14 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingSlide3Body =>
-      'Rekod anda hanya disimpan di peranti ini.';
+      'Disimpan di peranti ini. Sandaran telefon anda mungkin menyimpan salinan.';
 
   @override
   String get onboardingSlide3Point1 => 'Tiada akaun, iklan atau penjejakan.';
 
   @override
   String get onboardingSlide3Point2 =>
-      'Tiada kebenaran khas diperlukan. Coinpath tidak meminta kamera, kenalan atau lokasi anda.';
+      'Tiada kebenaran khas diperlukan untuk rekod manual. Akses pemberitahuan pilihan hanya digunakan jika anda mengaktifkan tangkapan perbelanjaan; Coinpath tidak pernah meminta kamera, kenalan atau lokasi anda.';
 
   @override
   String get onboardingSlide3Point3 =>
@@ -2721,11 +2721,11 @@ class AppLocalizationsMs extends AppLocalizations {
   String get onboardingDone => 'Selesai';
 
   @override
-  String get onboardingGetStarted => 'Mulakan';
+  String get onboardingGetStarted => 'Mula sekarang';
 
   @override
   String get onboardingTickToContinue =>
-      'Tandakan kotak-kotak di atas untuk meneruskan.';
+      'Sahkan terma dan syarat umur untuk meneruskan.';
 
   @override
   String onboardingPageOf(int index, int count) {
@@ -2855,10 +2855,10 @@ class AppLocalizationsMs extends AppLocalizations {
       'Fail ini tiada lajur Jenis, Akaun atau Kategori. Pastikan ini ialah transaksi anda.';
 
   @override
-  String get pdfReportTitle => 'Laporan Kewangan Coinpath';
+  String get pdfReportTitle => 'Laporan kewangan Coinpath';
 
   @override
-  String get pdfAllTimeStatement => 'Penyata Kewangan Sepanjang Masa';
+  String get pdfAllTimeStatement => 'Penyata kewangan sepanjang masa';
 
   @override
   String pdfGeneratedOn(String date) {
@@ -2866,16 +2866,16 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get pdfNetSavings => 'Simpanan Bersih';
+  String get pdfNetSavings => 'Simpanan bersih';
 
   @override
-  String get pdfAccountBalances => 'Baki Akaun';
+  String get pdfAccountBalances => 'Baki akaun';
 
   @override
-  String get pdfColAccountName => 'Nama Akaun';
+  String get pdfColAccountName => 'Nama akaun';
 
   @override
-  String get pdfColCurrentBalance => 'Baki Semasa';
+  String get pdfColCurrentBalance => 'Baki semasa';
 
   @override
   String pdfTransactionLedger(int count) {
@@ -3715,5 +3715,50 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String termsS16P1(String email) {
     return 'Soalan tentang terma ini: $email.';
+  }
+
+  @override
+  String get budgetStatusOverLimit => 'Melebihi had';
+
+  @override
+  String get budgetStatusNearLimit => 'Hampir had';
+
+  @override
+  String get txFormHasAttachmentSubtitle =>
+      'Tanda peringatan sahaja — tiada fail dilampirkan';
+
+  @override
+  String txFormTitleOptionalHint(String fallback) {
+    return 'Pilihan (lalai: $fallback)';
+  }
+
+  @override
+  String txDefaultTransferTo(String account) {
+    return 'Pindahan ke $account';
+  }
+
+  @override
+  String get txFormTransferNeedTwoAccounts =>
+      'Tambah akaun kedua untuk merekod pindahan antara akaun.';
+
+  @override
+  String get txTileHasReceipt => 'resit disimpan';
+
+  @override
+  String txTilePersonA11y(String person) {
+    return 'dengan $person';
+  }
+
+  @override
+  String txTilePlaceA11y(String place) {
+    return 'di $place';
+  }
+
+  @override
+  String get dateYesterday => 'Semalam';
+
+  @override
+  String txFormAllCategories(int count) {
+    return 'Semua kategori ($count)';
   }
 }

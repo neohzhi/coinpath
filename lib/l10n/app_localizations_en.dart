@@ -30,7 +30,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionSave => 'Save';
 
   @override
-  String get actionSaveChanges => 'Save Changes';
+  String get actionSaveChanges => 'Save changes';
 
   @override
   String get actionOk => 'OK';
@@ -131,7 +131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMore => 'More';
 
   @override
-  String get newTransactionTooltip => 'New Transaction';
+  String get newTransactionTooltip => 'New transaction';
 
   @override
   String get widgetActionFailed => 'Could not complete that widget action.';
@@ -163,7 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get languagePreviewTitle => 'Live Preview';
+  String get languagePreviewTitle => 'Live preview';
 
   @override
   String get languagePreviewDateLabel => 'Sample date';
@@ -482,26 +482,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeDisablePrivacy => 'Disable Privacy Mode';
+  String get homeDisablePrivacy => 'Disable privacy mode';
 
   @override
-  String get homeEnablePrivacy => 'Enable Privacy Mode';
+  String get homeEnablePrivacy => 'Enable privacy mode';
 
   @override
-  String get homeBudgetHealth => 'Budget Health';
+  String get homeBudgetHealth => 'Budget health';
 
   @override
-  String get homeViewAll => 'View All';
+  String get homeViewAll => 'View all';
 
   @override
-  String get homeRecentTransactions => 'Recent Transactions';
+  String get homeRecentTransactions => 'Recent transactions';
 
   @override
-  String get homeSeeAll => 'See All';
+  String get homeSeeAll => 'See all';
 
   @override
   String get homeNoTransactions =>
-      'No transactions yet. Use the quick actions above to log one!';
+      'No transactions yet. Record your first expense or income to get started.';
 
   @override
   String get homeQuickTemplate => 'Template';
@@ -544,13 +544,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeLimitHiddenA11y => 'Limit: amount hidden';
 
   @override
-  String get homeEstimatedNetWorth => 'Estimated Net Worth';
+  String get homeEstimatedNetWorth => 'Estimated net worth';
 
   @override
-  String get homeNetWorthFormula => 'Assets + Balance - Debts';
+  String get homeNetWorthFormula => 'Assets + balance - debts';
 
   @override
-  String get carouselTotalBalance => 'Total Balance';
+  String get carouselTotalBalance => 'Total balance';
 
   @override
   String get carouselAllAccounts => 'All accounts';
@@ -573,7 +573,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String carouselExcludedSuffix(int count) {
-    return ' · $count excluded';
+    return ' ($count excluded)';
   }
 
   @override
@@ -628,8 +628,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Results',
-      one: '1 Result',
+      other: '$count results',
+      one: '1 result',
     );
     return '$_temp0';
   }
@@ -655,7 +655,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txEmptySubtitle =>
-      'Add your first transaction with the + button above.';
+      'Your income, expenses, and transfers will appear here.';
 
   @override
   String get txOpenFilters => 'Open filters';
@@ -809,33 +809,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get txFormNewTitle => 'New Transaction';
+  String get txFormNewTitle => 'New transaction';
 
   @override
-  String get txFormEditTitle => 'Edit Transaction';
+  String get txFormEditTitle => 'Edit transaction';
 
   @override
   String get txFormDeleteTooltip => 'Delete transaction';
 
   @override
-  String get txFormDeleteTitle => 'Delete Transaction?';
+  String get txFormDeleteTitle => 'Delete transaction?';
 
   @override
   String get txFormDeleteMessage =>
-      'This action cannot be undone and will restore account balances.';
+      'This will remove the transaction and update your account balances. You can undo briefly from the notice below.';
 
   @override
   String get txFormDeleted => 'Transaction deleted';
 
   @override
-  String get txFormDiscardTitle => 'Discard Changes?';
+  String get txFormDiscardTitle => 'Discard changes?';
 
   @override
   String get txFormDiscardMessage =>
       'Your unsaved transaction details will be lost.';
 
   @override
-  String get txFormTitlePayee => 'Title / Payee';
+  String get txFormTitlePayee => 'Title / payee';
 
   @override
   String get txFormTitlePayeeA11y => 'Title or payee';
@@ -850,10 +850,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txFormAccount => 'Account';
 
   @override
-  String get txFormSourceAccount => 'Source Account';
+  String get txFormSourceAccount => 'Source account';
 
   @override
-  String get txFormDestAccount => 'Destination Account';
+  String get txFormDestAccount => 'Destination account';
 
   @override
   String txFormDateA11y(String date) {
@@ -867,7 +867,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txFormAdditionalDetails =>
-      'Additional Details (Person, Place, Tags, Notes)';
+      'Additional details (person, place, tags, notes)';
 
   @override
   String get txFormNotes => 'Notes';
@@ -891,32 +891,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get txFormNewTag => 'New tag';
 
   @override
-  String get txFormAddTagHint => 'Add Tag (e.g. Work, Vacation)';
+  String get txFormAddTagHint => 'Add tag (e.g. work, vacation)';
 
   @override
   String get txFormAddTagTooltip => 'Add tag';
 
   @override
-  String get txFormHasAttachment => 'Has Attachment / Receipt';
+  String get txFormHasAttachment => 'I kept the receipt';
 
   @override
-  String get txFormRapidTitle => 'Rapid Multi-Entry Mode';
+  String get txFormRapidTitle => 'Rapid multi-entry mode';
 
   @override
   String get txFormRapidSubtitle =>
       'Keep date, account and category for fast batch logging';
 
   @override
-  String get txFormSaveAsTemplate => 'Save as Template';
+  String get txFormSaveAsTemplate => 'Save as template';
 
   @override
   String get txFormTemplateSaved => 'Template saved';
 
   @override
-  String get txFormSaveAndAdd => 'Log & Add Another';
+  String get txFormSaveAndAdd => 'Log & add another';
 
   @override
-  String get txFormSaveTransaction => 'Save Transaction';
+  String get txFormSaveTransaction => 'Save transaction';
 
   @override
   String get txFormSavedNext => 'Transaction saved. Ready for next.';
@@ -983,23 +983,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetsTitle => 'Budgets';
 
   @override
-  String get budgetsAddTooltip => 'Add Budget';
+  String get budgetsAddTooltip => 'Add budget';
 
   @override
-  String get budgetsNewTooltip => 'New Budget';
+  String get budgetsNewTooltip => 'New budget';
 
   @override
-  String get budgetsEmptyTitle => 'No Budgets Configured';
+  String get budgetsEmptyTitle => 'No budgets configured';
 
   @override
   String get budgetsEmptySubtitle =>
       'Create a budget to stay disciplined and track spending with rollover.';
 
   @override
-  String get budgetsCreate => 'Create Budget';
+  String get budgetsCreate => 'Create budget';
 
   @override
-  String get budgetsEditTitle => 'Edit Budget';
+  String get budgetsEditTitle => 'Edit budget';
 
   @override
   String get budgetsDeleteTooltip => 'Delete budget';
@@ -1025,7 +1025,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetsRemaining => 'Remaining';
 
   @override
-  String get budgetsEffectiveLimit => 'Effective Limit';
+  String get budgetsEffectiveLimit => 'Effective limit';
 
   @override
   String budgetsCarriedOver(String amount) {
@@ -1045,19 +1045,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Overspent last period: amount hidden';
 
   @override
-  String get budgetsNameLabel => 'Budget Name';
+  String get budgetsNameLabel => 'Budget name';
 
   @override
-  String get budgetsNameHint => 'e.g. Dining Out, Entertainment, Groceries';
+  String get budgetsNameHint => 'e.g. Dining out, entertainment, groceries';
 
   @override
-  String get budgetsLimitLabel => 'Spending Limit';
+  String get budgetsLimitLabel => 'Spending limit';
 
   @override
-  String get budgetsPeriodLabel => 'Budget Cycle Period';
+  String get budgetsPeriodLabel => 'Budget cycle period';
 
   @override
-  String get budgetsRolloverTitle => 'Enable Rollover';
+  String get budgetsRolloverTitle => 'Enable rollover';
 
   @override
   String get budgetsRolloverSubtitle =>
@@ -1067,7 +1067,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetsInitialRollover => 'Initial rollover balance (+ or -)';
 
   @override
-  String get budgetsIncludedCategories => 'Included Categories';
+  String get budgetsIncludedCategories => 'Included categories';
 
   @override
   String get budgetsAllCategoriesHint =>
@@ -1092,10 +1092,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetsErrLimit => 'Please enter a budget limit greater than 0';
 
   @override
-  String get analyticsTitle => 'Analytics & Reports';
+  String get analyticsTitle => 'Analytics & reports';
 
   @override
-  String get analyticsExportPdfTooltip => 'Export PDF Statement';
+  String get analyticsExportPdfTooltip => 'Export PDF statement';
 
   @override
   String get analyticsCreatingPdf => 'Creating PDF';
@@ -1108,28 +1108,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsExportPdfTitle => 'Export PDF statement';
 
   @override
-  String get analyticsPeriodThisMonth => 'This Month';
+  String get analyticsPeriodThisMonth => 'This month';
 
   @override
-  String get analyticsPeriodLast3Months => 'Last 3 Months';
+  String get analyticsPeriodLast3Months => 'Last 3 months';
 
   @override
-  String get analyticsPeriodThisYear => 'This Year';
+  String get analyticsPeriodThisYear => 'This year';
 
   @override
-  String get analyticsPeriodAllTime => 'All Time';
+  String get analyticsPeriodAllTime => 'All time';
 
   @override
-  String get analyticsTotalIncome => 'Total Income';
+  String get analyticsTotalIncome => 'Total income';
 
   @override
-  String get analyticsTotalExpense => 'Total Expense';
+  String get analyticsTotalExpense => 'Total expense';
 
   @override
-  String get analyticsNetCashFlow => 'Net Cash Flow';
+  String get analyticsNetCashFlow => 'Net cash flow';
 
   @override
-  String get analyticsTrendTitle => 'Income vs Expense';
+  String get analyticsTrendTitle => 'Income vs expense';
 
   @override
   String get analyticsLegendIn => 'In';
@@ -1153,20 +1153,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get analyticsSpendingByCategory => 'Spending by Category';
+  String get analyticsSpendingByCategory => 'Spending by category';
 
   @override
   String get analyticsNoExpenses => 'No expenses recorded for this period.';
 
   @override
-  String get analyticsPdfBannerTitle => 'Export Financial Statement';
+  String get analyticsPdfBannerTitle => 'Export financial statement';
 
   @override
   String get analyticsPdfBannerSubtitle =>
       'Generate printable PDF with account balances & transactions ledger.';
 
   @override
-  String get moreTitle => 'More Features';
+  String get moreTitle => 'More features';
 
   @override
   String get moreAccounts => 'Accounts';
@@ -1197,7 +1197,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreGoals => 'Savings Goals';
+  String get moreGoals => 'Savings goals';
 
   @override
   String moreGoalsSub(int count) {
@@ -1211,7 +1211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreSubscriptions => 'Subscriptions & Bills';
+  String get moreSubscriptions => 'Subscriptions & bills';
 
   @override
   String moreSubscriptionsSub(int count) {
@@ -1247,7 +1247,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreLoans => 'Loans & Debts';
+  String get moreLoans => 'Loans & debts';
 
   @override
   String moreLoansSub(int count) {
@@ -1261,7 +1261,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreBillSplitter => 'Bill Splitter';
+  String get moreBillSplitter => 'Bill splitter';
 
   @override
   String moreBillSplitterSub(int count) {
@@ -1275,7 +1275,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreAssets => 'Assets & Net Worth';
+  String get moreAssets => 'Assets & net worth';
 
   @override
   String moreAssetsSub(int count) {
@@ -1289,7 +1289,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreTags => 'Labels, People & Places';
+  String get moreTags => 'Labels, people & places';
 
   @override
   String moreTagsSub(int tags, int people) {
@@ -1297,7 +1297,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreWidgets => 'Home Screen Widgets';
+  String get moreWidgets => 'Home screen widgets';
 
   @override
   String get moreSettings => 'Settings';
@@ -1321,10 +1321,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionPreferences => 'Preferences';
 
   @override
-  String get settingsPrimaryCurrency => 'Primary Currency';
+  String get settingsPrimaryCurrency => 'Primary currency';
 
   @override
-  String get settingsPrivacyMode => 'Privacy Mode';
+  String get settingsPrivacyMode => 'Privacy mode';
 
   @override
   String get settingsExpenseCapture => 'Expense capture';
@@ -1334,31 +1334,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Suggest expenses from payment notifications';
 
   @override
-  String get settingsSectionBackup => 'Backup & Restore';
+  String get settingsSectionBackup => 'Backup & restore';
 
   @override
-  String get settingsBackupData => 'Back Up My Data';
+  String get settingsBackupData => 'Back up my data';
 
   @override
   String get settingsBackupDataSub =>
       'Full backup (JSON). Use this to restore your data.';
 
   @override
-  String get settingsRestoreData => 'Restore From Backup';
+  String get settingsRestoreData => 'Restore from backup';
 
   @override
   String get settingsRestoreDataSub =>
       'A JSON backup replaces your data. A CSV file adds transactions.';
 
   @override
-  String get settingsExportCsv => 'Export to Spreadsheet';
+  String get settingsExportCsv => 'Export to spreadsheet';
 
   @override
   String get settingsExportCsvSub =>
       'Transactions only (CSV). Not a full backup.';
 
   @override
-  String get settingsUndoRestore => 'Undo Last Restore / Reset';
+  String get settingsUndoRestore => 'Undo last restore / reset';
 
   @override
   String get settingsUndoRestoreTitle => 'Undo last restore / reset?';
@@ -1380,13 +1380,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionAbout => 'About';
 
   @override
-  String get settingsAboutLegal => 'About & Legal';
+  String get settingsAboutLegal => 'About & legal';
 
   @override
-  String get settingsSectionDanger => 'Danger Zone';
+  String get settingsSectionDanger => 'Danger zone';
 
   @override
-  String get settingsResetAll => 'Reset All Data';
+  String get settingsResetAll => 'Reset all data';
 
   @override
   String get settingsResetTitle => 'Reset everything?';
@@ -1396,7 +1396,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'All accounts, transactions, budgets, goals and other records will be cleared. A copy is kept so you can undo this right after.';
 
   @override
-  String get settingsResetConfirm => 'Reset All';
+  String get settingsResetConfirm => 'Reset all';
 
   @override
   String get settingsResetting => 'Resetting data…';
@@ -1690,7 +1690,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsTitle => 'Accounts';
 
   @override
-  String get accountsAddTooltip => 'Add Account';
+  String get accountsAddTooltip => 'Add account';
 
   @override
   String get accountsExcludedBadge => '• Excluded';
@@ -1707,13 +1707,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsDeleted => 'Account deleted';
 
   @override
-  String get accountsEditTitle => 'Edit Account';
+  String get accountsEditTitle => 'Edit account';
 
   @override
-  String get accountsNewTitle => 'New Account';
+  String get accountsNewTitle => 'New account';
 
   @override
-  String get accountsNameLabel => 'Account Name';
+  String get accountsNameLabel => 'Account name';
 
   @override
   String get accountsNameHint => 'e.g. Chase Checking, Cash Wallet';
@@ -1728,16 +1728,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsInitialBalance => 'Initial balance';
 
   @override
-  String get accountsTypeLabel => 'Account Type';
+  String get accountsTypeLabel => 'Account type';
 
   @override
-  String get accountsColorAccent => 'Color Accent';
+  String get accountsColorAccent => 'Color accent';
 
   @override
-  String get accountsExcludeSwitch => 'Exclude from Total Balance';
+  String get accountsExcludeSwitch => 'Exclude from total balance';
 
   @override
-  String get accountsUpdateButton => 'Update Account';
+  String get accountsUpdateButton => 'Update account';
 
   @override
   String get accountsMinOneRequired => 'At least one account is required.';
@@ -1751,16 +1751,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesTitle => 'Categories';
 
   @override
-  String get categoriesAddTooltip => 'Add Category';
+  String get categoriesAddTooltip => 'Add category';
 
   @override
-  String get categoriesEditTitle => 'Edit Category';
+  String get categoriesEditTitle => 'Edit category';
 
   @override
-  String get categoriesNewTitle => 'New Category';
+  String get categoriesNewTitle => 'New category';
 
   @override
-  String get categoriesNameLabel => 'Category Name';
+  String get categoriesNameLabel => 'Category name';
 
   @override
   String get categoriesNameHint => 'e.g. Groceries, Gym, Salary';
@@ -1773,13 +1773,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'A category with this name already exists';
 
   @override
-  String get categoriesSelectIcon => 'Select Icon';
+  String get categoriesSelectIcon => 'Select icon';
 
   @override
-  String get categoriesColorPalette => 'Color Palette';
+  String get categoriesColorPalette => 'Color palette';
 
   @override
-  String get categoriesUpdateButton => 'Update Category';
+  String get categoriesUpdateButton => 'Update category';
 
   @override
   String get categoriesDeleteAction => 'Delete category';
@@ -1797,32 +1797,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is the catch-all category and cannot be deleted.';
 
   @override
-  String get goalsTitle => 'Savings Goals';
+  String get goalsTitle => 'Savings goals';
 
   @override
-  String get goalsNewTooltip => 'New Goal';
+  String get goalsNewTooltip => 'New goal';
 
   @override
-  String get goalsEmptyTitle => 'No Savings Goals';
+  String get goalsEmptyTitle => 'No savings goals';
 
   @override
   String get goalsEmptySubtitle =>
       'Set a target for an emergency fund, travel, or big purchase!';
 
   @override
-  String get goalsCreate => 'Create Goal';
+  String get goalsCreate => 'Create goal';
 
   @override
-  String get goalsEditTitle => 'Edit Goal';
+  String get goalsEditTitle => 'Edit goal';
 
   @override
-  String get goalsNewTitle => 'New Savings Goal';
+  String get goalsNewTitle => 'New savings goal';
 
   @override
   String get goalsDeleteTooltip => 'Delete goal';
 
   @override
-  String get goalsDeleteTitle => 'Delete Goal?';
+  String get goalsDeleteTitle => 'Delete goal?';
 
   @override
   String goalsDeleteMessage(String name) {
@@ -1864,7 +1864,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalsTargetLabel => 'Target';
 
   @override
-  String get goalsAddFunds => 'Add Funds';
+  String get goalsAddFunds => 'Add funds';
 
   @override
   String goalsContributeTitle(String name) {
@@ -1879,26 +1879,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String goalsAddedFunds(String amount, String name) {
-    return 'Added $amount to $name! 🎉';
+    return 'Added $amount to $name.';
   }
 
   @override
-  String get goalsNameLabel => 'Goal Name';
+  String get goalsNameLabel => 'Goal name';
 
   @override
   String get goalsNameHint => 'e.g. Emergency Fund, New Laptop, Vacation';
 
   @override
-  String get goalsTargetAmount => 'Target Amount';
+  String get goalsTargetAmount => 'Target amount';
 
   @override
-  String get goalsCurrentSaved => 'Current Saved';
+  String get goalsCurrentSaved => 'Current saved';
 
   @override
-  String get goalsStartingAmount => 'Starting Amount';
+  String get goalsStartingAmount => 'Starting amount';
 
   @override
-  String get goalsTargetDate => 'Target Date';
+  String get goalsTargetDate => 'Target date';
 
   @override
   String goalsTargetDateA11y(String date) {
@@ -1918,21 +1918,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errAmountGtZero => 'Enter an amount greater than 0';
 
   @override
-  String get subsTitle => 'Subscriptions & Bills';
+  String get subsTitle => 'Subscriptions & bills';
 
   @override
-  String get subsAddTooltip => 'Add Subscription';
+  String get subsAddTooltip => 'Add subscription';
 
   @override
-  String get subsMonthlyBurnRate => 'Monthly Burn Rate';
+  String get subsMonthlyBurnRate => 'Monthly burn rate';
 
   @override
   String subsActiveCount(int count) {
-    return '$count Active';
+    return '$count active';
   }
 
   @override
-  String get subsEmptyTitle => 'No Subscriptions';
+  String get subsEmptyTitle => 'No subscriptions';
 
   @override
   String get subsEmptySubtitle =>
@@ -2002,13 +2002,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subsDeleted => 'Subscription deleted';
 
   @override
-  String get subsEditTitle => 'Edit Subscription';
+  String get subsEditTitle => 'Edit subscription';
 
   @override
-  String get subsNewTitle => 'New Subscription';
+  String get subsNewTitle => 'New subscription';
 
   @override
-  String get subsServiceName => 'Service Name';
+  String get subsServiceName => 'Service name';
 
   @override
   String get subsServiceHint => 'e.g. Netflix, Spotify, Gym, iCloud';
@@ -2017,11 +2017,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subsErrName => 'Please enter a service name';
 
   @override
-  String get subsBillingCycle => 'Billing Cycle';
+  String get subsBillingCycle => 'Billing cycle';
 
   @override
   String subsBillingDay(int day) {
-    return 'Billing Day of Month: $day';
+    return 'Billing day of month: $day';
   }
 
   @override
@@ -2030,13 +2030,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get subsBillingMonth => 'Billing Month';
+  String get subsBillingMonth => 'Billing month';
 
   @override
-  String get subsUpdateButton => 'Update Subscription';
+  String get subsUpdateButton => 'Update subscription';
 
   @override
-  String get loansTitle => 'Loans & Shared Money';
+  String get loansTitle => 'Loans & shared money';
 
   @override
   String loansTabLent(int count) {
@@ -2049,19 +2049,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get loansAddTooltip => 'Add Loan';
+  String get loansAddTooltip => 'Add loan';
 
   @override
-  String get loansTheyOweMe => 'They Owe Me';
+  String get loansTheyOweMe => 'They owe me';
 
   @override
-  String get loansIOweThem => 'I Owe Them';
+  String get loansIOweThem => 'I owe them';
 
   @override
-  String get loansEmptyLentTitle => 'No Lent Money';
+  String get loansEmptyLentTitle => 'No lent money';
 
   @override
-  String get loansEmptyBorrowedTitle => 'No Borrowed Money';
+  String get loansEmptyBorrowedTitle => 'No borrowed money';
 
   @override
   String get loansEmptyLentSub =>
@@ -2071,10 +2071,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loansEmptyBorrowedSub => 'Keep track of money you borrowed.';
 
   @override
-  String get loansLogLent => 'Log Lent Money';
+  String get loansLogLent => 'Log lent money';
 
   @override
-  String get loansLogBorrowed => 'Log Borrowed Money';
+  String get loansLogBorrowed => 'Log borrowed money';
 
   @override
   String loansDueDatePrefix(String date) {
@@ -2109,28 +2109,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loansDeleted => 'Loan deleted';
 
   @override
-  String get loansRecordPayment => 'Record Payment';
+  String get loansRecordPayment => 'Record payment';
 
   @override
-  String get loansNewTitle => 'New Loan / Debt';
+  String get loansNewTitle => 'New loan / debt';
 
   @override
-  String get loansSegLent => 'I Lent (They owe me)';
+  String get loansSegLent => 'I lent (they owe me)';
 
   @override
-  String get loansSegBorrowed => 'I Borrowed (I owe)';
+  String get loansSegBorrowed => 'I borrowed (I owe)';
 
   @override
-  String get loansContactName => 'Contact Name';
+  String get loansContactName => 'Contact name';
 
   @override
-  String get loansContactHint => 'e.g. John Doe, Alex, Mom';
+  String get loansContactHint => 'e.g. Alex, Priya, Mom';
 
   @override
   String get loansErrContact => 'Please enter a contact name';
 
   @override
-  String get loansNotesReason => 'Notes / Reason (optional)';
+  String get loansNotesReason => 'Notes / reason (optional)';
 
   @override
   String loansDueDateA11y(String date) {
@@ -2138,7 +2138,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get loansSelectDueDate => 'Select Due Date';
+  String get loansSelectDueDate => 'Select due date';
 
   @override
   String loansDueLabel(String date) {
@@ -2147,7 +2147,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String loansRecordTitle(String name) {
-    return 'Record Payment ($name)';
+    return 'Record payment ($name)';
   }
 
   @override
@@ -2157,7 +2157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loansPaymentNoteHint => 'Note (e.g. Venmo, Cash)';
 
   @override
-  String get loansConfirmPayment => 'Confirm Payment';
+  String get loansConfirmPayment => 'Confirm payment';
 
   @override
   String loansCappedNotice(String amount) {
@@ -2165,20 +2165,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get billsTitle => 'Bill Splitter';
+  String get billsTitle => 'Bill splitter';
 
   @override
-  String get billsNewTooltip => 'New Bill Split';
+  String get billsNewTooltip => 'New bill split';
 
   @override
-  String get billsEmptyTitle => 'No Shared Bills';
+  String get billsEmptyTitle => 'No shared bills';
 
   @override
   String get billsEmptySubtitle =>
       'Split restaurant checks, group trips, and groceries with friends.';
 
   @override
-  String get billsSplitAction => 'Split a Bill';
+  String get billsSplitAction => 'Split a bill';
 
   @override
   String billsSummary(String total, String collected) {
@@ -2219,10 +2219,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get billsNewSheetTitle => 'Split a New Bill';
+  String get billsNewSheetTitle => 'Split a new bill';
 
   @override
-  String get billsTitleLabel => 'Bill Title';
+  String get billsTitleLabel => 'Bill title';
 
   @override
   String get billsTitleHint => 'e.g. Dinner with Friends, Airbnb, Road Trip';
@@ -2243,38 +2243,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billsErrNames => 'Enter at least one participant';
 
   @override
-  String get billsCreateButton => 'Split Evenly & Create';
+  String get billsCreateButton => 'Split evenly & create';
 
   @override
-  String get assetsTitle => 'Assets & Net Worth';
+  String get assetsTitle => 'Assets & net worth';
 
   @override
-  String get assetsAddTooltip => 'Add Asset';
+  String get assetsAddTooltip => 'Add asset';
 
   @override
-  String get assetsTotalNetWorth => 'Total Net Worth';
+  String get assetsTotalNetWorth => 'Total net worth';
 
   @override
-  String get assetsBankAndCash => 'Bank & Cash';
+  String get assetsBankAndCash => 'Bank & cash';
 
   @override
-  String get assetsTrackedAssets => 'Tracked Assets';
+  String get assetsTrackedAssets => 'Tracked assets';
 
   @override
-  String get assetsMoneyLent => 'Money Lent';
+  String get assetsMoneyLent => 'Money lent';
 
   @override
-  String get assetsDebtsOwed => 'Debts Owed';
+  String get assetsDebtsOwed => 'Debts owed';
 
   @override
-  String get assetsEmptyTitle => 'No Assets Logged';
+  String get assetsEmptyTitle => 'No assets logged';
 
   @override
   String get assetsEmptySubtitle =>
       'Track your investments, real estate, gold, and crypto portfolios alongside daily spending.';
 
   @override
-  String get assetsAddFirst => 'Add First Asset';
+  String get assetsAddFirst => 'Add first asset';
 
   @override
   String assetsUpdatedMeta(String type, String date) {
@@ -2299,13 +2299,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assetsDeleted => 'Asset deleted';
 
   @override
-  String get assetsEditTitle => 'Edit Asset';
+  String get assetsEditTitle => 'Edit asset';
 
   @override
-  String get assetsNewTitle => 'New Asset';
+  String get assetsNewTitle => 'New asset';
 
   @override
-  String get assetsNameLabel => 'Asset Name';
+  String get assetsNameLabel => 'Asset name';
 
   @override
   String get assetsNameHint => 'e.g. S&P 500 Index, Bitcoin, Apartment 4B';
@@ -2320,13 +2320,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assetsCurrentValue => 'Current value';
 
   @override
-  String get assetsCategoryLabel => 'Asset Category';
+  String get assetsCategoryLabel => 'Asset category';
 
   @override
-  String get assetsUpdateButton => 'Update Asset';
+  String get assetsUpdateButton => 'Update asset';
 
   @override
-  String get tagsTitle => 'Labels, People & Places';
+  String get tagsTitle => 'Labels, people & places';
 
   @override
   String tagsTabLabels(int count) {
@@ -2590,7 +2590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get widgetQuickAdd => 'Quick Add';
+  String get widgetQuickAdd => 'Quick add';
 
   @override
   String get widgetOverview => 'Overview';
@@ -2599,7 +2599,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetBudgets => 'Budgets';
 
   @override
-  String get widgetsTitle => 'Home Screen Widgets';
+  String get widgetsTitle => 'Home screen widgets';
 
   @override
   String get widgetsPinFallback =>
@@ -2646,7 +2646,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not export the file. Please try again.';
 
   @override
-  String get aboutLegalTitle => 'About & Legal';
+  String get aboutLegalTitle => 'About & legal';
 
   @override
   String get aboutPrivacyPolicy => 'Privacy Policy';
@@ -2655,7 +2655,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutTermsOfService => 'Terms of Service';
 
   @override
-  String get aboutReplayIntro => 'Replay Intro';
+  String get aboutReplayIntro => 'Replay intro';
 
   @override
   String legalMeta(String date, int version) {
@@ -2727,14 +2727,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide3Body =>
-      'Your records are stored only on this device.';
+      'Stored on this device. Your phone\'s backup may keep a copy.';
 
   @override
   String get onboardingSlide3Point1 => 'No account, ads or tracking.';
 
   @override
   String get onboardingSlide3Point2 =>
-      'No special permissions needed. Coinpath never asks for your camera, contacts or location.';
+      'No special permissions needed to track manually. Optional notification access is only used if you enable expense capture; Coinpath never asks for your camera, contacts, or location.';
 
   @override
   String get onboardingSlide3Point3 =>
@@ -2754,10 +2754,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingDone => 'Done';
 
   @override
-  String get onboardingGetStarted => 'Get Started';
+  String get onboardingGetStarted => 'Get started';
 
   @override
-  String get onboardingTickToContinue => 'Tick the boxes above to continue.';
+  String get onboardingTickToContinue =>
+      'Confirm the terms and age requirement to continue.';
 
   @override
   String onboardingPageOf(int index, int count) {
@@ -2885,10 +2886,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This file has no Type, Account or Category column. Check that these are your transactions.';
 
   @override
-  String get pdfReportTitle => 'Coinpath Financial Report';
+  String get pdfReportTitle => 'Coinpath financial report';
 
   @override
-  String get pdfAllTimeStatement => 'All-Time Financial Statement';
+  String get pdfAllTimeStatement => 'All-time financial statement';
 
   @override
   String pdfGeneratedOn(String date) {
@@ -2896,16 +2897,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pdfNetSavings => 'Net Savings';
+  String get pdfNetSavings => 'Net savings';
 
   @override
-  String get pdfAccountBalances => 'Account Balances';
+  String get pdfAccountBalances => 'Account balances';
 
   @override
-  String get pdfColAccountName => 'Account Name';
+  String get pdfColAccountName => 'Account name';
 
   @override
-  String get pdfColCurrentBalance => 'Current Balance';
+  String get pdfColCurrentBalance => 'Current balance';
 
   @override
   String pdfTransactionLedger(int count) {
@@ -3761,5 +3762,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String termsS16P1(String email) {
     return 'Questions about these terms: $email.';
+  }
+
+  @override
+  String get budgetStatusOverLimit => 'Over limit';
+
+  @override
+  String get budgetStatusNearLimit => 'Near limit';
+
+  @override
+  String get txFormHasAttachmentSubtitle =>
+      'Reminder mark only — no file is attached';
+
+  @override
+  String txFormTitleOptionalHint(String fallback) {
+    return 'Optional (defaults to $fallback)';
+  }
+
+  @override
+  String txDefaultTransferTo(String account) {
+    return 'Transfer to $account';
+  }
+
+  @override
+  String get txFormTransferNeedTwoAccounts =>
+      'Add a second account to record transfers between accounts.';
+
+  @override
+  String get txTileHasReceipt => 'receipt kept';
+
+  @override
+  String txTilePersonA11y(String person) {
+    return 'with $person';
+  }
+
+  @override
+  String txTilePlaceA11y(String place) {
+    return 'at $place';
+  }
+
+  @override
+  String get dateYesterday => 'Yesterday';
+
+  @override
+  String txFormAllCategories(int count) {
+    return 'All categories ($count)';
   }
 }

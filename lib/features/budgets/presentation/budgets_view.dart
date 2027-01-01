@@ -123,6 +123,51 @@ class BudgetsView extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
+                                    if (isOver || isNear)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: progressColor.withAlpha(
+                                            theme.brightness == Brightness.dark
+                                                ? 32
+                                                : 18,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            ExcludeSemantics(
+                                              child: Icon(
+                                                isOver
+                                                    ? Icons
+                                                          .warning_amber_rounded
+                                                    : Icons.info_outline,
+                                                size: 13,
+                                                color: progressColor,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 3),
+                                            Flexible(
+                                              child: Text(
+                                                isOver
+                                                    ? l10n.budgetStatusOverLimit
+                                                    : l10n.budgetStatusNearLimit,
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: progressColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                   ],
                                 ),
                                 if (budget.rolloverEnabled &&
@@ -169,7 +214,9 @@ class BudgetsView extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '${(progress * 100).toInt()}%',
+                                status.percentUsed != null
+                                    ? '${status.percentUsed}%'
+                                    : '—',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -180,9 +227,7 @@ class BudgetsView extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                isOver
-                                    ? l10n.budgetsOverBudget
-                                    : l10n.budgetsSpent,
+                                l10n.budgetsSpent,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -198,7 +243,16 @@ class BudgetsView extends ConsumerWidget {
                       AppProgressBar(
                         value: progress,
                         color: progressColor,
-                        semanticsLabel: l10n.homeBudgetUsedA11y(budget.name),
+                        semanticsLabel: isOver
+                            ? '${l10n.homeBudgetUsedA11y(budget.name)}, ${status.percentUsed != null ? '${status.percentUsed}%' : l10n.budgetStatusOverLimit}, ${l10n.budgetStatusOverLimit}'
+                            : (isNear && status.percentUsed != null
+                                  ? '${l10n.homeBudgetUsedA11y(budget.name)}, ${status.percentUsed}%, ${l10n.budgetStatusNearLimit}'
+                                  : l10n.homeBudgetUsedA11y(budget.name)),
+                        semanticsValue:
+                            status.percentUsed != null &&
+                                status.percentUsed! <= 100
+                            ? '${status.percentUsed}%'
+                            : null,
                         height: 10,
                       ),
                       const SizedBox(height: 12),

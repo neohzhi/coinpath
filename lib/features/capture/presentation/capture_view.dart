@@ -44,15 +44,16 @@ class CaptureView extends ConsumerWidget {
         if (i.canBulkSave) i,
     ];
 
-    final List<Widget> children;
+    final List<Widget> headerWidgets;
+    final bool hasQueueItems = capture.loaded && items.isNotEmpty;
     if (!capture.loaded) {
-      children = [
+      headerWidgets = [
         Center(
           child: CircularProgressIndicator(semanticsLabel: l10n.captureTitle),
         ),
       ];
     } else if (capture.failed && items.isEmpty) {
-      children = [
+      headerWidgets = [
         EmptyState(
           icon: Icons.error_outline,
           title: l10n.captureTitle,
@@ -62,7 +63,7 @@ class CaptureView extends ConsumerWidget {
         ),
       ];
     } else if (!capture.enabled && items.isEmpty) {
-      children = [
+      headerWidgets = [
         EmptyState(
           icon: Icons.notifications_active_outlined,
           title: l10n.captureToggleTitle,
@@ -72,7 +73,7 @@ class CaptureView extends ConsumerWidget {
         ),
       ];
     } else {
-      children = [
+      headerWidgets = [
         if (capture.enabled && !capture.access)
           _WarningCard(
             icon: Icons.notifications_off_outlined,
@@ -98,7 +99,7 @@ class CaptureView extends ConsumerWidget {
             title: l10n.captureAllCaughtUp,
             subtitle: l10n.captureAllCaughtUpBody,
           )
-        else ...[
+        else
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Wrap(
@@ -124,13 +125,6 @@ class CaptureView extends ConsumerWidget {
               ],
             ),
           ),
-          for (final item in items)
-            Padding(
-              key: ValueKey(item.expense.id),
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _card(context, ref, item, busy),
-            ),
-        ],
       ];
     }
 
@@ -148,11 +142,28 @@ class CaptureView extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: ref.read(captureProvider.notifier).refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: context.scrollPadding(),
-          children: children,
-        ),
+        child: hasQueueItems
+            ? ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: context.scrollPadding(),
+                itemCount: headerWidgets.length + items.length,
+                itemBuilder: (context, index) {
+                  if (index < headerWidgets.length) {
+                    return headerWidgets[index];
+                  }
+                  final item = items[index - headerWidgets.length];
+                  return Padding(
+                    key: ValueKey(item.expense.id),
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _card(context, ref, item, busy),
+                  );
+                },
+              )
+            : ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: context.scrollPadding(),
+                children: headerWidgets,
+              ),
       ),
     );
   }

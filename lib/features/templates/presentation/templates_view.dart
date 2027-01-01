@@ -272,11 +272,21 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
-                                '$accLabel • $catLabel',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall,
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 2,
+                                children: [
+                                  Text(
+                                    accLabel,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  Text(
+                                    catLabel,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
                               ),
                               if (hasIssues)
                                 Padding(

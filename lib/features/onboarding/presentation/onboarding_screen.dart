@@ -267,12 +267,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       onPageChanged: (i) => setState(() => _page = i),
                       children: [
                         for (var i = 0; i < slides.length; i++)
-                          _SlidePage(
-                            slide: slides[i],
-                            showLegalLinks: i == _lastPage && !widget.replay,
-                            onOpenTerms: _openTerms,
-                            onOpenPrivacy: _openPrivacy,
-                          ),
+                          _SlidePage(slide: slides[i]),
                       ],
                     ),
                   ),
@@ -297,17 +292,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
 /// One slide. Scrolls instead of clipping when text is large or the screen is short.
 class _SlidePage extends StatelessWidget {
-  const _SlidePage({
-    required this.slide,
-    this.showLegalLinks = false,
-    this.onOpenTerms,
-    this.onOpenPrivacy,
-  });
+  const _SlidePage({required this.slide});
 
   final _Slide slide;
-  final bool showLegalLinks;
-  final VoidCallback? onOpenTerms;
-  final VoidCallback? onOpenPrivacy;
 
   @override
   Widget build(BuildContext context) {
@@ -403,29 +390,6 @@ class _SlidePage extends StatelessWidget {
                           ),
                       ],
                     ),
-                  ),
-                ],
-                if (showLegalLinks) ...[
-                  const SizedBox(height: 8),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    children: [
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        onPressed: onOpenTerms,
-                        child: Text(context.l10n.aboutTermsOfService),
-                      ),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        onPressed: onOpenPrivacy,
-                        child: Text(context.l10n.aboutPrivacyPolicy),
-                      ),
-                    ],
                   ),
                 ],
               ],

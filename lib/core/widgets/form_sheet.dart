@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/insets.dart';
 
 /// The standard add/edit bottom sheet: rounded top, scrolls when the keyboard is
@@ -20,9 +21,7 @@ Future<T?> showFormSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+    shape: const RoundedRectangleBorder(borderRadius: AppRadii.sheetTop),
     builder: (_) => StatefulBuilder(
       builder: (sheetContext, setSheetState) => Padding(
         padding: EdgeInsetsDirectional.only(

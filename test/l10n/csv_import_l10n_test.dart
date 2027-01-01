@@ -194,9 +194,9 @@ void main() {
       // Change category and save without entering a title.
       await tester.tap(find.text('Shopping'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Save Changes'));
+      await tester.ensureVisible(find.text('Save changes'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save Changes'));
+      await tester.tap(find.text('Save changes'));
       await tester.pumpAndSettle();
 
       final updated = container.read(transactionsProvider).single;

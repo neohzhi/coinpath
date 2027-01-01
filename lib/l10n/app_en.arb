@@ -24,7 +24,7 @@
   "@actionSave": {
     "description": "Save button label"
   },
-  "actionSaveChanges": "Save Changes",
+  "actionSaveChanges": "Save changes",
   "@actionSaveChanges": {
     "description": "Save changes button label"
   },
@@ -169,7 +169,7 @@
   "@navMore": {
     "description": "More features tab label"
   },
-  "newTransactionTooltip": "New Transaction",
+  "newTransactionTooltip": "New transaction",
   "@newTransactionTooltip": {
     "description": "New transaction FAB tooltip"
   },
@@ -215,7 +215,7 @@
       }
     }
   },
-  "languagePreviewTitle": "Live Preview",
+  "languagePreviewTitle": "Live preview",
   "@languagePreviewTitle": {
     "description": "Heading of the live preview card on LanguageSettingsPage"
   },
@@ -590,31 +590,31 @@
       }
     }
   },
-  "homeDisablePrivacy": "Disable Privacy Mode",
+  "homeDisablePrivacy": "Disable privacy mode",
   "@homeDisablePrivacy": {
     "description": "Tooltip to disable privacy mode"
   },
-  "homeEnablePrivacy": "Enable Privacy Mode",
+  "homeEnablePrivacy": "Enable privacy mode",
   "@homeEnablePrivacy": {
     "description": "Tooltip to enable privacy mode"
   },
-  "homeBudgetHealth": "Budget Health",
+  "homeBudgetHealth": "Budget health",
   "@homeBudgetHealth": {
     "description": "Section title for budgets on home screen"
   },
-  "homeViewAll": "View All",
+  "homeViewAll": "View all",
   "@homeViewAll": {
     "description": "View all button"
   },
-  "homeRecentTransactions": "Recent Transactions",
+  "homeRecentTransactions": "Recent transactions",
   "@homeRecentTransactions": {
     "description": "Recent transactions heading on home screen"
   },
-  "homeSeeAll": "See All",
+  "homeSeeAll": "See all",
   "@homeSeeAll": {
     "description": "See all button"
   },
-  "homeNoTransactions": "No transactions yet. Use the quick actions above to log one!",
+  "homeNoTransactions": "No transactions yet. Record your first expense or income to get started.",
   "@homeNoTransactions": {
     "description": "Empty state for recent transactions on home"
   },
@@ -683,15 +683,15 @@
   "@homeLimitHiddenA11y": {
     "description": "Limit hidden accessibility label"
   },
-  "homeEstimatedNetWorth": "Estimated Net Worth",
+  "homeEstimatedNetWorth": "Estimated net worth",
   "@homeEstimatedNetWorth": {
     "description": "Net worth strip title"
   },
-  "homeNetWorthFormula": "Assets + Balance - Debts",
+  "homeNetWorthFormula": "Assets + balance - debts",
   "@homeNetWorthFormula": {
     "description": "Net worth strip subtitle"
   },
-  "carouselTotalBalance": "Total Balance",
+  "carouselTotalBalance": "Total balance",
   "@carouselTotalBalance": {
     "description": "Hero balance card title"
   },
@@ -731,7 +731,7 @@
       }
     }
   },
-  "carouselExcludedSuffix": " · {count} excluded",
+  "carouselExcludedSuffix": " ({count} excluded)",
   "@carouselExcludedSuffix": {
     "description": "Suffix showing excluded account count",
     "placeholders": {
@@ -806,7 +806,7 @@
       }
     }
   },
-  "txResultCount": "{count, plural, =1{1 Result} other{{count} Results}}",
+  "txResultCount": "{count, plural, =1{1 result} other{{count} results}}",
   "@txResultCount": {
     "description": "Filtered transaction result count",
     "placeholders": {
@@ -839,7 +839,7 @@
   "@txEmptyTitle": {
     "description": "Empty transactions list title"
   },
-  "txEmptySubtitle": "Add your first transaction with the + button above.",
+  "txEmptySubtitle": "Your income, expenses, and transfers will appear here.",
   "@txEmptySubtitle": {
     "description": "Empty transactions list subtitle"
   },
@@ -1033,11 +1033,11 @@
       }
     }
   },
-  "txFormNewTitle": "New Transaction",
+  "txFormNewTitle": "New transaction",
   "@txFormNewTitle": {
     "description": "New transaction screen title"
   },
-  "txFormEditTitle": "Edit Transaction",
+  "txFormEditTitle": "Edit transaction",
   "@txFormEditTitle": {
     "description": "Edit transaction screen title"
   },
@@ -1045,11 +1045,11 @@
   "@txFormDeleteTooltip": {
     "description": "Delete transaction tooltip"
   },
-  "txFormDeleteTitle": "Delete Transaction?",
+  "txFormDeleteTitle": "Delete transaction?",
   "@txFormDeleteTitle": {
     "description": "Delete transaction confirmation title"
   },
-  "txFormDeleteMessage": "This action cannot be undone and will restore account balances.",
+  "txFormDeleteMessage": "This will remove the transaction and update your account balances. You can undo briefly from the notice below.",
   "@txFormDeleteMessage": {
     "description": "Delete transaction confirmation message"
   },
@@ -1057,7 +1057,7 @@
   "@txFormDeleted": {
     "description": "Notice after deleting a transaction"
   },
-  "txFormDiscardTitle": "Discard Changes?",
+  "txFormDiscardTitle": "Discard changes?",
   "@txFormDiscardTitle": {
     "description": "Discard unsaved transaction dialog title"
   },
@@ -1065,7 +1065,7 @@
   "@txFormDiscardMessage": {
     "description": "Discard unsaved transaction dialog message"
   },
-  "txFormTitlePayee": "Title / Payee",
+  "txFormTitlePayee": "Title / payee",
   "@txFormTitlePayee": {
     "description": "Transaction title/payee label"
   },
@@ -1085,11 +1085,11 @@
   "@txFormAccount": {
     "description": "Account field label"
   },
-  "txFormSourceAccount": "Source Account",
+  "txFormSourceAccount": "Source account",
   "@txFormSourceAccount": {
     "description": "Transfer source account label"
   },
-  "txFormDestAccount": "Destination Account",
+  "txFormDestAccount": "Destination account",
   "@txFormDestAccount": {
     "description": "Transfer destination account label"
   },
@@ -1111,7 +1111,7 @@
       }
     }
   },
-  "txFormAdditionalDetails": "Additional Details (Person, Place, Tags, Notes)",
+  "txFormAdditionalDetails": "Additional details (person, place, tags, notes)",
   "@txFormAdditionalDetails": {
     "description": "Optional metadata accordion title"
   },
@@ -1143,7 +1143,7 @@
   "@txFormNewTag": {
     "description": "New tag accessibility label"
   },
-  "txFormAddTagHint": "Add Tag (e.g. Work, Vacation)",
+  "txFormAddTagHint": "Add tag (e.g. work, vacation)",
   "@txFormAddTagHint": {
     "description": "Add tag hint"
   },
@@ -1151,11 +1151,11 @@
   "@txFormAddTagTooltip": {
     "description": "Add tag tooltip"
   },
-  "txFormHasAttachment": "Has Attachment / Receipt",
+  "txFormHasAttachment": "I kept the receipt",
   "@txFormHasAttachment": {
     "description": "Attachment switch label"
   },
-  "txFormRapidTitle": "Rapid Multi-Entry Mode",
+  "txFormRapidTitle": "Rapid multi-entry mode",
   "@txFormRapidTitle": {
     "description": "Rapid multi-entry checkbox title"
   },
@@ -1163,7 +1163,7 @@
   "@txFormRapidSubtitle": {
     "description": "Rapid multi-entry checkbox subtitle"
   },
-  "txFormSaveAsTemplate": "Save as Template",
+  "txFormSaveAsTemplate": "Save as template",
   "@txFormSaveAsTemplate": {
     "description": "Save as template button"
   },
@@ -1171,11 +1171,11 @@
   "@txFormTemplateSaved": {
     "description": "Notice when template saved from tx form"
   },
-  "txFormSaveAndAdd": "Log & Add Another",
+  "txFormSaveAndAdd": "Log & add another",
   "@txFormSaveAndAdd": {
     "description": "Save button in rapid multi-entry mode"
   },
-  "txFormSaveTransaction": "Save Transaction",
+  "txFormSaveTransaction": "Save transaction",
   "@txFormSaveTransaction": {
     "description": "Save new transaction button"
   },
@@ -1271,15 +1271,15 @@
   "@budgetsTitle": {
     "description": "Budgets screen title"
   },
-  "budgetsAddTooltip": "Add Budget",
+  "budgetsAddTooltip": "Add budget",
   "@budgetsAddTooltip": {
     "description": "Add budget app bar tooltip"
   },
-  "budgetsNewTooltip": "New Budget",
+  "budgetsNewTooltip": "New budget",
   "@budgetsNewTooltip": {
     "description": "New budget FAB tooltip"
   },
-  "budgetsEmptyTitle": "No Budgets Configured",
+  "budgetsEmptyTitle": "No budgets configured",
   "@budgetsEmptyTitle": {
     "description": "Empty budgets title"
   },
@@ -1287,11 +1287,11 @@
   "@budgetsEmptySubtitle": {
     "description": "Empty budgets subtitle"
   },
-  "budgetsCreate": "Create Budget",
+  "budgetsCreate": "Create budget",
   "@budgetsCreate": {
     "description": "Create budget button"
   },
-  "budgetsEditTitle": "Edit Budget",
+  "budgetsEditTitle": "Edit budget",
   "@budgetsEditTitle": {
     "description": "Edit budget screen title"
   },
@@ -1328,7 +1328,7 @@
   "@budgetsRemaining": {
     "description": "Remaining column label"
   },
-  "budgetsEffectiveLimit": "Effective Limit",
+  "budgetsEffectiveLimit": "Effective limit",
   "@budgetsEffectiveLimit": {
     "description": "Effective limit column label"
   },
@@ -1358,23 +1358,23 @@
   "@budgetsOverspentLastHiddenA11y": {
     "description": "Hidden negative rollover accessibility label"
   },
-  "budgetsNameLabel": "Budget Name",
+  "budgetsNameLabel": "Budget name",
   "@budgetsNameLabel": {
     "description": "Budget name field label"
   },
-  "budgetsNameHint": "e.g. Dining Out, Entertainment, Groceries",
+  "budgetsNameHint": "e.g. Dining out, entertainment, groceries",
   "@budgetsNameHint": {
     "description": "Budget name hint"
   },
-  "budgetsLimitLabel": "Spending Limit",
+  "budgetsLimitLabel": "Spending limit",
   "@budgetsLimitLabel": {
     "description": "Budget spending limit label"
   },
-  "budgetsPeriodLabel": "Budget Cycle Period",
+  "budgetsPeriodLabel": "Budget cycle period",
   "@budgetsPeriodLabel": {
     "description": "Budget period label"
   },
-  "budgetsRolloverTitle": "Enable Rollover",
+  "budgetsRolloverTitle": "Enable rollover",
   "@budgetsRolloverTitle": {
     "description": "Enable rollover switch title"
   },
@@ -1386,7 +1386,7 @@
   "@budgetsInitialRollover": {
     "description": "Initial rollover input label"
   },
-  "budgetsIncludedCategories": "Included Categories",
+  "budgetsIncludedCategories": "Included categories",
   "@budgetsIncludedCategories": {
     "description": "Included categories heading"
   },
@@ -1411,11 +1411,11 @@
   "@budgetsErrLimit": {
     "description": "Validation error for zero budget limit"
   },
-  "analyticsTitle": "Analytics & Reports",
+  "analyticsTitle": "Analytics & reports",
   "@analyticsTitle": {
     "description": "Analytics screen title"
   },
-  "analyticsExportPdfTooltip": "Export PDF Statement",
+  "analyticsExportPdfTooltip": "Export PDF statement",
   "@analyticsExportPdfTooltip": {
     "description": "Export PDF icon tooltip"
   },
@@ -1431,35 +1431,35 @@
   "@analyticsExportPdfTitle": {
     "description": "Export PDF share sheet title"
   },
-  "analyticsPeriodThisMonth": "This Month",
+  "analyticsPeriodThisMonth": "This month",
   "@analyticsPeriodThisMonth": {
     "description": "Analytics period chip"
   },
-  "analyticsPeriodLast3Months": "Last 3 Months",
+  "analyticsPeriodLast3Months": "Last 3 months",
   "@analyticsPeriodLast3Months": {
     "description": "Analytics period chip"
   },
-  "analyticsPeriodThisYear": "This Year",
+  "analyticsPeriodThisYear": "This year",
   "@analyticsPeriodThisYear": {
     "description": "Analytics period chip"
   },
-  "analyticsPeriodAllTime": "All Time",
+  "analyticsPeriodAllTime": "All time",
   "@analyticsPeriodAllTime": {
     "description": "Analytics period chip"
   },
-  "analyticsTotalIncome": "Total Income",
+  "analyticsTotalIncome": "Total income",
   "@analyticsTotalIncome": {
     "description": "Cashflow KPI income label"
   },
-  "analyticsTotalExpense": "Total Expense",
+  "analyticsTotalExpense": "Total expense",
   "@analyticsTotalExpense": {
     "description": "Cashflow KPI expense label"
   },
-  "analyticsNetCashFlow": "Net Cash Flow",
+  "analyticsNetCashFlow": "Net cash flow",
   "@analyticsNetCashFlow": {
     "description": "Cashflow KPI net label"
   },
-  "analyticsTrendTitle": "Income vs Expense",
+  "analyticsTrendTitle": "Income vs expense",
   "@analyticsTrendTitle": {
     "description": "6-month bar chart title"
   },
@@ -1504,7 +1504,7 @@
       }
     }
   },
-  "analyticsSpendingByCategory": "Spending by Category",
+  "analyticsSpendingByCategory": "Spending by category",
   "@analyticsSpendingByCategory": {
     "description": "Category donut chart title"
   },
@@ -1512,7 +1512,7 @@
   "@analyticsNoExpenses": {
     "description": "Empty state for spending chart"
   },
-  "analyticsPdfBannerTitle": "Export Financial Statement",
+  "analyticsPdfBannerTitle": "Export financial statement",
   "@analyticsPdfBannerTitle": {
     "description": "PDF banner title"
   },
@@ -1520,7 +1520,7 @@
   "@analyticsPdfBannerSubtitle": {
     "description": "PDF banner subtitle"
   },
-  "moreTitle": "More Features",
+  "moreTitle": "More features",
   "@moreTitle": {
     "description": "More screen title"
   },
@@ -1550,7 +1550,7 @@
       }
     }
   },
-  "moreGoals": "Savings Goals",
+  "moreGoals": "Savings goals",
   "@moreGoals": {
     "description": "More hub item savings goals"
   },
@@ -1563,7 +1563,7 @@
       }
     }
   },
-  "moreSubscriptions": "Subscriptions & Bills",
+  "moreSubscriptions": "Subscriptions & bills",
   "@moreSubscriptions": {
     "description": "More hub item subscriptions"
   },
@@ -1605,7 +1605,7 @@
       }
     }
   },
-  "moreLoans": "Loans & Debts",
+  "moreLoans": "Loans & debts",
   "@moreLoans": {
     "description": "More hub item loans"
   },
@@ -1618,7 +1618,7 @@
       }
     }
   },
-  "moreBillSplitter": "Bill Splitter",
+  "moreBillSplitter": "Bill splitter",
   "@moreBillSplitter": {
     "description": "More hub item bill splitter"
   },
@@ -1631,7 +1631,7 @@
       }
     }
   },
-  "moreAssets": "Assets & Net Worth",
+  "moreAssets": "Assets & net worth",
   "@moreAssets": {
     "description": "More hub item assets"
   },
@@ -1644,7 +1644,7 @@
       }
     }
   },
-  "moreTags": "Labels, People & Places",
+  "moreTags": "Labels, people & places",
   "@moreTags": {
     "description": "More hub item tags"
   },
@@ -1660,7 +1660,7 @@
       }
     }
   },
-  "moreWidgets": "Home Screen Widgets",
+  "moreWidgets": "Home screen widgets",
   "@moreWidgets": {
     "description": "More hub item widgets"
   },
@@ -1692,11 +1692,11 @@
   "@settingsSectionPreferences": {
     "description": "Preferences section title"
   },
-  "settingsPrimaryCurrency": "Primary Currency",
+  "settingsPrimaryCurrency": "Primary currency",
   "@settingsPrimaryCurrency": {
     "description": "Primary currency row title"
   },
-  "settingsPrivacyMode": "Privacy Mode",
+  "settingsPrivacyMode": "Privacy mode",
   "@settingsPrivacyMode": {
     "description": "Privacy mode switch title"
   },
@@ -1708,11 +1708,11 @@
   "@settingsExpenseCaptureSub": {
     "description": "Expense capture row subtitle"
   },
-  "settingsSectionBackup": "Backup & Restore",
+  "settingsSectionBackup": "Backup & restore",
   "@settingsSectionBackup": {
     "description": "Backup section title"
   },
-  "settingsBackupData": "Back Up My Data",
+  "settingsBackupData": "Back up my data",
   "@settingsBackupData": {
     "description": "Backup action title"
   },
@@ -1720,7 +1720,7 @@
   "@settingsBackupDataSub": {
     "description": "Backup action subtitle"
   },
-  "settingsRestoreData": "Restore From Backup",
+  "settingsRestoreData": "Restore from backup",
   "@settingsRestoreData": {
     "description": "Restore action title"
   },
@@ -1728,7 +1728,7 @@
   "@settingsRestoreDataSub": {
     "description": "Restore action subtitle"
   },
-  "settingsExportCsv": "Export to Spreadsheet",
+  "settingsExportCsv": "Export to spreadsheet",
   "@settingsExportCsv": {
     "description": "CSV export title"
   },
@@ -1736,7 +1736,7 @@
   "@settingsExportCsvSub": {
     "description": "CSV export subtitle"
   },
-  "settingsUndoRestore": "Undo Last Restore / Reset",
+  "settingsUndoRestore": "Undo last restore / reset",
   "@settingsUndoRestore": {
     "description": "Undo last restore/reset title"
   },
@@ -1764,15 +1764,15 @@
   "@settingsSectionAbout": {
     "description": "About section title"
   },
-  "settingsAboutLegal": "About & Legal",
+  "settingsAboutLegal": "About & legal",
   "@settingsAboutLegal": {
     "description": "About & Legal row title"
   },
-  "settingsSectionDanger": "Danger Zone",
+  "settingsSectionDanger": "Danger zone",
   "@settingsSectionDanger": {
     "description": "Danger zone section title"
   },
-  "settingsResetAll": "Reset All Data",
+  "settingsResetAll": "Reset all data",
   "@settingsResetAll": {
     "description": "Reset all data row title"
   },
@@ -1784,7 +1784,7 @@
   "@settingsResetMessage": {
     "description": "Reset confirmation message"
   },
-  "settingsResetConfirm": "Reset All",
+  "settingsResetConfirm": "Reset all",
   "@settingsResetConfirm": {
     "description": "Reset confirmation button"
   },
@@ -2106,7 +2106,7 @@
   "@accountsTitle": {
     "description": "Accounts screen title"
   },
-  "accountsAddTooltip": "Add Account",
+  "accountsAddTooltip": "Add account",
   "@accountsAddTooltip": {
     "description": "Add account tooltip"
   },
@@ -2131,15 +2131,15 @@
   "@accountsDeleted": {
     "description": "Notice after account deleted"
   },
-  "accountsEditTitle": "Edit Account",
+  "accountsEditTitle": "Edit account",
   "@accountsEditTitle": {
     "description": "Edit account sheet title"
   },
-  "accountsNewTitle": "New Account",
+  "accountsNewTitle": "New account",
   "@accountsNewTitle": {
     "description": "New account sheet title"
   },
-  "accountsNameLabel": "Account Name",
+  "accountsNameLabel": "Account name",
   "@accountsNameLabel": {
     "description": "Account name field label"
   },
@@ -2159,19 +2159,19 @@
   "@accountsInitialBalance": {
     "description": "Balance field when adding account"
   },
-  "accountsTypeLabel": "Account Type",
+  "accountsTypeLabel": "Account type",
   "@accountsTypeLabel": {
     "description": "Account type label"
   },
-  "accountsColorAccent": "Color Accent",
+  "accountsColorAccent": "Color accent",
   "@accountsColorAccent": {
     "description": "Color accent label"
   },
-  "accountsExcludeSwitch": "Exclude from Total Balance",
+  "accountsExcludeSwitch": "Exclude from total balance",
   "@accountsExcludeSwitch": {
     "description": "Exclude from total switch"
   },
-  "accountsUpdateButton": "Update Account",
+  "accountsUpdateButton": "Update account",
   "@accountsUpdateButton": {
     "description": "Update account button"
   },
@@ -2192,19 +2192,19 @@
   "@categoriesTitle": {
     "description": "Categories screen title"
   },
-  "categoriesAddTooltip": "Add Category",
+  "categoriesAddTooltip": "Add category",
   "@categoriesAddTooltip": {
     "description": "Add category tooltip"
   },
-  "categoriesEditTitle": "Edit Category",
+  "categoriesEditTitle": "Edit category",
   "@categoriesEditTitle": {
     "description": "Edit category sheet title"
   },
-  "categoriesNewTitle": "New Category",
+  "categoriesNewTitle": "New category",
   "@categoriesNewTitle": {
     "description": "New category sheet title"
   },
-  "categoriesNameLabel": "Category Name",
+  "categoriesNameLabel": "Category name",
   "@categoriesNameLabel": {
     "description": "Category name field label"
   },
@@ -2220,15 +2220,15 @@
   "@categoriesErrDuplicate": {
     "description": "Duplicate category name error"
   },
-  "categoriesSelectIcon": "Select Icon",
+  "categoriesSelectIcon": "Select icon",
   "@categoriesSelectIcon": {
     "description": "Select icon label"
   },
-  "categoriesColorPalette": "Color Palette",
+  "categoriesColorPalette": "Color palette",
   "@categoriesColorPalette": {
     "description": "Color palette label"
   },
-  "categoriesUpdateButton": "Update Category",
+  "categoriesUpdateButton": "Update category",
   "@categoriesUpdateButton": {
     "description": "Update category button"
   },
@@ -2256,15 +2256,15 @@
   "@categoriesCannotDeleteDefault": {
     "description": "Error when deleting catch-all category"
   },
-  "goalsTitle": "Savings Goals",
+  "goalsTitle": "Savings goals",
   "@goalsTitle": {
     "description": "Goals screen title"
   },
-  "goalsNewTooltip": "New Goal",
+  "goalsNewTooltip": "New goal",
   "@goalsNewTooltip": {
     "description": "New goal tooltip"
   },
-  "goalsEmptyTitle": "No Savings Goals",
+  "goalsEmptyTitle": "No savings goals",
   "@goalsEmptyTitle": {
     "description": "Empty goals title"
   },
@@ -2272,15 +2272,15 @@
   "@goalsEmptySubtitle": {
     "description": "Empty goals subtitle"
   },
-  "goalsCreate": "Create Goal",
+  "goalsCreate": "Create goal",
   "@goalsCreate": {
     "description": "Create goal button"
   },
-  "goalsEditTitle": "Edit Goal",
+  "goalsEditTitle": "Edit goal",
   "@goalsEditTitle": {
     "description": "Edit goal screen title"
   },
-  "goalsNewTitle": "New Savings Goal",
+  "goalsNewTitle": "New savings goal",
   "@goalsNewTitle": {
     "description": "New goal screen title"
   },
@@ -2288,7 +2288,7 @@
   "@goalsDeleteTooltip": {
     "description": "Delete goal tooltip"
   },
-  "goalsDeleteTitle": "Delete Goal?",
+  "goalsDeleteTitle": "Delete goal?",
   "@goalsDeleteTitle": {
     "description": "Delete goal dialog title"
   },
@@ -2344,7 +2344,7 @@
   "@goalsTargetLabel": {
     "description": "Target column label"
   },
-  "goalsAddFunds": "Add Funds",
+  "goalsAddFunds": "Add funds",
   "@goalsAddFunds": {
     "description": "Add funds button"
   },
@@ -2365,7 +2365,7 @@
   "@goalsNoteOptional": {
     "description": "Optional note field label"
   },
-  "goalsAddedFunds": "Added {amount} to {name}! 🎉",
+  "goalsAddedFunds": "Added {amount} to {name}.",
   "@goalsAddedFunds": {
     "description": "Notice after adding goal funds",
     "placeholders": {
@@ -2377,7 +2377,7 @@
       }
     }
   },
-  "goalsNameLabel": "Goal Name",
+  "goalsNameLabel": "Goal name",
   "@goalsNameLabel": {
     "description": "Goal name label"
   },
@@ -2385,19 +2385,19 @@
   "@goalsNameHint": {
     "description": "Goal name hint"
   },
-  "goalsTargetAmount": "Target Amount",
+  "goalsTargetAmount": "Target amount",
   "@goalsTargetAmount": {
     "description": "Target amount label"
   },
-  "goalsCurrentSaved": "Current Saved",
+  "goalsCurrentSaved": "Current saved",
   "@goalsCurrentSaved": {
     "description": "Current saved label"
   },
-  "goalsStartingAmount": "Starting Amount",
+  "goalsStartingAmount": "Starting amount",
   "@goalsStartingAmount": {
     "description": "Starting amount label"
   },
-  "goalsTargetDate": "Target Date",
+  "goalsTargetDate": "Target date",
   "@goalsTargetDate": {
     "description": "Target date label"
   },
@@ -2426,19 +2426,19 @@
   "@errAmountGtZero": {
     "description": "Generic amount > 0 validation error"
   },
-  "subsTitle": "Subscriptions & Bills",
+  "subsTitle": "Subscriptions & bills",
   "@subsTitle": {
     "description": "Subscriptions screen title"
   },
-  "subsAddTooltip": "Add Subscription",
+  "subsAddTooltip": "Add subscription",
   "@subsAddTooltip": {
     "description": "Add subscription tooltip"
   },
-  "subsMonthlyBurnRate": "Monthly Burn Rate",
+  "subsMonthlyBurnRate": "Monthly burn rate",
   "@subsMonthlyBurnRate": {
     "description": "Monthly burn rate label"
   },
-  "subsActiveCount": "{count} Active",
+  "subsActiveCount": "{count} active",
   "@subsActiveCount": {
     "description": "Active subscriptions count badge",
     "placeholders": {
@@ -2447,7 +2447,7 @@
       }
     }
   },
-  "subsEmptyTitle": "No Subscriptions",
+  "subsEmptyTitle": "No subscriptions",
   "@subsEmptyTitle": {
     "description": "Empty subscriptions title"
   },
@@ -2540,15 +2540,15 @@
   "@subsDeleted": {
     "description": "Notice after subscription deleted"
   },
-  "subsEditTitle": "Edit Subscription",
+  "subsEditTitle": "Edit subscription",
   "@subsEditTitle": {
     "description": "Edit subscription sheet title"
   },
-  "subsNewTitle": "New Subscription",
+  "subsNewTitle": "New subscription",
   "@subsNewTitle": {
     "description": "New subscription sheet title"
   },
-  "subsServiceName": "Service Name",
+  "subsServiceName": "Service name",
   "@subsServiceName": {
     "description": "Service name field label"
   },
@@ -2560,11 +2560,11 @@
   "@subsErrName": {
     "description": "Empty service name error"
   },
-  "subsBillingCycle": "Billing Cycle",
+  "subsBillingCycle": "Billing cycle",
   "@subsBillingCycle": {
     "description": "Billing cycle label"
   },
-  "subsBillingDay": "Billing Day of Month: {day}",
+  "subsBillingDay": "Billing day of month: {day}",
   "@subsBillingDay": {
     "description": "Billing day slider label",
     "placeholders": {
@@ -2582,15 +2582,15 @@
       }
     }
   },
-  "subsBillingMonth": "Billing Month",
+  "subsBillingMonth": "Billing month",
   "@subsBillingMonth": {
     "description": "Billing month dropdown label"
   },
-  "subsUpdateButton": "Update Subscription",
+  "subsUpdateButton": "Update subscription",
   "@subsUpdateButton": {
     "description": "Update subscription button"
   },
-  "loansTitle": "Loans & Shared Money",
+  "loansTitle": "Loans & shared money",
   "@loansTitle": {
     "description": "Loans screen title"
   },
@@ -2612,23 +2612,23 @@
       }
     }
   },
-  "loansAddTooltip": "Add Loan",
+  "loansAddTooltip": "Add loan",
   "@loansAddTooltip": {
     "description": "Add loan tooltip"
   },
-  "loansTheyOweMe": "They Owe Me",
+  "loansTheyOweMe": "They owe me",
   "@loansTheyOweMe": {
     "description": "Receivable summary label"
   },
-  "loansIOweThem": "I Owe Them",
+  "loansIOweThem": "I owe them",
   "@loansIOweThem": {
     "description": "Payable summary label"
   },
-  "loansEmptyLentTitle": "No Lent Money",
+  "loansEmptyLentTitle": "No lent money",
   "@loansEmptyLentTitle": {
     "description": "Empty lent loans title"
   },
-  "loansEmptyBorrowedTitle": "No Borrowed Money",
+  "loansEmptyBorrowedTitle": "No borrowed money",
   "@loansEmptyBorrowedTitle": {
     "description": "Empty borrowed loans title"
   },
@@ -2640,11 +2640,11 @@
   "@loansEmptyBorrowedSub": {
     "description": "Empty borrowed loans subtitle"
   },
-  "loansLogLent": "Log Lent Money",
+  "loansLogLent": "Log lent money",
   "@loansLogLent": {
     "description": "Log lent money button"
   },
-  "loansLogBorrowed": "Log Borrowed Money",
+  "loansLogBorrowed": "Log borrowed money",
   "@loansLogBorrowed": {
     "description": "Log borrowed money button"
   },
@@ -2700,27 +2700,27 @@
   "@loansDeleted": {
     "description": "Notice after loan deleted"
   },
-  "loansRecordPayment": "Record Payment",
+  "loansRecordPayment": "Record payment",
   "@loansRecordPayment": {
     "description": "Record payment button"
   },
-  "loansNewTitle": "New Loan / Debt",
+  "loansNewTitle": "New loan / debt",
   "@loansNewTitle": {
     "description": "New loan sheet title"
   },
-  "loansSegLent": "I Lent (They owe me)",
+  "loansSegLent": "I lent (they owe me)",
   "@loansSegLent": {
     "description": "Lent segment label"
   },
-  "loansSegBorrowed": "I Borrowed (I owe)",
+  "loansSegBorrowed": "I borrowed (I owe)",
   "@loansSegBorrowed": {
     "description": "Borrowed segment label"
   },
-  "loansContactName": "Contact Name",
+  "loansContactName": "Contact name",
   "@loansContactName": {
     "description": "Contact name field label"
   },
-  "loansContactHint": "e.g. John Doe, Alex, Mom",
+  "loansContactHint": "e.g. Alex, Priya, Mom",
   "@loansContactHint": {
     "description": "Contact name hint"
   },
@@ -2728,7 +2728,7 @@
   "@loansErrContact": {
     "description": "Empty contact name error"
   },
-  "loansNotesReason": "Notes / Reason (optional)",
+  "loansNotesReason": "Notes / reason (optional)",
   "@loansNotesReason": {
     "description": "Loan notes field label"
   },
@@ -2741,7 +2741,7 @@
       }
     }
   },
-  "loansSelectDueDate": "Select Due Date",
+  "loansSelectDueDate": "Select due date",
   "@loansSelectDueDate": {
     "description": "Select due date label"
   },
@@ -2754,7 +2754,7 @@
       }
     }
   },
-  "loansRecordTitle": "Record Payment ({name})",
+  "loansRecordTitle": "Record payment ({name})",
   "@loansRecordTitle": {
     "description": "Record payment dialog title",
     "placeholders": {
@@ -2771,7 +2771,7 @@
   "@loansPaymentNoteHint": {
     "description": "Payment note hint"
   },
-  "loansConfirmPayment": "Confirm Payment",
+  "loansConfirmPayment": "Confirm payment",
   "@loansConfirmPayment": {
     "description": "Confirm payment button"
   },
@@ -2784,15 +2784,15 @@
       }
     }
   },
-  "billsTitle": "Bill Splitter",
+  "billsTitle": "Bill splitter",
   "@billsTitle": {
     "description": "Bill splitter screen title"
   },
-  "billsNewTooltip": "New Bill Split",
+  "billsNewTooltip": "New bill split",
   "@billsNewTooltip": {
     "description": "New bill split tooltip"
   },
-  "billsEmptyTitle": "No Shared Bills",
+  "billsEmptyTitle": "No shared bills",
   "@billsEmptyTitle": {
     "description": "Empty bill splits title"
   },
@@ -2800,7 +2800,7 @@
   "@billsEmptySubtitle": {
     "description": "Empty bill splits subtitle"
   },
-  "billsSplitAction": "Split a Bill",
+  "billsSplitAction": "Split a bill",
   "@billsSplitAction": {
     "description": "Split a bill button"
   },
@@ -2868,11 +2868,11 @@
       }
     }
   },
-  "billsNewSheetTitle": "Split a New Bill",
+  "billsNewSheetTitle": "Split a new bill",
   "@billsNewSheetTitle": {
     "description": "New bill split sheet title"
   },
-  "billsTitleLabel": "Bill Title",
+  "billsTitleLabel": "Bill title",
   "@billsTitleLabel": {
     "description": "Bill title field label"
   },
@@ -2900,39 +2900,39 @@
   "@billsErrNames": {
     "description": "Empty participants error"
   },
-  "billsCreateButton": "Split Evenly & Create",
+  "billsCreateButton": "Split evenly & create",
   "@billsCreateButton": {
     "description": "Create bill split button"
   },
-  "assetsTitle": "Assets & Net Worth",
+  "assetsTitle": "Assets & net worth",
   "@assetsTitle": {
     "description": "Assets screen title"
   },
-  "assetsAddTooltip": "Add Asset",
+  "assetsAddTooltip": "Add asset",
   "@assetsAddTooltip": {
     "description": "Add asset tooltip"
   },
-  "assetsTotalNetWorth": "Total Net Worth",
+  "assetsTotalNetWorth": "Total net worth",
   "@assetsTotalNetWorth": {
     "description": "Total net worth card label"
   },
-  "assetsBankAndCash": "Bank & Cash",
+  "assetsBankAndCash": "Bank & cash",
   "@assetsBankAndCash": {
     "description": "Bank & cash metric label"
   },
-  "assetsTrackedAssets": "Tracked Assets",
+  "assetsTrackedAssets": "Tracked assets",
   "@assetsTrackedAssets": {
     "description": "Tracked assets metric label"
   },
-  "assetsMoneyLent": "Money Lent",
+  "assetsMoneyLent": "Money lent",
   "@assetsMoneyLent": {
     "description": "Money lent metric label"
   },
-  "assetsDebtsOwed": "Debts Owed",
+  "assetsDebtsOwed": "Debts owed",
   "@assetsDebtsOwed": {
     "description": "Debts owed metric label"
   },
-  "assetsEmptyTitle": "No Assets Logged",
+  "assetsEmptyTitle": "No assets logged",
   "@assetsEmptyTitle": {
     "description": "Empty assets title"
   },
@@ -2940,7 +2940,7 @@
   "@assetsEmptySubtitle": {
     "description": "Empty assets subtitle"
   },
-  "assetsAddFirst": "Add First Asset",
+  "assetsAddFirst": "Add first asset",
   "@assetsAddFirst": {
     "description": "Add first asset button"
   },
@@ -2981,15 +2981,15 @@
   "@assetsDeleted": {
     "description": "Notice after asset deleted"
   },
-  "assetsEditTitle": "Edit Asset",
+  "assetsEditTitle": "Edit asset",
   "@assetsEditTitle": {
     "description": "Edit asset sheet title"
   },
-  "assetsNewTitle": "New Asset",
+  "assetsNewTitle": "New asset",
   "@assetsNewTitle": {
     "description": "New asset sheet title"
   },
-  "assetsNameLabel": "Asset Name",
+  "assetsNameLabel": "Asset name",
   "@assetsNameLabel": {
     "description": "Asset name label"
   },
@@ -3009,15 +3009,15 @@
   "@assetsCurrentValue": {
     "description": "Current value label"
   },
-  "assetsCategoryLabel": "Asset Category",
+  "assetsCategoryLabel": "Asset category",
   "@assetsCategoryLabel": {
     "description": "Asset category label"
   },
-  "assetsUpdateButton": "Update Asset",
+  "assetsUpdateButton": "Update asset",
   "@assetsUpdateButton": {
     "description": "Update asset button"
   },
-  "tagsTitle": "Labels, People & Places",
+  "tagsTitle": "Labels, people & places",
   "@tagsTitle": {
     "description": "Tags screen title"
   },
@@ -3366,7 +3366,7 @@
       }
     }
   },
-  "widgetQuickAdd": "Quick Add",
+  "widgetQuickAdd": "Quick add",
   "@widgetQuickAdd": {
     "description": "Quick Add widget name"
   },
@@ -3378,7 +3378,7 @@
   "@widgetBudgets": {
     "description": "Budgets widget name"
   },
-  "widgetsTitle": "Home Screen Widgets",
+  "widgetsTitle": "Home screen widgets",
   "@widgetsTitle": {
     "description": "Home screen widgets page title"
   },
@@ -3446,7 +3446,7 @@
   "@exportFailedNotice": {
     "description": "Export failure notice"
   },
-  "aboutLegalTitle": "About & Legal",
+  "aboutLegalTitle": "About & legal",
   "@aboutLegalTitle": {
     "description": "About & Legal screen title"
   },
@@ -3458,7 +3458,7 @@
   "@aboutTermsOfService": {
     "description": "Terms of Service label"
   },
-  "aboutReplayIntro": "Replay Intro",
+  "aboutReplayIntro": "Replay intro",
   "@aboutReplayIntro": {
     "description": "Replay intro row label"
   },
@@ -3551,7 +3551,7 @@
   "@onboardingSlide3Title": {
     "description": "Onboarding slide 3 title"
   },
-  "onboardingSlide3Body": "Your records are stored only on this device.",
+  "onboardingSlide3Body": "Stored on this device. Your phone's backup may keep a copy.",
   "@onboardingSlide3Body": {
     "description": "Onboarding slide 3 body"
   },
@@ -3559,7 +3559,7 @@
   "@onboardingSlide3Point1": {
     "description": "Onboarding slide 3 bullet 1"
   },
-  "onboardingSlide3Point2": "No special permissions needed. Coinpath never asks for your camera, contacts or location.",
+  "onboardingSlide3Point2": "No special permissions needed to track manually. Optional notification access is only used if you enable expense capture; Coinpath never asks for your camera, contacts, or location.",
   "@onboardingSlide3Point2": {
     "description": "Onboarding slide 3 bullet 2"
   },
@@ -3583,11 +3583,11 @@
   "@onboardingDone": {
     "description": "Onboarding replay done button"
   },
-  "onboardingGetStarted": "Get Started",
+  "onboardingGetStarted": "Get started",
   "@onboardingGetStarted": {
     "description": "Onboarding get started button"
   },
-  "onboardingTickToContinue": "Tick the boxes above to continue.",
+  "onboardingTickToContinue": "Confirm the terms and age requirement to continue.",
   "@onboardingTickToContinue": {
     "description": "Hint under disabled Get Started button"
   },
@@ -3762,11 +3762,11 @@
   "@csvWarnMissingColumns": {
     "description": "Warning shown on CSV preview when Type, Account, and Category columns are absent."
   },
-  "pdfReportTitle": "Coinpath Financial Report",
+  "pdfReportTitle": "Coinpath financial report",
   "@pdfReportTitle": {
     "description": "Header title of exported PDF financial statement."
   },
-  "pdfAllTimeStatement": "All-Time Financial Statement",
+  "pdfAllTimeStatement": "All-time financial statement",
   "@pdfAllTimeStatement": {
     "description": "Subtitle on PDF financial report when covering all dates."
   },
@@ -3779,19 +3779,19 @@
       }
     }
   },
-  "pdfNetSavings": "Net Savings",
+  "pdfNetSavings": "Net savings",
   "@pdfNetSavings": {
     "description": "Summary card title for net savings on PDF report."
   },
-  "pdfAccountBalances": "Account Balances",
+  "pdfAccountBalances": "Account balances",
   "@pdfAccountBalances": {
     "description": "Section title for account balances table in PDF report."
   },
-  "pdfColAccountName": "Account Name",
+  "pdfColAccountName": "Account name",
   "@pdfColAccountName": {
     "description": "Column header for account name in PDF report."
   },
-  "pdfColCurrentBalance": "Current Balance",
+  "pdfColCurrentBalance": "Current balance",
   "@pdfColCurrentBalance": {
     "description": "Column header for current balance in PDF report."
   },
@@ -4948,6 +4948,75 @@
       "email": {
         "type": "String",
         "example": "neohkaizhi.dev@gmail.com"
+      }
+    }
+  },
+  "budgetStatusOverLimit": "Over limit",
+  "@budgetStatusOverLimit": {
+    "description": "Status badge label when a budget exceeds its limit"
+  },
+  "budgetStatusNearLimit": "Near limit",
+  "@budgetStatusNearLimit": {
+    "description": "Status badge label when a budget is at 80-99% of its limit"
+  },
+  "txFormHasAttachmentSubtitle": "Reminder mark only — no file is attached",
+  "@txFormHasAttachmentSubtitle": {
+    "description": "Clarifies that the receipt switch is a reminder flag only"
+  },
+  "txFormTitleOptionalHint": "Optional (defaults to {fallback})",
+  "@txFormTitleOptionalHint": {
+    "description": "Hint text for optional transaction title showing default fallback",
+    "placeholders": {
+      "fallback": {
+        "type": "String"
+      }
+    }
+  },
+  "txDefaultTransferTo": "Transfer to {account}",
+  "@txDefaultTransferTo": {
+    "description": "Default title for a transfer when title is left blank",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "txFormTransferNeedTwoAccounts": "Add a second account to record transfers between accounts.",
+  "@txFormTransferNeedTwoAccounts": {
+    "description": "Inline hint shown when Transfer is selected with fewer than two accounts"
+  },
+  "txTileHasReceipt": "receipt kept",
+  "@txTileHasReceipt": {
+    "description": "Spoken label for a transaction marked with a kept receipt"
+  },
+  "txTilePersonA11y": "with {person}",
+  "@txTilePersonA11y": {
+    "description": "Spoken label for the person associated with a transaction",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "txTilePlaceA11y": "at {place}",
+  "@txTilePlaceA11y": {
+    "description": "Spoken label for the place associated with a transaction",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "dateYesterday": "Yesterday",
+  "@dateYesterday": {
+    "description": "Date header label for yesterday"
+  },
+  "txFormAllCategories": "All categories ({count})",
+  "@txFormAllCategories": {
+    "description": "Button and sheet title to browse all categories when more than the inline limit exist",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

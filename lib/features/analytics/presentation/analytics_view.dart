@@ -10,6 +10,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/services/file_share_service.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/features/analytics/data/pdf_report_service.dart';
@@ -175,10 +176,15 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.circle,
-                      size: 10,
-                      color: AppColors.incomeFor(isDark),
+                    ExcludeSemantics(
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: AppColors.incomeFor(isDark),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -186,10 +192,15 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                       style: const TextStyle(fontSize: 11),
                     ),
                     const SizedBox(width: 10),
-                    Icon(
-                      Icons.circle,
-                      size: 10,
-                      color: AppColors.expenseFor(isDark),
+                    ExcludeSemantics(
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: AppColors.expenseFor(isDark),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -310,6 +321,20 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
 
     final sortedCategories = categoryExpenses.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
+    final positiveCategories = sortedCategories
+        .where((e) => e.value > 0)
+        .toList();
+    final positiveExpenseTotal = positiveCategories.fold<double>(
+      0.0,
+      (s, e) => s + e.value,
+    );
+    final hasSpending =
+        positiveExpenseTotal > 0 && positiveCategories.isNotEmpty;
+    final borderColor = AppColors.cardBorder(isDark);
+    final borderSide = BorderSide(color: borderColor);
+    final scrollPad = context.scrollPadding().resolve(
+      Directionality.of(context),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -333,290 +358,317 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: context.scrollPadding(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildPeriodChip(
-                    l10n.analyticsPeriodThisMonth,
-                    AnalyticsPeriod.thisMonth,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildPeriodChip(
-                    l10n.analyticsPeriodLast3Months,
-                    AnalyticsPeriod.last3Months,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildPeriodChip(
-                    l10n.analyticsPeriodThisYear,
-                    AnalyticsPeriod.thisYear,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildPeriodChip(
-                    l10n.analyticsPeriodAllTime,
-                    AnalyticsPeriod.allTime,
-                  ),
-                ],
-              ),
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              scrollPad.left,
+              scrollPad.top,
+              scrollPad.right,
+              0,
             ),
-            const SizedBox(height: 20),
-
-            AppCard(
-              padding: const EdgeInsets.all(20),
+            sliver: SliverToBoxAdapter(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildFlowItem(
-                        l10n.analyticsTotalIncome,
-                        totalIncome,
-                        context.incomeColor,
-                      ),
-                      Container(
-                        width: 1,
-                        height: 40,
-                        color: theme.dividerColor.withAlpha(50),
-                      ),
-                      _buildFlowItem(
-                        l10n.analyticsTotalExpense,
-                        totalExpense,
-                        context.expenseColor,
-                      ),
-                      Container(
-                        width: 1,
-                        height: 40,
-                        color: theme.dividerColor.withAlpha(50),
-                      ),
-                      _buildFlowItem(
-                        l10n.analyticsNetCashFlow,
-                        netCashFlow,
-                        netCashFlow >= 0
-                            ? Theme.of(context).colorScheme.primary
-                            : context.expenseColor,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            _buildTrendChart(context, ref, theme, isDark),
-
-            Text(
-              l10n.analyticsSpendingByCategory,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Builder(
-              builder: (_) {
-                final positiveCategories = sortedCategories
-                    .where((e) => e.value > 0)
-                    .toList();
-                final positiveExpenseTotal = positiveCategories.fold<double>(
-                  0.0,
-                  (s, e) => s + e.value,
-                );
-                if (positiveExpenseTotal <= 0 || positiveCategories.isEmpty) {
-                  return AppCard(
-                    padding: const EdgeInsets.all(20),
-                    child: SizedBox(
-                      height: 140,
-                      child: Center(
-                        child: Text(
-                          l10n.analyticsNoExpenses,
-                          textAlign: TextAlign.center,
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildPeriodChip(
+                          l10n.analyticsPeriodThisMonth,
+                          AnalyticsPeriod.thisMonth,
                         ),
+                        const SizedBox(width: 8),
+                        _buildPeriodChip(
+                          l10n.analyticsPeriodLast3Months,
+                          AnalyticsPeriod.last3Months,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildPeriodChip(
+                          l10n.analyticsPeriodThisYear,
+                          AnalyticsPeriod.thisYear,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildPeriodChip(
+                          l10n.analyticsPeriodAllTime,
+                          AnalyticsPeriod.allTime,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  AppCard(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildFlowItem(
+                              l10n.analyticsTotalIncome,
+                              totalIncome,
+                              context.incomeColor,
+                            ),
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: theme.dividerColor.withAlpha(50),
+                            ),
+                            _buildFlowItem(
+                              l10n.analyticsTotalExpense,
+                              totalExpense,
+                              context.expenseColor,
+                            ),
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: theme.dividerColor.withAlpha(50),
+                            ),
+                            _buildFlowItem(
+                              l10n.analyticsNetCashFlow,
+                              netCashFlow,
+                              netCashFlow >= 0
+                                  ? Theme.of(context).colorScheme.primary
+                                  : context.expenseColor,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  _buildTrendChart(context, ref, theme, isDark),
+
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.analyticsSpendingByCategory,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  );
-                }
-                return AppCard(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      _SpendingPieChart(
+                  ),
+                  const SizedBox(height: 16),
+                  if (!hasSpending)
+                    AppCard(
+                      padding: const EdgeInsets.all(20),
+                      child: SizedBox(
+                        height: 140,
+                        child: Center(
+                          child: Text(
+                            l10n.analyticsNoExpenses,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                      decoration: BoxDecoration(
+                        color: theme.cardTheme.color,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(AppRadii.md),
+                        ),
+                        border: Border(
+                          top: borderSide,
+                          left: borderSide,
+                          right: borderSide,
+                        ),
+                      ),
+                      child: _SpendingPieChart(
                         sortedCategories: positiveCategories,
                         categoriesById: categoriesById,
                         totalExpense: positiveExpenseTotal,
                       ),
-                      const SizedBox(height: 16),
-                      Column(
-                        children: [
-                          for (
-                            var index = 0;
-                            index < positiveCategories.length;
-                            index++
-                          ) ...[
-                            if (index > 0) const Divider(height: 16),
-                            Builder(
-                              builder: (context) {
-                                final entry = positiveCategories[index];
-                                final cat = categoriesById[entry.key];
-                                final catColor = cat != null
-                                    ? Color(cat.colorValue)
-                                    : AppColors.primary;
-                                final pct =
-                                    (entry.value / positiveExpenseTotal) * 100;
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (hasSpending)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: scrollPad.left),
+              sliver: SliverList.builder(
+                itemCount: positiveCategories.length,
+                itemBuilder: (context, index) {
+                  final entry = positiveCategories[index];
+                  final cat = categoriesById[entry.key];
+                  final catColor = cat != null
+                      ? Color(cat.colorValue)
+                      : AppColors.primary;
+                  final pct = (entry.value / positiveExpenseTotal) * 100;
+                  final isLast = index == positiveCategories.length - 1;
 
-                                return Row(
-                                  children: [
-                                    Container(
-                                      width: 14,
-                                      height: 14,
-                                      decoration: BoxDecoration(
-                                        color: catColor,
-                                        shape: BoxShape.circle,
+                  return Container(
+                    padding: EdgeInsets.fromLTRB(20, 0, 20, isLast ? 20 : 0),
+                    decoration: BoxDecoration(
+                      color: theme.cardTheme.color,
+                      borderRadius: isLast
+                          ? const BorderRadius.vertical(
+                              bottom: Radius.circular(AppRadii.md),
+                            )
+                          : BorderRadius.zero,
+                      border: Border(
+                        left: borderSide,
+                        right: borderSide,
+                        bottom: isLast ? borderSide : BorderSide.none,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (index > 0) const Divider(height: 16),
+                        Row(
+                          children: [
+                            ExcludeSemantics(
+                              child: Container(
+                                width: 14,
+                                height: 14,
+                                decoration: BoxDecoration(
+                                  color: catColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                cat == null
+                                    ? l10n.txTileCategoryFallback
+                                    : localizedCategoryName(cat, l10n),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 120),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: CurrencyText(
+                                      amount: entry.value,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
                                       ),
                                     ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        cat == null
-                                            ? l10n.txTileCategoryFallback
-                                            : localizedCategoryName(cat, l10n),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 13,
-                                        ),
-                                      ),
+                                  ),
+                                  Text(
+                                    '${pct.toStringAsFixed(1)}%',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: theme.textTheme.bodySmall?.color,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
-                                    const SizedBox(width: 12),
-                                    ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 120,
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        children: [
-                                          FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            alignment:
-                                                AlignmentDirectional.centerEnd,
-                                            child: CurrencyText(
-                                              amount: entry.value,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ),
-                                          Text(
-                                            '${pct.toStringAsFixed(1)}%',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: theme
-                                                  .textTheme
-                                                  .bodySmall
-                                                  ?.color,
-                                              fontFeatures: const [
-                                                FontFeature.tabularFigures(),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
-                        ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              scrollPad.left,
+              24,
+              scrollPad.right,
+              scrollPad.bottom + 32,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primaryDark, AppColors.primary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: AppRadii.mdBorder,
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 16,
+                    runSpacing: 12,
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.picture_as_pdf,
+                              color: Colors.white,
+                              size: 36,
+                            ),
+                            const SizedBox(width: 16),
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.analyticsPdfBannerTitle,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.analyticsPdfBannerSubtitle,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.primaryDark,
+                        ),
+                        onPressed: _exporting
+                            ? null
+                            : () => _exportPdfReport(ref, filtered),
+                        child: Text(
+                          _exporting ? l10n.actionWorking : l10n.actionExport,
+                        ),
                       ),
                     ],
                   ),
-                );
-              },
-            ),
-            const SizedBox(height: 24),
-
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.primaryDark, AppColors.primary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: LayoutBuilder(
-                builder: (context, constraints) => Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 16,
-                  runSpacing: 12,
-                  children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: constraints.maxWidth,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.picture_as_pdf,
-                            color: Colors.white,
-                            size: 36,
-                          ),
-                          const SizedBox(width: 16),
-                          Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.analyticsPdfBannerTitle,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  l10n.analyticsPdfBannerSubtitle,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primaryDark,
-                      ),
-                      onPressed: _exporting
-                          ? null
-                          : () => _exportPdfReport(ref, filtered),
-                      child: Text(
-                        _exporting ? l10n.actionWorking : l10n.actionExport,
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 32),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -500,7 +500,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get homeNoTransactions =>
-      'இன்னும் பரிவர்த்தனைகள் இல்லை. மேலே உள்ள குறுக்குவழிகளைப் பயன்படுத்தி பதிவு செய்க!';
+      'இன்னும் பரிவர்த்தனைகள் இல்லை. தொடங்க உங்கள் முதல் செலவு அல்லது வருமானத்தைப் பதிவு செய்யுங்கள்.';
 
   @override
   String get homeQuickTemplate => 'வார்ப்புரு';
@@ -573,7 +573,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String carouselExcludedSuffix(int count) {
-    return ' · $count விலக்கப்பட்டது';
+    return ' ($count விலக்கப்பட்டது)';
   }
 
   @override
@@ -655,7 +655,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get txEmptySubtitle =>
-      'மேலே உள்ள + பொத்தானை அழுத்தி முதல் பரிவர்த்தனையைச் சேர்க்கவும்.';
+      'உங்கள் வருமானம், செலவுகள் மற்றும் பரிமாற்றங்கள் இங்கே தோன்றும்.';
 
   @override
   String get txOpenFilters => 'வடிகட்டிகளைத் திற';
@@ -825,7 +825,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get txFormDeleteMessage =>
-      'இதை மீட்க முடியாது. கணக்கு இருப்புகள் சரிசெய்யப்படும்.';
+      'இது பரிவர்த்தனையை நீக்கி உங்கள் கணக்கு இருப்புகளைப் புதுப்பிக்கும். கீழே உள்ள அறிவிப்பிலிருந்து சிறிது நேரத்திற்கு இதை மீட்கலாம்.';
 
   @override
   String get txFormDeleted => 'பரிவர்த்தனை நீக்கப்பட்டது';
@@ -899,7 +899,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get txFormAddTagTooltip => 'குறியீடு சேர்';
 
   @override
-  String get txFormHasAttachment => 'இணைப்பு / ரசீது உள்ளது';
+  String get txFormHasAttachment => 'ரசீதை வைத்திருக்கிறேன்';
 
   @override
   String get txFormRapidTitle => 'விரைவு பல-பதிவு பயன்முறை';
@@ -1881,7 +1881,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String goalsAddedFunds(String amount, String name) {
-    return '$name இல் $amount சேர்க்கப்பட்டது! 🎉';
+    return '$name இல் $amount சேர்க்கப்பட்டது.';
   }
 
   @override
@@ -2727,7 +2727,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingSlide3Body =>
-      'உங்கள் பதிவுகள் இந்த சாதனத்தில் மட்டுமே சேமிக்கப்படும்.';
+      'இந்த சாதனத்தில் சேமிக்கப்படுகிறது. உங்கள் தொலைபேசியின் காப்புப்பிரதியில் ஒரு நகல் இருக்கலாம்.';
 
   @override
   String get onboardingSlide3Point1 =>
@@ -2735,7 +2735,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingSlide3Point2 =>
-      'சிறப்பு அனுமதிகள் தேவையில்லை. Coinpath உங்கள் கேமரா, தொடர்புகள் அல்லது இருப்பிடத்தை ஒருபோதும் கேட்காது.';
+      'கையேடாக பதிவு செய்ய சிறப்பு அனுமதிகள் தேவையில்லை. செலவு பிடிப்பை இயக்கினால் மட்டுமே விருப்பமான அறிவிப்பு அணுகல் பயன்படுத்தப்படும்; Coinpath உங்கள் கேமரா, தொடர்புகள் அல்லது இருப்பிடத்தை ஒருபோதும் கேட்காது.';
 
   @override
   String get onboardingSlide3Point3 =>
@@ -2759,7 +2759,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingTickToContinue =>
-      'தொடர மேலே உள்ள பெட்டிகளைத் தேர்ந்தெடுக்கவும்.';
+      'தொடர விதிமுறைகள் மற்றும் வயது நிபந்தனையை உறுதிப்படுத்தவும்.';
 
   @override
   String onboardingPageOf(int index, int count) {
@@ -3774,5 +3774,50 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String termsS16P1(String email) {
     return 'இந்த விதிமுறைகள் குறித்த கேள்விகள்: $email.';
+  }
+
+  @override
+  String get budgetStatusOverLimit => 'வரம்பை மீறியது';
+
+  @override
+  String get budgetStatusNearLimit => 'வரம்புக்கு அருகில்';
+
+  @override
+  String get txFormHasAttachmentSubtitle =>
+      'நினைவூட்டல் குறிப்பு மட்டுமே — கோப்பு எதுவும் இணைக்கப்படாது';
+
+  @override
+  String txFormTitleOptionalHint(String fallback) {
+    return 'விருப்பம் (இயல்புநிலை: $fallback)';
+  }
+
+  @override
+  String txDefaultTransferTo(String account) {
+    return '$account கணக்கிற்கு பரிமாற்றம்';
+  }
+
+  @override
+  String get txFormTransferNeedTwoAccounts =>
+      'கணக்குகளுக்கு இடையே பரிமாற்றம் செய்ய இரண்டாவது கணக்கைச் சேர்க்கவும்.';
+
+  @override
+  String get txTileHasReceipt => 'ரசீது உள்ளது';
+
+  @override
+  String txTilePersonA11y(String person) {
+    return '$person உடன்';
+  }
+
+  @override
+  String txTilePlaceA11y(String place) {
+    return '$place இல்';
+  }
+
+  @override
+  String get dateYesterday => 'நேற்று';
+
+  @override
+  String txFormAllCategories(int count) {
+    return 'அனைத்து வகைகளும் ($count)';
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' hide Category;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/core/utils/date_text.dart';
@@ -6,6 +6,7 @@ import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/features/transactions/presentation/widgets/calc_amount_input.dart';
 import 'package:coinpath/features/transactions/presentation/widgets/amount_expression_controller.dart';
@@ -14,11 +15,13 @@ import 'package:coinpath/features/templates/presentation/template_selector.dart'
 import 'package:coinpath/features/templates/presentation/template_editor_sheet.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
-import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/field_label.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/app_dropdown.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
+import 'package:coinpath/features/accounts/domain/account.dart';
+import 'package:coinpath/features/categories/domain/category.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
 import 'package:coinpath/l10n/domain_l10n.dart';
 import 'package:coinpath/l10n/locale_config.dart';
 
@@ -63,6 +66,8 @@ class AddEditTransactionView extends ConsumerStatefulWidget {
 
 class _AddEditTransactionViewState
     extends ConsumerState<AddEditTransactionView> {
+  static const int _maxInlineCategories = 16;
+
   late TransactionType _selectedType;
   late TextEditingController _titleController;
   late AmountExpressionController _amountController;
@@ -70,10 +75,15 @@ class _AddEditTransactionViewState
   late TextEditingController _personController;
   late TextEditingController _placeController;
   late TextEditingController _tagInputController;
+  final ScrollController _scrollController = ScrollController();
 
   String? _selectedAccountId;
   String? _selectedToAccountId;
   String? _selectedCategoryId;
+  final Map<TransactionType, String> _categoryByType = {};
+  String? _amountError;
+  String? _accountError;
+  String? _toAccountError;
   late DateTime _selectedDate;
   List<String> _tags = [];
   bool _hasAttachment = false;
@@ -113,6 +123,10 @@ class _AddEditTransactionViewState
     _selectedAccountId = edit?.accountId ?? widget.draft?.accountId;
     _selectedToAccountId = edit?.toAccountId;
     _selectedCategoryId = edit?.categoryId ?? widget.draft?.categoryId;
+    if (_selectedType != TransactionType.transfer &&
+        _selectedCategoryId != null) {
+      _categoryByType[_selectedType] = _selectedCategoryId!;
+    }
     _selectedDate = edit?.date ?? widget.draft?.date ?? DateTime.now();
     _tags = edit != null ? List.from(edit.tags) : [];
     _hasAttachment = edit?.hasAttachment ?? false;
@@ -152,6 +166,10 @@ class _AddEditTransactionViewState
           ? matching.first.id
           : categories.first.id;
     }
+    if (_selectedType != TransactionType.transfer &&
+        _selectedCategoryId != null) {
+      _categoryByType.putIfAbsent(_selectedType, () => _selectedCategoryId!);
+    }
   }
 
   @override
@@ -170,6 +188,7 @@ class _AddEditTransactionViewState
     _personController.dispose();
     _placeController.dispose();
     _tagInputController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -187,6 +206,10 @@ class _AddEditTransactionViewState
       _selectedCategoryId = categories.any((c) => c.id == tmpl.categoryId)
           ? tmpl.categoryId
           : null;
+      if (_selectedType != TransactionType.transfer &&
+          _selectedCategoryId != null) {
+        _categoryByType[_selectedType] = _selectedCategoryId!;
+      }
       _notesController.text = tmpl.notes;
     });
   }
@@ -199,10 +222,6 @@ class _AddEditTransactionViewState
         _tagInputController.clear();
       });
     }
-  }
-
-  void _warn(String message) {
-    showNotice(ScaffoldMessenger.of(context), message, kind: NoticeKind.error);
   }
 
   bool get _hasUnsavedChanges {
@@ -253,36 +272,129 @@ class _AddEditTransactionViewState
     }
   }
 
+  String _defaultTitleFallback(
+    AppLocalizations l10n,
+    List<Account> accounts,
+    List<Category> categories,
+  ) {
+    if (_selectedType == TransactionType.transfer) {
+      for (final a in accounts) {
+        if (a.id == _selectedToAccountId) {
+          return l10n.txDefaultTransferTo(localizedAccountName(a, l10n));
+        }
+      }
+      return l10n.txTypeTransfer;
+    }
+    for (final c in categories) {
+      if (c.id == _selectedCategoryId) {
+        return localizedCategoryName(c, l10n);
+      }
+    }
+    final matching = categories.where(
+      (c) => c.isIncome == (_selectedType == TransactionType.income),
+    );
+    if (matching.isNotEmpty) {
+      return localizedCategoryName(matching.first, l10n);
+    }
+    return l10n.txTileCategoryFallback;
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: _selectedDate.year < 1990
+          ? DateTime(_selectedDate.year)
+          : DateTime(1990),
+      lastDate: _selectedDate.year > 2100
+          ? DateTime(_selectedDate.year, 12, 31)
+          : DateTime(2100),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedDate = DateTime(
+          picked.year,
+          picked.month,
+          picked.day,
+          _selectedDate.hour,
+          _selectedDate.minute,
+        );
+      });
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_selectedDate),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedDate = DateTime(
+          _selectedDate.year,
+          _selectedDate.month,
+          _selectedDate.day,
+          picked.hour,
+          picked.minute,
+        );
+      });
+    }
+  }
+
   Future<void> _saveTransaction() async {
     if (_saving) return;
     final l10n = context.l10n;
 
     final edit = widget.transactionToEdit;
-    final allowEmptyTitle = edit != null && edit.title.trim().isEmpty;
-    final title = _titleController.text.trim();
-    if (title.isEmpty && !allowEmptyTitle) return _warn(l10n.txErrEnterTitle);
-    final total = _amountController.total;
-    if (total == null) {
-      return _warn(l10n.txErrInvalidCalc);
-    }
-    if (total <= 0) return _warn(l10n.txErrEnterAmount);
     final accounts = ref.read(accountsProvider);
+    final categories = ref.read(categoriesProvider);
+
+    final total = _amountController.total;
+    String? amountError;
+    String? accountError;
+    String? toAccountError;
+
+    if (total == null) {
+      amountError = l10n.txErrInvalidCalc;
+    } else if (total <= 0) {
+      amountError = l10n.txErrEnterAmount;
+    }
     if (_selectedAccountId == null ||
         !accounts.any((a) => a.id == _selectedAccountId)) {
-      return _warn(l10n.txErrSelectAccount);
+      accountError = l10n.txErrSelectAccount;
     }
     if (_selectedType == TransactionType.transfer) {
       if (_selectedToAccountId == null ||
           !accounts.any((a) => a.id == _selectedToAccountId)) {
-        return _warn(l10n.txErrSelectDestAccount);
-      }
-      if (_selectedAccountId == _selectedToAccountId) {
-        return _warn(l10n.txErrSameAccount);
+        toAccountError = l10n.txErrSelectDestAccount;
+      } else if (_selectedAccountId == _selectedToAccountId) {
+        toAccountError = l10n.txErrSameAccount;
       }
     }
 
+    if (amountError != null || accountError != null || toAccountError != null) {
+      setState(() {
+        _amountError = amountError;
+        _accountError = accountError;
+        _toAccountError = toAccountError;
+      });
+      if (amountError != null && _scrollController.hasClients) {
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
+      return;
+    }
+
+    setState(() {
+      _amountError = null;
+      _accountError = null;
+      _toAccountError = null;
+    });
+
     final commands = ref.commands;
-    final categories = ref.read(categoriesProvider);
     final isEditing = edit != null;
 
     final validCategoryId =
@@ -298,10 +410,19 @@ class _AddEditTransactionViewState
                 : (categories.isNotEmpty ? categories.first.id : 'general');
           })();
 
+    final rawTitle = _titleController.text.trim();
+    final preserveEmptyImportedTitle =
+        isEditing && edit.title.trim().isEmpty && rawTitle.isEmpty;
+    final title = rawTitle.isEmpty
+        ? (preserveEmptyImportedTitle
+              ? ''
+              : _defaultTitleFallback(l10n, accounts, categories))
+        : rawTitle;
+
     final item = TransactionItem(
       id: isEditing ? edit.id : '',
       title: title,
-      amount: Money.roundTo(total, _amountController.decimals),
+      amount: Money.roundTo(total!, _amountController.decimals),
       type: _selectedType,
       accountId: _selectedAccountId!,
       toAccountId: _selectedType == TransactionType.transfer
@@ -398,6 +519,8 @@ class _AddEditTransactionViewState
     final theme = Theme.of(context);
     final isEditing = widget.transactionToEdit != null;
     final frequentPayees = payeeSuggestions;
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final titleFallback = _defaultTitleFallback(l10n, accounts, categories);
 
     final eligibleCategories = categories.where((c) {
       if (_selectedType == TransactionType.income) return c.isIncome;
@@ -424,9 +547,7 @@ class _AddEditTransactionViewState
                     isScrollControlled: true,
                     useSafeArea: true,
                     shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(24),
-                      ),
+                      borderRadius: AppRadii.sheetTop,
                     ),
                     builder: (_) =>
                         TemplateSelectorSheet(onSelected: _applyTemplate),
@@ -440,27 +561,13 @@ class _AddEditTransactionViewState
                 onPressed: _saving
                     ? null
                     : () async {
-                        final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog.adaptive(
-                            title: Text(ctx.l10n.txFormDeleteTitle),
-                            content: Text(ctx.l10n.txFormDeleteMessage),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx, false),
-                                child: Text(ctx.l10n.actionCancel),
-                              ),
-                              FilledButton(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: ctx.expenseColor,
-                                ),
-                                onPressed: () => Navigator.pop(ctx, true),
-                                child: Text(ctx.l10n.actionDelete),
-                              ),
-                            ],
-                          ),
+                        final confirm = await confirmDestructive(
+                          context,
+                          title: l10n.txFormDeleteTitle,
+                          message: l10n.txFormDeleteMessage,
+                          confirmLabel: l10n.actionDelete,
                         );
-                        if (confirm == true && context.mounted && !_saving) {
+                        if (confirm && context.mounted && !_saving) {
                           final deleted = widget.transactionToEdit!;
                           final messenger = ScaffoldMessenger.of(context);
                           setState(() => _saving = true);
@@ -482,43 +589,62 @@ class _AddEditTransactionViewState
           ],
         ),
         body: SingleChildScrollView(
-          padding: context.scrollPadding(),
+          controller: _scrollController,
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final stackTabs =
+                      textScale > 1.3 || constraints.maxWidth < 320;
+                  final tabs = [
                     _buildTypeTab(
                       l10n.txTypeExpense,
                       TransactionType.expense,
                       context.expenseColor,
+                      expanded: !stackTabs,
                     ),
                     _buildTypeTab(
                       l10n.txTypeIncome,
                       TransactionType.income,
                       context.incomeColor,
+                      expanded: !stackTabs,
                     ),
                     _buildTypeTab(
                       l10n.txTypeTransfer,
                       TransactionType.transfer,
                       context.transferColor,
+                      expanded: !stackTabs,
                     ),
-                  ],
-                ),
+                  ];
+                  return Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: AppRadii.mdBorder,
+                    ),
+                    child: stackTabs
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: tabs,
+                          )
+                        : Row(children: tabs),
+                  );
+                },
               ),
               const SizedBox(height: 20),
 
               CalcAmountInput(
                 controller: _amountController,
                 currencySymbol: money.symbol,
+                errorText: _amountError,
+                textInputAction: TextInputAction.next,
                 onAmountChanged: (val) {
-                  setState(() => _resolvedAmount = val);
+                  setState(() {
+                    _resolvedAmount = val;
+                    if (_amountError != null) _amountError = null;
+                  });
                 },
               ),
               const SizedBox(height: 20),
@@ -536,7 +662,7 @@ class _AddEditTransactionViewState
                         isEditing &&
                             widget.transactionToEdit!.title.trim().isEmpty
                         ? l10n.csvImportedItem
-                        : l10n.txFormTitleHint,
+                        : l10n.txFormTitleOptionalHint(titleFallback),
                     prefixIcon: const Icon(Icons.edit_note),
                   ),
                 ),
@@ -567,40 +693,7 @@ class _AddEditTransactionViewState
               if (_selectedType != TransactionType.transfer) ...[
                 FieldLabel(l10n.txFormCategory),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: eligibleCategories.map((cat) {
-                    final isSelected = _selectedCategoryId == cat.id;
-                    final catColor = Color(cat.colorValue);
-                    return ChoiceChip(
-                      showCheckmark: false,
-                      label: Text(localizedCategoryName(cat, l10n)),
-                      avatar: Icon(
-                        AppIcons.resolve(cat.iconCode),
-                        size: 16,
-                        color: isSelected
-                            ? AppColors.onColor(catColor)
-                            : catColor,
-                      ),
-                      selected: isSelected,
-                      selectedColor: catColor,
-                      onSelected: (selected) {
-                        if (selected) {
-                          setState(() => _selectedCategoryId = cat.id);
-                        }
-                      },
-                      labelStyle: TextStyle(
-                        color: isSelected
-                            ? AppColors.onColor(catColor)
-                            : theme.textTheme.bodyMedium?.color,
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                    );
-                  }).toList(),
-                ),
+                _buildCategoryChips(context, eligibleCategories),
                 const SizedBox(height: 20),
               ],
 
@@ -618,8 +711,15 @@ class _AddEditTransactionViewState
                 value: accounts.any((a) => a.id == _selectedAccountId)
                     ? _selectedAccountId
                     : null,
+                errorText: _accountError,
                 items: _accountChoices(context, ref),
-                onChanged: (val) => setState(() => _selectedAccountId = val),
+                onChanged: (val) => setState(() {
+                  _selectedAccountId = val;
+                  _accountError = null;
+                  if (_selectedToAccountId != _selectedAccountId) {
+                    _toAccountError = null;
+                  }
+                }),
               ),
               const SizedBox(height: 16),
 
@@ -632,137 +732,138 @@ class _AddEditTransactionViewState
                   value: accounts.any((a) => a.id == _selectedToAccountId)
                       ? _selectedToAccountId
                       : null,
+                  errorText: _toAccountError,
                   items: _accountChoices(context, ref),
-                  onChanged: (val) =>
-                      setState(() => _selectedToAccountId = val),
+                  onChanged: (val) => setState(() {
+                    _selectedToAccountId = val;
+                    _toAccountError = null;
+                  }),
                 ),
+                if (accounts.length < 2) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ExcludeSemantics(
+                        child: Icon(
+                          Icons.info_outline,
+                          size: 16,
+                          color: context.warningColor,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l10n.txFormTransferNeedTwoAccounts,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: context.warningColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 16),
               ],
 
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      label: l10n.txFormDateA11y(
-                        DateText.date(_selectedDate, locale: tag),
-                      ),
-                      excludeSemantics: true,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () async {
-                          final picked = await showDatePicker(
-                            context: context,
-                            initialDate: _selectedDate,
-                            firstDate: _selectedDate.year < 1990
-                                ? DateTime(_selectedDate.year)
-                                : DateTime(1990),
-                            lastDate: _selectedDate.year > 2100
-                                ? DateTime(_selectedDate.year, 12, 31)
-                                : DateTime(2100),
-                          );
-                          if (picked != null && mounted) {
-                            setState(() {
-                              _selectedDate = DateTime(
-                                picked.year,
-                                picked.month,
-                                picked.day,
-                                _selectedDate.hour,
-                                _selectedDate.minute,
-                              );
-                            });
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.calendar_today, size: 18),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  DateText.date(_selectedDate, locale: tag),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final stackPickers =
+                      textScale > 1.3 || constraints.maxWidth < 340;
+                  final dateButton = Semantics(
+                    button: true,
+                    label: l10n.txFormDateA11y(
+                      DateText.date(_selectedDate, locale: tag),
+                    ),
+                    excludeSemantics: true,
+                    onTap: _pickDate,
+                    child: InkWell(
+                      borderRadius: AppRadii.mdBorder,
+                      onTap: _pickDate,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          borderRadius: AppRadii.mdBorder,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.calendar_today, size: 18),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                DateText.date(_selectedDate, locale: tag),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      label: l10n.txFormTimeA11y(
-                        DateText.time(context, _selectedDate, locale: tag),
-                      ),
-                      excludeSemantics: true,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () async {
-                          final picked = await showTimePicker(
-                            context: context,
-                            initialTime: TimeOfDay.fromDateTime(_selectedDate),
-                          );
-                          if (picked != null && mounted) {
-                            setState(() {
-                              _selectedDate = DateTime(
-                                _selectedDate.year,
-                                _selectedDate.month,
-                                _selectedDate.day,
-                                picked.hour,
-                                picked.minute,
-                              );
-                            });
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.access_time, size: 18),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  DateText.time(
-                                    context,
-                                    _selectedDate,
-                                    locale: tag,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                  );
+                  final timeButton = Semantics(
+                    button: true,
+                    label: l10n.txFormTimeA11y(
+                      DateText.time(context, _selectedDate, locale: tag),
+                    ),
+                    excludeSemantics: true,
+                    onTap: _pickTime,
+                    child: InkWell(
+                      borderRadius: AppRadii.mdBorder,
+                      onTap: _pickTime,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          borderRadius: AppRadii.mdBorder,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.access_time, size: 18),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                DateText.time(
+                                  context,
+                                  _selectedDate,
+                                  locale: tag,
+                                ),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  );
+                  if (stackPickers) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        dateButton,
+                        const SizedBox(height: 12),
+                        timeButton,
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: dateButton),
+                      const SizedBox(width: 12),
+                      Expanded(child: timeButton),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 20),
 
@@ -794,34 +895,45 @@ class _AddEditTransactionViewState
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            label: l10n.txFormPerson,
-                            child: TextField(
-                              controller: _personController,
-                              decoration: InputDecoration(
-                                hintText: l10n.txFormPersonHint,
-                                prefixIcon: const Icon(Icons.person_outline),
-                              ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final personField = Semantics(
+                          label: l10n.txFormPerson,
+                          child: TextField(
+                            controller: _personController,
+                            decoration: InputDecoration(
+                              hintText: l10n.txFormPersonHint,
+                              prefixIcon: const Icon(Icons.person_outline),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Semantics(
-                            label: l10n.txFormPlace,
-                            child: TextField(
-                              controller: _placeController,
-                              decoration: InputDecoration(
-                                hintText: l10n.txFormPlaceHint,
-                                prefixIcon: const Icon(Icons.place_outlined),
-                              ),
+                        );
+                        final placeField = Semantics(
+                          label: l10n.txFormPlace,
+                          child: TextField(
+                            controller: _placeController,
+                            decoration: InputDecoration(
+                              hintText: l10n.txFormPlaceHint,
+                              prefixIcon: const Icon(Icons.place_outlined),
                             ),
                           ),
-                        ),
-                      ],
+                        );
+                        if (constraints.maxWidth < 480 || textScale > 1.2) {
+                          return Column(
+                            children: [
+                              personField,
+                              const SizedBox(height: 12),
+                              placeField,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: personField),
+                            const SizedBox(width: 12),
+                            Expanded(child: placeField),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -861,10 +973,11 @@ class _AddEditTransactionViewState
                       ),
                     ],
                     const SizedBox(height: 12),
-                    SwitchListTile(
+                    SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       title: Text(l10n.txFormHasAttachment),
-                      secondary: const Icon(Icons.attach_file),
+                      subtitle: Text(l10n.txFormHasAttachmentSubtitle),
+                      secondary: const Icon(Icons.receipt_long_outlined),
                       value: _hasAttachment,
                       onChanged: (val) => setState(() => _hasAttachment = val),
                     ),
@@ -896,7 +1009,7 @@ class _AddEditTransactionViewState
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadii.mdBorder,
                     ),
                   ),
                   onPressed: () async {
@@ -931,41 +1044,229 @@ class _AddEditTransactionViewState
                 ),
                 const SizedBox(height: 16),
               ],
-
-              PrimaryButton(
-                height: 56,
-                onPressed: _saving ? null : _saveTransaction,
-                child: _saving
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    : Text(
-                        isEditing
-                            ? l10n.actionSaveChanges
-                            : (_rapidMultiEntry
-                                  ? l10n.txFormSaveAndAdd
-                                  : l10n.txFormSaveTransaction),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 32),
             ],
+          ),
+        ),
+        bottomNavigationBar: Material(
+          color: theme.colorScheme.surface,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  12,
+                  20,
+                  12 + MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: PrimaryButton(
+                  height: 52,
+                  onPressed: _saving ? null : _saveTransaction,
+                  child: _saving
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        )
+                      : Text(
+                          isEditing
+                              ? l10n.actionSaveChanges
+                              : (_rapidMultiEntry
+                                    ? l10n.txFormSaveAndAdd
+                                    : l10n.txFormSaveTransaction),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTypeTab(String label, TransactionType type, Color color) {
+  Widget _buildCategoryChips(
+    BuildContext context,
+    List<Category> eligibleCategories,
+  ) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final showAllButton = eligibleCategories.length > _maxInlineCategories;
+    final visible = showAllButton
+        ? eligibleCategories.take(_maxInlineCategories - 1).toList()
+        : eligibleCategories;
+    if (showAllButton &&
+        _selectedCategoryId != null &&
+        !visible.any((c) => c.id == _selectedCategoryId)) {
+      final selectedCat = eligibleCategories.where(
+        (c) => c.id == _selectedCategoryId,
+      );
+      if (selectedCat.isNotEmpty) {
+        visible[visible.length - 1] = selectedCat.first;
+      }
+    }
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final cat in visible)
+          Builder(
+            builder: (context) {
+              final isSelected = _selectedCategoryId == cat.id;
+              final catColor = Color(cat.colorValue);
+              return ChoiceChip(
+                showCheckmark: false,
+                label: Text(localizedCategoryName(cat, l10n)),
+                avatar: isSelected
+                    ? Icon(
+                        AppIcons.resolve(cat.iconCode),
+                        size: 16,
+                        color: AppColors.onColor(catColor),
+                      )
+                    : Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: catColor,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          AppIcons.resolve(cat.iconCode),
+                          size: 12,
+                          color: AppColors.onColor(catColor),
+                        ),
+                      ),
+                selected: isSelected,
+                selectedColor: catColor,
+                onSelected: (selected) {
+                  if (selected) {
+                    setState(() {
+                      _selectedCategoryId = cat.id;
+                      _categoryByType[_selectedType] = cat.id;
+                    });
+                  }
+                },
+                labelStyle: TextStyle(
+                  color: isSelected
+                      ? AppColors.onColor(catColor)
+                      : theme.textTheme.bodyMedium?.color,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              );
+            },
+          ),
+        if (showAllButton)
+          ActionChip(
+            avatar: const Icon(Icons.apps, size: 16),
+            label: Text(l10n.txFormAllCategories(eligibleCategories.length)),
+            onPressed: () =>
+                _showAllCategoriesSheet(context, eligibleCategories),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _showAllCategoriesSheet(
+    BuildContext context,
+    List<Category> categories,
+  ) async {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.sheetTop),
+      builder: (sheetContext) => FractionallySizedBox(
+        heightFactor: 0.7,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 12, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.txFormAllCategories(categories.length),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.actionClose,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(sheetContext),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView.builder(
+                itemCount: categories.length,
+                itemBuilder: (context, index) {
+                  final cat = categories[index];
+                  final isSelected = _selectedCategoryId == cat.id;
+                  final catColor = Color(cat.colorValue);
+                  return ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: catColor,
+                      child: Icon(
+                        AppIcons.resolve(cat.iconCode),
+                        size: 18,
+                        color: AppColors.onColor(catColor),
+                      ),
+                    ),
+                    title: Text(localizedCategoryName(cat, l10n)),
+                    selected: isSelected,
+                    trailing: isSelected ? const Icon(Icons.check) : null,
+                    onTap: () => Navigator.pop(sheetContext, cat.id),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (selected != null && mounted) {
+      setState(() {
+        _selectedCategoryId = selected;
+        _categoryByType[_selectedType] = selected;
+      });
+    }
+  }
+
+  Widget _buildTypeTab(
+    String label,
+    TransactionType type,
+    Color color, {
+    required bool expanded,
+  }) {
     final isSelected = _selectedType == type;
     void selectTab() {
       setState(() {
+        if (_selectedType != TransactionType.transfer &&
+            _selectedCategoryId != null) {
+          _categoryByType[_selectedType] = _selectedCategoryId!;
+        }
         _selectedType = type;
+        _accountError = null;
+        _toAccountError = null;
         final accounts = ref.read(accountsProvider);
         if (type == TransactionType.transfer &&
             accounts.length > 1 &&
@@ -978,57 +1279,61 @@ class _AddEditTransactionViewState
               )
               .id;
         }
-        final eligible = ref
-            .read(categoriesProvider)
-            .where(
-              (c) => c.isIncome == (_selectedType == TransactionType.income),
-            )
-            .toList();
-        if (eligible.isNotEmpty) {
-          _selectedCategoryId = eligible.first.id;
+        if (type != TransactionType.transfer) {
+          final eligible = ref
+              .read(categoriesProvider)
+              .where((c) => c.isIncome == (type == TransactionType.income))
+              .toList();
+          if (eligible.isNotEmpty) {
+            final remembered = _categoryByType[type];
+            final nextId =
+                (remembered != null && eligible.any((c) => c.id == remembered))
+                ? remembered
+                : eligible.first.id;
+            _selectedCategoryId = nextId;
+            _categoryByType[type] = nextId;
+          }
         }
       });
     }
 
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: isSelected,
-        label: context.l10n.txFormTypeA11y(label),
-        excludeSemantics: true,
-        onTap: selectTab,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: selectTab,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              constraints: const BoxConstraints(minHeight: 48),
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-              decoration: BoxDecoration(
-                color: isSelected ? color : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: isSelected
-                        ? AppColors.onColor(color)
-                        : Theme.of(context).textTheme.bodyMedium?.color,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  ),
-                ),
+    final tab = Semantics(
+      button: true,
+      selected: isSelected,
+      label: context.l10n.txFormTypeA11y(label),
+      excludeSemantics: true,
+      onTap: selectTab,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: AppRadii.smBorder,
+          onTap: selectTab,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+            decoration: BoxDecoration(
+              color: isSelected ? color : Colors.transparent,
+              borderRadius: AppRadii.smBorder,
+            ),
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isSelected
+                    ? AppColors.onColor(color)
+                    : Theme.of(context).textTheme.bodyMedium?.color,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),
             ),
           ),
         ),
       ),
     );
+
+    return expanded ? Expanded(child: tab) : tab;
   }
 }

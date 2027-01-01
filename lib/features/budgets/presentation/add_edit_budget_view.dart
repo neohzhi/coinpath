@@ -209,7 +209,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SwitchListTile(
+                  SwitchListTile.adaptive(
                     contentPadding: const EdgeInsetsDirectional.symmetric(
                       horizontal: 16,
                       vertical: 4,

@@ -504,7 +504,7 @@ class _TransactionFilterSheetState
                     l10n.filterMore,
                     Column(
                       children: [
-                        SwitchListTile(
+                        SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
                           title: Text(l10n.filterRecurringOnly),
                           subtitle: Text(l10n.filterRecurringOnlySubtitle),
@@ -512,7 +512,7 @@ class _TransactionFilterSheetState
                           onChanged: (v) =>
                               _update(_draft.copyWith(recurringOnly: v)),
                         ),
-                        SwitchListTile(
+                        SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
                           title: Text(l10n.filterAttachmentOnly),
                           value: _draft.attachmentOnly,

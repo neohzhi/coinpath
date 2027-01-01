@@ -81,7 +81,7 @@ Future<void> _apply(WidgetTester tester) async {
 
 void main() {
   testWidgets(
-    'the floating button is an icon-only funnel and adding moved to the app bar',
+    'the floating button is + Add transaction and the filter funnel sits beside search',
     (tester) async {
       await _pump(tester);
       expect(find.text('Filter'), findsNothing); // no text label
@@ -96,9 +96,26 @@ void main() {
       ); // still labelled for screen readers
       expect(find.byTooltip('Add transaction'), findsOneWidget);
       expect(
-        find.byIcon(Icons.add),
+        find.descendant(
+          of: find.byType(FloatingActionButton),
+          matching: find.byIcon(Icons.add),
+        ),
         findsOneWidget,
-      ); // only the app-bar action, no floating +
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.add),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.filter_alt_outlined),
+        ),
+        findsNothing,
+      );
     },
   );
 
@@ -124,21 +141,18 @@ void main() {
 
       expect(find.text('Coffee'), findsOneWidget);
       expect(find.text('Salary'), findsNothing);
-      expect(find.text('3 Results'), findsOneWidget);
+      expect(find.text('3 results'), findsOneWidget);
       expect(find.widgetWithText(InputChip, 'Expense'), findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byType(FloatingActionButton),
-          matching: find.text('1'),
-        ),
+        find.descendant(of: find.byType(IconButton), matching: find.text('1')),
         findsOneWidget,
-      ); // the badge on the Filter button
+      ); // the badge on the Filter button beside search
 
       // Removing the chip restores everything.
       await tester.tap(find.byTooltip('Remove filter: Expense'));
       await tester.pumpAndSettle();
       expect(find.text('Salary'), findsOneWidget);
-      expect(find.text('4 Results'), findsOneWidget);
+      expect(find.text('4 results'), findsOneWidget);
     },
   );
 
@@ -149,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Close without applying'));
     await tester.pumpAndSettle();
-    expect(find.text('4 Results'), findsOneWidget);
+    expect(find.text('4 results'), findsOneWidget);
     expect(find.widgetWithText(InputChip, 'Income'), findsNothing);
   });
 
@@ -226,7 +240,7 @@ void main() {
 
     await tester.tap(find.text('Clear search and filters'));
     await tester.pumpAndSettle();
-    expect(find.text('4 Results'), findsOneWidget);
+    expect(find.text('4 results'), findsOneWidget);
   });
 
   testWidgets(
@@ -256,7 +270,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Coffee'), findsWidgets);
       expect(find.text('Lunch'), findsNothing);
-      expect(find.text('1 Result'), findsOneWidget);
+      expect(find.text('1 result'), findsOneWidget);
     },
   );
 }

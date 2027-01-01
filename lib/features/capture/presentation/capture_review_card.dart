@@ -132,7 +132,7 @@ class ReviewCard extends StatelessWidget {
           if (newApp) ...[
             const SizedBox(height: 8),
             const Divider(height: 1),
-            SwitchListTile(
+            SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text(
                 l10n.captureAllowFuture(app),

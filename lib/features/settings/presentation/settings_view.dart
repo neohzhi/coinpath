@@ -482,7 +482,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   onTap: () => _showCurrencyPicker(context, ref),
                 ),
                 const Divider(height: 1),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   secondary: const Icon(Icons.visibility_off_outlined),
                   title: Text(l10n.settingsPrivacyMode),
                   value: money.hidden,

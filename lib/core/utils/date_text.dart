@@ -8,8 +8,8 @@ import 'package:coinpath/l10n/locale_config.dart';
 /// Dates and times formatted with an explicit locale tag (or the device locale
 /// when omitted) and the phone's 12/24-hour clock setting for times.
 ///
-/// Locale data for every language must be loaded once at start-up with
-/// `initializeDateFormatting()` (see `main()`). Without it, or for a language
+/// Locale data for supported languages is loaded concurrently at start-up with
+/// `initializeDateFormatting(...)` (see `main()`). Without it, or for a language
 /// Intl has no data for, formats fall back to US English instead of throwing.
 class DateText {
   DateText._();

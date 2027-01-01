@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/theme/app_theme.dart';
 
 /// The app's standard surface: card colour, hairline border, rounded corners.
 ///
@@ -13,7 +14,7 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.margin,
-    this.radius = 20,
+    this.radius = AppRadii.md,
     this.borderColor,
     this.onTap,
   });

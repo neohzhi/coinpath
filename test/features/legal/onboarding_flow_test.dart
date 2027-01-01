@@ -51,7 +51,7 @@ ConsentRecord _accepted(int version, {bool ageConfirmed = true}) =>
       policyVersion: version,
     );
 
-Finder get _getStarted => find.widgetWithText(ElevatedButton, 'Get Started');
+Finder get _getStarted => find.widgetWithText(ElevatedButton, 'Get started');
 
 void main() {
   group('ConsentRecord', () {
@@ -232,7 +232,7 @@ void main() {
     }
 
     testWidgets(
-      'first-run slide 3 exposes standalone focusable legal buttons at 360x640 2x',
+      'first-run slide 3 does not duplicate standalone legal buttons alongside ConsentCheckbox',
       (tester) async {
         tester.view.physicalSize = const Size(360, 640);
         tester.view.devicePixelRatio = 1;
@@ -242,19 +242,12 @@ void main() {
         await tester.tap(find.text('Skip'));
         await tester.pumpAndSettle();
 
-        final termsBtn = find.widgetWithText(TextButton, 'Terms of Service');
-        final privacyBtn = find.widgetWithText(TextButton, 'Privacy Policy');
-        expect(termsBtn, findsOneWidget);
-        expect(privacyBtn, findsOneWidget);
-
-        await tester.dragUntilVisible(
-          termsBtn,
-          find.byType(SingleChildScrollView).first,
-          const Offset(0, -100),
+        expect(
+          find.widgetWithText(TextButton, 'Terms of Service'),
+          findsNothing,
         );
-        await tester.tap(termsBtn);
-        await tester.pumpAndSettle();
-        expect(find.byTooltip('Close'), findsOneWidget);
+        expect(find.widgetWithText(TextButton, 'Privacy Policy'), findsNothing);
+        expect(find.byType(CheckboxListTile), findsNWidgets(2));
         expect(tester.takeException(), isNull);
       },
     );

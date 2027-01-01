@@ -35,6 +35,13 @@ class BudgetStatus {
   bool get isNear => !isOver && limit > 0 && spent >= limit * 0.8;
   double get progress =>
       isOver ? 1.0 : (limit > 0 ? (spent / limit).clamp(0.0, 1.0) : 0.0);
+
+  /// Unclamped usage ratio (`spent / limit`), or `null` when [limit] <= 0.
+  double? get usageRatio => limit > 0 ? spent / limit : null;
+
+  /// Unclamped percentage of limit used (e.g. `125` when 25% over), or `null`
+  /// when [limit] <= 0 (e.g. rollover deficit).
+  int? get percentUsed => limit > 0 ? ((spent / limit) * 100).round() : null;
 }
 
 /// Pure budget maths (no Flutter) so it can be unit-tested.

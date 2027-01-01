@@ -1,7 +1,14 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:material_ui/material_ui.dart';
 
+import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/l10n/locale_config.dart';
+
+bool _isCupertinoPlatform(BuildContext context) {
+  final platform = Theme.of(context).platform;
+  return platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+}
 
 /// Standard destructive-action confirmation. Returns true only if confirmed.
 Future<bool> confirmDestructive(
@@ -13,24 +20,40 @@ Future<bool> confirmDestructive(
   final l10n = context.l10n;
   final result = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: SingleChildScrollView(child: Text(message)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(ctx.l10n.actionCancel),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: Colors.red.shade700,
-            foregroundColor: Colors.white,
-          ),
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmLabel ?? l10n.actionDelete),
-        ),
-      ],
-    ),
+    builder: (ctx) {
+      final isCupertino = _isCupertinoPlatform(ctx);
+      final destructiveLabel = confirmLabel ?? l10n.actionDelete;
+      return AlertDialog.adaptive(
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(message)),
+        actions: isCupertino
+            ? [
+                CupertinoDialogAction(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(ctx.l10n.actionCancel),
+                ),
+                CupertinoDialogAction(
+                  isDestructiveAction: true,
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(destructiveLabel),
+                ),
+              ]
+            : [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(ctx.l10n.actionCancel),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: ctx.expenseColor,
+                    foregroundColor: AppColors.onColor(ctx.expenseColor),
+                  ),
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(destructiveLabel),
+                ),
+              ],
+      );
+    },
   );
   return result == true;
 }
@@ -65,20 +88,36 @@ Future<bool> confirmAction(
   final l10n = context.l10n;
   final result = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: SingleChildScrollView(child: Text(message)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(ctx.l10n.actionCancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmLabel ?? l10n.actionOk),
-        ),
-      ],
-    ),
+    builder: (ctx) {
+      final isCupertino = _isCupertinoPlatform(ctx);
+      final okLabel = confirmLabel ?? l10n.actionOk;
+      return AlertDialog.adaptive(
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(message)),
+        actions: isCupertino
+            ? [
+                CupertinoDialogAction(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(ctx.l10n.actionCancel),
+                ),
+                CupertinoDialogAction(
+                  isDefaultAction: true,
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(okLabel),
+                ),
+              ]
+            : [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(ctx.l10n.actionCancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(okLabel),
+                ),
+              ],
+      );
+    },
   );
   return result == true;
 }

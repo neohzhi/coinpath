@@ -160,7 +160,7 @@ class WidgetSnapshotBuilder {
       for (final r in rated.take(maxBudgets))
         {
           'name': r.name,
-          'pct': (r.status.progress * 100).toInt(),
+          'pct': r.status.percentUsed ?? (r.status.isOver ? 100 : 0),
           'state': r.status.isOver ? 'over' : (r.status.isNear ? 'near' : 'ok'),
           'left': privacy
               ? hiddenAmount

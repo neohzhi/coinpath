@@ -1,6 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 
+/// 3-step corner radius scale shared across Coinpath surfaces and controls.
+class AppRadii {
+  const AppRadii._();
+
+  /// Small controls, badges, chips, tabs, menu rows, and compact icon tiles.
+  static const double sm = 12;
+
+  /// Inputs, cards, grouped ledger rows, buttons, and notices.
+  static const double md = 16;
+
+  /// Hero balance cards and modal bottom sheets.
+  static const double lg = 24;
+
+  static final BorderRadius smBorder = BorderRadius.circular(sm);
+  static final BorderRadius mdBorder = BorderRadius.circular(md);
+  static final BorderRadius lgBorder = BorderRadius.circular(lg);
+  static const BorderRadius sheetTop = BorderRadius.vertical(
+    top: Radius.circular(lg),
+  );
+}
+
 /// The only values that differ between the light and dark themes. Everything
 /// else (shapes, paddings, text sizes) is shared in [AppTheme._build].
 class _ThemeSpec {
@@ -102,7 +123,7 @@ class AppTheme {
 
   static ThemeData _build(_ThemeSpec t) {
     final inputBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppRadii.mdBorder,
       borderSide: BorderSide.none,
     );
 
@@ -114,7 +135,6 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        centerTitle: false,
         scrolledUnderElevation: 0,
         titleTextStyle: TextStyle(
           color: t.text,
@@ -128,7 +148,7 @@ class AppTheme {
         color: t.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: AppRadii.mdBorder,
           side: BorderSide(color: t.hairline),
         ),
         margin: EdgeInsets.zero,
@@ -143,7 +163,7 @@ class AppTheme {
         border: inputBorder,
         enabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadii.mdBorder,
           borderSide: BorderSide(color: t.accent, width: 1.5),
         ),
         hintStyle: TextStyle(color: t.textSecondary),
@@ -154,9 +174,7 @@ class AppTheme {
           foregroundColor: t.onAccent,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadii.mdBorder),
           textStyle: TextStyle(fontWeight: t.buttonWeight, fontSize: 16),
         ),
       ),
@@ -203,14 +221,14 @@ class AppTheme {
     elevation: 6,
     insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppRadii.mdBorder,
       side: BorderSide(color: Colors.white.withAlpha(20)),
     ),
   );
 
   static RoundedRectangleBorder _menuShape(Color border) =>
       RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadii.mdBorder,
         side: BorderSide(color: border),
       );
 
@@ -245,7 +263,7 @@ class AppTheme {
         EdgeInsets.symmetric(horizontal: 12),
       ),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        RoundedRectangleBorder(borderRadius: AppRadii.smBorder),
       ),
       textStyle: const WidgetStatePropertyAll(
         TextStyle(fontSize: 15, fontWeight: FontWeight.w500),

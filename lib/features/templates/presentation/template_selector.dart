@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:coinpath/features/templates/domain/template_rules.dart';
 import 'package:coinpath/app/state/ledger_math.dart';
 import 'package:coinpath/app/state/app_providers.dart';
+import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/features/templates/domain/transaction_template.dart';
+import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 import 'package:coinpath/features/templates/presentation/template_editor_sheet.dart';
 import 'package:coinpath/features/templates/presentation/templates_view.dart';
 import 'package:coinpath/l10n/locale_config.dart';
@@ -97,7 +100,7 @@ class TemplateSelectorSheet extends ConsumerWidget {
                             : theme.colorScheme.primary);
                   return ListTile(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadii.mdBorder,
                       side: BorderSide(
                         color: broken
                             ? context.warningColor.withAlpha(150)
@@ -120,14 +123,31 @@ class TemplateSelectorSheet extends ConsumerWidget {
                       tmpl.name,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    subtitle: Text(
-                      broken
-                          ? l10n.templatesSelectorBroken
-                          : '${tmpl.title} • ${money.format(tmpl.amount)}',
-                      semanticsLabel: (!broken && money.hidden)
-                          ? l10n.templatesSelectorHiddenA11y(tmpl.title)
-                          : null,
-                    ),
+                    subtitle: broken
+                        ? Text(l10n.templatesSelectorBroken)
+                        : Semantics(
+                            label: money.hidden
+                                ? l10n.templatesSelectorHiddenA11y(tmpl.title)
+                                : null,
+                            excludeSemantics: money.hidden,
+                            child: Wrap(
+                              spacing: 10,
+                              runSpacing: 2,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(tmpl.title),
+                                CurrencyText(
+                                  amount: tmpl.amount,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: tmpl.type == TransactionType.income
+                                        ? context.incomeColor
+                                        : context.expenseColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                     onTap: () {
                       if (broken) {

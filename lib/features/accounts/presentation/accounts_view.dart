@@ -376,7 +376,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
               onChanged: (value) => setState(() => _selectedColor = value),
             ),
             const SizedBox(height: 16),
-            SwitchListTile(
+            SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.accountsExcludeSwitch),
               value: _isExcluded,

@@ -232,6 +232,38 @@ void main() {
       );
       expect(negLimit.isOver, isTrue);
       expect(negLimit.progress, 1.0);
+      expect(negLimit.usageRatio, isNull);
+      expect(negLimit.percentUsed, isNull);
+    });
+
+    test('usageRatio and percentUsed remain uncapped when overspent', () {
+      final healthy = BudgetCalculator.status(monthly(rollover: false), [
+        exp(250, DateTime(2026, 11, 2)),
+      ], now: now);
+      expect(healthy.usageRatio, 0.5);
+      expect(healthy.percentUsed, 50);
+
+      final near = BudgetCalculator.status(monthly(rollover: false), [
+        exp(420, DateTime(2026, 11, 2)),
+      ], now: now);
+      expect(near.isNear, isTrue);
+      expect(near.percentUsed, 84);
+
+      final over = BudgetCalculator.status(monthly(rollover: false), [
+        exp(625, DateTime(2026, 11, 2)),
+      ], now: now);
+      expect(over.isOver, isTrue);
+      expect(over.progress, 1.0);
+      expect(over.usageRatio, 1.25);
+      expect(over.percentUsed, 125);
+
+      final fresh = BudgetCalculator.status(
+        monthly(rollover: false),
+        const [],
+        now: now,
+      );
+      expect(fresh.percentUsed, 0);
+      expect(fresh.usageRatio, 0.0);
     });
   });
 }

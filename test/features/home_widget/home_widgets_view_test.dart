@@ -111,7 +111,7 @@ void main() {
     try {
       await _pump(tester, _FakeGateway());
       final node = tester.getSemantics(find.byType(FilledButton).first);
-      expect(node.label, 'Add Quick Add widget to home screen');
+      expect(node.label, 'Add Quick add widget to home screen');
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
     } finally {
       handle.dispose();

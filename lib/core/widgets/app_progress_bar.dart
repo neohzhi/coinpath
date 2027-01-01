@@ -10,12 +10,14 @@ class AppProgressBar extends StatelessWidget {
     required this.value,
     required this.color,
     required this.semanticsLabel,
+    this.semanticsValue,
     this.height = 8,
   });
 
   final double value;
   final Color color;
   final String semanticsLabel;
+  final String? semanticsValue;
   final double height;
 
   @override
@@ -25,6 +27,7 @@ class AppProgressBar extends StatelessWidget {
       child: LinearProgressIndicator(
         value: value,
         semanticsLabel: semanticsLabel,
+        semanticsValue: semanticsValue,
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         valueColor: AlwaysStoppedAnimation<Color>(color),
         minHeight: height,

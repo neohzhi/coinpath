@@ -89,7 +89,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    expect(find.text('Total Balance'), findsOneWidget);
+    expect(find.text('Total balance'), findsOneWidget);
     expect(find.byType(PageView), findsNothing);
     expect(find.text('1 account'), findsOneWidget);
   });
@@ -99,7 +99,7 @@ void main() {
   ) async {
     await _pump(tester, extra: [_account('sav', 'Savings', 500)]);
     expect(find.byType(PageView), findsOneWidget);
-    expect(find.text('Total Balance'), findsOneWidget);
+    expect(find.text('Total balance'), findsOneWidget);
     expect(find.bySemanticsLabel('Show All accounts'), findsOneWidget);
     expect(find.bySemanticsLabel('Show Savings'), findsOneWidget);
     expect(find.bySemanticsLabel('Show Cash'), findsOneWidget);
@@ -167,7 +167,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(
-        find.text('Total Balance'),
+        find.text('Total balance'),
         findsOneWidget,
       ); // back to the single-account layout
     },

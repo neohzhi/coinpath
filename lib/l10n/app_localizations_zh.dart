@@ -486,7 +486,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeSeeAll => '查看全部';
 
   @override
-  String get homeNoTransactions => '暂无交易，点击上方快捷操作开始记账！';
+  String get homeNoTransactions => '暂无交易，记录你的第一笔支出或收入即可开始。';
 
   @override
   String get homeQuickTemplate => '模板';
@@ -558,7 +558,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String carouselExcludedSuffix(int count) {
-    return ' · $count 个不计入';
+    return '（$count 个不计入）';
   }
 
   @override
@@ -636,7 +636,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get txEmptyTitle => '暂无交易';
 
   @override
-  String get txEmptySubtitle => '点击右上角 + 添加你的第一笔交易。';
+  String get txEmptySubtitle => '你的收入、支出和转账记录将显示在这里。';
 
   @override
   String get txOpenFilters => '打开筛选';
@@ -800,7 +800,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get txFormDeleteTitle => '删除交易？';
 
   @override
-  String get txFormDeleteMessage => '此操作无法撤销，并将恢复账户余额。';
+  String get txFormDeleteMessage => '这将删除此交易并更新账户余额。你可以短暂通过下方提示撤销此操作。';
 
   @override
   String get txFormDeleted => '交易已删除';
@@ -873,7 +873,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get txFormAddTagTooltip => '添加标签';
 
   @override
-  String get txFormHasAttachment => '包含附件 / 收据';
+  String get txFormHasAttachment => '已保留收据';
 
   @override
   String get txFormRapidTitle => '连续记账模式';
@@ -1802,7 +1802,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String goalsAddedFunds(String amount, String name) {
-    return '已向 $name 存入 $amount！🎉';
+    return '已向 $name 存入 $amount。';
   }
 
   @override
@@ -2044,7 +2044,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loansContactName => '联系人';
 
   @override
-  String get loansContactHint => '例如：张三、小王';
+  String get loansContactHint => '例如：小李、小王、妈妈';
 
   @override
   String get loansErrContact => '请输入联系人姓名';
@@ -2619,13 +2619,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSlide3Title => '隐私优先设计';
 
   @override
-  String get onboardingSlide3Body => '你的所有记录仅保存在本设备上。';
+  String get onboardingSlide3Body => '数据保存在本设备上，手机自带的备份可能会保留副本。';
 
   @override
   String get onboardingSlide3Point1 => '无账号、无广告、无追踪。';
 
   @override
-  String get onboardingSlide3Point2 => '无需特殊权限，绝不索取相机、通讯录或位置。';
+  String get onboardingSlide3Point2 =>
+      '手动记账无需任何特殊权限。仅在你开启自动捕获支出时才需要可选的通知访问权限；Coinpath 绝不索取相机、通讯录或位置权限。';
 
   @override
   String get onboardingSlide3Point3 => '仅在你主动备份或导出时才会保存或分享文件。';
@@ -2646,7 +2647,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingGetStarted => '开始使用';
 
   @override
-  String get onboardingTickToContinue => '请先勾选上方复选框以继续。';
+  String get onboardingTickToContinue => '请确认条款和年龄要求以继续。';
 
   @override
   String onboardingPageOf(int index, int count) {
@@ -3590,6 +3591,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String termsS16P1(String email) {
     return '有关本条款的疑问：$email。';
   }
+
+  @override
+  String get budgetStatusOverLimit => '超出预算';
+
+  @override
+  String get budgetStatusNearLimit => '接近预算';
+
+  @override
+  String get txFormHasAttachmentSubtitle => '仅作提醒标记，不会附加文件';
+
+  @override
+  String txFormTitleOptionalHint(String fallback) {
+    return '选填（默认使用「$fallback」）';
+  }
+
+  @override
+  String txDefaultTransferTo(String account) {
+    return '转账至 $account';
+  }
+
+  @override
+  String get txFormTransferNeedTwoAccounts => '请先添加第二个账户以记录账户间转账。';
+
+  @override
+  String get txTileHasReceipt => '已留收据';
+
+  @override
+  String txTilePersonA11y(String person) {
+    return '相关人 $person';
+  }
+
+  @override
+  String txTilePlaceA11y(String place) {
+    return '地点 $place';
+  }
+
+  @override
+  String get dateYesterday => '昨天';
+
+  @override
+  String txFormAllCategories(int count) {
+    return '全部类别（$count）';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4071,7 +4115,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get homeSeeAll => '查看全部';
 
   @override
-  String get homeNoTransactions => '尚無交易，點擊上方快捷操作開始記帳！';
+  String get homeNoTransactions => '尚無交易，記錄你的第一筆支出或收入即可開始。';
 
   @override
   String get homeQuickTemplate => '範本';
@@ -4143,7 +4187,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String carouselExcludedSuffix(int count) {
-    return ' · $count 個不計入';
+    return '（$count 個不計入）';
   }
 
   @override
@@ -4221,7 +4265,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get txEmptyTitle => '尚無交易';
 
   @override
-  String get txEmptySubtitle => '點擊右上角 + 新增你的第一筆交易。';
+  String get txEmptySubtitle => '你的收入、支出和轉帳記錄將顯示在這裡。';
 
   @override
   String get txOpenFilters => '開啟篩選';
@@ -4385,7 +4429,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get txFormDeleteTitle => '刪除交易？';
 
   @override
-  String get txFormDeleteMessage => '此操作無法復原，並將還原帳戶餘額。';
+  String get txFormDeleteMessage => '這將刪除此交易並更新帳戶餘額。你可以短暫透過下方提示復原此操作。';
 
   @override
   String get txFormDeleted => '交易已刪除';
@@ -4458,7 +4502,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get txFormAddTagTooltip => '新增標籤';
 
   @override
-  String get txFormHasAttachment => '包含附件 / 收據';
+  String get txFormHasAttachment => '已保留收據';
 
   @override
   String get txFormRapidTitle => '連續記帳模式';
@@ -5387,7 +5431,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String goalsAddedFunds(String amount, String name) {
-    return '已向 $name 存入 $amount！🎉';
+    return '已向 $name 存入 $amount。';
   }
 
   @override
@@ -6204,13 +6248,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingSlide3Title => '隱私優先設計';
 
   @override
-  String get onboardingSlide3Body => '你的所有記錄僅儲存在本裝置上。';
+  String get onboardingSlide3Body => '資料儲存在本裝置上，手機內建的備份可能會保留副本。';
 
   @override
   String get onboardingSlide3Point1 => '無帳號、無廣告、無追蹤。';
 
   @override
-  String get onboardingSlide3Point2 => '無需特殊權限，絕不要求相機、聯絡人或位置。';
+  String get onboardingSlide3Point2 =>
+      '手動記帳無需任何特殊權限。僅在你開啟自動擷取支出時才需要選用的通知存取權限；Coinpath 絕不要求相機、聯絡人或位置權限。';
 
   @override
   String get onboardingSlide3Point3 => '僅在你主動備份或匯出時才會儲存或分享檔案。';
@@ -6231,7 +6276,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingGetStarted => '開始使用';
 
   @override
-  String get onboardingTickToContinue => '請先勾選上方核取方塊以繼續。';
+  String get onboardingTickToContinue => '請確認條款和年齡要求以繼續。';
 
   @override
   String onboardingPageOf(int index, int count) {
@@ -7176,5 +7221,48 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String termsS16P1(String email) {
     return '有關本條款的疑問：$email。';
+  }
+
+  @override
+  String get budgetStatusOverLimit => '超出預算';
+
+  @override
+  String get budgetStatusNearLimit => '接近預算';
+
+  @override
+  String get txFormHasAttachmentSubtitle => '僅作提醒標記，不會附加檔案';
+
+  @override
+  String txFormTitleOptionalHint(String fallback) {
+    return '選填（預設使用「$fallback」）';
+  }
+
+  @override
+  String txDefaultTransferTo(String account) {
+    return '轉帳至 $account';
+  }
+
+  @override
+  String get txFormTransferNeedTwoAccounts => '請先新增第二個帳戶以記錄帳戶間轉帳。';
+
+  @override
+  String get txTileHasReceipt => '已留收據';
+
+  @override
+  String txTilePersonA11y(String person) {
+    return '相關人 $person';
+  }
+
+  @override
+  String txTilePlaceA11y(String place) {
+    return '地點 $place';
+  }
+
+  @override
+  String get dateYesterday => '昨天';
+
+  @override
+  String txFormAllCategories(int count) {
+    return '全部類別（$count）';
   }
 }

@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// Save changes button label
   ///
   /// In en, this message translates to:
-  /// **'Save Changes'**
+  /// **'Save changes'**
   String get actionSaveChanges;
 
   /// OK confirmation button label
@@ -329,7 +329,7 @@ abstract class AppLocalizations {
   /// New transaction FAB tooltip
   ///
   /// In en, this message translates to:
-  /// **'New Transaction'**
+  /// **'New transaction'**
   String get newTransactionTooltip;
 
   /// Notice when home widget action fails
@@ -383,7 +383,7 @@ abstract class AppLocalizations {
   /// Heading of the live preview card on LanguageSettingsPage
   ///
   /// In en, this message translates to:
-  /// **'Live Preview'**
+  /// **'Live preview'**
   String get languagePreviewTitle;
 
   /// Label for sample localized date in language preview card
@@ -851,43 +851,43 @@ abstract class AppLocalizations {
   /// Tooltip to disable privacy mode
   ///
   /// In en, this message translates to:
-  /// **'Disable Privacy Mode'**
+  /// **'Disable privacy mode'**
   String get homeDisablePrivacy;
 
   /// Tooltip to enable privacy mode
   ///
   /// In en, this message translates to:
-  /// **'Enable Privacy Mode'**
+  /// **'Enable privacy mode'**
   String get homeEnablePrivacy;
 
   /// Section title for budgets on home screen
   ///
   /// In en, this message translates to:
-  /// **'Budget Health'**
+  /// **'Budget health'**
   String get homeBudgetHealth;
 
   /// View all button
   ///
   /// In en, this message translates to:
-  /// **'View All'**
+  /// **'View all'**
   String get homeViewAll;
 
   /// Recent transactions heading on home screen
   ///
   /// In en, this message translates to:
-  /// **'Recent Transactions'**
+  /// **'Recent transactions'**
   String get homeRecentTransactions;
 
   /// See all button
   ///
   /// In en, this message translates to:
-  /// **'See All'**
+  /// **'See all'**
   String get homeSeeAll;
 
   /// Empty state for recent transactions on home
   ///
   /// In en, this message translates to:
-  /// **'No transactions yet. Use the quick actions above to log one!'**
+  /// **'No transactions yet. Record your first expense or income to get started.'**
   String get homeNoTransactions;
 
   /// Quick action label for template
@@ -953,19 +953,19 @@ abstract class AppLocalizations {
   /// Net worth strip title
   ///
   /// In en, this message translates to:
-  /// **'Estimated Net Worth'**
+  /// **'Estimated net worth'**
   String get homeEstimatedNetWorth;
 
   /// Net worth strip subtitle
   ///
   /// In en, this message translates to:
-  /// **'Assets + Balance - Debts'**
+  /// **'Assets + balance - debts'**
   String get homeNetWorthFormula;
 
   /// Hero balance card title
   ///
   /// In en, this message translates to:
-  /// **'Total Balance'**
+  /// **'Total balance'**
   String get carouselTotalBalance;
 
   /// Accessibility name of total balance card
@@ -1001,7 +1001,7 @@ abstract class AppLocalizations {
   /// Suffix showing excluded account count
   ///
   /// In en, this message translates to:
-  /// **' · {count} excluded'**
+  /// **' ({count} excluded)'**
   String carouselExcludedSuffix(int count);
 
   /// Account card inflow label
@@ -1091,7 +1091,7 @@ abstract class AppLocalizations {
   /// Filtered transaction result count
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 Result} other{{count} Results}}'**
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
   String txResultCount(int count);
 
   /// Summary bar income prefix
@@ -1133,7 +1133,7 @@ abstract class AppLocalizations {
   /// Empty transactions list subtitle
   ///
   /// In en, this message translates to:
-  /// **'Add your first transaction with the + button above.'**
+  /// **'Your income, expenses, and transfers will appear here.'**
   String get txEmptySubtitle;
 
   /// Filters FAB tooltip
@@ -1409,13 +1409,13 @@ abstract class AppLocalizations {
   /// New transaction screen title
   ///
   /// In en, this message translates to:
-  /// **'New Transaction'**
+  /// **'New transaction'**
   String get txFormNewTitle;
 
   /// Edit transaction screen title
   ///
   /// In en, this message translates to:
-  /// **'Edit Transaction'**
+  /// **'Edit transaction'**
   String get txFormEditTitle;
 
   /// Delete transaction tooltip
@@ -1427,13 +1427,13 @@ abstract class AppLocalizations {
   /// Delete transaction confirmation title
   ///
   /// In en, this message translates to:
-  /// **'Delete Transaction?'**
+  /// **'Delete transaction?'**
   String get txFormDeleteTitle;
 
   /// Delete transaction confirmation message
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone and will restore account balances.'**
+  /// **'This will remove the transaction and update your account balances. You can undo briefly from the notice below.'**
   String get txFormDeleteMessage;
 
   /// Notice after deleting a transaction
@@ -1445,7 +1445,7 @@ abstract class AppLocalizations {
   /// Discard unsaved transaction dialog title
   ///
   /// In en, this message translates to:
-  /// **'Discard Changes?'**
+  /// **'Discard changes?'**
   String get txFormDiscardTitle;
 
   /// Discard unsaved transaction dialog message
@@ -1457,7 +1457,7 @@ abstract class AppLocalizations {
   /// Transaction title/payee label
   ///
   /// In en, this message translates to:
-  /// **'Title / Payee'**
+  /// **'Title / payee'**
   String get txFormTitlePayee;
 
   /// Transaction title accessibility label
@@ -1487,13 +1487,13 @@ abstract class AppLocalizations {
   /// Transfer source account label
   ///
   /// In en, this message translates to:
-  /// **'Source Account'**
+  /// **'Source account'**
   String get txFormSourceAccount;
 
   /// Transfer destination account label
   ///
   /// In en, this message translates to:
-  /// **'Destination Account'**
+  /// **'Destination account'**
   String get txFormDestAccount;
 
   /// Transaction date accessibility label
@@ -1511,7 +1511,7 @@ abstract class AppLocalizations {
   /// Optional metadata accordion title
   ///
   /// In en, this message translates to:
-  /// **'Additional Details (Person, Place, Tags, Notes)'**
+  /// **'Additional details (person, place, tags, notes)'**
   String get txFormAdditionalDetails;
 
   /// Notes field label
@@ -1559,7 +1559,7 @@ abstract class AppLocalizations {
   /// Add tag hint
   ///
   /// In en, this message translates to:
-  /// **'Add Tag (e.g. Work, Vacation)'**
+  /// **'Add tag (e.g. work, vacation)'**
   String get txFormAddTagHint;
 
   /// Add tag tooltip
@@ -1571,13 +1571,13 @@ abstract class AppLocalizations {
   /// Attachment switch label
   ///
   /// In en, this message translates to:
-  /// **'Has Attachment / Receipt'**
+  /// **'I kept the receipt'**
   String get txFormHasAttachment;
 
   /// Rapid multi-entry checkbox title
   ///
   /// In en, this message translates to:
-  /// **'Rapid Multi-Entry Mode'**
+  /// **'Rapid multi-entry mode'**
   String get txFormRapidTitle;
 
   /// Rapid multi-entry checkbox subtitle
@@ -1589,7 +1589,7 @@ abstract class AppLocalizations {
   /// Save as template button
   ///
   /// In en, this message translates to:
-  /// **'Save as Template'**
+  /// **'Save as template'**
   String get txFormSaveAsTemplate;
 
   /// Notice when template saved from tx form
@@ -1601,13 +1601,13 @@ abstract class AppLocalizations {
   /// Save button in rapid multi-entry mode
   ///
   /// In en, this message translates to:
-  /// **'Log & Add Another'**
+  /// **'Log & add another'**
   String get txFormSaveAndAdd;
 
   /// Save new transaction button
   ///
   /// In en, this message translates to:
-  /// **'Save Transaction'**
+  /// **'Save transaction'**
   String get txFormSaveTransaction;
 
   /// Notice after rapid multi-entry save
@@ -1721,19 +1721,19 @@ abstract class AppLocalizations {
   /// Add budget app bar tooltip
   ///
   /// In en, this message translates to:
-  /// **'Add Budget'**
+  /// **'Add budget'**
   String get budgetsAddTooltip;
 
   /// New budget FAB tooltip
   ///
   /// In en, this message translates to:
-  /// **'New Budget'**
+  /// **'New budget'**
   String get budgetsNewTooltip;
 
   /// Empty budgets title
   ///
   /// In en, this message translates to:
-  /// **'No Budgets Configured'**
+  /// **'No budgets configured'**
   String get budgetsEmptyTitle;
 
   /// Empty budgets subtitle
@@ -1745,13 +1745,13 @@ abstract class AppLocalizations {
   /// Create budget button
   ///
   /// In en, this message translates to:
-  /// **'Create Budget'**
+  /// **'Create budget'**
   String get budgetsCreate;
 
   /// Edit budget screen title
   ///
   /// In en, this message translates to:
-  /// **'Edit Budget'**
+  /// **'Edit budget'**
   String get budgetsEditTitle;
 
   /// Delete budget tooltip
@@ -1799,7 +1799,7 @@ abstract class AppLocalizations {
   /// Effective limit column label
   ///
   /// In en, this message translates to:
-  /// **'Effective Limit'**
+  /// **'Effective limit'**
   String get budgetsEffectiveLimit;
 
   /// Positive rollover text
@@ -1829,31 +1829,31 @@ abstract class AppLocalizations {
   /// Budget name field label
   ///
   /// In en, this message translates to:
-  /// **'Budget Name'**
+  /// **'Budget name'**
   String get budgetsNameLabel;
 
   /// Budget name hint
   ///
   /// In en, this message translates to:
-  /// **'e.g. Dining Out, Entertainment, Groceries'**
+  /// **'e.g. Dining out, entertainment, groceries'**
   String get budgetsNameHint;
 
   /// Budget spending limit label
   ///
   /// In en, this message translates to:
-  /// **'Spending Limit'**
+  /// **'Spending limit'**
   String get budgetsLimitLabel;
 
   /// Budget period label
   ///
   /// In en, this message translates to:
-  /// **'Budget Cycle Period'**
+  /// **'Budget cycle period'**
   String get budgetsPeriodLabel;
 
   /// Enable rollover switch title
   ///
   /// In en, this message translates to:
-  /// **'Enable Rollover'**
+  /// **'Enable rollover'**
   String get budgetsRolloverTitle;
 
   /// Enable rollover switch subtitle
@@ -1871,7 +1871,7 @@ abstract class AppLocalizations {
   /// Included categories heading
   ///
   /// In en, this message translates to:
-  /// **'Included Categories'**
+  /// **'Included categories'**
   String get budgetsIncludedCategories;
 
   /// All categories hint
@@ -1901,13 +1901,13 @@ abstract class AppLocalizations {
   /// Analytics screen title
   ///
   /// In en, this message translates to:
-  /// **'Analytics & Reports'**
+  /// **'Analytics & reports'**
   String get analyticsTitle;
 
   /// Export PDF icon tooltip
   ///
   /// In en, this message translates to:
-  /// **'Export PDF Statement'**
+  /// **'Export PDF statement'**
   String get analyticsExportPdfTooltip;
 
   /// PDF spinner accessibility label
@@ -1931,49 +1931,49 @@ abstract class AppLocalizations {
   /// Analytics period chip
   ///
   /// In en, this message translates to:
-  /// **'This Month'**
+  /// **'This month'**
   String get analyticsPeriodThisMonth;
 
   /// Analytics period chip
   ///
   /// In en, this message translates to:
-  /// **'Last 3 Months'**
+  /// **'Last 3 months'**
   String get analyticsPeriodLast3Months;
 
   /// Analytics period chip
   ///
   /// In en, this message translates to:
-  /// **'This Year'**
+  /// **'This year'**
   String get analyticsPeriodThisYear;
 
   /// Analytics period chip
   ///
   /// In en, this message translates to:
-  /// **'All Time'**
+  /// **'All time'**
   String get analyticsPeriodAllTime;
 
   /// Cashflow KPI income label
   ///
   /// In en, this message translates to:
-  /// **'Total Income'**
+  /// **'Total income'**
   String get analyticsTotalIncome;
 
   /// Cashflow KPI expense label
   ///
   /// In en, this message translates to:
-  /// **'Total Expense'**
+  /// **'Total expense'**
   String get analyticsTotalExpense;
 
   /// Cashflow KPI net label
   ///
   /// In en, this message translates to:
-  /// **'Net Cash Flow'**
+  /// **'Net cash flow'**
   String get analyticsNetCashFlow;
 
   /// 6-month bar chart title
   ///
   /// In en, this message translates to:
-  /// **'Income vs Expense'**
+  /// **'Income vs expense'**
   String get analyticsTrendTitle;
 
   /// Short legend label for income
@@ -2009,7 +2009,7 @@ abstract class AppLocalizations {
   /// Category donut chart title
   ///
   /// In en, this message translates to:
-  /// **'Spending by Category'**
+  /// **'Spending by category'**
   String get analyticsSpendingByCategory;
 
   /// Empty state for spending chart
@@ -2021,7 +2021,7 @@ abstract class AppLocalizations {
   /// PDF banner title
   ///
   /// In en, this message translates to:
-  /// **'Export Financial Statement'**
+  /// **'Export financial statement'**
   String get analyticsPdfBannerTitle;
 
   /// PDF banner subtitle
@@ -2033,7 +2033,7 @@ abstract class AppLocalizations {
   /// More screen title
   ///
   /// In en, this message translates to:
-  /// **'More Features'**
+  /// **'More features'**
   String get moreTitle;
 
   /// More hub item accounts
@@ -2063,7 +2063,7 @@ abstract class AppLocalizations {
   /// More hub item savings goals
   ///
   /// In en, this message translates to:
-  /// **'Savings Goals'**
+  /// **'Savings goals'**
   String get moreGoals;
 
   /// More hub goals subtitle
@@ -2075,7 +2075,7 @@ abstract class AppLocalizations {
   /// More hub item subscriptions
   ///
   /// In en, this message translates to:
-  /// **'Subscriptions & Bills'**
+  /// **'Subscriptions & bills'**
   String get moreSubscriptions;
 
   /// More hub subscriptions subtitle
@@ -2111,7 +2111,7 @@ abstract class AppLocalizations {
   /// More hub item loans
   ///
   /// In en, this message translates to:
-  /// **'Loans & Debts'**
+  /// **'Loans & debts'**
   String get moreLoans;
 
   /// More hub loans subtitle
@@ -2123,7 +2123,7 @@ abstract class AppLocalizations {
   /// More hub item bill splitter
   ///
   /// In en, this message translates to:
-  /// **'Bill Splitter'**
+  /// **'Bill splitter'**
   String get moreBillSplitter;
 
   /// More hub bill splitter subtitle
@@ -2135,7 +2135,7 @@ abstract class AppLocalizations {
   /// More hub item assets
   ///
   /// In en, this message translates to:
-  /// **'Assets & Net Worth'**
+  /// **'Assets & net worth'**
   String get moreAssets;
 
   /// More hub assets subtitle
@@ -2147,7 +2147,7 @@ abstract class AppLocalizations {
   /// More hub item tags
   ///
   /// In en, this message translates to:
-  /// **'Labels, People & Places'**
+  /// **'Labels, people & places'**
   String get moreTags;
 
   /// More hub tags subtitle
@@ -2159,7 +2159,7 @@ abstract class AppLocalizations {
   /// More hub item widgets
   ///
   /// In en, this message translates to:
-  /// **'Home Screen Widgets'**
+  /// **'Home screen widgets'**
   String get moreWidgets;
 
   /// More hub item settings
@@ -2207,13 +2207,13 @@ abstract class AppLocalizations {
   /// Primary currency row title
   ///
   /// In en, this message translates to:
-  /// **'Primary Currency'**
+  /// **'Primary currency'**
   String get settingsPrimaryCurrency;
 
   /// Privacy mode switch title
   ///
   /// In en, this message translates to:
-  /// **'Privacy Mode'**
+  /// **'Privacy mode'**
   String get settingsPrivacyMode;
 
   /// Expense capture row title
@@ -2231,13 +2231,13 @@ abstract class AppLocalizations {
   /// Backup section title
   ///
   /// In en, this message translates to:
-  /// **'Backup & Restore'**
+  /// **'Backup & restore'**
   String get settingsSectionBackup;
 
   /// Backup action title
   ///
   /// In en, this message translates to:
-  /// **'Back Up My Data'**
+  /// **'Back up my data'**
   String get settingsBackupData;
 
   /// Backup action subtitle
@@ -2249,7 +2249,7 @@ abstract class AppLocalizations {
   /// Restore action title
   ///
   /// In en, this message translates to:
-  /// **'Restore From Backup'**
+  /// **'Restore from backup'**
   String get settingsRestoreData;
 
   /// Restore action subtitle
@@ -2261,7 +2261,7 @@ abstract class AppLocalizations {
   /// CSV export title
   ///
   /// In en, this message translates to:
-  /// **'Export to Spreadsheet'**
+  /// **'Export to spreadsheet'**
   String get settingsExportCsv;
 
   /// CSV export subtitle
@@ -2273,7 +2273,7 @@ abstract class AppLocalizations {
   /// Undo last restore/reset title
   ///
   /// In en, this message translates to:
-  /// **'Undo Last Restore / Reset'**
+  /// **'Undo last restore / reset'**
   String get settingsUndoRestore;
 
   /// Undo restore confirmation title
@@ -2315,19 +2315,19 @@ abstract class AppLocalizations {
   /// About & Legal row title
   ///
   /// In en, this message translates to:
-  /// **'About & Legal'**
+  /// **'About & legal'**
   String get settingsAboutLegal;
 
   /// Danger zone section title
   ///
   /// In en, this message translates to:
-  /// **'Danger Zone'**
+  /// **'Danger zone'**
   String get settingsSectionDanger;
 
   /// Reset all data row title
   ///
   /// In en, this message translates to:
-  /// **'Reset All Data'**
+  /// **'Reset all data'**
   String get settingsResetAll;
 
   /// Reset confirmation title
@@ -2345,7 +2345,7 @@ abstract class AppLocalizations {
   /// Reset confirmation button
   ///
   /// In en, this message translates to:
-  /// **'Reset All'**
+  /// **'Reset all'**
   String get settingsResetConfirm;
 
   /// Progress label while resetting
@@ -2693,7 +2693,7 @@ abstract class AppLocalizations {
   /// Add account tooltip
   ///
   /// In en, this message translates to:
-  /// **'Add Account'**
+  /// **'Add account'**
   String get accountsAddTooltip;
 
   /// Excluded account label
@@ -2723,19 +2723,19 @@ abstract class AppLocalizations {
   /// Edit account sheet title
   ///
   /// In en, this message translates to:
-  /// **'Edit Account'**
+  /// **'Edit account'**
   String get accountsEditTitle;
 
   /// New account sheet title
   ///
   /// In en, this message translates to:
-  /// **'New Account'**
+  /// **'New account'**
   String get accountsNewTitle;
 
   /// Account name field label
   ///
   /// In en, this message translates to:
-  /// **'Account Name'**
+  /// **'Account name'**
   String get accountsNameLabel;
 
   /// Account name hint
@@ -2765,25 +2765,25 @@ abstract class AppLocalizations {
   /// Account type label
   ///
   /// In en, this message translates to:
-  /// **'Account Type'**
+  /// **'Account type'**
   String get accountsTypeLabel;
 
   /// Color accent label
   ///
   /// In en, this message translates to:
-  /// **'Color Accent'**
+  /// **'Color accent'**
   String get accountsColorAccent;
 
   /// Exclude from total switch
   ///
   /// In en, this message translates to:
-  /// **'Exclude from Total Balance'**
+  /// **'Exclude from total balance'**
   String get accountsExcludeSwitch;
 
   /// Update account button
   ///
   /// In en, this message translates to:
-  /// **'Update Account'**
+  /// **'Update account'**
   String get accountsUpdateButton;
 
   /// Error when deleting last account
@@ -2807,25 +2807,25 @@ abstract class AppLocalizations {
   /// Add category tooltip
   ///
   /// In en, this message translates to:
-  /// **'Add Category'**
+  /// **'Add category'**
   String get categoriesAddTooltip;
 
   /// Edit category sheet title
   ///
   /// In en, this message translates to:
-  /// **'Edit Category'**
+  /// **'Edit category'**
   String get categoriesEditTitle;
 
   /// New category sheet title
   ///
   /// In en, this message translates to:
-  /// **'New Category'**
+  /// **'New category'**
   String get categoriesNewTitle;
 
   /// Category name field label
   ///
   /// In en, this message translates to:
-  /// **'Category Name'**
+  /// **'Category name'**
   String get categoriesNameLabel;
 
   /// Category name hint
@@ -2849,19 +2849,19 @@ abstract class AppLocalizations {
   /// Select icon label
   ///
   /// In en, this message translates to:
-  /// **'Select Icon'**
+  /// **'Select icon'**
   String get categoriesSelectIcon;
 
   /// Color palette label
   ///
   /// In en, this message translates to:
-  /// **'Color Palette'**
+  /// **'Color palette'**
   String get categoriesColorPalette;
 
   /// Update category button
   ///
   /// In en, this message translates to:
-  /// **'Update Category'**
+  /// **'Update category'**
   String get categoriesUpdateButton;
 
   /// Delete category button
@@ -2891,19 +2891,19 @@ abstract class AppLocalizations {
   /// Goals screen title
   ///
   /// In en, this message translates to:
-  /// **'Savings Goals'**
+  /// **'Savings goals'**
   String get goalsTitle;
 
   /// New goal tooltip
   ///
   /// In en, this message translates to:
-  /// **'New Goal'**
+  /// **'New goal'**
   String get goalsNewTooltip;
 
   /// Empty goals title
   ///
   /// In en, this message translates to:
-  /// **'No Savings Goals'**
+  /// **'No savings goals'**
   String get goalsEmptyTitle;
 
   /// Empty goals subtitle
@@ -2915,19 +2915,19 @@ abstract class AppLocalizations {
   /// Create goal button
   ///
   /// In en, this message translates to:
-  /// **'Create Goal'**
+  /// **'Create goal'**
   String get goalsCreate;
 
   /// Edit goal screen title
   ///
   /// In en, this message translates to:
-  /// **'Edit Goal'**
+  /// **'Edit goal'**
   String get goalsEditTitle;
 
   /// New goal screen title
   ///
   /// In en, this message translates to:
-  /// **'New Savings Goal'**
+  /// **'New savings goal'**
   String get goalsNewTitle;
 
   /// Delete goal tooltip
@@ -2939,7 +2939,7 @@ abstract class AppLocalizations {
   /// Delete goal dialog title
   ///
   /// In en, this message translates to:
-  /// **'Delete Goal?'**
+  /// **'Delete goal?'**
   String get goalsDeleteTitle;
 
   /// Delete goal dialog message
@@ -2993,7 +2993,7 @@ abstract class AppLocalizations {
   /// Add funds button
   ///
   /// In en, this message translates to:
-  /// **'Add Funds'**
+  /// **'Add funds'**
   String get goalsAddFunds;
 
   /// Add funds dialog title
@@ -3017,13 +3017,13 @@ abstract class AppLocalizations {
   /// Notice after adding goal funds
   ///
   /// In en, this message translates to:
-  /// **'Added {amount} to {name}! 🎉'**
+  /// **'Added {amount} to {name}.'**
   String goalsAddedFunds(String amount, String name);
 
   /// Goal name label
   ///
   /// In en, this message translates to:
-  /// **'Goal Name'**
+  /// **'Goal name'**
   String get goalsNameLabel;
 
   /// Goal name hint
@@ -3035,25 +3035,25 @@ abstract class AppLocalizations {
   /// Target amount label
   ///
   /// In en, this message translates to:
-  /// **'Target Amount'**
+  /// **'Target amount'**
   String get goalsTargetAmount;
 
   /// Current saved label
   ///
   /// In en, this message translates to:
-  /// **'Current Saved'**
+  /// **'Current saved'**
   String get goalsCurrentSaved;
 
   /// Starting amount label
   ///
   /// In en, this message translates to:
-  /// **'Starting Amount'**
+  /// **'Starting amount'**
   String get goalsStartingAmount;
 
   /// Target date label
   ///
   /// In en, this message translates to:
-  /// **'Target Date'**
+  /// **'Target date'**
   String get goalsTargetDate;
 
   /// Target date accessibility label
@@ -3089,31 +3089,31 @@ abstract class AppLocalizations {
   /// Subscriptions screen title
   ///
   /// In en, this message translates to:
-  /// **'Subscriptions & Bills'**
+  /// **'Subscriptions & bills'**
   String get subsTitle;
 
   /// Add subscription tooltip
   ///
   /// In en, this message translates to:
-  /// **'Add Subscription'**
+  /// **'Add subscription'**
   String get subsAddTooltip;
 
   /// Monthly burn rate label
   ///
   /// In en, this message translates to:
-  /// **'Monthly Burn Rate'**
+  /// **'Monthly burn rate'**
   String get subsMonthlyBurnRate;
 
   /// Active subscriptions count badge
   ///
   /// In en, this message translates to:
-  /// **'{count} Active'**
+  /// **'{count} active'**
   String subsActiveCount(int count);
 
   /// Empty subscriptions title
   ///
   /// In en, this message translates to:
-  /// **'No Subscriptions'**
+  /// **'No subscriptions'**
   String get subsEmptyTitle;
 
   /// Empty subscriptions subtitle
@@ -3215,19 +3215,19 @@ abstract class AppLocalizations {
   /// Edit subscription sheet title
   ///
   /// In en, this message translates to:
-  /// **'Edit Subscription'**
+  /// **'Edit subscription'**
   String get subsEditTitle;
 
   /// New subscription sheet title
   ///
   /// In en, this message translates to:
-  /// **'New Subscription'**
+  /// **'New subscription'**
   String get subsNewTitle;
 
   /// Service name field label
   ///
   /// In en, this message translates to:
-  /// **'Service Name'**
+  /// **'Service name'**
   String get subsServiceName;
 
   /// Service name hint
@@ -3245,13 +3245,13 @@ abstract class AppLocalizations {
   /// Billing cycle label
   ///
   /// In en, this message translates to:
-  /// **'Billing Cycle'**
+  /// **'Billing cycle'**
   String get subsBillingCycle;
 
   /// Billing day slider label
   ///
   /// In en, this message translates to:
-  /// **'Billing Day of Month: {day}'**
+  /// **'Billing day of month: {day}'**
   String subsBillingDay(int day);
 
   /// Billing day slider semantics
@@ -3263,19 +3263,19 @@ abstract class AppLocalizations {
   /// Billing month dropdown label
   ///
   /// In en, this message translates to:
-  /// **'Billing Month'**
+  /// **'Billing month'**
   String get subsBillingMonth;
 
   /// Update subscription button
   ///
   /// In en, this message translates to:
-  /// **'Update Subscription'**
+  /// **'Update subscription'**
   String get subsUpdateButton;
 
   /// Loans screen title
   ///
   /// In en, this message translates to:
-  /// **'Loans & Shared Money'**
+  /// **'Loans & shared money'**
   String get loansTitle;
 
   /// Lent tab label
@@ -3293,31 +3293,31 @@ abstract class AppLocalizations {
   /// Add loan tooltip
   ///
   /// In en, this message translates to:
-  /// **'Add Loan'**
+  /// **'Add loan'**
   String get loansAddTooltip;
 
   /// Receivable summary label
   ///
   /// In en, this message translates to:
-  /// **'They Owe Me'**
+  /// **'They owe me'**
   String get loansTheyOweMe;
 
   /// Payable summary label
   ///
   /// In en, this message translates to:
-  /// **'I Owe Them'**
+  /// **'I owe them'**
   String get loansIOweThem;
 
   /// Empty lent loans title
   ///
   /// In en, this message translates to:
-  /// **'No Lent Money'**
+  /// **'No lent money'**
   String get loansEmptyLentTitle;
 
   /// Empty borrowed loans title
   ///
   /// In en, this message translates to:
-  /// **'No Borrowed Money'**
+  /// **'No borrowed money'**
   String get loansEmptyBorrowedTitle;
 
   /// Empty lent loans subtitle
@@ -3335,13 +3335,13 @@ abstract class AppLocalizations {
   /// Log lent money button
   ///
   /// In en, this message translates to:
-  /// **'Log Lent Money'**
+  /// **'Log lent money'**
   String get loansLogLent;
 
   /// Log borrowed money button
   ///
   /// In en, this message translates to:
-  /// **'Log Borrowed Money'**
+  /// **'Log borrowed money'**
   String get loansLogBorrowed;
 
   /// Loan due date
@@ -3395,37 +3395,37 @@ abstract class AppLocalizations {
   /// Record payment button
   ///
   /// In en, this message translates to:
-  /// **'Record Payment'**
+  /// **'Record payment'**
   String get loansRecordPayment;
 
   /// New loan sheet title
   ///
   /// In en, this message translates to:
-  /// **'New Loan / Debt'**
+  /// **'New loan / debt'**
   String get loansNewTitle;
 
   /// Lent segment label
   ///
   /// In en, this message translates to:
-  /// **'I Lent (They owe me)'**
+  /// **'I lent (they owe me)'**
   String get loansSegLent;
 
   /// Borrowed segment label
   ///
   /// In en, this message translates to:
-  /// **'I Borrowed (I owe)'**
+  /// **'I borrowed (I owe)'**
   String get loansSegBorrowed;
 
   /// Contact name field label
   ///
   /// In en, this message translates to:
-  /// **'Contact Name'**
+  /// **'Contact name'**
   String get loansContactName;
 
   /// Contact name hint
   ///
   /// In en, this message translates to:
-  /// **'e.g. John Doe, Alex, Mom'**
+  /// **'e.g. Alex, Priya, Mom'**
   String get loansContactHint;
 
   /// Empty contact name error
@@ -3437,7 +3437,7 @@ abstract class AppLocalizations {
   /// Loan notes field label
   ///
   /// In en, this message translates to:
-  /// **'Notes / Reason (optional)'**
+  /// **'Notes / reason (optional)'**
   String get loansNotesReason;
 
   /// Due date accessibility label
@@ -3449,7 +3449,7 @@ abstract class AppLocalizations {
   /// Select due date label
   ///
   /// In en, this message translates to:
-  /// **'Select Due Date'**
+  /// **'Select due date'**
   String get loansSelectDueDate;
 
   /// Due date display label
@@ -3461,7 +3461,7 @@ abstract class AppLocalizations {
   /// Record payment dialog title
   ///
   /// In en, this message translates to:
-  /// **'Record Payment ({name})'**
+  /// **'Record payment ({name})'**
   String loansRecordTitle(String name);
 
   /// Payment amount label
@@ -3479,7 +3479,7 @@ abstract class AppLocalizations {
   /// Confirm payment button
   ///
   /// In en, this message translates to:
-  /// **'Confirm Payment'**
+  /// **'Confirm payment'**
   String get loansConfirmPayment;
 
   /// Notice when loan payment capped to remaining
@@ -3491,19 +3491,19 @@ abstract class AppLocalizations {
   /// Bill splitter screen title
   ///
   /// In en, this message translates to:
-  /// **'Bill Splitter'**
+  /// **'Bill splitter'**
   String get billsTitle;
 
   /// New bill split tooltip
   ///
   /// In en, this message translates to:
-  /// **'New Bill Split'**
+  /// **'New bill split'**
   String get billsNewTooltip;
 
   /// Empty bill splits title
   ///
   /// In en, this message translates to:
-  /// **'No Shared Bills'**
+  /// **'No shared bills'**
   String get billsEmptyTitle;
 
   /// Empty bill splits subtitle
@@ -3515,7 +3515,7 @@ abstract class AppLocalizations {
   /// Split a bill button
   ///
   /// In en, this message translates to:
-  /// **'Split a Bill'**
+  /// **'Split a bill'**
   String get billsSplitAction;
 
   /// Bill split totals line
@@ -3575,13 +3575,13 @@ abstract class AppLocalizations {
   /// New bill split sheet title
   ///
   /// In en, this message translates to:
-  /// **'Split a New Bill'**
+  /// **'Split a new bill'**
   String get billsNewSheetTitle;
 
   /// Bill title field label
   ///
   /// In en, this message translates to:
-  /// **'Bill Title'**
+  /// **'Bill title'**
   String get billsTitleLabel;
 
   /// Bill title hint
@@ -3623,55 +3623,55 @@ abstract class AppLocalizations {
   /// Create bill split button
   ///
   /// In en, this message translates to:
-  /// **'Split Evenly & Create'**
+  /// **'Split evenly & create'**
   String get billsCreateButton;
 
   /// Assets screen title
   ///
   /// In en, this message translates to:
-  /// **'Assets & Net Worth'**
+  /// **'Assets & net worth'**
   String get assetsTitle;
 
   /// Add asset tooltip
   ///
   /// In en, this message translates to:
-  /// **'Add Asset'**
+  /// **'Add asset'**
   String get assetsAddTooltip;
 
   /// Total net worth card label
   ///
   /// In en, this message translates to:
-  /// **'Total Net Worth'**
+  /// **'Total net worth'**
   String get assetsTotalNetWorth;
 
   /// Bank & cash metric label
   ///
   /// In en, this message translates to:
-  /// **'Bank & Cash'**
+  /// **'Bank & cash'**
   String get assetsBankAndCash;
 
   /// Tracked assets metric label
   ///
   /// In en, this message translates to:
-  /// **'Tracked Assets'**
+  /// **'Tracked assets'**
   String get assetsTrackedAssets;
 
   /// Money lent metric label
   ///
   /// In en, this message translates to:
-  /// **'Money Lent'**
+  /// **'Money lent'**
   String get assetsMoneyLent;
 
   /// Debts owed metric label
   ///
   /// In en, this message translates to:
-  /// **'Debts Owed'**
+  /// **'Debts owed'**
   String get assetsDebtsOwed;
 
   /// Empty assets title
   ///
   /// In en, this message translates to:
-  /// **'No Assets Logged'**
+  /// **'No assets logged'**
   String get assetsEmptyTitle;
 
   /// Empty assets subtitle
@@ -3683,7 +3683,7 @@ abstract class AppLocalizations {
   /// Add first asset button
   ///
   /// In en, this message translates to:
-  /// **'Add First Asset'**
+  /// **'Add first asset'**
   String get assetsAddFirst;
 
   /// Asset subtitle
@@ -3725,19 +3725,19 @@ abstract class AppLocalizations {
   /// Edit asset sheet title
   ///
   /// In en, this message translates to:
-  /// **'Edit Asset'**
+  /// **'Edit asset'**
   String get assetsEditTitle;
 
   /// New asset sheet title
   ///
   /// In en, this message translates to:
-  /// **'New Asset'**
+  /// **'New asset'**
   String get assetsNewTitle;
 
   /// Asset name label
   ///
   /// In en, this message translates to:
-  /// **'Asset Name'**
+  /// **'Asset name'**
   String get assetsNameLabel;
 
   /// Asset name hint
@@ -3767,19 +3767,19 @@ abstract class AppLocalizations {
   /// Asset category label
   ///
   /// In en, this message translates to:
-  /// **'Asset Category'**
+  /// **'Asset category'**
   String get assetsCategoryLabel;
 
   /// Update asset button
   ///
   /// In en, this message translates to:
-  /// **'Update Asset'**
+  /// **'Update asset'**
   String get assetsUpdateButton;
 
   /// Tags screen title
   ///
   /// In en, this message translates to:
-  /// **'Labels, People & Places'**
+  /// **'Labels, people & places'**
   String get tagsTitle;
 
   /// Labels tab
@@ -4175,7 +4175,7 @@ abstract class AppLocalizations {
   /// Quick Add widget name
   ///
   /// In en, this message translates to:
-  /// **'Quick Add'**
+  /// **'Quick add'**
   String get widgetQuickAdd;
 
   /// Overview widget name
@@ -4193,7 +4193,7 @@ abstract class AppLocalizations {
   /// Home screen widgets page title
   ///
   /// In en, this message translates to:
-  /// **'Home Screen Widgets'**
+  /// **'Home screen widgets'**
   String get widgetsTitle;
 
   /// Fallback Android widget hint
@@ -4265,7 +4265,7 @@ abstract class AppLocalizations {
   /// About & Legal screen title
   ///
   /// In en, this message translates to:
-  /// **'About & Legal'**
+  /// **'About & legal'**
   String get aboutLegalTitle;
 
   /// Privacy Policy label
@@ -4283,7 +4283,7 @@ abstract class AppLocalizations {
   /// Replay intro row label
   ///
   /// In en, this message translates to:
-  /// **'Replay Intro'**
+  /// **'Replay intro'**
   String get aboutReplayIntro;
 
   /// Legal document meta line
@@ -4403,7 +4403,7 @@ abstract class AppLocalizations {
   /// Onboarding slide 3 body
   ///
   /// In en, this message translates to:
-  /// **'Your records are stored only on this device.'**
+  /// **'Stored on this device. Your phone\'s backup may keep a copy.'**
   String get onboardingSlide3Body;
 
   /// Onboarding slide 3 bullet 1
@@ -4415,7 +4415,7 @@ abstract class AppLocalizations {
   /// Onboarding slide 3 bullet 2
   ///
   /// In en, this message translates to:
-  /// **'No special permissions needed. Coinpath never asks for your camera, contacts or location.'**
+  /// **'No special permissions needed to track manually. Optional notification access is only used if you enable expense capture; Coinpath never asks for your camera, contacts, or location.'**
   String get onboardingSlide3Point2;
 
   /// Onboarding slide 3 bullet 3
@@ -4451,13 +4451,13 @@ abstract class AppLocalizations {
   /// Onboarding get started button
   ///
   /// In en, this message translates to:
-  /// **'Get Started'**
+  /// **'Get started'**
   String get onboardingGetStarted;
 
   /// Hint under disabled Get Started button
   ///
   /// In en, this message translates to:
-  /// **'Tick the boxes above to continue.'**
+  /// **'Confirm the terms and age requirement to continue.'**
   String get onboardingTickToContinue;
 
   /// Onboarding page indicator semantics
@@ -4673,13 +4673,13 @@ abstract class AppLocalizations {
   /// Header title of exported PDF financial statement.
   ///
   /// In en, this message translates to:
-  /// **'Coinpath Financial Report'**
+  /// **'Coinpath financial report'**
   String get pdfReportTitle;
 
   /// Subtitle on PDF financial report when covering all dates.
   ///
   /// In en, this message translates to:
-  /// **'All-Time Financial Statement'**
+  /// **'All-time financial statement'**
   String get pdfAllTimeStatement;
 
   /// Timestamp label on PDF report header.
@@ -4691,25 +4691,25 @@ abstract class AppLocalizations {
   /// Summary card title for net savings on PDF report.
   ///
   /// In en, this message translates to:
-  /// **'Net Savings'**
+  /// **'Net savings'**
   String get pdfNetSavings;
 
   /// Section title for account balances table in PDF report.
   ///
   /// In en, this message translates to:
-  /// **'Account Balances'**
+  /// **'Account balances'**
   String get pdfAccountBalances;
 
   /// Column header for account name in PDF report.
   ///
   /// In en, this message translates to:
-  /// **'Account Name'**
+  /// **'Account name'**
   String get pdfColAccountName;
 
   /// Column header for current balance in PDF report.
   ///
   /// In en, this message translates to:
-  /// **'Current Balance'**
+  /// **'Current balance'**
   String get pdfColCurrentBalance;
 
   /// Section title with entry count for transactions table in PDF report.
@@ -5881,6 +5881,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Questions about these terms: {email}.'**
   String termsS16P1(String email);
+
+  /// Status badge label when a budget exceeds its limit
+  ///
+  /// In en, this message translates to:
+  /// **'Over limit'**
+  String get budgetStatusOverLimit;
+
+  /// Status badge label when a budget is at 80-99% of its limit
+  ///
+  /// In en, this message translates to:
+  /// **'Near limit'**
+  String get budgetStatusNearLimit;
+
+  /// Clarifies that the receipt switch is a reminder flag only
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder mark only — no file is attached'**
+  String get txFormHasAttachmentSubtitle;
+
+  /// Hint text for optional transaction title showing default fallback
+  ///
+  /// In en, this message translates to:
+  /// **'Optional (defaults to {fallback})'**
+  String txFormTitleOptionalHint(String fallback);
+
+  /// Default title for a transfer when title is left blank
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to {account}'**
+  String txDefaultTransferTo(String account);
+
+  /// Inline hint shown when Transfer is selected with fewer than two accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Add a second account to record transfers between accounts.'**
+  String get txFormTransferNeedTwoAccounts;
+
+  /// Spoken label for a transaction marked with a kept receipt
+  ///
+  /// In en, this message translates to:
+  /// **'receipt kept'**
+  String get txTileHasReceipt;
+
+  /// Spoken label for the person associated with a transaction
+  ///
+  /// In en, this message translates to:
+  /// **'with {person}'**
+  String txTilePersonA11y(String person);
+
+  /// Spoken label for the place associated with a transaction
+  ///
+  /// In en, this message translates to:
+  /// **'at {place}'**
+  String txTilePlaceA11y(String place);
+
+  /// Date header label for yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dateYesterday;
+
+  /// Button and sheet title to browse all categories when more than the inline limit exist
+  ///
+  /// In en, this message translates to:
+  /// **'All categories ({count})'**
+  String txFormAllCategories(int count);
 }
 
 class _AppLocalizationsDelegate

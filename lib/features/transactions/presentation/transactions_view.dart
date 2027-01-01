@@ -9,6 +9,7 @@ import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/services/file_share_service.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/empty_state.dart';
 import 'package:coinpath/data/transaction_csv.dart';
@@ -19,8 +20,32 @@ import 'package:coinpath/features/transactions/presentation/transaction_filter_s
 import 'package:coinpath/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/utils/navigation.dart';
+import 'package:coinpath/l10n/app_localizations.dart';
 import 'package:coinpath/l10n/domain_l10n.dart';
 import 'package:coinpath/l10n/locale_config.dart';
+
+sealed class _ActivityListEntry {
+  const _ActivityListEntry();
+}
+
+final class _DateHeaderEntry extends _ActivityListEntry {
+  const _DateHeaderEntry(this.day);
+  final DateTime day;
+}
+
+final class _TxRowEntry extends _ActivityListEntry {
+  const _TxRowEntry(
+    this.tx, {
+    required this.isFirst,
+    required this.isLast,
+    required this.groupedByDate,
+  });
+
+  final TransactionItem tx;
+  final bool isFirst;
+  final bool isLast;
+  final bool groupedByDate;
+}
 
 class TransactionsView extends ConsumerStatefulWidget {
   const TransactionsView({
@@ -53,6 +78,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
   TransactionFilter? _cachedFilter;
   String? _cachedLanguageTag;
   List<TransactionItem> _cachedFiltered = const [];
+  List<_ActivityListEntry> _cachedEntries = const [];
   double _cachedIncome = 0;
   double _cachedExpense = 0;
   Map<String, String> _cachedCategoryNames = const {};
@@ -186,12 +212,17 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
       }
       _cachedIncome = inc;
       _cachedExpense = exp;
+      _cachedEntries = _buildEntries(_cachedFiltered, f.sort);
     }
     final categoryNames = _cachedCategoryNames;
     final accountNames = _cachedAccountNames;
     final filtered = _cachedFiltered;
+    final entries = _cachedEntries;
     final filteredIncome = _cachedIncome;
     final filteredExpense = _cachedExpense;
+    final isDark = theme.brightness == Brightness.dark;
+    final borderColor = AppColors.cardBorder(isDark);
+    final borderSide = BorderSide(color: borderColor);
     final chips = f.describe(
       categoryNames: categoryNames,
       accountNames: accountNames,
@@ -212,11 +243,6 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
         title: Text(l10n.txTitle),
         actions: [
           IconButton(
-            tooltip: l10n.txAddTooltip,
-            icon: const Icon(Icons.add),
-            onPressed: _addTransaction,
-          ),
-          IconButton(
             tooltip: l10n.txExportTooltip,
             icon: const Icon(Icons.file_download_outlined),
             onPressed: () => _exportFilteredCsv(ref, filtered),
@@ -230,36 +256,61 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
               horizontal: 20,
               vertical: 8,
             ),
-            child: Semantics(
-              label: l10n.txSearchLabel,
-              textField: true,
-              child: TextField(
-                controller: _searchController,
-                textInputAction: TextInputAction.search,
-                onTapOutside: (_) =>
-                    FocusManager.instance.primaryFocus?.unfocus(),
-                onSubmitted: (v) {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  _searchDebounce?.cancel();
-                  setState(() => _debouncedQuery = v);
-                },
-                onChanged: _onSearchChanged,
-                decoration: InputDecoration(
-                  hintText: l10n.txSearchHint,
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          tooltip: l10n.txClearSearch,
-                          icon: const Icon(Icons.clear, size: 18),
-                          onPressed: () {
-                            _searchDebounce?.cancel();
-                            _searchController.clear();
-                            setState(() => _debouncedQuery = '');
-                          },
-                        )
-                      : null,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Semantics(
+                    label: l10n.txSearchLabel,
+                    textField: true,
+                    child: TextField(
+                      controller: _searchController,
+                      textInputAction: TextInputAction.search,
+                      onTapOutside: (_) =>
+                          FocusManager.instance.primaryFocus?.unfocus(),
+                      onSubmitted: (v) {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        _searchDebounce?.cancel();
+                        setState(() => _debouncedQuery = v);
+                      },
+                      onChanged: _onSearchChanged,
+                      decoration: InputDecoration(
+                        hintText: l10n.txSearchHint,
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? IconButton(
+                                tooltip: l10n.txClearSearch,
+                                icon: const Icon(Icons.clear, size: 18),
+                                onPressed: () {
+                                  _searchDebounce?.cancel();
+                                  _searchController.clear();
+                                  setState(() => _debouncedQuery = '');
+                                },
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                IconButton.filledTonal(
+                  tooltip: activeCount > 0
+                      ? l10n.txOpenFiltersApplied(activeCount)
+                      : l10n.txOpenFilters,
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadii.mdBorder,
+                    ),
+                  ),
+                  onPressed: _openFilters,
+                  icon: Badge(
+                    isLabelVisible: activeCount > 0,
+                    label: Text('$activeCount'),
+                    child: const Icon(Icons.filter_alt_outlined),
+                  ),
+                ),
+              ],
             ),
           ),
 
@@ -306,7 +357,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
             ),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest.withAlpha(120),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadii.mdBorder,
             ),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -326,8 +377,9 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
                   spacing: 12,
                   runSpacing: 4,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 2,
                       children: [
                         Text(
                           l10n.txInPrefix,
@@ -336,24 +388,19 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
                             color: theme.textTheme.bodySmall?.color,
                           ),
                         ),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: CurrencyText(
-                              amount: filteredIncome,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: context.incomeColor,
-                              ),
-                            ),
+                        CurrencyText(
+                          amount: filteredIncome,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: context.incomeColor,
                           ),
                         ),
                       ],
                     ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 2,
                       children: [
                         Text(
                           l10n.txOutPrefix,
@@ -362,18 +409,12 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
                             color: theme.textTheme.bodySmall?.color,
                           ),
                         ),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: CurrencyText(
-                              amount: filteredExpense,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: context.expenseColor,
-                              ),
-                            ),
+                        CurrencyText(
+                          amount: filteredExpense,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: context.expenseColor,
                           ),
                         ),
                       ],
@@ -403,8 +444,10 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
                           icon: Icons.receipt_long_outlined,
                           title: l10n.txEmptyTitle,
                           subtitle: l10n.txEmptySubtitle,
+                          buttonText: l10n.txAddTooltip,
+                          onButtonPressed: _addTransaction,
                         ))
-                : ListView.separated(
+                : ListView.builder(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: context.scrollPadding(
@@ -412,26 +455,152 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
                       bottom: 8,
                       fab: true,
                     ),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) =>
-                        TransactionTile(transaction: filtered[index]),
+                    itemCount: entries.length,
+                    itemBuilder: (context, index) {
+                      final entry = entries[index];
+                      if (entry is _DateHeaderEntry) {
+                        final label = _formatDateHeader(
+                          entry.day,
+                          today,
+                          tag,
+                          l10n,
+                        );
+                        return Semantics(
+                          header: true,
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              top: index == 0 ? 4 : 16,
+                              bottom: 8,
+                              left: 4,
+                              right: 4,
+                            ),
+                            child: Text(
+                              label,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: theme.textTheme.bodySmall?.color,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                      final row = entry as _TxRowEntry;
+                      final radius = BorderRadius.vertical(
+                        top: row.isFirst
+                            ? const Radius.circular(AppRadii.md)
+                            : Radius.zero,
+                        bottom: row.isLast
+                            ? const Radius.circular(AppRadii.md)
+                            : Radius.zero,
+                      );
+                      return Container(
+                        decoration: BoxDecoration(
+                          borderRadius: radius,
+                          border: Border(
+                            top: row.isFirst ? borderSide : BorderSide.none,
+                            bottom: row.isLast ? borderSide : BorderSide.none,
+                            left: borderSide,
+                            right: borderSide,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: radius,
+                          child: Material(
+                            color: theme.cardTheme.color,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (!row.isFirst)
+                                  Divider(
+                                    height: 1,
+                                    thickness: 1,
+                                    indent: 66,
+                                    endIndent: 14,
+                                    color: borderColor,
+                                  ),
+                                TransactionTile(
+                                  transaction: row.tx,
+                                  inCard: false,
+                                  showTimeOnly: row.groupedByDate,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
-        tooltip: activeCount > 0
-            ? l10n.txOpenFiltersApplied(activeCount)
-            : l10n.txOpenFilters,
-        onPressed: _openFilters,
-        child: Badge(
-          isLabelVisible: activeCount > 0,
-          label: Text('$activeCount'),
-          child: const Icon(Icons.filter_alt_outlined),
-        ),
+        tooltip: l10n.txAddTooltip,
+        onPressed: _addTransaction,
+        child: const Icon(Icons.add),
       ),
     );
+  }
+
+  List<_ActivityListEntry> _buildEntries(
+    List<TransactionItem> items,
+    TransactionSort sort,
+  ) {
+    if (items.isEmpty) return const [];
+    final groupByDate =
+        sort == TransactionSort.newest || sort == TransactionSort.oldest;
+    if (!groupByDate) {
+      return [
+        for (var i = 0; i < items.length; i++)
+          _TxRowEntry(
+            items[i],
+            isFirst: i == 0,
+            isLast: i == items.length - 1,
+            groupedByDate: false,
+          ),
+      ];
+    }
+
+    final entries = <_ActivityListEntry>[];
+    var i = 0;
+    while (i < items.length) {
+      final first = items[i];
+      final day = DateTime(first.date.year, first.date.month, first.date.day);
+      var j = i + 1;
+      while (j < items.length) {
+        final d = items[j].date;
+        if (d.year == day.year && d.month == day.month && d.day == day.day) {
+          j++;
+        } else {
+          break;
+        }
+      }
+      entries.add(_DateHeaderEntry(day));
+      for (var k = i; k < j; k++) {
+        entries.add(
+          _TxRowEntry(
+            items[k],
+            isFirst: k == i,
+            isLast: k == j - 1,
+            groupedByDate: true,
+          ),
+        );
+      }
+      i = j;
+    }
+    return entries;
+  }
+
+  String _formatDateHeader(
+    DateTime day,
+    DateTime today,
+    String tag,
+    AppLocalizations l10n,
+  ) {
+    final todayDay = DateTime(today.year, today.month, today.day);
+    final yesterdayDay = DateTime(today.year, today.month, today.day - 1);
+    if (day == todayDay) return l10n.datePresetToday;
+    if (day == yesterdayDay) return l10n.dateYesterday;
+    return DateText.date(day, locale: tag);
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,7 @@ import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/today.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/date_text.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
@@ -33,24 +36,36 @@ class HomeView extends ConsumerWidget {
     final l10n = context.l10n;
     final tag = context.activeLanguageTag;
     final commands = ref.commands;
+    final accounts = ref.watch(accountsProvider);
+    final assets = ref.watch(assetsProvider);
+    final loans = ref.watch(loansProvider);
     final transactions = ref.watch(transactionsProvider);
     final budgets = ref.watch(budgetsProvider);
     final money = ref.watch(moneyProvider);
     final today = ref.watch(todayProvider);
+    final showNetWorthStrip =
+        accounts.length > 1 || assets.isNotEmpty || loans.isNotEmpty;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final scaler = MediaQuery.textScalerOf(context);
+    final toolbarHeight = math.max(
+      kToolbarHeight,
+      scaler.scale(18) * 1.35 + scaler.scale(12) * 1.35 + 16,
+    );
 
     final recentTransactions = transactions.take(5).toList();
     final activeBudgets = budgets.take(2).toList();
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: toolbarHeight,
         title: Row(
           children: [
             const AppLogo(size: 40),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -110,12 +125,15 @@ class HomeView extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text(
-                      l10n.homeBudgetHealth,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.homeBudgetHealth,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -129,18 +147,23 @@ class HomeView extends ConsumerWidget {
               ...activeBudgets.map((b) => _buildBudgetCard(context, ref, b)),
               const SizedBox(height: 20),
             ],
-            _buildNetWorthStrip(context, ref),
-            const SizedBox(height: 24),
+            if (showNetWorthStrip) ...[
+              _buildNetWorthStrip(context, ref),
+              const SizedBox(height: 24),
+            ],
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
-                    l10n.homeRecentTransactions,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.homeRecentTransactions,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -155,22 +178,36 @@ class HomeView extends ConsumerWidget {
               AppCard(
                 padding: const EdgeInsets.all(24),
                 child: Center(
-                  child: Text(
-                    l10n.homeNoTransactions,
-                    textAlign: TextAlign.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.homeNoTransactions,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.tonalIcon(
+                        icon: const Icon(Icons.add),
+                        label: Text(l10n.txAddTooltip),
+                        onPressed: () => context.pushPage<void>(
+                          const AddEditTransactionView(),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               )
             else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: recentTransactions.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final tx = recentTransactions[index];
-                  return TransactionTile(transaction: tx, compact: true);
-                },
+              Column(
+                children: [
+                  for (var i = 0; i < recentTransactions.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    TransactionTile(
+                      transaction: recentTransactions[i],
+                      compact: true,
+                    ),
+                  ],
+                ],
               ),
             const SizedBox(height: 32),
           ],
@@ -183,94 +220,124 @@ class HomeView extends ConsumerWidget {
     final l10n = context.l10n;
     final commands = ref.commands;
     final templates = ref.watch(templatesProvider);
-    return Row(
-      children: [
-        Expanded(
-          child: _QuickActionButton(
-            icon: Icons.remove_circle_outline,
-            label: l10n.txTypeExpense,
-            color: context.expenseColor,
-            onTap: () => context.pushPage<void>(
-              const AddEditTransactionView(
-                initialType: TransactionType.expense,
-              ),
-            ),
-          ),
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+
+    final buttons = [
+      _QuickActionButton(
+        icon: Icons.remove_circle_outline,
+        label: l10n.txTypeExpense,
+        color: context.expenseColor,
+        onTap: () => context.pushPage<void>(
+          const AddEditTransactionView(initialType: TransactionType.expense),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _QuickActionButton(
-            icon: Icons.add_circle_outline,
-            label: l10n.txTypeIncome,
-            color: context.incomeColor,
-            onTap: () => context.pushPage<void>(
-              const AddEditTransactionView(initialType: TransactionType.income),
-            ),
-          ),
+      ),
+      _QuickActionButton(
+        icon: Icons.add_circle_outline,
+        label: l10n.txTypeIncome,
+        color: context.incomeColor,
+        onTap: () => context.pushPage<void>(
+          const AddEditTransactionView(initialType: TransactionType.income),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _QuickActionButton(
-            icon: Icons.swap_horiz,
-            label: l10n.txTypeTransfer,
-            color: context.transferColor,
-            onTap: () => context.pushPage<void>(
-              const AddEditTransactionView(
-                initialType: TransactionType.transfer,
-              ),
-            ),
-          ),
+      ),
+      _QuickActionButton(
+        icon: Icons.swap_horiz,
+        label: l10n.txTypeTransfer,
+        color: context.transferColor,
+        onTap: () => context.pushPage<void>(
+          const AddEditTransactionView(initialType: TransactionType.transfer),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _QuickActionButton(
-            icon: Icons.flash_on,
-            label: l10n.homeQuickTemplate,
-            color: context.warningColor,
-            onTap: () {
-              if (templates.isEmpty) {
-                context.pushPage<void>(const TemplatesView());
-                return;
-              }
-              showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                useSafeArea: true,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      _QuickActionButton(
+        icon: Icons.flash_on,
+        label: l10n.homeQuickTemplate,
+        color: context.warningColor,
+        onTap: () {
+          if (templates.isEmpty) {
+            context.pushPage<void>(const TemplatesView());
+            return;
+          }
+          showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            useSafeArea: true,
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadii.sheetTop,
+            ),
+            builder: (_) => TemplateSelectorSheet(
+              onSelected: (tmpl) async {
+                final messenger = ScaffoldMessenger.of(context);
+                final result = await commands.logTemplate(tmpl.id);
+                if (result.ok) {
+                  showUndoSnackBar(
+                    messenger,
+                    l10n.homeLoggedTemplate(tmpl.name),
+                    () => commands.deleteTransaction(result.transaction!.id),
+                    actionLabel: l10n.actionUndo,
+                  );
+                } else {
+                  showNotice(
+                    messenger,
+                    result.error ?? l10n.homeTemplateLogError,
+                    kind: NoticeKind.error,
+                    actionLabel: l10n.actionFix,
+                    onAction: () {
+                      if (context.mounted) {
+                        showTemplateEditor(context, template: tmpl);
+                      }
+                    },
+                  );
+                }
+              },
+            ),
+          );
+        },
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (textScale > 1.2 || constraints.maxWidth < 340) {
+          return Column(
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: buttons[0]),
+                    const SizedBox(width: 8),
+                    Expanded(child: buttons[1]),
+                  ],
                 ),
-                builder: (_) => TemplateSelectorSheet(
-                  onSelected: (tmpl) async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final result = await commands.logTemplate(tmpl.id);
-                    if (result.ok) {
-                      showUndoSnackBar(
-                        messenger,
-                        l10n.homeLoggedTemplate(tmpl.name),
-                        () =>
-                            commands.deleteTransaction(result.transaction!.id),
-                        actionLabel: l10n.actionUndo,
-                      );
-                    } else {
-                      showNotice(
-                        messenger,
-                        result.error ?? l10n.homeTemplateLogError,
-                        kind: NoticeKind.error,
-                        actionLabel: l10n.actionFix,
-                        onAction: () {
-                          if (context.mounted) {
-                            showTemplateEditor(context, template: tmpl);
-                          }
-                        },
-                      );
-                    }
-                  },
+              ),
+              const SizedBox(height: 8),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: buttons[2]),
+                    const SizedBox(width: 8),
+                    Expanded(child: buttons[3]),
+                  ],
                 ),
-              );
-            },
+              ),
+            ],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: buttons[0]),
+              const SizedBox(width: 8),
+              Expanded(child: buttons[1]),
+              const SizedBox(width: 8),
+              Expanded(child: buttons[2]),
+              const SizedBox(width: 8),
+              Expanded(child: buttons[3]),
+            ],
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 
@@ -278,10 +345,14 @@ class HomeView extends ConsumerWidget {
     final l10n = context.l10n;
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final status = ref.watch(budgetStatusesProvider)[budget.id]!;
     final spent = status.spent;
     final effectiveLimit = status.limit;
     final progress = status.progress;
+    final percentText = status.percentUsed != null
+        ? '${status.percentUsed}%'
+        : null;
     final isOver = status.isOver;
     final isNear = status.isNear;
 
@@ -300,6 +371,7 @@ class HomeView extends ConsumerWidget {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Wrap(
@@ -309,13 +381,51 @@ class HomeView extends ConsumerWidget {
                   children: [
                     Text(
                       budget.name,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
                     ),
+                    if (isOver || isNear)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: barColor.withAlpha(isDark ? 32 : 18),
+                          borderRadius: AppRadii.smBorder,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ExcludeSemantics(
+                              child: Icon(
+                                isOver
+                                    ? Icons.warning_amber_rounded
+                                    : Icons.info_outline,
+                                size: 13,
+                                color: barColor,
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(
+                                isOver
+                                    ? l10n.budgetStatusOverLimit
+                                    : l10n.budgetStatusNearLimit,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: barColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     if (budget.rolloverEnabled && status.carriedOver != 0)
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -327,8 +437,8 @@ class HomeView extends ConsumerWidget {
                               (status.carriedOver > 0
                                       ? context.incomeColor
                                       : context.expenseColor)
-                                  .withAlpha(30),
-                          borderRadius: BorderRadius.circular(6),
+                                  .withAlpha(isDark ? 32 : 18),
+                          borderRadius: AppRadii.smBorder,
                         ),
                         child: Text(
                           l10n.homeRolloverLabel(
@@ -356,7 +466,7 @@ class HomeView extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '${(progress * 100).toInt()}%',
+                percentText ?? '—',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: barColor,
@@ -369,45 +479,48 @@ class HomeView extends ConsumerWidget {
           AppProgressBar(
             value: progress,
             color: barColor,
-            semanticsLabel: l10n.homeBudgetUsedA11y(budget.name),
+            semanticsLabel: isOver
+                ? '${l10n.homeBudgetUsedA11y(budget.name)}, ${percentText ?? l10n.budgetStatusOverLimit}, ${l10n.budgetStatusOverLimit}'
+                : (isNear && percentText != null
+                      ? '${l10n.homeBudgetUsedA11y(budget.name)}, $percentText, ${l10n.budgetStatusNearLimit}'
+                      : l10n.homeBudgetUsedA11y(budget.name)),
+            semanticsValue:
+                status.percentUsed != null && status.percentUsed! <= 100
+                ? percentText
+                : null,
           ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                Text(
                   l10n.homeSpentLabel(money.format(spent)),
                   semanticsLabel: money.hidden
                       ? l10n.homeSpentHiddenA11y
                       : null,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
                     color: theme.textTheme.bodySmall?.color,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
+                Text(
                   l10n.homeLimitLabel(money.format(effectiveLimit)),
                   semanticsLabel: money.hidden
                       ? l10n.homeLimitHiddenA11y
                       : null,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -418,74 +531,67 @@ class HomeView extends ConsumerWidget {
     final l10n = context.l10n;
     final netWorth = ref.watch(netWorthProvider);
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final stackValue = textScale > 1.3;
+
+    final amountWidget = CurrencyText(
+      amount: netWorth,
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: theme.colorScheme.primary,
+      ),
+    );
 
     return AppCard(
       padding: const EdgeInsets.all(16),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withAlpha(35),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.account_balance_wallet_outlined,
-                    color: AppColors.accent,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.homeEstimatedNetWorth,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
-                      ),
-                      Text(
-                        l10n.homeNetWorthFormula,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: theme.textTheme.bodySmall?.color,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withAlpha(isDark ? 35 : 22),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.account_balance_wallet_outlined,
+              color: theme.colorScheme.primary,
+              size: 20,
             ),
           ),
           const SizedBox(width: 12),
-          Flexible(
-            flex: 0,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 130),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerEnd,
-                child: CurrencyText(
-                  amount: netWorth,
-                  style: TextStyle(
-                    fontSize: 16,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.homeEstimatedNetWorth,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
+                    fontSize: 13,
                   ),
                 ),
-              ),
+                Text(
+                  l10n.homeNetWorthFormula,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: theme.textTheme.bodySmall?.color,
+                  ),
+                ),
+                if (stackValue) ...[const SizedBox(height: 6), amountWidget],
+              ],
             ),
           ),
+          if (!stackValue) ...[
+            const SizedBox(width: 12),
+            Flexible(flex: 0, child: amountWidget),
+          ],
         ],
       ),
     );
@@ -507,29 +613,30 @@ class _QuickActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-      radius: 18,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+      radius: AppRadii.md,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withAlpha(35),
+              color: color.withAlpha(isDark ? 35 : 22),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-            ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
           ),
         ],
       ),
