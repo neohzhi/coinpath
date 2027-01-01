@@ -1097,6 +1097,7 @@ class _AddEditTransactionViewState
     BuildContext context,
     List<Category> eligibleCategories,
   ) {
+    if (eligibleCategories.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final showAllButton = eligibleCategories.length > _maxInlineCategories;
@@ -1104,6 +1105,7 @@ class _AddEditTransactionViewState
         ? eligibleCategories.take(_maxInlineCategories - 1).toList()
         : eligibleCategories;
     if (showAllButton &&
+        visible.isNotEmpty &&
         _selectedCategoryId != null &&
         !visible.any((c) => c.id == _selectedCategoryId)) {
       final selectedCat = eligibleCategories.where(
@@ -1126,26 +1128,18 @@ class _AddEditTransactionViewState
               return ChoiceChip(
                 showCheckmark: false,
                 label: Text(localizedCategoryName(cat, l10n)),
-                avatar: isSelected
-                    ? Icon(
-                        AppIcons.resolve(cat.iconCode),
-                        size: 16,
-                        color: AppColors.onColor(catColor),
-                      )
-                    : Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: catColor,
-                          shape: BoxShape.circle,
+                avatar: Icon(
+                  AppIcons.resolve(cat.iconCode),
+                  size: 16,
+                  color: isSelected
+                      ? AppColors.onColor(catColor)
+                      : AppColors.iconOnTint(
+                          catColor,
+                          isDark: theme.brightness == Brightness.dark,
+                          tintAlpha: 0,
+                          surface: theme.colorScheme.surface,
                         ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          AppIcons.resolve(cat.iconCode),
-                          size: 12,
-                          color: AppColors.onColor(catColor),
-                        ),
-                      ),
+                ),
                 selected: isSelected,
                 selectedColor: catColor,
                 onSelected: (selected) {
@@ -1224,11 +1218,14 @@ class _AddEditTransactionViewState
                   final catColor = Color(cat.colorValue);
                   return ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: catColor,
+                      backgroundColor: catColor.withAlpha(35),
                       child: Icon(
                         AppIcons.resolve(cat.iconCode),
                         size: 18,
-                        color: AppColors.onColor(catColor),
+                        color: AppColors.iconOnTint(
+                          catColor,
+                          isDark: theme.brightness == Brightness.dark,
+                        ),
                       ),
                     ),
                     title: Text(localizedCategoryName(cat, l10n)),

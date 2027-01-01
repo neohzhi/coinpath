@@ -82,7 +82,12 @@ class CaptureSettingsView extends ConsumerWidget {
           ),
           if (capture.enabled && capture.apps.isNotEmpty)
             SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: scrollPad.left),
+              padding: EdgeInsets.fromLTRB(
+                scrollPad.left,
+                0,
+                scrollPad.right,
+                0,
+              ),
               sliver: SliverList.builder(
                 itemCount: capture.apps.length,
                 itemBuilder: (context, i) {

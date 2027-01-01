@@ -74,7 +74,7 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
             name = b.optString("name"),
             left = if (stale) context.getString(R.string.cp_new_period) else b.optString("left"),
             state = if (stale) "ok" else b.optString("state", "ok"),
-            pct = if (stale) 0 else b.optInt("pct", 0).coerceIn(0, 100),
+            pct = if (stale) 0 else maxOf(0, b.optInt("pct", 0)),
             stale = stale,
         )
     }
@@ -176,9 +176,10 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
             row.setViewVisibility(R.id.cp_bd_bar_ok, if (entry.state == "ok") View.VISIBLE else View.GONE)
             row.setViewVisibility(R.id.cp_bd_bar_near, if (entry.state == "near") View.VISIBLE else View.GONE)
             row.setViewVisibility(R.id.cp_bd_bar_over, if (entry.state == "over") View.VISIBLE else View.GONE)
-            row.setProgressBar(R.id.cp_bd_bar_ok, 100, entry.pct, false)
-            row.setProgressBar(R.id.cp_bd_bar_near, 100, entry.pct, false)
-            row.setProgressBar(R.id.cp_bd_bar_over, 100, entry.pct, false)
+            val barPct = entry.pct.coerceIn(0, 100)
+            row.setProgressBar(R.id.cp_bd_bar_ok, 100, barPct, false)
+            row.setProgressBar(R.id.cp_bd_bar_near, 100, barPct, false)
+            row.setProgressBar(R.id.cp_bd_bar_over, 100, barPct, false)
 
             WidgetScaling.text(row, R.id.cp_bd_name, 15f, s)
             WidgetScaling.text(row, R.id.cp_bd_pct, 13f, s)
@@ -223,9 +224,10 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
         v.setViewVisibility(R.id.cp_bh_bar_ok, if (entry.state == "ok") View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.cp_bh_bar_near, if (entry.state == "near") View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.cp_bh_bar_over, if (entry.state == "over") View.VISIBLE else View.GONE)
-        v.setProgressBar(R.id.cp_bh_bar_ok, 100, entry.pct, false)
-        v.setProgressBar(R.id.cp_bh_bar_near, 100, entry.pct, false)
-        v.setProgressBar(R.id.cp_bh_bar_over, 100, entry.pct, false)
+        val barPct = entry.pct.coerceIn(0, 100)
+        v.setProgressBar(R.id.cp_bh_bar_ok, 100, barPct, false)
+        v.setProgressBar(R.id.cp_bh_bar_near, 100, barPct, false)
+        v.setProgressBar(R.id.cp_bh_bar_over, 100, barPct, false)
         val s = WidgetSizing.budgetsHeroScale(widthDp.toFloat(), heightDp.toFloat())
         // The amount left is never cut to make room for the "+N more" hint.
         val more = if (count > 1) locCtx.getString(R.string.cp_n_more, count - 1) else ""
@@ -238,8 +240,13 @@ class BudgetsWidgetProvider : HomeWidgetProvider() {
             v.setViewVisibility(R.id.cp_bh_more, View.GONE)
         }
 
+        val pctBaseSp = when {
+            entry.pct >= 1000 -> 24f
+            entry.pct >= 100 -> 30f
+            else -> 34f
+        }
         WidgetScaling.text(v, R.id.cp_bh_name, 15f, s)
-        WidgetScaling.text(v, R.id.cp_bh_pct, 34f, s)
+        WidgetScaling.text(v, R.id.cp_bh_pct, pctBaseSp, s)
         WidgetScaling.text(v, R.id.cp_bh_left, 12f, s)
         WidgetScaling.text(v, R.id.cp_bh_more, 11f, s)
         WidgetScaling.text(v, R.id.cp_bh_chip_near, 11f, s)

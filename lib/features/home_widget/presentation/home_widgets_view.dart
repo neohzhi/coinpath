@@ -117,6 +117,7 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.widgetsTitle)),
@@ -133,13 +134,19 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                   child: AppCard(
                     child: Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withAlpha(30),
-                            shape: BoxShape.circle,
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: theme.colorScheme.primary.withAlpha(
+                            35,
                           ),
-                          child: Icon(_icon(w), color: AppColors.primary),
+                          child: Icon(
+                            _icon(w),
+                            color: AppColors.iconOnTint(
+                              theme.colorScheme.primary,
+                              isDark: isDark,
+                            ),
+                            size: 20,
+                          ),
                         ),
                         const SizedBox(width: 14),
                         Expanded(

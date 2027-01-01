@@ -10,6 +10,7 @@ import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/assets/domain/asset_item.dart';
 import 'package:coinpath/features/budgets/domain/budget.dart';
 import 'package:coinpath/features/home/presentation/home_view.dart';
+import 'package:coinpath/features/loans/domain/loan.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
 
 import '../../support/in_memory_ledger_repository.dart';
@@ -17,6 +18,7 @@ import '../../support/in_memory_ledger_repository.dart';
 Future<ProviderContainer> _makeContainer({
   List<Account> extraAccounts = const [],
   List<AssetItem> assets = const [],
+  List<LoanItem> loans = const [],
   List<TransactionItem> transactions = const [],
   List<Budget> budgets = const [],
 }) async {
@@ -27,6 +29,9 @@ Future<ProviderContainer> _makeContainer({
   }
   for (final a in assets) {
     await repo.upsertDoc(DocKind.assets, a.id, a.toJson());
+  }
+  for (final l in loans) {
+    await repo.upsertDoc(DocKind.loans, l.id, l.toJson());
   }
   if (transactions.isNotEmpty) {
     await repo.insertTransactions(transactions);
@@ -233,6 +238,62 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: assetContainer,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme(),
+            home: const HomeView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Estimated net worth'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'hides estimated net worth strip for settled loans only and shows for active loans',
+    (tester) async {
+      final settledContainer = await _makeContainer(
+        loans: const [
+          LoanItem(
+            id: 'l_settled',
+            contactName: 'Alex',
+            amount: 100,
+            remainingAmount: 0,
+            type: LoanType.lent,
+            isSettled: true,
+          ),
+        ],
+      );
+      addTearDown(settledContainer.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: settledContainer,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme(),
+            home: const HomeView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Estimated net worth'), findsNothing);
+
+      final activeContainer = await _makeContainer(
+        loans: const [
+          LoanItem(
+            id: 'l_active',
+            contactName: 'Alex',
+            amount: 100,
+            remainingAmount: 80,
+            type: LoanType.lent,
+          ),
+        ],
+      );
+      addTearDown(activeContainer.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: activeContainer,
           child: MaterialApp(
             theme: AppTheme.lightTheme(),
             home: const HomeView(),

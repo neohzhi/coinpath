@@ -95,7 +95,7 @@ class BudgetsView extends ConsumerWidget {
                                   children: [
                                     Text(
                                       budget.name,
-                                      maxLines: 1,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
@@ -214,9 +214,7 @@ class BudgetsView extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                status.percentUsed != null
-                                    ? '${status.percentUsed}%'
-                                    : '—',
+                                '${status.percentUsed}%',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -244,13 +242,11 @@ class BudgetsView extends ConsumerWidget {
                         value: progress,
                         color: progressColor,
                         semanticsLabel: isOver
-                            ? '${l10n.homeBudgetUsedA11y(budget.name)}, ${status.percentUsed != null ? '${status.percentUsed}%' : l10n.budgetStatusOverLimit}, ${l10n.budgetStatusOverLimit}'
-                            : (isNear && status.percentUsed != null
+                            ? '${l10n.homeBudgetUsedA11y(budget.name)}, ${status.percentUsed}%, ${l10n.budgetStatusOverLimit}'
+                            : (isNear
                                   ? '${l10n.homeBudgetUsedA11y(budget.name)}, ${status.percentUsed}%, ${l10n.budgetStatusNearLimit}'
                                   : l10n.homeBudgetUsedA11y(budget.name)),
-                        semanticsValue:
-                            status.percentUsed != null &&
-                                status.percentUsed! <= 100
+                        semanticsValue: status.percentUsed <= 100
                             ? '${status.percentUsed}%'
                             : null,
                         height: 10,
@@ -264,7 +260,7 @@ class BudgetsView extends ConsumerWidget {
                               children: [
                                 Text(
                                   l10n.budgetsSpent,
-                                  maxLines: 1,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11,
@@ -298,7 +294,8 @@ class BudgetsView extends ConsumerWidget {
                               children: [
                                 Text(
                                   l10n.budgetsRemaining,
-                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11,
@@ -334,7 +331,8 @@ class BudgetsView extends ConsumerWidget {
                               children: [
                                 Text(
                                   l10n.budgetsEffectiveLimit,
-                                  maxLines: 1,
+                                  textAlign: TextAlign.end,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11,

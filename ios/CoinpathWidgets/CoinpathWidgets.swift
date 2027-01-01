@@ -79,7 +79,7 @@ extension Snap {
                   "net":"+RM3,820.50","netNegative":false},
          "nextBill":null,
          "budgets":[
-           {"name":"Dining Out","pct":100,"state":"over","left":"RM18.00 over","endEpochDay":99999},
+           {"name":"Dining Out","pct":106,"state":"over","left":"RM18.00 over","endEpochDay":99999},
            {"name":"Groceries","pct":84,"state":"near","left":"RM64.00 left","endEpochDay":99999},
            {"name":"Transport","pct":46,"state":"ok","left":"RM216.00 left","endEpochDay":99999}],
          "budgetCount":3,
@@ -113,7 +113,7 @@ extension Snap {
             ),
             nextBill: nil,
             budgets: [
-                BudgetRow(name: String(localized: "Dining Out"), pct: 100, state: "over",
+                BudgetRow(name: String(localized: "Dining Out"), pct: 106, state: "over",
                           left: String(localized: "RM18.00 over"), endEpochDay: 99999),
                 BudgetRow(name: String(localized: "Groceries"), pct: 84, state: "near",
                           left: String(localized: "RM64.00 left"), endEpochDay: 99999),
@@ -814,7 +814,7 @@ struct BudgetsView: View {
         let stale = !entry.isSample && b.endEpochDay <= epochDay(entry.date)
         let state = stale ? "ok" : b.state
         let color: Color = state == "over" ? p.expense : (state == "near" ? p.warning : p.primary)
-        let pct = stale ? 0 : min(max(b.pct, 0), 100)
+        let pct = stale ? 0 : max(b.pct, 0)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Text(b.name).font(.system(size: 15 * k, weight: .bold)).foregroundColor(p.text).lineLimit(1)
@@ -834,8 +834,9 @@ struct BudgetsView: View {
             Text(stale ? "—" : "\(pct)%")
                 .font(.system(size: 34 * k, weight: .bold)).monospacedDigit()
                 .foregroundColor(p.text).lineLimit(1)
+                .minimumScaleFactor(0.65)
                 .privacySensitive()
-            progressBar(p, color, pct, 10 * k, accented)
+            progressBar(p, color, min(pct, 100), 10 * k, accented)
                 .privacySensitive()
                 .padding(.top, 4)
             HStack(spacing: 6) {
@@ -860,7 +861,7 @@ struct BudgetsView: View {
         let stale = !entry.isSample && b.endEpochDay <= epochDay(entry.date)
         let state = stale ? "ok" : b.state
         let color: Color = state == "over" ? p.expense : (state == "near" ? p.warning : p.primary)
-        let pct = stale ? 0 : min(max(b.pct, 0), 100)
+        let pct = stale ? 0 : max(b.pct, 0)
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Text(b.name).font(.system(size: 15 * k, weight: .bold)).foregroundColor(p.text).lineLimit(1)
@@ -884,12 +885,14 @@ struct BudgetsView: View {
                     .privacySensitive(!stale)
             }
             HStack(spacing: 8) {
-                progressBar(p, color, pct, 10 * k, accented)
+                progressBar(p, color, min(pct, 100), 10 * k, accented)
                     .privacySensitive()
                 Text(stale ? "" : "\(pct)%")
                     .font(.system(size: 13 * k, weight: .bold)).monospacedDigit()
                     .foregroundColor(p.text)
-                    .frame(width: 44 * k, alignment: .trailing)
+                    .frame(minWidth: 44 * k, alignment: .trailing)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .privacySensitive()
             }
         }

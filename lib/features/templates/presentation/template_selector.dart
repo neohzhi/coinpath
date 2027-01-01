@@ -111,12 +111,15 @@ class TemplateSelectorSheet extends ConsumerWidget {
                     ),
                     tileColor: theme.cardTheme.color,
                     leading: CircleAvatar(
-                      backgroundColor: tint.withAlpha(30),
+                      backgroundColor: tint.withAlpha(35),
                       child: Icon(
                         broken
                             ? Icons.warning_amber_rounded
                             : AppIcons.resolve(category?.iconCode),
-                        color: tint,
+                        color: AppColors.iconOnTint(
+                          tint,
+                          isDark: theme.brightness == Brightness.dark,
+                        ),
                       ),
                     ),
                     title: Text(

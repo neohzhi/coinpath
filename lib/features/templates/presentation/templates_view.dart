@@ -232,18 +232,18 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: tint.withAlpha(35),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: tint.withAlpha(35),
                           child: Icon(
                             hasIssues
                                 ? Icons.warning_amber_rounded
                                 : AppIcons.resolve(category?.iconCode),
-                            color: tint,
-                            size: 22,
+                            color: AppColors.iconOnTint(
+                              tint,
+                              isDark: theme.brightness == Brightness.dark,
+                            ),
+                            size: 20,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -253,7 +253,7 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                             children: [
                               Text(
                                 t.name,
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,

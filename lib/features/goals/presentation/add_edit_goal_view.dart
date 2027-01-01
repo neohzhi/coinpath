@@ -247,8 +247,6 @@ class _AddEditGoalViewState extends ConsumerState<AddEditGoalView> {
                       Expanded(
                         child: Text(
                           DateText.longDate(_targetDate, locale: tag),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),

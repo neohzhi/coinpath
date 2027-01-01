@@ -238,7 +238,17 @@ class _TransactionFilterSheetState
                   avatar: Icon(
                     AppIcons.resolve(c.iconCode),
                     size: 16,
-                    color: Color(c.colorValue),
+                    color: AppColors.iconOnTint(
+                      Color(c.colorValue),
+                      isDark: theme.brightness == Brightness.dark,
+                      tintAlpha: 0,
+                      surface: _draft.categoryIds.contains(c.id)
+                          ? Color.alphaBlend(
+                              theme.colorScheme.primary.withAlpha(40),
+                              theme.colorScheme.surface,
+                            )
+                          : theme.colorScheme.surface,
+                    ),
                   ),
                 ),
             ]),
@@ -439,7 +449,17 @@ class _TransactionFilterSheetState
                             avatar: Icon(
                               AppIcons.resolve(a.iconCode),
                               size: 16,
-                              color: Color(a.colorValue),
+                              color: AppColors.iconOnTint(
+                                Color(a.colorValue),
+                                isDark: theme.brightness == Brightness.dark,
+                                tintAlpha: 0,
+                                surface: _draft.accountIds.contains(a.id)
+                                    ? Color.alphaBlend(
+                                        theme.colorScheme.primary.withAlpha(40),
+                                        theme.colorScheme.surface,
+                                      )
+                                    : theme.colorScheme.surface,
+                              ),
                             ),
                           ),
                       ]),

@@ -466,7 +466,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   title: Text(l10n.languageSettingsTitle),
                   subtitle: Text(
                     languageSubtitle,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14),

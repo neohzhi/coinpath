@@ -120,7 +120,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                     children: [
                       Text(
                         l10n.loansTheyOweMe,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 11),
                       ),
@@ -149,7 +149,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                     children: [
                       Text(
                         l10n.loansIOweThem,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 11),
                       ),
@@ -244,26 +244,32 @@ class _LoansViewState extends ConsumerState<LoansView>
                   Expanded(
                     child: Row(
                       children: [
-                        CircleAvatar(
-                          backgroundColor:
-                              (isSettled
-                                      ? Colors.grey
-                                      : (isLent
-                                            ? context.incomeColor
-                                            : context.expenseColor))
-                                  .withAlpha(35),
-                          child: Icon(
-                            isSettled
-                                ? Icons.check
-                                : (isLent
-                                      ? Icons.arrow_upward
-                                      : Icons.arrow_downward),
-                            color: isSettled
-                                ? Colors.grey
+                        Builder(
+                          builder: (context) {
+                            final isDark =
+                                Theme.of(context).brightness == Brightness.dark;
+                            final loanTint = isSettled
+                                ? (isDark
+                                      ? AppColors.darkTextSecondary
+                                      : AppColors.lightTextSecondary)
                                 : (isLent
                                       ? context.incomeColor
-                                      : context.expenseColor),
-                          ),
+                                      : context.expenseColor);
+                            return CircleAvatar(
+                              backgroundColor: loanTint.withAlpha(35),
+                              child: Icon(
+                                isSettled
+                                    ? Icons.check
+                                    : (isLent
+                                          ? Icons.arrow_upward
+                                          : Icons.arrow_downward),
+                                color: AppColors.iconOnTint(
+                                  loanTint,
+                                  isDark: isDark,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -272,7 +278,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                             children: [
                               Text(
                                 loan.contactName,
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
@@ -284,7 +290,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                                   l10n.loansDueDatePrefix(
                                     DateText.date(loan.dueDate!, locale: tag),
                                   ),
-                                  maxLines: 1,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11,
@@ -311,7 +317,10 @@ class _LoansViewState extends ConsumerState<LoansView>
                               fontWeight: FontWeight.bold,
                               fontSize: 15,
                               color: isSettled
-                                  ? Colors.grey
+                                  ? (Theme.of(context).brightness ==
+                                            Brightness.dark
+                                        ? AppColors.darkTextSecondary
+                                        : AppColors.lightTextSecondary)
                                   : (isLent
                                         ? context.incomeColor
                                         : context.expenseColor),
@@ -327,7 +336,7 @@ class _LoansViewState extends ConsumerState<LoansView>
                           semanticsLabel: (!isSettled && money.hidden)
                               ? l10n.loansRemainingHiddenA11y
                               : null,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
@@ -343,7 +352,9 @@ class _LoansViewState extends ConsumerState<LoansView>
               AppProgressBar(
                 value: progress,
                 color: isSettled
-                    ? Colors.grey
+                    ? (Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary)
                     : (isLent ? context.incomeColor : context.expenseColor),
                 semanticsLabel: l10n.loansRepaymentA11y(loan.contactName),
                 height: 6,
@@ -484,7 +495,7 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
                   value: LoanType.lent,
                   label: Text(
                     l10n.loansSegLent,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -492,7 +503,7 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
                   value: LoanType.borrowed,
                   label: Text(
                     l10n.loansSegBorrowed,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

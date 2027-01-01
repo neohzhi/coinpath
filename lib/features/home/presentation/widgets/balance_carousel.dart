@@ -487,6 +487,7 @@ class _AccountCard extends ConsumerWidget {
     final negative = account.balance < 0;
     final displayName = localizedAccountName(account, l10n);
 
+    final cardTop = Color.alphaBlend(tint.withAlpha(isDark ? 70 : 42), base);
     // Only a *tint* of the account colour is used as the background, so the
     // theme's normal text colours keep their contrast whatever colour was chosen.
     return Semantics(
@@ -497,10 +498,7 @@ class _AccountCard extends ConsumerWidget {
         fit: StackFit.expand,
         children: [
           _CardShell(
-            gradient: [
-              Color.alphaBlend(tint.withAlpha(isDark ? 70 : 42), base),
-              base,
-            ],
+            gradient: [cardTop, base],
             borderColor: tint.withAlpha(isDark ? 130 : 110),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -510,11 +508,15 @@ class _AccountCard extends ConsumerWidget {
                   children: [
                     CircleAvatar(
                       radius: 18,
-                      backgroundColor: tint,
+                      backgroundColor: tint.withAlpha(35),
                       child: Icon(
                         AppIcons.resolve(account.iconCode),
                         size: 20,
-                        color: AppColors.onColor(tint),
+                        color: AppColors.iconOnTint(
+                          tint,
+                          isDark: isDark,
+                          surface: cardTop,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -524,53 +526,57 @@ class _AccountCard extends ConsumerWidget {
                         children: [
                           Text(
                             displayName,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
+                              height: 1.15,
                             ),
                           ),
-                          Text(
-                            account.type.localized(l10n),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall,
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                account.type.localized(l10n),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              if (account.isExcludedFromTotal)
+                                Tooltip(
+                                  message: l10n.carouselNotInTotalTooltip,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: theme.colorScheme.onSurface
+                                          .withAlpha(20),
+                                      borderRadius: AppRadii.smBorder,
+                                    ),
+                                    child: Text(
+                                      l10n.carouselNotInTotal,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    if (account.isExcludedFromTotal) ...[
-                      const SizedBox(width: 8),
-                      Flexible(
-                        flex: 0,
-                        child: Tooltip(
-                          message: l10n.carouselNotInTotalTooltip,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.onSurface.withAlpha(20),
-                              borderRadius: AppRadii.smBorder,
-                            ),
-                            child: Text(
-                              l10n.carouselNotInTotal,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,

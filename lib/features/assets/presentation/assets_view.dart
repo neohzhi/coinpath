@@ -173,7 +173,13 @@ class AssetsView extends ConsumerWidget {
               children: [
                 CircleAvatar(
                   backgroundColor: col.withAlpha(35),
-                  child: Icon(AppIcons.resolve(asset.iconCode), color: col),
+                  child: Icon(
+                    AppIcons.resolve(asset.iconCode),
+                    color: AppColors.iconOnTint(
+                      col,
+                      isDark: Theme.of(context).brightness == Brightness.dark,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -182,7 +188,7 @@ class AssetsView extends ConsumerWidget {
                     children: [
                       Text(
                         asset.name,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
@@ -195,7 +201,7 @@ class AssetsView extends ConsumerWidget {
                           asset.type.localized(l10n),
                           DateText.shortDate(asset.updatedAt, locale: tag),
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
@@ -286,7 +292,7 @@ class AssetsView extends ConsumerWidget {
       children: [
         Text(
           label,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 11,

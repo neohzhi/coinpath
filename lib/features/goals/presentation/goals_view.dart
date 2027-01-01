@@ -6,6 +6,7 @@ import 'package:coinpath/features/goals/domain/goal.dart';
 import 'package:coinpath/core/widgets/empty_state.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/features/goals/presentation/add_edit_goal_view.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
@@ -88,10 +89,15 @@ class GoalsView extends ConsumerWidget {
                             child: Row(
                               children: [
                                 CircleAvatar(
-                                  backgroundColor: goalColor.withAlpha(30),
+                                  backgroundColor: goalColor.withAlpha(35),
                                   child: Icon(
                                     AppIcons.resolve(goal.iconCode),
-                                    color: goalColor,
+                                    color: AppColors.iconOnTint(
+                                      goalColor,
+                                      isDark:
+                                          Theme.of(context).brightness ==
+                                          Brightness.dark,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -102,7 +108,7 @@ class GoalsView extends ConsumerWidget {
                                     children: [
                                       Text(
                                         goal.name,
-                                        maxLines: 1,
+                                        maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
@@ -111,7 +117,7 @@ class GoalsView extends ConsumerWidget {
                                       ),
                                       Text(
                                         dueText,
-                                        maxLines: 1,
+                                        maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 11,
@@ -152,7 +158,7 @@ class GoalsView extends ConsumerWidget {
                               children: [
                                 Text(
                                   l10n.goalsSavedLabel,
-                                  maxLines: 1,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11,
@@ -193,7 +199,8 @@ class GoalsView extends ConsumerWidget {
                               children: [
                                 Text(
                                   l10n.goalsTargetLabel,
-                                  maxLines: 1,
+                                  textAlign: TextAlign.end,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11,

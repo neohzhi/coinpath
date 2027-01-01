@@ -254,6 +254,30 @@ void main() {
     final budgets = map['budgets'] as List;
     expect((budgets.first as Map)['name'], 'Deficit');
     expect((budgets.first as Map)['state'], 'over');
+    expect((budgets.first as Map)['pct'], 150);
+  });
+
+  test('overspent budgets keep uncapped pct above 100 in widget snapshot', () {
+    final map = build(
+      AppData(
+        accounts: [_acct('a', 1000)],
+        budgets: [_budget('b1', 'Dining', 100)],
+        transactions: [
+          TransactionItem(
+            id: 't1',
+            title: 'Dinner',
+            amount: 125,
+            type: TransactionType.expense,
+            accountId: 'a',
+            categoryId: 'c1',
+            date: DateTime(2026, 11, 10),
+          ),
+        ],
+      ),
+    );
+    final budgets = map['budgets'] as List;
+    expect((budgets.first as Map)['state'], 'over');
+    expect((budgets.first as Map)['pct'], 125);
   });
 
   test('localizes month label, budget left/over, labels, and nextBillByDays across all 5 locales', () {

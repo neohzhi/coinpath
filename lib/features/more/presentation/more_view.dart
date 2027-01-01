@@ -191,7 +191,15 @@ class MoreView extends ConsumerWidget {
                     color: item.color.withAlpha(30),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(item.icon, color: item.color, size: 22),
+                  child: Icon(
+                    item.icon,
+                    color: AppColors.iconOnTint(
+                      item.color,
+                      isDark: theme.brightness == Brightness.dark,
+                      tintAlpha: 30,
+                    ),
+                    size: 22,
+                  ),
                 ),
                 title: Text(
                   item.title,

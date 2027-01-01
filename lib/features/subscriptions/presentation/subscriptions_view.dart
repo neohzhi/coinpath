@@ -182,18 +182,26 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                           children: [
                             Row(
                               children: [
-                                CircleAvatar(
-                                  backgroundColor:
-                                      (sub.isActive
-                                              ? theme.colorScheme.primary
-                                              : Colors.grey)
-                                          .withAlpha(35),
-                                  child: Icon(
-                                    Icons.repeat,
-                                    color: sub.isActive
+                                Builder(
+                                  builder: (context) {
+                                    final isDark =
+                                        theme.brightness == Brightness.dark;
+                                    final subTint = sub.isActive
                                         ? theme.colorScheme.primary
-                                        : Colors.grey,
-                                  ),
+                                        : (isDark
+                                              ? AppColors.darkTextSecondary
+                                              : AppColors.lightTextSecondary);
+                                    return CircleAvatar(
+                                      backgroundColor: subTint.withAlpha(35),
+                                      child: Icon(
+                                        Icons.repeat,
+                                        color: AppColors.iconOnTint(
+                                          subTint,
+                                          isDark: isDark,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(
@@ -203,7 +211,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                     children: [
                                       Text(
                                         sub.name,
-                                        maxLines: 1,
+                                        maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,

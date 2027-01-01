@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/widgets/money_field.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
@@ -133,7 +134,7 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
           if (isEditing)
             IconButton(
               tooltip: l10n.budgetsDeleteTooltip,
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              icon: Icon(Icons.delete_outline, color: context.expenseColor),
               onPressed: () async {
                 final budget = widget.budgetToEdit!;
                 final ok = await confirmDestructive(
@@ -278,7 +279,12 @@ class _AddEditBudgetViewState extends ConsumerState<AddEditBudgetView> {
                   avatar: Icon(
                     AppIcons.resolve(cat.iconCode),
                     size: 16,
-                    color: catColor,
+                    color: AppColors.iconOnTint(
+                      catColor,
+                      isDark: theme.brightness == Brightness.dark,
+                      tintAlpha: isSelected ? 45 : 0,
+                      surface: theme.colorScheme.surface,
+                    ),
                   ),
                   onSelected: (selected) {
                     setState(() {

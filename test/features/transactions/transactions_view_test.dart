@@ -157,6 +157,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
+      expect(avatar.backgroundColor!.a, lessThan(1.0));
       final attachIcon = tester.widget<Icon>(find.byIcon(Icons.attach_file));
       final repeatIcon = tester.widget<Icon>(find.byIcon(Icons.repeat));
       expect(attachIcon.color, AppColors.lightTextSecondary);

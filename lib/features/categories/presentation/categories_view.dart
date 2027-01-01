@@ -114,8 +114,8 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
     final screenW = MediaQuery.sizeOf(context).width;
     final tileW = ((screenW - 40 - 12) / 2).clamp(100.0, 600.0);
     final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
-    final minH = (72.0 * scale).clamp(72.0, 140.0);
-    final aspectRatio = (tileW / minH).clamp(1.2, 2.2);
+    final minH = (84.0 * scale).clamp(84.0, 168.0);
+    final aspectRatio = (tileW / minH).clamp(1.0, 2.0);
 
     return LongPressReorderGrid<Category>(
       padding: context.scrollPadding(top: 20, bottom: 20, fab: true),
@@ -142,7 +142,10 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
                 backgroundColor: col.withAlpha(35),
                 child: Icon(
                   AppIcons.resolve(cat.iconCode),
-                  color: col,
+                  color: AppColors.iconOnTint(
+                    col,
+                    isDark: Theme.of(context).brightness == Brightness.dark,
+                  ),
                   size: 20,
                 ),
               ),
@@ -154,7 +157,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                   ),
-                  maxLines: 1,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

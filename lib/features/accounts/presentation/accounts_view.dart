@@ -73,7 +73,13 @@ class AccountsView extends ConsumerWidget {
               children: [
                 CircleAvatar(
                   backgroundColor: color.withAlpha(35),
-                  child: Icon(AppIcons.resolve(acc.iconCode), color: color),
+                  child: Icon(
+                    AppIcons.resolve(acc.iconCode),
+                    color: AppColors.iconOnTint(
+                      color,
+                      isDark: theme.brightness == Brightness.dark,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -82,7 +88,7 @@ class AccountsView extends ConsumerWidget {
                     children: [
                       Text(
                         displayName,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
@@ -97,7 +103,7 @@ class AccountsView extends ConsumerWidget {
                         children: [
                           Text(
                             acc.type.localized(l10n),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,

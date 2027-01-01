@@ -96,6 +96,88 @@ void main() {
       }
     });
 
+    test('iconOnTint() meets >= 3.0:1 UI contrast on badges, chips, dropdowns, and account cards', () {
+      const seedColors = [
+        Color(0xFF2E7D32),
+        Color(0xFF3949AB),
+        Color(0xFF546E7A),
+        Color(0xFF00ACC1),
+        Color(0xFF039BE5),
+      ];
+      final colors = [
+        ...AppColors.categoryPalette,
+        ...seedColors,
+        AppColors.transfer,
+        AppColors.transferDark,
+      ];
+      for (final isDark in [false, true]) {
+        final card = isDark ? AppColors.darkCard : AppColors.lightCard;
+        final variant = isDark
+            ? AppColors.darkSurfaceVariant
+            : AppColors.lightSurfaceVariant;
+        for (final c in colors) {
+          final hex = c.toARGB32().toRadixString(16);
+          final badgeBg = Color.alphaBlend(c.withAlpha(35), card);
+          expectAA(
+            'iconOnTint(${isDark ? 'dark' : 'light'} badge) on #$hex',
+            AppColors.iconOnTint(c, isDark: isDark),
+            badgeBg,
+            min: 3.0,
+          );
+          expectAA(
+            'iconOnTint(${isDark ? 'dark' : 'light'} dropdown/chip) on #$hex',
+            AppColors.iconOnTint(
+              c,
+              isDark: isDark,
+              tintAlpha: 0,
+              surface: variant,
+            ),
+            variant,
+            min: 3.0,
+          );
+          final cardTop = Color.alphaBlend(c.withAlpha(isDark ? 70 : 42), card);
+          final cardBadgeBg = Color.alphaBlend(c.withAlpha(35), cardTop);
+          expectAA(
+            'iconOnTint(${isDark ? 'dark' : 'light'} account card) on #$hex',
+            AppColors.iconOnTint(c, isDark: isDark, surface: cardTop),
+            cardBadgeBg,
+            min: 3.0,
+          );
+        }
+      }
+    });
+
+    test('iconOnTint() handles transparent, pure black/white, mid-gray surfaces, and clamped alpha', () {
+      expect(
+        AppColors.iconOnTint(Colors.transparent, isDark: false),
+        AppColors.lightText,
+      );
+      expect(
+        AppColors.iconOnTint(Colors.transparent, isDark: true),
+        AppColors.darkText,
+      );
+      const midGray = Color(0xFF777777);
+      for (final c in [Colors.black, Colors.white, const Color(0xFF888888)]) {
+        for (final alpha in [-10, 0, 35, 500]) {
+          final clamped = alpha.clamp(0, 255);
+          final bg = clamped == 0
+              ? midGray
+              : Color.alphaBlend(c.withAlpha(clamped), midGray);
+          expectAA(
+            'edge iconOnTint on midGray alpha=$alpha',
+            AppColors.iconOnTint(
+              c,
+              isDark: false,
+              tintAlpha: alpha,
+              surface: midGray,
+            ),
+            bg,
+            min: 3.0,
+          );
+        }
+      }
+    });
+
     test('Net Worth strip icon meets AA contrast in light mode', () {
       final iconBg = Color.alphaBlend(
         AppColors.primary.withAlpha(22),

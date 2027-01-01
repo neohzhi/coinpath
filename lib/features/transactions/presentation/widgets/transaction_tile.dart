@@ -62,11 +62,10 @@ class TransactionTile extends ConsumerWidget {
         : (isIncome ? context.incomeColor : context.transferColor);
     final catColor = category != null
         ? Color(category.colorValue)
-        : AppColors.primary;
-    final iconBg = tx.type == TransactionType.transfer
+        : theme.colorScheme.primary;
+    final iconColor = tx.type == TransactionType.transfer
         ? context.transferColor
         : catColor;
-    final iconFg = AppColors.onColor(iconBg);
     final secondaryColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
@@ -128,18 +127,14 @@ class TransactionTile extends ConsumerWidget {
 
     final rowContent = Row(
       children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: iconBg,
-            borderRadius: AppRadii.smBorder,
-            border: Border.all(color: AppColors.cardBorder(isDark)),
-          ),
+        CircleAvatar(
+          radius: 20,
+          backgroundColor: iconColor.withAlpha(35),
           child: Icon(
             tx.type == TransactionType.transfer
                 ? Icons.swap_horiz
                 : AppIcons.resolve(category?.iconCode),
-            color: iconFg,
+            color: AppColors.iconOnTint(iconColor, isDark: isDark),
             size: 20,
           ),
         ),

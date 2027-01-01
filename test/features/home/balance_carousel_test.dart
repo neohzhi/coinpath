@@ -229,4 +229,27 @@ void main() {
       handle.dispose();
     }
   });
+
+  testWidgets(
+    'excluded account with long name has no overflow at 2x text scale',
+    (tester) async {
+      await _pump(
+        tester,
+        extra: [
+          _account(
+            'sav',
+            'A savings account with a very long name',
+            1234567.89,
+          ).copyWith(isExcludedFromTotal: true),
+        ],
+        textScale: 2.0,
+      );
+      await tester.tap(
+        find.bySemanticsLabel('Show A savings account with a very long name'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Not in total'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

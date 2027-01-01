@@ -145,10 +145,7 @@ class WidgetSnapshotBuilder {
     final rated = <_RatedBudget>[];
     for (final b in data.budgets) {
       final status = BudgetCalculator.status(b, data.transactions, now: now);
-      final limit = status.limit;
-      final ratio = limit > 0
-          ? status.spent / limit
-          : (status.isOver ? 2.0 : 0.0);
+      final ratio = status.usageRatio;
       rated.add(_RatedBudget(b.name, status, ratio));
     }
     rated.sort((a, b) {
@@ -160,7 +157,7 @@ class WidgetSnapshotBuilder {
       for (final r in rated.take(maxBudgets))
         {
           'name': r.name,
-          'pct': r.status.percentUsed ?? (r.status.isOver ? 100 : 0),
+          'pct': r.status.percentUsed,
           'state': r.status.isOver ? 'over' : (r.status.isNear ? 'near' : 'ok'),
           'left': privacy
               ? hiddenAmount

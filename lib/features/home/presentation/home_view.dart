@@ -44,7 +44,9 @@ class HomeView extends ConsumerWidget {
     final money = ref.watch(moneyProvider);
     final today = ref.watch(todayProvider);
     final showNetWorthStrip =
-        accounts.length > 1 || assets.isNotEmpty || loans.isNotEmpty;
+        accounts.length > 1 ||
+        assets.isNotEmpty ||
+        loans.any((l) => !l.isSettled);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final scaler = MediaQuery.textScalerOf(context);
@@ -129,7 +131,7 @@ class HomeView extends ConsumerWidget {
                       header: true,
                       child: Text(
                         l10n.homeBudgetHealth,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -159,7 +161,7 @@ class HomeView extends ConsumerWidget {
                     header: true,
                     child: Text(
                       l10n.homeRecentTransactions,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -350,9 +352,7 @@ class HomeView extends ConsumerWidget {
     final spent = status.spent;
     final effectiveLimit = status.limit;
     final progress = status.progress;
-    final percentText = status.percentUsed != null
-        ? '${status.percentUsed}%'
-        : null;
+    final percentText = '${status.percentUsed}%';
     final isOver = status.isOver;
     final isNear = status.isNear;
 
@@ -449,7 +449,7 @@ class HomeView extends ConsumerWidget {
                           semanticsLabel: money.hidden
                               ? l10n.homeRolloverHiddenA11y
                               : null,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
@@ -466,7 +466,7 @@ class HomeView extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                percentText ?? '—',
+                percentText,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: barColor,
@@ -480,14 +480,11 @@ class HomeView extends ConsumerWidget {
             value: progress,
             color: barColor,
             semanticsLabel: isOver
-                ? '${l10n.homeBudgetUsedA11y(budget.name)}, ${percentText ?? l10n.budgetStatusOverLimit}, ${l10n.budgetStatusOverLimit}'
-                : (isNear && percentText != null
+                ? '${l10n.homeBudgetUsedA11y(budget.name)}, $percentText, ${l10n.budgetStatusOverLimit}'
+                : (isNear
                       ? '${l10n.homeBudgetUsedA11y(budget.name)}, $percentText, ${l10n.budgetStatusNearLimit}'
                       : l10n.homeBudgetUsedA11y(budget.name)),
-            semanticsValue:
-                status.percentUsed != null && status.percentUsed! <= 100
-                ? percentText
-                : null,
+            semanticsValue: status.percentUsed <= 100 ? percentText : null,
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -628,7 +625,15 @@ class _QuickActionButton extends StatelessWidget {
               color: color.withAlpha(isDark ? 35 : 22),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: color, size: 20),
+            child: Icon(
+              icon,
+              color: AppColors.iconOnTint(
+                color,
+                isDark: isDark,
+                tintAlpha: isDark ? 35 : 22,
+              ),
+              size: 20,
+            ),
           ),
           const SizedBox(height: 6),
           Text(

@@ -144,6 +144,10 @@ class BillSplitterView extends ConsumerWidget {
                       ),
                       const SizedBox(height: 8),
                       ...bill.participants.map((p) {
+                        final secondaryColor =
+                            Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.lightTextSecondary;
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Row(
@@ -168,7 +172,7 @@ class BillSplitterView extends ConsumerWidget {
                                       : Icons.radio_button_unchecked,
                                   color: p.hasPaid
                                       ? context.incomeColor
-                                      : Colors.grey,
+                                      : secondaryColor,
                                   size: 22,
                                 ),
                               ),
@@ -180,7 +184,7 @@ class BillSplitterView extends ConsumerWidget {
                                     decoration: p.hasPaid
                                         ? TextDecoration.lineThrough
                                         : null,
-                                    color: p.hasPaid ? Colors.grey : null,
+                                    color: p.hasPaid ? secondaryColor : null,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -190,7 +194,7 @@ class BillSplitterView extends ConsumerWidget {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color: p.hasPaid ? Colors.grey : null,
+                                  color: p.hasPaid ? secondaryColor : null,
                                 ),
                               ),
                             ],

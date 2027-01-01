@@ -491,7 +491,12 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
           ),
           if (hasSpending)
             SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: scrollPad.left),
+              padding: EdgeInsets.fromLTRB(
+                scrollPad.left,
+                0,
+                scrollPad.right,
+                0,
+              ),
               sliver: SliverList.builder(
                 itemCount: positiveCategories.length,
                 itemBuilder: (context, index) {
@@ -499,7 +504,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                   final cat = categoriesById[entry.key];
                   final catColor = cat != null
                       ? Color(cat.colorValue)
-                      : AppColors.primary;
+                      : theme.colorScheme.primary;
                   final pct = (entry.value / positiveExpenseTotal) * 100;
                   final isLast = index == positiveCategories.length - 1;
 
@@ -692,7 +697,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
           Text(
             title,
             textAlign: TextAlign.center,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11,
@@ -765,7 +770,7 @@ class _SpendingPieChartState extends State<_SpendingPieChart> {
               final radius = isTouched ? 45.0 : 38.0;
               final color = cat != null
                   ? Color(cat.colorValue)
-                  : AppColors.primary;
+                  : Theme.of(context).colorScheme.primary;
               final pct = (entry.value / widget.totalExpense) * 100;
 
               return PieChartSectionData(

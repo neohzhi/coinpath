@@ -118,8 +118,15 @@ class _TagsViewState extends ConsumerState<TagsView>
           child: Row(
             children: [
               CircleAvatar(
-                backgroundColor: color.withAlpha(30),
-                child: Icon(icon, color: color, size: 20),
+                backgroundColor: color.withAlpha(35),
+                child: Icon(
+                  icon,
+                  color: AppColors.iconOnTint(
+                    color,
+                    isDark: theme.brightness == Brightness.dark,
+                  ),
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(

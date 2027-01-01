@@ -232,8 +232,51 @@ void main() {
       );
       expect(negLimit.isOver, isTrue);
       expect(negLimit.progress, 1.0);
-      expect(negLimit.usageRatio, isNull);
-      expect(negLimit.percentUsed, isNull);
+      expect(negLimit.usageRatio, 1.2);
+      expect(negLimit.percentUsed, 120);
+
+      final zeroLimit = BudgetCalculator.status(
+        monthly(rollover: true, opening: -500, created: now),
+        const [],
+        now: now,
+      );
+      expect(zeroLimit.isOver, isFalse);
+      expect(zeroLimit.usageRatio, 1.0);
+      expect(zeroLimit.percentUsed, 100);
+
+      final negWithSpend = BudgetCalculator.status(
+        monthly(rollover: true, opening: -600, created: now),
+        [exp(150, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(negWithSpend.isOver, isTrue);
+      expect(negWithSpend.usageRatio, 1.5);
+      expect(negWithSpend.percentUsed, 150);
+
+      final zeroBaseFresh = BudgetCalculator.status(
+        monthly(limit: 0, rollover: false),
+        const [],
+        now: now,
+      );
+      expect(zeroBaseFresh.usageRatio, 0.0);
+      expect(zeroBaseFresh.percentUsed, 0);
+
+      final zeroBaseOver = BudgetCalculator.status(
+        monthly(limit: 0, rollover: false),
+        [exp(10, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(zeroBaseOver.isOver, isTrue);
+      expect(zeroBaseOver.usageRatio, 1.0);
+      expect(zeroBaseOver.percentUsed, 100);
+
+      final negSpent = BudgetCalculator.status(
+        monthly(limit: 100, rollover: false),
+        [exp(-20, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(negSpent.usageRatio, 0.0);
+      expect(negSpent.percentUsed, 0);
     });
 
     test('usageRatio and percentUsed remain uncapped when overspent', () {

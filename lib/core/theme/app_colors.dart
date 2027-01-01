@@ -42,6 +42,58 @@ class AppColors {
   static Color onColor(Color background) =>
       background.computeLuminance() > 0.179 ? Colors.black : Colors.white;
 
+  /// Returns a foreground icon color derived from [base] that keeps the
+  /// translucent tinted-badge aesthetic (`base.withAlpha(tintAlpha)`) while
+  /// guaranteeing >= 3.2:1 WCAG non-text contrast against [surface] (defaults
+  /// to the theme's card color). Pass `tintAlpha: 0` for standalone icons
+  /// drawn directly on chips or dropdown surfaces. Colors that already meet
+  /// contrast are returned unchanged.
+  static Color iconOnTint(
+    Color base, {
+    required bool isDark,
+    int tintAlpha = 35,
+    Color? surface,
+  }) {
+    if (base.a == 0) return isDark ? darkText : lightText;
+    final alpha = tintAlpha.clamp(0, 255);
+    final baseSurface = surface ?? (isDark ? darkCard : lightCard);
+    final bg = alpha == 0
+        ? baseSurface
+        : Color.alphaBlend(base.withAlpha(alpha), baseSurface);
+    if (_contrast(base, bg) >= 3.2) return base;
+    final hsl = HSLColor.fromColor(base);
+    var lo = isDark ? hsl.lightness : 0.0;
+    var hi = isDark ? 1.0 : hsl.lightness;
+    var best = hsl.withLightness(isDark ? 1.0 : 0.0).toColor();
+    for (var i = 0; i < 16; i++) {
+      final mid = (lo + hi) / 2;
+      final candidate = hsl.withLightness(mid).toColor();
+      if (_contrast(candidate, bg) >= 3.2) {
+        best = candidate;
+        if (isDark) {
+          hi = mid;
+        } else {
+          lo = mid;
+        }
+      } else {
+        if (isDark) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+    }
+    return _contrast(best, bg) >= 3.2 ? best : onColor(bg);
+  }
+
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final hi = la > lb ? la : lb;
+    final lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
   // Dark Theme Neutral Shades
   static const Color darkBackground = Color(0xFF121417);
   static const Color darkSurface = Color(0xFF1A1D24);

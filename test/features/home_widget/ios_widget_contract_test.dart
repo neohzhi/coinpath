@@ -135,6 +135,22 @@ void main() {
     },
   );
 
+  test('Android and iOS budgets widgets allow uncapped pct text above 100 while clamping bar fill', () {
+    final kotlin = File(
+      'android/app/src/main/kotlin/com/coinpath/app/widget/BudgetsWidgetProvider.kt',
+    ).readAsStringSync();
+    expect(kotlin, isNot(contains('b.optInt("pct", 0).coerceIn(0, 100)')));
+    expect(kotlin, contains('maxOf(0, b.optInt("pct", 0))'));
+    expect(kotlin, contains('val barPct = entry.pct.coerceIn(0, 100)'));
+
+    expect(
+      swift,
+      isNot(contains('let pct = stale ? 0 : min(max(b.pct, 0), 100)')),
+    );
+    expect(swift, contains('let pct = stale ? 0 : max(b.pct, 0)'));
+    expect(swift, contains('progressBar(p, color, min(pct, 100),'));
+  });
+
   test('the iOS flag matches whether the extension is in the project', () {
     expect(
       kIosWidgetExtensionBuilt,

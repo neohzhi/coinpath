@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
 
 /// One choice in an [AppDropdown].
 class AppDropdownItem<T> {
@@ -87,6 +88,10 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final menuSurface = isDark
+        ? AppColors.darkSurfaceVariant
+        : AppColors.lightCard;
     final selected = _itemFor(_selected);
     final selectedIcon = selected?.icon;
 
@@ -100,7 +105,17 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
       errorText: widget.errorText,
       leadingIcon: selectedIcon == null
           ? null
-          : Icon(selectedIcon, color: selected?.color),
+          : Icon(
+              selectedIcon,
+              color: selected?.color == null
+                  ? null
+                  : AppColors.iconOnTint(
+                      selected!.color!,
+                      isDark: isDark,
+                      tintAlpha: 0,
+                      surface: theme.colorScheme.surfaceContainerHighest,
+                    ),
+            ),
       onSelected: (value) {
         if (value == null) return;
         setState(() => _selected = value);
@@ -113,7 +128,18 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
             label: item.label,
             leadingIcon: item.icon == null
                 ? null
-                : Icon(item.icon, size: 20, color: item.color),
+                : Icon(
+                    item.icon,
+                    size: 20,
+                    color: item.color == null
+                        ? null
+                        : AppColors.iconOnTint(
+                            item.color!,
+                            isDark: isDark,
+                            tintAlpha: 0,
+                            surface: menuSurface,
+                          ),
+                  ),
             labelWidget: item.detail == null
                 ? null
                 : Row(
@@ -121,6 +147,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
                       Flexible(
                         child: Text(
                           item.label,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),

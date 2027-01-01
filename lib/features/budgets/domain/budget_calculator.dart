@@ -36,12 +36,25 @@ class BudgetStatus {
   double get progress =>
       isOver ? 1.0 : (limit > 0 ? (spent / limit).clamp(0.0, 1.0) : 0.0);
 
-  /// Unclamped usage ratio (`spent / limit`), or `null` when [limit] <= 0.
-  double? get usageRatio => limit > 0 ? spent / limit : null;
+  /// Unclamped usage ratio (`spent / limit` when [limit] > 0; falls back to
+  /// `(spent - carriedOver) / baseLimit` when negative rollover exhausts the
+  /// effective limit so overspent budgets report >= 100% instead of `—`).
+  double get usageRatio {
+    final double raw;
+    if (limit > 0) {
+      raw = spent <= 0 ? 0.0 : spent / limit;
+    } else if (baseLimit > 0) {
+      final consumed = spent - carriedOver;
+      raw = consumed > baseLimit ? consumed / baseLimit : 1.0;
+    } else {
+      raw = isOver ? 1.0 : 0.0;
+    }
+    if (!raw.isFinite || raw < 0) return isOver ? 1.0 : 0.0;
+    return raw;
+  }
 
-  /// Unclamped percentage of limit used (e.g. `125` when 25% over), or `null`
-  /// when [limit] <= 0 (e.g. rollover deficit).
-  int? get percentUsed => limit > 0 ? ((spent / limit) * 100).round() : null;
+  /// Unclamped percentage of the budget used (e.g. `125` when 25% over).
+  int get percentUsed => (usageRatio * 100).round();
 }
 
 /// Pure budget maths (no Flutter) so it can be unit-tested.
