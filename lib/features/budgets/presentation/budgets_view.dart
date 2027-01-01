@@ -57,8 +57,8 @@ class BudgetsView extends ConsumerWidget {
               onReorder: commands.reorderBudgets,
               itemBuilder: (context, budget) {
                 final status = budgetStatuses[budget.id]!;
-                final spent = status.spent;
-                final effectiveLimit = status.limit;
+                final displayedSpent = status.effectiveSpent;
+                final displayedLimit = status.totalLimit;
                 final remaining = status.remaining;
                 final progress = status.progress;
                 final isOver = status.isOver;
@@ -271,7 +271,7 @@ class BudgetsView extends ConsumerWidget {
                                   fit: BoxFit.scaleDown,
                                   alignment: AlignmentDirectional.centerStart,
                                   child: Text(
-                                    money.format(spent),
+                                    money.format(displayedSpent),
                                     semanticsLabel: money.hidden
                                         ? l10n.amountHidden
                                         : null,
@@ -343,7 +343,7 @@ class BudgetsView extends ConsumerWidget {
                                   fit: BoxFit.scaleDown,
                                   alignment: AlignmentDirectional.centerEnd,
                                   child: Text(
-                                    money.format(effectiveLimit),
+                                    money.format(displayedLimit),
                                     semanticsLabel: money.hidden
                                         ? l10n.amountHidden
                                         : null,

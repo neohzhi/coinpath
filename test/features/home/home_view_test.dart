@@ -9,6 +9,7 @@ import 'package:coinpath/data/ledger_repository.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/assets/domain/asset_item.dart';
 import 'package:coinpath/features/budgets/domain/budget.dart';
+import 'package:coinpath/features/budgets/presentation/budgets_view.dart';
 import 'package:coinpath/features/home/presentation/home_view.dart';
 import 'package:coinpath/features/loans/domain/loan.dart';
 import 'package:coinpath/features/transactions/domain/transaction_item.dart';
@@ -302,6 +303,58 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Estimated net worth'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'BudgetsView and HomeView count carried-in overspend toward usage percentage',
+    (tester) async {
+      final now = DateTime.now();
+      final container = await _makeContainer(
+        budgets: [
+          Budget(
+            id: 'b_grocery',
+            name: 'Grocery',
+            limitAmount: 5.0,
+            categoryIds: const ['cat_groceries'],
+            rolloverEnabled: true,
+            rolloverAmount: -1.5,
+            createdAt: now,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme(),
+            home: const BudgetsView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('30%'), findsOneWidget);
+      expect(find.text(r'$1.50'), findsOneWidget);
+      expect(find.text(r'$3.50'), findsOneWidget);
+      expect(find.text(r'$5.00'), findsOneWidget);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme(),
+            home: const HomeView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('30%'), findsOneWidget);
+      expect(find.text(r'Spent: $1.50'), findsOneWidget);
+      expect(find.text(r'Limit: $5.00'), findsOneWidget);
     },
   );
 }

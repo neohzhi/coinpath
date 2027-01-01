@@ -150,7 +150,11 @@ class WidgetSnapshotBuilder {
     }
     rated.sort((a, b) {
       final c = b.ratio.compareTo(a.ratio);
-      return c != 0 ? c : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      if (c != 0) return c;
+      if (a.status.isOver != b.status.isOver) {
+        return a.status.isOver ? -1 : 1;
+      }
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
     });
 
     final budgets = <Map<String, Object?>>[

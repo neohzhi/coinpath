@@ -28,24 +28,46 @@ class BudgetStatus {
   /// Exclusive end of the period.
   final DateTime periodEnd;
 
-  /// Limit available this period, including carry-over.
-  double get limit => Money.round2(baseLimit + carriedOver);
-  double get remaining => Money.round2(limit - spent);
-  bool get isOver => spent > limit;
-  bool get isNear => !isOver && limit > 0 && spent >= limit * 0.8;
-  double get progress =>
-      isOver ? 1.0 : (limit > 0 ? (spent / limit).clamp(0.0, 1.0) : 0.0);
+  double get _safeSpent => spent.isFinite ? Money.round2(spent) : 0.0;
+  double get _safeBaseLimit =>
+      baseLimit.isFinite ? Money.round2(baseLimit) : 0.0;
+  double get _safeCarriedOver =>
+      carriedOver.isFinite ? Money.round2(carriedOver) : 0.0;
 
-  /// Unclamped usage ratio (`spent / limit` when [limit] > 0; falls back to
-  /// `(spent - carriedOver) / baseLimit` when negative rollover exhausts the
-  /// effective limit so overspent budgets report >= 100% instead of `—`).
+  /// Limit available this period for new spending, including carry-over.
+  double get limit => Money.round2(_safeBaseLimit + _safeCarriedOver);
+
+  /// Overspending carried in from earlier periods (always >= 0).
+  double get carriedInOverspend =>
+      _safeCarriedOver < 0 ? Money.round2(-_safeCarriedOver) : 0.0;
+
+  /// Total budget consumption this period: current spending plus any
+  /// carried-in overspending from earlier periods.
+  double get effectiveSpent => Money.round2(_safeSpent + carriedInOverspend);
+
+  /// Limit used as the denominator for progress and percentage: adds positive
+  /// carry-over to [baseLimit], while negative carry-over counts toward
+  /// [effectiveSpent] instead of shrinking this value.
+  double get totalLimit => _safeCarriedOver > 0
+      ? Money.round2(_safeBaseLimit + _safeCarriedOver)
+      : _safeBaseLimit;
+
+  double get remaining => Money.round2(limit - _safeSpent);
+  bool get isOver => remaining < 0;
+
+  bool get isNear {
+    if (isOver || totalLimit <= 0 || effectiveSpent <= 0) return false;
+    if (totalLimit > 1e14 || effectiveSpent > 1e14) {
+      return effectiveSpent >= totalLimit * 0.8;
+    }
+    return Money.toMinor(effectiveSpent) * 5 >= Money.toMinor(totalLimit) * 4;
+  }
+
+  /// Unclamped usage ratio (`effectiveSpent / totalLimit` when [totalLimit] > 0).
   double get usageRatio {
     final double raw;
-    if (limit > 0) {
-      raw = spent <= 0 ? 0.0 : spent / limit;
-    } else if (baseLimit > 0) {
-      final consumed = spent - carriedOver;
-      raw = consumed > baseLimit ? consumed / baseLimit : 1.0;
+    if (totalLimit > 0) {
+      raw = effectiveSpent <= 0 ? 0.0 : effectiveSpent / totalLimit;
     } else {
       raw = isOver ? 1.0 : 0.0;
     }
@@ -53,8 +75,18 @@ class BudgetStatus {
     return raw;
   }
 
+  double get progress => isOver ? 1.0 : usageRatio.clamp(0.0, 1.0);
+
   /// Unclamped percentage of the budget used (e.g. `125` when 25% over).
-  int get percentUsed => (usageRatio * 100).round();
+  /// Caps at `99` when positive money still remains so it never falsely shows
+  /// `100%` before the budget is exhausted.
+  int get percentUsed {
+    final ratio = usageRatio;
+    if (!ratio.isFinite || ratio <= 0) return 0;
+    final pct = (ratio * 100).round();
+    if (!isOver && remaining > 0 && pct >= 100) return 99;
+    return pct;
+  }
 }
 
 /// Pure budget maths (no Flutter) so it can be unit-tested.
@@ -115,13 +147,17 @@ class BudgetCalculator {
     var spent = 0.0;
     for (final t in relevant) {
       if (!t.date.isBefore(curStart) && t.date.isBefore(curEnd)) {
-        spent += t.amount;
+        if (t.amount.isFinite) spent += t.amount;
       }
     }
 
-    var carry = 0.0;
+    final safeBaseLimit = budget.limitAmount.isFinite
+        ? Money.round2(budget.limitAmount)
+        : 0.0;
+    var carry = budget.rolloverEnabled && budget.rolloverAmount.isFinite
+        ? Money.round2(budget.rolloverAmount)
+        : 0.0;
     if (budget.rolloverEnabled) {
-      carry = budget.rolloverAmount; // opening balance
       var first = periodStart(budget.period, budget.createdAt);
 
       // Bound the history we walk in O(1) (e.g. a daily budget created years ago).
@@ -165,10 +201,10 @@ class BudgetCalculator {
           final end = nextPeriodStart(budget.period, p);
           var spentInPeriod = 0.0;
           while (idx < past.length && past[idx].date.isBefore(end)) {
-            spentInPeriod += past[idx].amount;
+            if (past[idx].amount.isFinite) spentInPeriod += past[idx].amount;
             idx++;
           }
-          carry = Money.round2(budget.limitAmount + carry - spentInPeriod);
+          carry = Money.round2(safeBaseLimit + carry - spentInPeriod);
           p = end;
         }
       }
@@ -176,7 +212,7 @@ class BudgetCalculator {
 
     return BudgetStatus(
       spent: Money.round2(spent),
-      baseLimit: budget.limitAmount,
+      baseLimit: safeBaseLimit,
       carriedOver: Money.round2(carry),
       periodStart: curStart,
       periodEnd: curEnd,

@@ -279,6 +279,255 @@ void main() {
       expect(negSpent.percentUsed, 0);
     });
 
+    test('carried-in overspend counts toward effectiveSpent, progress, and percentUsed', () {
+      // Base 5, overspent last period 1.50, spent 0 this period -> 1.50 / 5.00 = 30%
+      final s0 = BudgetCalculator.status(
+        monthly(limit: 5, rollover: true, opening: -1.5, created: now),
+        const [],
+        now: now,
+      );
+      expect(s0.carriedInOverspend, 1.5);
+      expect(s0.effectiveSpent, 1.5);
+      expect(s0.totalLimit, 5.0);
+      expect(s0.limit, 3.5);
+      expect(s0.remaining, 3.5);
+      expect(s0.progress, 0.3);
+      expect(s0.usageRatio, 0.3);
+      expect(s0.percentUsed, 30);
+      expect(s0.isNear, isFalse);
+      expect(s0.isOver, isFalse);
+
+      // Spend 2.50 -> 4.00 / 5.00 = 80% (near limit)
+      final sNear = BudgetCalculator.status(
+        monthly(limit: 5, rollover: true, opening: -1.5, created: now),
+        [exp(2.5, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(sNear.effectiveSpent, 4.0);
+      expect(sNear.remaining, 1.0);
+      expect(sNear.progress, 0.8);
+      expect(sNear.percentUsed, 80);
+      expect(sNear.isNear, isTrue);
+      expect(sNear.isOver, isFalse);
+
+      // Spend 3.50 -> 5.00 / 5.00 = 100% (exact exhaustion, not over)
+      final sExact = BudgetCalculator.status(
+        monthly(limit: 5, rollover: true, opening: -1.5, created: now),
+        [exp(3.5, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(sExact.effectiveSpent, 5.0);
+      expect(sExact.remaining, 0.0);
+      expect(sExact.progress, 1.0);
+      expect(sExact.percentUsed, 100);
+      expect(sExact.isNear, isTrue);
+      expect(sExact.isOver, isFalse);
+
+      // Spend 4.00 -> 5.50 / 5.00 = 110% (over limit)
+      final sOver = BudgetCalculator.status(
+        monthly(limit: 5, rollover: true, opening: -1.5, created: now),
+        [exp(4.0, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(sOver.effectiveSpent, 5.5);
+      expect(sOver.remaining, -0.5);
+      expect(sOver.progress, 1.0);
+      expect(sOver.usageRatio, 1.1);
+      expect(sOver.percentUsed, 110);
+      expect(sOver.isNear, isFalse);
+      expect(sOver.isOver, isTrue);
+    });
+
+    test('overspend alone triggers near, exact 100%, and over states', () {
+      final near = BudgetCalculator.status(
+        monthly(limit: 5, rollover: true, opening: -4.0, created: now),
+        const [],
+        now: now,
+      );
+      expect(near.isNear, isTrue);
+      expect(near.isOver, isFalse);
+      expect(near.progress, 0.8);
+      expect(near.percentUsed, 80);
+
+      final exact = BudgetCalculator.status(
+        monthly(limit: 500, rollover: true, opening: -500, created: now),
+        const [],
+        now: now,
+      );
+      expect(exact.isNear, isTrue);
+      expect(exact.isOver, isFalse);
+      expect(exact.progress, 1.0);
+      expect(exact.percentUsed, 100);
+
+      final over = BudgetCalculator.status(
+        monthly(limit: 500, rollover: true, opening: -600, created: now),
+        const [],
+        now: now,
+      );
+      expect(over.isOver, isTrue);
+      expect(over.isNear, isFalse);
+      expect(over.progress, 1.0);
+      expect(over.percentUsed, 120);
+    });
+
+    test('positive rollover increases totalLimit and leaves effectiveSpent == spent', () {
+      final s = BudgetCalculator.status(
+        monthly(limit: 500, rollover: true, opening: 150, created: now),
+        [exp(130, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(s.carriedInOverspend, 0.0);
+      expect(s.totalLimit, 650.0);
+      expect(s.effectiveSpent, 130.0);
+      expect(s.remaining, 520.0);
+      expect(s.percentUsed, 20);
+      expect(s.progress, 0.2);
+    });
+
+    test('floating-point precision and 99.9% rounding guards', () {
+      // 0.10 + 0.20 == 0.30000000000000004 in IEEE 754
+      final exactThird = BudgetCalculator.status(
+        monthly(limit: 0.30, rollover: false),
+        [exp(0.10, DateTime(2026, 11, 2)), exp(0.20, DateTime(2026, 11, 3))],
+        now: now,
+      );
+      expect(exactThird.remaining, 0.0);
+      expect(exactThird.isOver, isFalse);
+      expect(exactThird.percentUsed, 100);
+
+      // 3.0 * 0.8 == 2.4000000000000004 in IEEE 754
+      final nearEdge = BudgetCalculator.status(
+        monthly(limit: 3.00, rollover: false),
+        [exp(2.40, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(nearEdge.isNear, isTrue);
+      expect(nearEdge.percentUsed, 80);
+
+      final belowNear = BudgetCalculator.status(
+        monthly(limit: 3.00, rollover: false),
+        [exp(2.39, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(belowNear.isNear, isFalse);
+
+      // 999 / 1000 = 99.9% rounds to 100, but remaining > 0 caps display at 99%
+      final almostFull = BudgetCalculator.status(
+        monthly(limit: 1000, rollover: false),
+        [exp(999, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(almostFull.remaining, 1.0);
+      expect(almostFull.isOver, isFalse);
+      expect(almostFull.isNear, isTrue);
+      expect(almostFull.percentUsed, 99);
+    });
+
+    test('zero and negative baseLimit edge cases', () {
+      final zeroNegCarry = BudgetCalculator.status(
+        monthly(limit: 0, rollover: true, opening: -10, created: now),
+        const [],
+        now: now,
+      );
+      expect(zeroNegCarry.isOver, isTrue);
+      expect(zeroNegCarry.progress, 1.0);
+      expect(zeroNegCarry.percentUsed, 100);
+      expect(zeroNegCarry.remaining, -10.0);
+
+      final zeroPosCarry = BudgetCalculator.status(
+        monthly(limit: 0, rollover: true, opening: 50, created: now),
+        [exp(40, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(zeroPosCarry.totalLimit, 50.0);
+      expect(zeroPosCarry.percentUsed, 80);
+      expect(zeroPosCarry.isNear, isTrue);
+      expect(zeroPosCarry.isOver, isFalse);
+
+      final negBase = BudgetCalculator.status(
+        monthly(limit: -100, rollover: false),
+        const [],
+        now: now,
+      );
+      expect(negBase.isOver, isTrue);
+      expect(negBase.progress, 1.0);
+      expect(negBase.percentUsed, 100);
+    });
+
+    test('negative spent (refunds) interacting with negative rollover', () {
+      final partial = BudgetCalculator.status(
+        monthly(limit: 100, rollover: true, opening: -50, created: now),
+        [exp(-20, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(partial.effectiveSpent, 30.0);
+      expect(partial.remaining, 70.0);
+      expect(partial.percentUsed, 30);
+
+      final exceedsCarry = BudgetCalculator.status(
+        monthly(limit: 100, rollover: true, opening: -50, created: now),
+        [exp(-60, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(exceedsCarry.effectiveSpent, -10.0);
+      expect(exceedsCarry.usageRatio, 0.0);
+      expect(exceedsCarry.progress, 0.0);
+      expect(exceedsCarry.percentUsed, 0);
+      expect(exceedsCarry.remaining, 110.0);
+
+      final rescuesDeficit = BudgetCalculator.status(
+        monthly(limit: 100, rollover: true, opening: -150, created: now),
+        [exp(-60, DateTime(2026, 11, 2))],
+        now: now,
+      );
+      expect(rescuesDeficit.effectiveSpent, 90.0);
+      expect(rescuesDeficit.remaining, 10.0);
+      expect(rescuesDeficit.isOver, isFalse);
+      expect(rescuesDeficit.isNear, isTrue);
+      expect(rescuesDeficit.percentUsed, 90);
+    });
+
+    test('non-finite and extreme finite value guards', () {
+      final nonFinite = BudgetStatus(
+        spent: double.nan,
+        baseLimit: double.infinity,
+        carriedOver: double.negativeInfinity,
+        periodStart: DateTime(2026, 11, 1),
+        periodEnd: DateTime(2026, 12, 1),
+      );
+      expect(nonFinite.effectiveSpent, 0.0);
+      expect(nonFinite.totalLimit, 0.0);
+      expect(nonFinite.remaining, 0.0);
+      expect(nonFinite.usageRatio, 0.0);
+      expect(nonFinite.progress, 0.0);
+      expect(nonFinite.percentUsed, 0);
+      expect(nonFinite.isOver, isFalse);
+      expect(nonFinite.isNear, isFalse);
+
+      final withBadTx = BudgetCalculator.status(
+        monthly(limit: 100, rollover: true, created: DateTime(2026, 10, 1)),
+        [
+          exp(double.nan, DateTime(2026, 10, 5)),
+          exp(double.infinity, DateTime(2026, 11, 2)),
+          exp(25, DateTime(2026, 11, 3)),
+        ],
+        now: now,
+      );
+      expect(withBadTx.spent, 25.0);
+      expect(withBadTx.carriedOver, 100.0);
+
+      final extreme = BudgetStatus(
+        spent: 8e14,
+        baseLimit: 1e15,
+        carriedOver: 0,
+        periodStart: DateTime(2026, 11, 1),
+        periodEnd: DateTime(2026, 12, 1),
+      );
+      expect(extreme.isNear, isTrue);
+      expect(extreme.isOver, isFalse);
+      expect(extreme.percentUsed, 80);
+    });
+
     test('usageRatio and percentUsed remain uncapped when overspent', () {
       final healthy = BudgetCalculator.status(monthly(rollover: false), [
         exp(250, DateTime(2026, 11, 2)),

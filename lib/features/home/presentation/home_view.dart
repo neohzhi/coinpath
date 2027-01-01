@@ -349,8 +349,8 @@ class HomeView extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final status = ref.watch(budgetStatusesProvider)[budget.id]!;
-    final spent = status.spent;
-    final effectiveLimit = status.limit;
+    final displayedSpent = status.effectiveSpent;
+    final displayedLimit = status.totalLimit;
     final progress = status.progress;
     final percentText = '${status.percentUsed}%';
     final isOver = status.isOver;
@@ -495,7 +495,7 @@ class HomeView extends ConsumerWidget {
               runSpacing: 4,
               children: [
                 Text(
-                  l10n.homeSpentLabel(money.format(spent)),
+                  l10n.homeSpentLabel(money.format(displayedSpent)),
                   semanticsLabel: money.hidden
                       ? l10n.homeSpentHiddenA11y
                       : null,
@@ -506,7 +506,7 @@ class HomeView extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  l10n.homeLimitLabel(money.format(effectiveLimit)),
+                  l10n.homeLimitLabel(money.format(displayedLimit)),
                   semanticsLabel: money.hidden
                       ? l10n.homeLimitHiddenA11y
                       : null,
