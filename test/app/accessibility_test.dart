@@ -1,5 +1,5 @@
 // Flutter's built-in accessibility guidelines + large-text overflow checks.
-// Run with: flutter test test/a11y
+// Run with: flutter test test/app/accessibility_test.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

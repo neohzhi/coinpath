@@ -93,4 +93,55 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'AnalyticsView keeps single PDF export control and stacks summary cleanly at 2.0x text scale',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+
+      final repo = InMemoryLedgerRepository();
+      await AppBootstrap.load(repo, firstRunSeed: true);
+      await repo.insertTransactions([
+        TransactionItem(
+          id: 't1',
+          title: 'Lunch',
+          amount: 143.15,
+          type: TransactionType.expense,
+          accountId: 'acc_cash',
+          categoryId: 'cat_food',
+          date: DateTime.now(),
+        ),
+      ]);
+      final data = await AppBootstrap.load(repo);
+      final container = ProviderContainer(
+        overrides: [
+          ledgerRepositoryProvider.overrideWithValue(repo),
+          initialAppDataProvider.overrideWithValue(data),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme(),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2.0)),
+              child: child!,
+            ),
+            home: const AnalyticsView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.picture_as_pdf), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

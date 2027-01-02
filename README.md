@@ -74,7 +74,7 @@ android/app/src/
 ios/
 ├── CoinpathWidgets/       # Native iOS WidgetKit extension (CoinpathWidgets.swift)
 └── RunnerTests/           # Native iOS unit tests (1 file)
-test/                      # Dart unit & widget tests (58 files)
+test/                      # Dart unit & widget tests, laid out like lib/
 assets/
 ├── extras/                # Master icon and SVG assets
 ├── fonts/                 # Bundled NotoSans and DroidSansFallbackFull fonts (with licenses)

@@ -6,6 +6,7 @@ import 'package:coinpath/app/state/app_bootstrap.dart';
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/app_icons.dart';
+import 'package:coinpath/data/ledger_repository.dart';
 import 'package:coinpath/features/accounts/domain/account.dart';
 import 'package:coinpath/features/assets/domain/asset_item.dart';
 import 'package:coinpath/features/goals/domain/goal.dart';
@@ -32,6 +33,20 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget home) async {
   );
   await tester.pumpAndSettle();
   return container;
+}
+
+class _FailingDocRepo extends InMemoryLedgerRepository {
+  bool failDocs = false;
+
+  @override
+  Future<void> upsertDoc(
+    DocKind kind,
+    String id,
+    Map<String, dynamic> json,
+  ) async {
+    if (failDocs) throw Exception('disk full');
+    return super.upsertDoc(kind, id, json);
+  }
 }
 
 void main() {
@@ -141,4 +156,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(goalsProvider), isEmpty);
   });
+
+  testWidgets(
+    'GoalsView keeps add-funds dialog open and emits no success notice on write failure',
+    (tester) async {
+      final repo = _FailingDocRepo();
+      final data = await AppBootstrap.load(repo, firstRunSeed: true);
+      final container = ProviderContainer(
+        overrides: [
+          ledgerRepositoryProvider.overrideWithValue(repo),
+          initialAppDataProvider.overrideWithValue(data),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final goal = SavingsGoal(
+        id: 'g_fail',
+        name: 'Laptop',
+        targetAmount: 1000,
+        currentAmount: 100,
+        targetDate: DateTime.now().add(const Duration(days: 60)),
+        colorValue: 0xFFD81B60,
+        iconCode: Icons.laptop.codePoint,
+      );
+      await container.read(appControllerProvider.notifier).addGoal(goal);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.darkTheme(),
+            home: const GoalsView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add funds'));
+      await tester.pumpAndSettle();
+
+      repo.failDocs = true;
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Amount to add'),
+        '50',
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.widgetWithText(FilledButton, 'Add funds'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('Added'), findsNothing);
+    },
+  );
 }

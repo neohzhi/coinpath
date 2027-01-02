@@ -8,7 +8,7 @@ import 'package:coinpath/app/state/money_format.dart';
 import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_theme.dart';
 
-import '../support/in_memory_ledger_repository.dart';
+import '../../support/in_memory_ledger_repository.dart';
 
 Future<void> _pumpCurrency(
   WidgetTester tester,
