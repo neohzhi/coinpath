@@ -64,44 +64,87 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     ('BRL', 'R\$'),
   ];
 
+  Widget _chevron(BuildContext context) =>
+      Theme.of(context).platform == TargetPlatform.iOS
+      ? const Icon(Icons.arrow_forward_ios, size: 14)
+      : const Icon(Icons.chevron_right);
+
   void _showCurrencyPicker(BuildContext context, WidgetRef ref) {
     final commands = ref.commands;
     final money = ref.read(moneyProvider);
     showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         final l10n = ctx.l10n;
-        return ListView.separated(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            20,
-            16,
-            20,
-            ctx.sheetBottomPadding(16),
-          ),
-          itemCount: _currencies.length,
-          separatorBuilder: (_, _) => const Divider(height: 1),
-          itemBuilder: (context, index) {
-            final (code, symbol) = _currencies[index];
-            final isSelected = money.code == code;
-            return ListTile(
-              title: Text('${localizedCurrencyName(code, l10n)} ($code)'),
-              trailing: Text(
-                symbol,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+        final theme = Theme.of(ctx);
+        return SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 8),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.settingsPrimaryCurrency,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
-              selected: isSelected,
-              onTap: () {
-                commands.setCurrency(code, symbol);
-                Navigator.pop(ctx);
-              },
-            );
-          },
+              const Divider(height: 1),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 16),
+                  itemCount: _currencies.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final (code, symbol) = _currencies[index];
+                    final isSelected = money.code == code;
+                    return ListTile(
+                      title: Text(
+                        '${localizedCurrencyName(code, l10n)} ($code)',
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            symbol,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          if (isSelected) ...[
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.check,
+                              size: 20,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ],
+                        ],
+                      ),
+                      selected: isSelected,
+                      onTap: () {
+                        commands.setCurrency(code, symbol);
+                        Navigator.pop(ctx);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -469,7 +512,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                  trailing: _chevron(context),
                   onTap: () =>
                       context.pushPage<void>(const LanguageSettingsPage()),
                 ),
@@ -478,7 +521,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   leading: const Icon(Icons.currency_exchange),
                   title: Text(l10n.settingsPrimaryCurrency),
                   subtitle: Text('${money.code} (${money.symbol})'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                  trailing: _chevron(context),
                   onTap: () => _showCurrencyPicker(context, ref),
                 ),
                 const Divider(height: 1),
@@ -494,7 +537,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                     leading: const Icon(Icons.notifications_active_outlined),
                     title: Text(l10n.settingsExpenseCapture),
                     subtitle: Text(l10n.settingsExpenseCaptureSub),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                    trailing: _chevron(context),
                     onTap: () => context.pushPage<void>(const CaptureView()),
                   ),
                 ],
@@ -578,7 +621,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             child: ListTile(
               leading: const Icon(Icons.info_outline),
               title: Text(l10n.settingsAboutLegal),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+              trailing: _chevron(context),
               onTap: () => context.pushPage<void>(const AboutLegalScreen()),
             ),
           ),
@@ -664,11 +707,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   Widget _sectionHeader(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: Theme.of(context).textTheme.bodySmall?.color,
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).textTheme.bodySmall?.color,
+          ),
         ),
       ),
     );

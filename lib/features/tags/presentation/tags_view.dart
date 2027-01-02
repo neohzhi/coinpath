@@ -5,6 +5,7 @@ import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/features/transactions/presentation/transactions_view.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
+import 'package:coinpath/core/widgets/empty_state.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/l10n/locale_config.dart';
 
@@ -74,7 +75,7 @@ class _TagsViewState extends ConsumerState<TagsView>
           _buildItemGrid(
             items: places,
             icon: Icons.place_outlined,
-            prefix: '📍 ',
+            prefix: '',
             color: context.warningColor,
             counts: labels.places,
             onTap: (item) => _open(TransactionsView(initialPlace: item)),
@@ -95,10 +96,12 @@ class _TagsViewState extends ConsumerState<TagsView>
     final theme = Theme.of(context);
 
     if (items.isEmpty) {
-      return Center(
-        child: Text(
-          context.l10n.tagsEmpty,
-          style: TextStyle(color: theme.textTheme.bodySmall?.color),
+      return Padding(
+        padding: context.scrollPadding(),
+        child: EmptyState(
+          icon: icon,
+          title: context.l10n.tagsTitle,
+          subtitle: context.l10n.tagsEmpty,
         ),
       );
     }
@@ -138,6 +141,7 @@ class _TagsViewState extends ConsumerState<TagsView>
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -148,7 +152,7 @@ class _TagsViewState extends ConsumerState<TagsView>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  context.l10n.tagsTxBadge(count),
+                  context.l10n.countTransactions(count),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,

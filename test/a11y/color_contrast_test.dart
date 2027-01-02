@@ -178,6 +178,38 @@ void main() {
       }
     });
 
+    test(
+      'textOnSurface() meets >= 4.5:1 AA text contrast on light and dark cards',
+      () {
+        const seedColors = [
+          Color(0xFF2E7D32),
+          Color(0xFF3949AB),
+          Color(0xFF546E7A),
+          Color(0xFF00ACC1),
+          Color(0xFF039BE5),
+          Color(0xFFD81B60),
+        ];
+        final colors = [
+          ...AppColors.categoryPalette,
+          ...seedColors,
+          AppColors.transfer,
+          AppColors.transferDark,
+        ];
+        for (final isDark in [false, true]) {
+          final card = isDark ? AppColors.darkCard : AppColors.lightCard;
+          for (final c in colors) {
+            final hex = c.toARGB32().toRadixString(16);
+            expectAA(
+              'textOnSurface(${isDark ? 'dark' : 'light'}) on #$hex',
+              AppColors.textOnSurface(c, isDark: isDark),
+              card,
+              min: 4.5,
+            );
+          }
+        }
+      },
+    );
+
     test('Net Worth strip icon meets AA contrast in light mode', () {
       final iconBg = Color.alphaBlend(
         AppColors.primary.withAlpha(22),

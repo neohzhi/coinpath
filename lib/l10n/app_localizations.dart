@@ -2153,7 +2153,7 @@ abstract class AppLocalizations {
   /// More hub tags subtitle
   ///
   /// In en, this message translates to:
-  /// **'{tags} tags • {people} people'**
+  /// **'{tags, plural, =1{1 tag} other{{tags} tags}}, {people, plural, =1{1 person} other{{people} people}}'**
   String moreTagsSub(int tags, int people);
 
   /// More hub item widgets
@@ -2339,7 +2339,7 @@ abstract class AppLocalizations {
   /// Reset confirmation message
   ///
   /// In en, this message translates to:
-  /// **'All accounts, transactions, budgets, goals and other records will be cleared. A copy is kept so you can undo this right after.'**
+  /// **'All accounts, transactions, budgets, goals and other ledger records will be cleared. You can undo ledger records right after, but captured notification queue and approved apps are cleared immediately.'**
   String get settingsResetMessage;
 
   /// Reset confirmation button
@@ -2699,7 +2699,7 @@ abstract class AppLocalizations {
   /// Excluded account label
   ///
   /// In en, this message translates to:
-  /// **'• Excluded'**
+  /// **'Excluded'**
   String get accountsExcludedBadge;
 
   /// Delete account dialog title
@@ -3109,6 +3109,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} active'**
   String subsActiveCount(int count);
+
+  /// Paused subscription status badge
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get subsPausedBadge;
 
   /// Empty subscriptions title
   ///
@@ -3521,7 +3527,7 @@ abstract class AppLocalizations {
   /// Bill split totals line
   ///
   /// In en, this message translates to:
-  /// **'Total: {total} • Collected: {collected}'**
+  /// **'Total {total}, collected {collected}'**
   String billsSummary(String total, String collected);
 
   /// Privacy mode bill split totals
@@ -3689,7 +3695,7 @@ abstract class AppLocalizations {
   /// Asset subtitle
   ///
   /// In en, this message translates to:
-  /// **'{type} • Updated {date}'**
+  /// **'{type}, updated {date}'**
   String assetsUpdatedMeta(String type, String date);
 
   /// Edit asset tooltip
@@ -3803,7 +3809,7 @@ abstract class AppLocalizations {
   /// Empty tags/people/places message
   ///
   /// In en, this message translates to:
-  /// **'No entries found yet.'**
+  /// **'No entries yet. Add labels, people, or places to transactions to see them here.'**
   String get tagsEmpty;
 
   /// Short transaction count badge
@@ -4139,7 +4145,7 @@ abstract class AppLocalizations {
   /// Notice when saved but app still disabled
   ///
   /// In en, this message translates to:
-  /// **'Saved. {app} is still off; switch it on below.'**
+  /// **'Saved. {app} is still off. Turn it on in Capture settings.'**
   String captureSavedStillOff(String app);
 
   /// Tag for new payment app

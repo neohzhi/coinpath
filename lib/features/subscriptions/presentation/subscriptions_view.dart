@@ -38,6 +38,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -56,16 +57,18 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
     final today = ref.watch(todayProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isCupertino = theme.platform == TargetPlatform.iOS;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.subsTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.subsAddTooltip,
-            icon: const Icon(Icons.add),
-            onPressed: () => _showAddEditSubscriptionDialog(context),
-          ),
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.subsAddTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: () => _showAddEditSubscriptionDialog(context),
+            ),
         ],
       ),
       body: Column(
@@ -116,23 +119,28 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.expenseColor.withAlpha(25),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    l10n.subsActiveCount(
-                      subscriptions.where((s) => s.isActive).length,
+                Flexible(
+                  flex: 0,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
                     ),
-                    style: TextStyle(
-                      color: context.expenseColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                    decoration: BoxDecoration(
+                      color: context.expenseColor.withAlpha(25),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      l10n.subsActiveCount(
+                        subscriptions.where((s) => s.isActive).length,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: context.expenseColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -142,19 +150,26 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
 
           Expanded(
             child: subscriptions.isEmpty
-                ? EmptyState(
-                    icon: Icons.subscriptions_outlined,
-                    title: l10n.subsEmptyTitle,
-                    subtitle: l10n.subsEmptySubtitle,
-                    buttonText: l10n.subsAddTooltip,
-                    onButtonPressed: () =>
-                        _showAddEditSubscriptionDialog(context),
+                ? Padding(
+                    padding: context.scrollPadding(
+                      top: 0,
+                      bottom: 0,
+                      fab: !isCupertino,
+                    ),
+                    child: EmptyState(
+                      icon: Icons.subscriptions_outlined,
+                      title: l10n.subsEmptyTitle,
+                      subtitle: l10n.subsEmptySubtitle,
+                      buttonText: l10n.subsAddTooltip,
+                      onButtonPressed: () =>
+                          _showAddEditSubscriptionDialog(context),
+                    ),
                   )
                 : ListView.separated(
                     padding: context.scrollPadding(
                       top: 0,
                       bottom: 0,
-                      fab: true,
+                      fab: !isCupertino,
                     ),
                     itemCount: subscriptions.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -220,7 +235,9 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        '${sub.cycle.localized(l10n)} • ${l10n.subsDueDays(daysLeft)} (${DateText.shortDate(sub.nextBillingDateFrom(today), locale: tag)})',
+                                        sub.isActive
+                                            ? '${sub.cycle.localized(l10n)}, ${l10n.subsDueDays(daysLeft)} (${DateText.shortDate(sub.nextBillingDateFrom(today), locale: tag)})'
+                                            : '${sub.cycle.localized(l10n)}, ${l10n.subsPausedBadge}',
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -229,7 +246,35 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                               theme.textTheme.bodySmall?.color,
                                         ),
                                       ),
-                                      if (paidThisCycle && !hasBrokenRef) ...[
+                                      if (!sub.isActive) ...[
+                                        const SizedBox(height: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: theme
+                                                .colorScheme
+                                                .surfaceContainerHighest,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            l10n.subsPausedBadge,
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              color: theme
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.color,
+                                            ),
+                                          ),
+                                        ),
+                                      ] else if (paidThisCycle &&
+                                          !hasBrokenRef) ...[
                                         const SizedBox(height: 6),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
@@ -293,7 +338,7 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                               children: [
                                 Semantics(
                                   label: l10n.subsActiveA11y(sub.name),
-                                  child: Switch(
+                                  child: Switch.adaptive(
                                     value: sub.isActive,
                                     onChanged: (_) =>
                                         commands.toggleSubscription(sub.id),
@@ -371,29 +416,6 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
                                           }
                                         },
                                 ),
-                                CompactIconButton(
-                                  tooltip: l10n.actionDelete,
-                                  icon: Icons.delete_outline,
-                                  onPressed: () async {
-                                    final messenger = ScaffoldMessenger.of(
-                                      context,
-                                    );
-                                    final ok = await confirmDestructive(
-                                      context,
-                                      title: l10n.subsDeleteTitle,
-                                      message: l10n.subsDeleteMessage(sub.name),
-                                      confirmLabel: l10n.actionDelete,
-                                    );
-                                    if (!ok) return;
-                                    await commands.deleteSubscription(sub.id);
-                                    showUndoSnackBar(
-                                      messenger,
-                                      l10n.subsDeleted,
-                                      () => commands.addSubscription(sub),
-                                      actionLabel: l10n.actionUndo,
-                                    );
-                                  },
-                                ),
                               ],
                             ),
                           ],
@@ -404,12 +426,14 @@ class _SubscriptionsViewState extends ConsumerState<SubscriptionsView> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        tooltip: l10n.subsAddTooltip,
-        child: const Icon(Icons.add),
-        onPressed: () => _showAddEditSubscriptionDialog(context),
-      ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.subsAddTooltip,
+              child: const Icon(Icons.add),
+              onPressed: () => _showAddEditSubscriptionDialog(context),
+            ),
     );
   }
 }
@@ -435,6 +459,7 @@ class _SubscriptionFormSheetState
   String? _categoryId;
   String? _nameError;
   String? _amountError;
+  String? _accountError;
 
   @override
   void initState() {
@@ -474,20 +499,26 @@ class _SubscriptionFormSheetState
 
   Future<void> _save() async {
     final l10n = context.l10n;
+    final accounts = ref.read(accountsProvider);
     final name = _nameController.text.trim();
     final amt = _amountController.amount ?? 0.0;
     final nameErr = name.isEmpty ? l10n.subsErrName : null;
     final amtErr = amt <= 0 ? l10n.errAmountGtZero : null;
-    if (nameErr != null || amtErr != null) {
+    final accountErr =
+        accounts.isNotEmpty &&
+            (_accountId == null || !accounts.any((a) => a.id == _accountId))
+        ? l10n.txErrSelectAccount
+        : null;
+    if (nameErr != null || amtErr != null || accountErr != null) {
       setState(() {
         _nameError = nameErr;
         _amountError = amtErr;
+        _accountError = accountErr;
       });
       return;
     }
 
     final edit = widget.subToEdit;
-    final accounts = ref.read(accountsProvider);
     final categories = ref.read(categoriesProvider);
     final sub = Subscription(
       id: edit?.id ?? '',
@@ -508,21 +539,41 @@ class _SubscriptionFormSheetState
                       orElse: () => categories.first,
                     )
                     .id),
-      accountId:
-          _accountId ??
-          (accounts.isNotEmpty ? accounts.first.id : 'acc_default'),
+      accountId: _accountId ?? 'acc_default',
       isActive: edit?.isActive ?? true,
       iconName: edit?.iconName,
       lastPaidDate: edit?.lastPaidDate,
     );
 
     final commands = ref.commands;
-    if (edit != null) {
-      await commands.updateSubscription(sub);
-    } else {
-      await commands.addSubscription(sub);
-    }
+    final saved = edit != null
+        ? await commands.updateSubscription(sub)
+        : await commands.addSubscription(sub);
+    if (saved && mounted) Navigator.pop(context);
+  }
+
+  Future<void> _delete() async {
+    final edit = widget.subToEdit;
+    if (edit == null) return;
+    final l10n = context.l10n;
+    final commands = ref.commands;
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await confirmDestructive(
+      context,
+      title: l10n.subsDeleteTitle,
+      message: l10n.subsDeleteMessage(edit.name),
+      confirmLabel: l10n.actionDelete,
+    );
+    if (!ok) return;
+    final saved = await commands.deleteSubscription(edit.id);
+    if (!saved) return;
     if (mounted) Navigator.pop(context);
+    showUndoSnackBar(
+      messenger,
+      l10n.subsDeleted,
+      () => commands.addSubscription(edit),
+      actionLabel: l10n.actionUndo,
+    );
   }
 
   @override
@@ -541,7 +592,7 @@ class _SubscriptionFormSheetState
       padding: EdgeInsetsDirectional.only(
         start: 20,
         end: 20,
-        top: 24,
+        top: 8,
         bottom: context.sheetBottomPadding(),
       ),
       child: SingleChildScrollView(
@@ -586,6 +637,7 @@ class _SubscriptionFormSheetState
               const SizedBox(height: 8),
               AppDropdown<String>(
                 semanticLabel: l10n.txFormAccount,
+                errorText: _accountError,
                 value: accounts.any((a) => a.id == _accountId)
                     ? _accountId
                     : null,
@@ -598,7 +650,10 @@ class _SubscriptionFormSheetState
                       color: Color(a.colorValue),
                     ),
                 ],
-                onChanged: (id) => setState(() => _accountId = id),
+                onChanged: (id) => setState(() {
+                  _accountId = id;
+                  _accountError = null;
+                }),
               ),
               const SizedBox(height: 16),
             ],
@@ -639,8 +694,14 @@ class _SubscriptionFormSheetState
               style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
               segments: BillingCycle.values
                   .map(
-                    (c) =>
-                        ButtonSegment(value: c, label: Text(c.localized(l10n))),
+                    (c) => ButtonSegment(
+                      value: c,
+                      label: Text(
+                        c.localized(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   )
                   .toList(),
               selected: {_selectedCycle},
@@ -652,7 +713,7 @@ class _SubscriptionFormSheetState
               l10n.subsBillingDay(_billingDay),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
-            Slider(
+            Slider.adaptive(
               value: _billingDay.toDouble(),
               min: 1,
               max: 31,
@@ -671,6 +732,7 @@ class _SubscriptionFormSheetState
                   fontSize: 13,
                 ),
               ),
+              const SizedBox(height: 8),
               AppDropdown<int>(
                 semanticLabel: l10n.subsBillingMonth,
                 value: _billingMonth,
@@ -691,6 +753,19 @@ class _SubscriptionFormSheetState
                 edit != null ? l10n.subsUpdateButton : l10n.subsAddTooltip,
               ),
             ),
+            if (edit != null) ...[
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton.icon(
+                  onPressed: _delete,
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: Text(l10n.actionDelete),
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.expenseColor,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

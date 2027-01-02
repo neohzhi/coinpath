@@ -1293,7 +1293,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String moreTagsSub(int tags, int people) {
-    return '$tags tags • $people people';
+    String _temp0 = intl.Intl.pluralLogic(
+      tags,
+      locale: localeName,
+      other: '$tags tags',
+      one: '1 tag',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$people people',
+      one: '1 person',
+    );
+    return '$_temp0, $_temp1';
   }
 
   @override
@@ -1393,7 +1405,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsResetMessage =>
-      'All accounts, transactions, budgets, goals and other records will be cleared. A copy is kept so you can undo this right after.';
+      'All accounts, transactions, budgets, goals and other ledger records will be cleared. You can undo ledger records right after, but captured notification queue and approved apps are cleared immediately.';
 
   @override
   String get settingsResetConfirm => 'Reset all';
@@ -1693,7 +1705,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountsAddTooltip => 'Add account';
 
   @override
-  String get accountsExcludedBadge => '• Excluded';
+  String get accountsExcludedBadge => 'Excluded';
 
   @override
   String get accountsDeleteTitle => 'Delete account?';
@@ -1930,6 +1942,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String subsActiveCount(int count) {
     return '$count active';
   }
+
+  @override
+  String get subsPausedBadge => 'Paused';
 
   @override
   String get subsEmptyTitle => 'No subscriptions';
@@ -2182,7 +2197,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String billsSummary(String total, String collected) {
-    return 'Total: $total • Collected: $collected';
+    return 'Total $total, collected $collected';
   }
 
   @override
@@ -2278,7 +2293,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String assetsUpdatedMeta(String type, String date) {
-    return '$type • Updated $date';
+    return '$type, updated $date';
   }
 
   @override
@@ -2344,7 +2359,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tagsEmpty => 'No entries found yet.';
+  String get tagsEmpty =>
+      'No entries yet. Add labels, people, or places to transactions to see them here.';
 
   @override
   String tagsTxBadge(int count) {
@@ -2560,7 +2576,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String captureSavedStillOff(String app) {
-    return 'Saved. $app is still off; switch it on below.';
+    return 'Saved. $app is still off. Turn it on in Capture settings.';
   }
 
   @override

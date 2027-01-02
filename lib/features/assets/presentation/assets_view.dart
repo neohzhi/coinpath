@@ -29,6 +29,7 @@ class AssetsView extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -40,27 +41,30 @@ class AssetsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final tag = context.activeLanguageTag;
-    final commands = ref.commands;
     final loans = ref.watch(loansProvider);
     final assets = ref.watch(assetsProvider);
+    final accounts = ref.watch(accountsProvider);
+    final excludedCount = accounts.where((a) => a.isExcludedFromTotal).length;
     final totalBalance = ref.watch(totalBalanceProvider);
     final netWorth = ref.watch(netWorthProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isCupertino = theme.platform == TargetPlatform.iOS;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.assetsTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.assetsAddTooltip,
-            icon: const Icon(Icons.add),
-            onPressed: () => _showAddEditAssetDialog(context, ref),
-          ),
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.assetsAddTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: () => _showAddEditAssetDialog(context, ref),
+            ),
         ],
       ),
       body: ListView.separated(
-        padding: context.scrollPadding(top: 16, bottom: 16, fab: true),
+        padding: context.scrollPadding(top: 16, bottom: 16, fab: !isCupertino),
         itemCount: assets.isEmpty ? 2 : assets.length + 1,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
@@ -111,7 +115,9 @@ class AssetsView extends ConsumerWidget {
                       Expanded(
                         child: _breakdownMetric(
                           theme,
-                          l10n.assetsBankAndCash,
+                          excludedCount > 0
+                              ? '${l10n.assetsBankAndCash} (${l10n.carouselExcludedSuffix(excludedCount)})'
+                              : l10n.assetsBankAndCash,
                           totalBalance,
                           null,
                         ),
@@ -168,6 +174,7 @@ class AssetsView extends ConsumerWidget {
           final col = Color(asset.colorValue);
 
           return AppCard(
+            onTap: () => _showAddEditAssetDialog(context, ref, asset),
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
@@ -216,68 +223,38 @@ class AssetsView extends ConsumerWidget {
                   flex: 0,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 140),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: CurrencyText(
-                            amount: asset.value,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: CurrencyText(
+                        amount: asset.value,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              tooltip: l10n.assetsEditTooltip,
-                              icon: const Icon(Icons.edit_outlined, size: 18),
-                              onPressed: () =>
-                                  _showAddEditAssetDialog(context, ref, asset),
-                            ),
-                            IconButton(
-                              tooltip: l10n.assetsDeleteTooltip,
-                              icon: const Icon(Icons.delete_outline, size: 18),
-                              onPressed: () async {
-                                final messenger = ScaffoldMessenger.of(context);
-                                final ok = await confirmDestructive(
-                                  context,
-                                  title: l10n.assetsDeleteTitle,
-                                  message: l10n.assetsDeleteMessage(asset.name),
-                                  confirmLabel: l10n.actionDelete,
-                                );
-                                if (!ok) return;
-                                await commands.deleteAsset(asset.id);
-                                showUndoSnackBar(
-                                  messenger,
-                                  l10n.assetsDeleted,
-                                  () => commands.addAsset(asset),
-                                  actionLabel: l10n.actionUndo,
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
+                      ),
                     ),
                   ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.edit_outlined,
+                  size: 18,
+                  color: theme.textTheme.bodySmall?.color,
                 ),
               ],
             ),
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        tooltip: l10n.assetsAddTooltip,
-        child: const Icon(Icons.add),
-        onPressed: () => _showAddEditAssetDialog(context, ref),
-      ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.assetsAddTooltip,
+              child: const Icon(Icons.add),
+              onPressed: () => _showAddEditAssetDialog(context, ref),
+            ),
     );
   }
 
@@ -370,15 +347,28 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
     final commands = ref.commands;
     int iconCode = AppIcons.codeOf(Icons.trending_up);
     int colorValue = 0xFF00897B;
-    if (_selectedType == AssetType.crypto) {
-      iconCode = AppIcons.codeOf(Icons.currency_bitcoin);
-      colorValue = 0xFFFB8C00;
-    } else if (_selectedType == AssetType.realEstate) {
-      iconCode = AppIcons.codeOf(Icons.apartment);
-      colorValue = 0xFF8E24AA;
-    } else if (_selectedType == AssetType.vehicle) {
-      iconCode = AppIcons.codeOf(Icons.directions_car);
-      colorValue = 0xFF1E88E5;
+    switch (_selectedType) {
+      case AssetType.stocks:
+        iconCode = AppIcons.codeOf(Icons.trending_up);
+        colorValue = 0xFF00897B;
+      case AssetType.crypto:
+        iconCode = AppIcons.codeOf(Icons.currency_bitcoin);
+        colorValue = 0xFFFB8C00;
+      case AssetType.realEstate:
+        iconCode = AppIcons.codeOf(Icons.apartment);
+        colorValue = 0xFF8E24AA;
+      case AssetType.vehicle:
+        iconCode = AppIcons.codeOf(Icons.directions_car);
+        colorValue = 0xFF1E88E5;
+      case AssetType.cashEquivalent:
+        iconCode = AppIcons.codeOf(Icons.savings_outlined);
+        colorValue = 0xFF1565C0;
+      case AssetType.gold:
+        iconCode = AppIcons.codeOf(Icons.workspace_premium_outlined);
+        colorValue = 0xFFFFB300;
+      case AssetType.other:
+        iconCode = AppIcons.codeOf(Icons.category_outlined);
+        colorValue = 0xFF546E7A;
     }
 
     final asset = AssetItem(
@@ -395,12 +385,34 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
       updatedAt: DateTime.now(),
     );
 
-    if (edit != null) {
-      await commands.updateAsset(asset);
-    } else {
-      await commands.addAsset(asset);
-    }
+    final saved = edit != null
+        ? await commands.updateAsset(asset)
+        : await commands.addAsset(asset);
+    if (saved && mounted) Navigator.pop(context);
+  }
+
+  Future<void> _delete() async {
+    final edit = widget.assetToEdit;
+    if (edit == null) return;
+    final l10n = context.l10n;
+    final commands = ref.commands;
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await confirmDestructive(
+      context,
+      title: l10n.assetsDeleteTitle,
+      message: l10n.assetsDeleteMessage(edit.name),
+      confirmLabel: l10n.actionDelete,
+    );
+    if (!ok) return;
+    final saved = await commands.deleteAsset(edit.id);
+    if (!saved) return;
     if (mounted) Navigator.pop(context);
+    showUndoSnackBar(
+      messenger,
+      l10n.assetsDeleted,
+      () => commands.addAsset(edit),
+      actionLabel: l10n.actionUndo,
+    );
   }
 
   @override
@@ -411,7 +423,7 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
       padding: EdgeInsetsDirectional.only(
         start: 20,
         end: 20,
-        top: 24,
+        top: 8,
         bottom: context.sheetBottomPadding(),
       ),
       child: SingleChildScrollView(
@@ -472,6 +484,19 @@ class _AssetFormSheetState extends ConsumerState<_AssetFormSheet> {
                 edit != null ? l10n.assetsUpdateButton : l10n.assetsAddTooltip,
               ),
             ),
+            if (edit != null) ...[
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton.icon(
+                  onPressed: _delete,
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: Text(l10n.actionDelete),
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.expenseColor,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
+import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
@@ -25,32 +26,37 @@ class BudgetsView extends ConsumerWidget {
     final budgets = ref.watch(budgetsProvider);
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
+    final isCupertino = theme.platform == TargetPlatform.iOS;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.budgetsTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.budgetsAddTooltip,
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              context.pushPage<void>(const AddEditBudgetView());
-            },
-          ),
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.budgetsAddTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: () {
+                context.pushPage<void>(const AddEditBudgetView());
+              },
+            ),
         ],
       ),
       body: budgets.isEmpty
-          ? EmptyState(
-              icon: Icons.pie_chart_outline,
-              title: l10n.budgetsEmptyTitle,
-              subtitle: l10n.budgetsEmptySubtitle,
-              buttonText: l10n.budgetsCreate,
-              onButtonPressed: () {
-                context.pushPage<void>(const AddEditBudgetView());
-              },
+          ? Padding(
+              padding: context.scrollPadding(fab: !isCupertino),
+              child: EmptyState(
+                icon: Icons.pie_chart_outline,
+                title: l10n.budgetsEmptyTitle,
+                subtitle: l10n.budgetsEmptySubtitle,
+                buttonText: l10n.budgetsCreate,
+                onButtonPressed: () {
+                  context.pushPage<void>(const AddEditBudgetView());
+                },
+              ),
             )
           : LongPressReorderList<Budget>(
-              padding: context.scrollPadding(fab: true),
+              padding: context.scrollPadding(fab: !isCupertino),
               spacing: 14,
               items: budgets,
               idOf: (budget) => budget.id,
@@ -110,7 +116,7 @@ class BudgetsView extends ConsumerWidget {
                                       decoration: BoxDecoration(
                                         color: theme.colorScheme.primary
                                             .withAlpha(30),
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: AppRadii.smBorder,
                                       ),
                                       child: Text(
                                         budget.period.localized(l10n),
@@ -135,9 +141,7 @@ class BudgetsView extends ConsumerWidget {
                                                 ? 32
                                                 : 18,
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            6,
-                                          ),
+                                          borderRadius: AppRadii.smBorder,
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -252,128 +256,206 @@ class BudgetsView extends ConsumerWidget {
                         height: 10,
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.budgetsSpent,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: theme.textTheme.bodySmall?.color,
-                                  ),
-                                ),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: Text(
-                                    money.format(displayedSpent),
-                                    semanticsLabel: money.hidden
-                                        ? l10n.amountHidden
-                                        : null,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                      fontFeatures: [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
+                      if (MediaQuery.textScalerOf(context).scale(1) > 1.35)
+                        Column(
+                          children: [
+                            _metricRow(
+                              theme,
+                              l10n.budgetsSpent,
+                              money.format(displayedSpent),
+                              hidden: money.hidden,
+                              hiddenLabel: l10n.amountHidden,
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text(
-                                  l10n.budgetsRemaining,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: theme.textTheme.bodySmall?.color,
-                                  ),
-                                ),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    money.format(remaining),
-                                    semanticsLabel: money.hidden
-                                        ? l10n.amountHidden
-                                        : null,
+                            const SizedBox(height: 6),
+                            _metricRow(
+                              theme,
+                              l10n.budgetsRemaining,
+                              money.format(remaining),
+                              color: remaining >= 0
+                                  ? context.incomeColor
+                                  : context.expenseColor,
+                              hidden: money.hidden,
+                              hiddenLabel: l10n.amountHidden,
+                            ),
+                            const SizedBox(height: 6),
+                            _metricRow(
+                              theme,
+                              l10n.budgetsEffectiveLimit,
+                              money.format(displayedLimit),
+                              hidden: money.hidden,
+                              hiddenLabel: l10n.amountHidden,
+                            ),
+                          ],
+                        )
+                      else
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.budgetsSpent,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                      color: remaining >= 0
-                                          ? context.incomeColor
-                                          : context.expenseColor,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                                      fontSize: 11,
+                                      color: theme.textTheme.bodySmall?.color,
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  l10n.budgetsEffectiveLimit,
-                                  textAlign: TextAlign.end,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: theme.textTheme.bodySmall?.color,
-                                  ),
-                                ),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  child: Text(
-                                    money.format(displayedLimit),
-                                    semanticsLabel: money.hidden
-                                        ? l10n.amountHidden
-                                        : null,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                      fontFeatures: [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Text(
+                                      money.format(displayedSpent),
+                                      semanticsLabel: money.hidden
+                                          ? l10n.amountHidden
+                                          : null,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    l10n.budgetsRemaining,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: theme.textTheme.bodySmall?.color,
+                                    ),
+                                  ),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      money.format(remaining),
+                                      semanticsLabel: money.hidden
+                                          ? l10n.amountHidden
+                                          : null,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                        color: remaining >= 0
+                                            ? context.incomeColor
+                                            : context.expenseColor,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    l10n.budgetsEffectiveLimit,
+                                    textAlign: TextAlign.end,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: theme.textTheme.bodySmall?.color,
+                                    ),
+                                  ),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: Text(
+                                      money.format(displayedLimit),
+                                      semanticsLabel: money.hidden
+                                          ? l10n.amountHidden
+                                          : null,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                     ],
                   ),
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        tooltip: l10n.budgetsNewTooltip,
-        child: const Icon(Icons.add),
-        onPressed: () {
-          context.pushPage<void>(const AddEditBudgetView());
-        },
-      ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.budgetsNewTooltip,
+              child: const Icon(Icons.add),
+              onPressed: () {
+                context.pushPage<void>(const AddEditBudgetView());
+              },
+            ),
+    );
+  }
+
+  Widget _metricRow(
+    ThemeData theme,
+    String label,
+    String value, {
+    Color? color,
+    required bool hidden,
+    required String hiddenLabel,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              color: theme.textTheme.bodySmall?.color,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(
+              value,
+              semanticsLabel: hidden ? hiddenLabel : null,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                color: color,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

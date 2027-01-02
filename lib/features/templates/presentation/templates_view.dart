@@ -40,18 +40,31 @@ class TemplatesView extends ConsumerWidget {
         .length;
 
     final l10n = context.l10n;
+    final isCupertino = Theme.of(context).platform == TargetPlatform.iOS;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.templatesTitle)),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        tooltip: l10n.templatesAddTooltip,
-        onPressed: () => showTemplateEditor(context),
-        child: const Icon(Icons.add),
+      appBar: AppBar(
+        title: Text(l10n.templatesTitle),
+        actions: [
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.templatesAddTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: () => showTemplateEditor(context),
+            ),
+        ],
       ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.templatesAddTooltip,
+              onPressed: () => showTemplateEditor(context),
+              child: const Icon(Icons.add),
+            ),
       body: templates.isEmpty
           ? Center(
               child: SingleChildScrollView(
-                padding: context.scrollPadding(fab: true),
+                padding: context.scrollPadding(fab: !isCupertino),
                 child: EmptyState(
                   icon: Icons.flash_on,
                   title: l10n.templatesEmptyTitle,
@@ -66,7 +79,7 @@ class TemplatesView extends ConsumerWidget {
                 if (broken > 0) _AttentionBanner(count: broken),
                 Expanded(
                   child: LongPressReorderList<TransactionTemplate>(
-                    padding: context.scrollPadding(top: 8, fab: true),
+                    padding: context.scrollPadding(top: 8, fab: !isCupertino),
                     spacing: 10,
                     cornerRadius: 16,
                     items: templates,
@@ -198,7 +211,8 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
         confirmLabel: l10n.actionDelete,
       );
       if (!ok) return;
-      await commands.deleteTemplate(t.id);
+      final saved = await commands.deleteTemplate(t.id);
+      if (!saved) return;
       showUndoSnackBar(
         messenger,
         l10n.templatesDeleted,
@@ -325,23 +339,32 @@ class _TemplateCardState extends ConsumerState<_TemplateCard> {
                 itemBuilder: (_) => [
                   PopupMenuItem(
                     value: 'edit',
-                    child: ListTile(
-                      leading: const Icon(Icons.edit_outlined),
-                      title: Text(l10n.actionEdit),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.edit_outlined, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(l10n.actionEdit)),
+                      ],
                     ),
                   ),
                   PopupMenuItem(
                     value: 'duplicate',
-                    child: ListTile(
-                      leading: const Icon(Icons.copy_outlined),
-                      title: Text(l10n.actionDuplicate),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.copy_outlined, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(l10n.actionDuplicate)),
+                      ],
                     ),
                   ),
                   PopupMenuItem(
                     value: 'delete',
-                    child: ListTile(
-                      leading: const Icon(Icons.delete_outline),
-                      title: Text(l10n.actionDelete),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.delete_outline, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(l10n.actionDelete)),
+                      ],
                     ),
                   ),
                 ],

@@ -125,7 +125,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navBudgets => 'பட்ஜெட்';
 
   @override
-  String get navAnalytics => 'பகுப்பாய்வு';
+  String get navAnalytics => 'ஆய்வு';
 
   @override
   String get navMore => 'மேலும்';
@@ -1297,7 +1297,19 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String moreTagsSub(int tags, int people) {
-    return '$tags குறியீடுகள் • $people நபர்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      tags,
+      locale: localeName,
+      other: '$tags குறியீடுகள்',
+      one: '1 குறியீடு',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$people நபர்கள்',
+      one: '1 நபர்',
+    );
+    return '$_temp0, $_temp1';
   }
 
   @override
@@ -1397,7 +1409,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get settingsResetMessage =>
-      'அனைத்து கணக்குகள், பரிவர்த்தனைகள், பட்ஜெட்கள் மற்றும் பதிவுகள் அழிக்கப்படும். உடனே செயல்தவிர்க்க ஒரு நகல் வைக்கப்படும்.';
+      'அனைத்து கணக்குகள், பரிவர்த்தனைகள், பட்ஜெட்கள், இலக்குகள் மற்றும் கணக்குப் பதிவுகள் அழிக்கப்படும். கணக்குப் பதிவுகளை உடனே செயல்தவிர்க்கலாம், ஆனால் அறிவிப்பு வரிசையும் அனுமதிக்கப்பட்ட செயலிகளும் உடனடியாக அழிக்கப்படும்.';
 
   @override
   String get settingsResetConfirm => 'மீட்டமை';
@@ -1696,7 +1708,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get accountsAddTooltip => 'கணக்கு சேர்';
 
   @override
-  String get accountsExcludedBadge => '• விலக்கப்பட்டது';
+  String get accountsExcludedBadge => 'விலக்கப்பட்டது';
 
   @override
   String get accountsDeleteTitle => 'கணக்கை நீக்கவா?';
@@ -1932,6 +1944,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String subsActiveCount(int count) {
     return '$count செயல்பாட்டில்';
   }
+
+  @override
+  String get subsPausedBadge => 'இடைநிறுத்தப்பட்டது';
 
   @override
   String get subsEmptyTitle => 'சந்தாக்கள் இல்லை';
@@ -2186,7 +2201,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String billsSummary(String total, String collected) {
-    return 'மொத்தம்: $total • வசூலித்தது: $collected';
+    return 'மொத்தம் $total, வசூலித்தது $collected';
   }
 
   @override
@@ -2282,7 +2297,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String assetsUpdatedMeta(String type, String date) {
-    return '$type • புதுப்பிக்கப்பட்டது $date';
+    return '$type, புதுப்பிக்கப்பட்டது $date';
   }
 
   @override
@@ -2348,7 +2363,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get tagsEmpty => 'பதிவுகள் எதுவும் இல்லை.';
+  String get tagsEmpty =>
+      'இன்னும் பதிவுகள் இல்லை. பரிவர்த்தனைகளில் குறியீடுகள், நபர்கள் அல்லது இடங்களைச் சேர்த்தால் இங்கே தோன்றும்.';
 
   @override
   String tagsTxBadge(int count) {
@@ -2562,7 +2578,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String captureSavedStillOff(String app) {
-    return 'சேமிக்கப்பட்டது. $app இன்னும் முடக்கப்பட்டுள்ளது.';
+    return 'சேமிக்கப்பட்டது. $app இன்னும் முடக்கப்பட்டுள்ளது. பதிவு அமைப்புகளில் இயக்கவும்.';
   }
 
   @override

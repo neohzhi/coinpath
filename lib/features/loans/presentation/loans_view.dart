@@ -48,6 +48,7 @@ class _LoansViewState extends ConsumerState<LoansView>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -72,6 +73,7 @@ class _LoansViewState extends ConsumerState<LoansView>
     final l10n = context.l10n;
     final loans = ref.watch(loansProvider);
     final theme = Theme.of(context);
+    final isCupertino = theme.platform == TargetPlatform.iOS;
 
     final lentList = loans.where((l) => l.type == LoanType.lent).toList();
     final borrowedList = loans
@@ -97,15 +99,16 @@ class _LoansViewState extends ConsumerState<LoansView>
           ],
         ),
         actions: [
-          IconButton(
-            tooltip: l10n.loansAddTooltip,
-            icon: const Icon(Icons.add),
-            onPressed: () => _showAddLoanDialog(
-              context,
-              ref,
-              _tabController.index == 0 ? LoanType.lent : LoanType.borrowed,
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.loansAddTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: () => _showAddLoanDialog(
+                context,
+                ref,
+                _tabController.index == 0 ? LoanType.lent : LoanType.borrowed,
+              ),
             ),
-          ),
         ],
       ),
       body: Column(
@@ -183,16 +186,18 @@ class _LoansViewState extends ConsumerState<LoansView>
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        tooltip: l10n.loansAddTooltip,
-        child: const Icon(Icons.add),
-        onPressed: () => _showAddLoanDialog(
-          context,
-          ref,
-          _tabController.index == 0 ? LoanType.lent : LoanType.borrowed,
-        ),
-      ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.loansAddTooltip,
+              child: const Icon(Icons.add),
+              onPressed: () => _showAddLoanDialog(
+                context,
+                ref,
+                _tabController.index == 0 ? LoanType.lent : LoanType.borrowed,
+              ),
+            ),
     );
   }
 
@@ -207,23 +212,31 @@ class _LoansViewState extends ConsumerState<LoansView>
     final commands = ref.commands;
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
+    final isCupertino = theme.platform == TargetPlatform.iOS;
 
     if (list.isEmpty) {
-      return EmptyState(
-        icon: Icons.handshake_outlined,
-        title: isLent ? l10n.loansEmptyLentTitle : l10n.loansEmptyBorrowedTitle,
-        subtitle: isLent ? l10n.loansEmptyLentSub : l10n.loansEmptyBorrowedSub,
-        buttonText: isLent ? l10n.loansLogLent : l10n.loansLogBorrowed,
-        onButtonPressed: () => _showAddLoanDialog(
-          context,
-          ref,
-          isLent ? LoanType.lent : LoanType.borrowed,
+      return Padding(
+        padding: context.scrollPadding(top: 8, bottom: 8, fab: !isCupertino),
+        child: EmptyState(
+          icon: Icons.handshake_outlined,
+          title: isLent
+              ? l10n.loansEmptyLentTitle
+              : l10n.loansEmptyBorrowedTitle,
+          subtitle: isLent
+              ? l10n.loansEmptyLentSub
+              : l10n.loansEmptyBorrowedSub,
+          buttonText: isLent ? l10n.loansLogLent : l10n.loansLogBorrowed,
+          onButtonPressed: () => _showAddLoanDialog(
+            context,
+            ref,
+            isLent ? LoanType.lent : LoanType.borrowed,
+          ),
         ),
       );
     }
 
     return ListView.separated(
-      padding: context.scrollPadding(top: 8, bottom: 8, fab: true),
+      padding: context.scrollPadding(top: 8, bottom: 8, fab: !isCupertino),
       itemCount: list.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
@@ -305,46 +318,93 @@ class _LoansViewState extends ConsumerState<LoansView>
                   ),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: CurrencyText(
-                            amount: loan.remainingAmount,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                              color: isSettled
-                                  ? (Theme.of(context).brightness ==
-                                            Brightness.dark
-                                        ? AppColors.darkTextSecondary
-                                        : AppColors.lightTextSecondary)
-                                  : (isLent
-                                        ? context.incomeColor
-                                        : context.expenseColor),
+                    flex: 0,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 140),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: CurrencyText(
+                              amount: loan.remainingAmount,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                                color: isSettled
+                                    ? (Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? AppColors.darkTextSecondary
+                                          : AppColors.lightTextSecondary)
+                                    : (isLent
+                                          ? context.incomeColor
+                                          : context.expenseColor),
+                              ),
                             ),
                           ),
-                        ),
-                        Text(
-                          isSettled
-                              ? l10n.loansSettled
-                              : l10n.loansRemainingOf(
-                                  money.format(loan.amount),
-                                ),
-                          semanticsLabel: (!isSettled && money.hidden)
-                              ? l10n.loansRemainingHiddenA11y
-                              : null,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: theme.textTheme.bodySmall?.color,
+                          Text(
+                            isSettled
+                                ? l10n.loansSettled
+                                : l10n.loansRemainingOf(
+                                    money.format(loan.amount),
+                                  ),
+                            semanticsLabel: (!isSettled && money.hidden)
+                                ? l10n.loansRemainingHiddenA11y
+                                : null,
+                            textAlign: TextAlign.end,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: theme.textTheme.bodySmall?.color,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+                    icon: const Icon(Icons.more_vert, size: 20),
+                    onSelected: (value) async {
+                      if (value != 'delete') return;
+                      final messenger = ScaffoldMessenger.of(context);
+                      final ok = await confirmDestructive(
+                        context,
+                        title: l10n.loansDeleteTitle,
+                        message: l10n.loansDeleteMessage(loan.contactName),
+                        confirmLabel: l10n.actionDelete,
+                      );
+                      if (!ok) return;
+                      final saved = await commands.deleteLoan(loan.id);
+                      if (!saved) return;
+                      showUndoSnackBar(
+                        messenger,
+                        l10n.loansDeleted,
+                        () => commands.addLoan(loan),
+                        actionLabel: l10n.actionUndo,
+                      );
+                    },
+                    itemBuilder: (_) => [
+                      PopupMenuItem<String>(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.delete_outline,
+                              size: 18,
+                              color: context.expenseColor,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              l10n.actionDelete,
+                              style: TextStyle(color: context.expenseColor),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -359,41 +419,17 @@ class _LoansViewState extends ConsumerState<LoansView>
                 semanticsLabel: l10n.loansRepaymentA11y(loan.contactName),
                 height: 6,
               ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline, size: 18),
-                    tooltip: l10n.actionDelete,
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      final ok = await confirmDestructive(
-                        context,
-                        title: l10n.loansDeleteTitle,
-                        message: l10n.loansDeleteMessage(loan.contactName),
-                        confirmLabel: l10n.actionDelete,
-                      );
-                      if (!ok) return;
-                      await commands.deleteLoan(loan.id);
-                      showUndoSnackBar(
-                        messenger,
-                        l10n.loansDeleted,
-                        () => commands.addLoan(loan),
-                        actionLabel: l10n.actionUndo,
-                      );
-                    },
+              if (!isSettled) ...[
+                const SizedBox(height: 12),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FilledButton.tonal(
+                    onPressed: () =>
+                        _showRecordPaymentDialog(context, ref, loan),
+                    child: Text(l10n.loansRecordPayment),
                   ),
-                  if (!isSettled) ...[
-                    const SizedBox(width: 8),
-                    FilledButton.tonal(
-                      onPressed: () =>
-                          _showRecordPaymentDialog(context, ref, loan),
-                      child: Text(l10n.loansRecordPayment),
-                    ),
-                  ],
-                ],
-              ),
+                ),
+              ],
             ],
           ),
         );
@@ -462,8 +498,8 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
       dueDate: _dueDate,
       note: _noteController.text.trim(),
     );
-    await ref.commands.addLoan(loan);
-    if (mounted) Navigator.pop(context);
+    final saved = await ref.commands.addLoan(loan);
+    if (saved && mounted) Navigator.pop(context);
   }
 
   @override
@@ -474,7 +510,7 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
       padding: EdgeInsetsDirectional.only(
         start: 20,
         end: 20,
-        top: 24,
+        top: 8,
         bottom: context.sheetBottomPadding(),
       ),
       child: SingleChildScrollView(
@@ -538,49 +574,61 @@ class _AddLoanSheetState extends ConsumerState<_AddLoanSheet> {
               decoration: InputDecoration(labelText: l10n.loansNotesReason),
             ),
             const SizedBox(height: 16),
-            Semantics(
-              button: true,
-              label: _dueDate != null
-                  ? l10n.loansDueDateA11y(DateText.date(_dueDate!, locale: tag))
-                  : l10n.loansSelectDueDate,
-              excludeSemantics: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: _dueDate ?? DateTime.now(),
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2035),
-                  );
-                  if (picked != null && mounted) {
-                    setState(() => _dueDate = picked);
-                  }
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.calendar_today, size: 18),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          _dueDate != null
-                              ? l10n.loansDueLabel(
-                                  DateText.date(_dueDate!, locale: tag),
-                                )
-                              : l10n.loansSelectDueDate,
+            Material(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      label: _dueDate != null
+                          ? l10n.loansDueDateA11y(
+                              DateText.date(_dueDate!, locale: tag),
+                            )
+                          : l10n.loansSelectDueDate,
+                      excludeSemantics: true,
+                      child: InkWell(
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _dueDate ?? DateTime.now(),
+                            firstDate: DateTime(2020),
+                            lastDate: DateTime(2035),
+                          );
+                          if (picked != null && mounted) {
+                            setState(() => _dueDate = picked);
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.calendar_today, size: 18),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _dueDate != null
+                                      ? l10n.loansDueLabel(
+                                          DateText.date(_dueDate!, locale: tag),
+                                        )
+                                      : l10n.loansSelectDueDate,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  if (_dueDate != null)
+                    IconButton(
+                      icon: const Icon(Icons.close, size: 18),
+                      tooltip: l10n.clearField(l10n.loansSelectDueDate),
+                      onPressed: () => setState(() => _dueDate = null),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 24),
@@ -638,11 +686,12 @@ class _RecordPaymentDialogState extends ConsumerState<_RecordPaymentDialog> {
     final money = ref.read(moneyProvider);
     setState(() => _saving = true);
     try {
-      await commands.recordLoanPayment(
+      final saved = await commands.recordLoanPayment(
         widget.loan.id,
         amt,
         _noteController.text.trim(),
       );
+      if (!saved) return;
       if (mounted) Navigator.pop(context);
       if (amt > widget.loan.remainingAmount) {
         showNotice(

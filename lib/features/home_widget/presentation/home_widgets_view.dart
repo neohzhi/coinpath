@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -157,7 +156,14 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                             ),
                           ),
                         ),
-                        if (_placed?.contains(w) ?? false)
+                        const SizedBox(width: 12),
+                        if (snap.connectionState != ConnectionState.done)
+                          const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        else if (_placed?.contains(w) ?? false)
                           Semantics(
                             label: l10n.widgetsAddedA11y(
                               w.localizedTitle(l10n),
@@ -211,7 +217,7 @@ class _HomeWidgetsViewState extends ConsumerState<HomeWidgetsView>
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    defaultTargetPlatform == TargetPlatform.iOS
+                    theme.platform == TargetPlatform.iOS
                         ? l10n.widgetsIosHint
                         : l10n.widgetsPinFallback,
                     style: theme.textTheme.bodySmall,

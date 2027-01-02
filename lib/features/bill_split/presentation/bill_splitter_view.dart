@@ -23,6 +23,7 @@ class BillSplitterView extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -37,28 +38,33 @@ class BillSplitterView extends ConsumerWidget {
     final billSplits = ref.watch(billSplitsProvider);
     final money = ref.watch(moneyProvider);
     final theme = Theme.of(context);
+    final isCupertino = theme.platform == TargetPlatform.iOS;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.billsTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.billsNewTooltip,
-            icon: const Icon(Icons.add),
-            onPressed: () => _showNewBillDialog(context, ref),
-          ),
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.billsNewTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: () => _showNewBillDialog(context, ref),
+            ),
         ],
       ),
       body: billSplits.isEmpty
-          ? EmptyState(
-              icon: Icons.pie_chart_outline,
-              title: l10n.billsEmptyTitle,
-              subtitle: l10n.billsEmptySubtitle,
-              buttonText: l10n.billsSplitAction,
-              onButtonPressed: () => _showNewBillDialog(context, ref),
+          ? Padding(
+              padding: context.scrollPadding(fab: !isCupertino),
+              child: EmptyState(
+                icon: Icons.pie_chart_outline,
+                title: l10n.billsEmptyTitle,
+                subtitle: l10n.billsEmptySubtitle,
+                buttonText: l10n.billsSplitAction,
+                onButtonPressed: () => _showNewBillDialog(context, ref),
+              ),
             )
           : ListView.separated(
-              padding: context.scrollPadding(fab: true),
+              padding: context.scrollPadding(fab: !isCupertino),
               itemCount: billSplits.length,
               separatorBuilder: (_, _) => const SizedBox(height: 14),
               itemBuilder: (context, index) {
@@ -115,7 +121,10 @@ class BillSplitterView extends ConsumerWidget {
                                 confirmLabel: l10n.actionDelete,
                               );
                               if (!ok) return;
-                              await commands.deleteBillSplit(bill.id);
+                              final saved = await commands.deleteBillSplit(
+                                bill.id,
+                              );
+                              if (!saved) return;
                               showUndoSnackBar(
                                 messenger,
                                 l10n.billsDeleted,
@@ -189,6 +198,7 @@ class BillSplitterView extends ConsumerWidget {
                                   ),
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               CurrencyText(
                                 amount: p.amountOwed,
                                 style: TextStyle(
@@ -206,12 +216,14 @@ class BillSplitterView extends ConsumerWidget {
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        tooltip: l10n.billsSplitAction,
-        child: const Icon(Icons.add),
-        onPressed: () => _showNewBillDialog(context, ref),
-      ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.billsSplitAction,
+              child: const Icon(Icons.add),
+              onPressed: () => _showNewBillDialog(context, ref),
+            ),
     );
   }
 }
@@ -302,8 +314,8 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
           participants.isNotEmpty && participants.every((p) => p.hasPaid),
     );
 
-    await commands.addBillSplit(bill);
-    if (mounted) Navigator.pop(context);
+    final saved = await commands.addBillSplit(bill);
+    if (saved && mounted) Navigator.pop(context);
   }
 
   @override
@@ -313,7 +325,7 @@ class _BillSplitFormSheetState extends ConsumerState<_BillSplitFormSheet> {
       padding: EdgeInsetsDirectional.only(
         start: 20,
         end: 20,
-        top: 24,
+        top: 8,
         bottom: context.sheetBottomPadding(),
       ),
       child: SingleChildScrollView(

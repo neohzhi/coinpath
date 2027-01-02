@@ -1648,7 +1648,7 @@
   "@moreTags": {
     "description": "More hub item tags"
   },
-  "moreTagsSub": "{tags} tags • {people} people",
+  "moreTagsSub": "{tags, plural, =1{1 tag} other{{tags} tags}}, {people, plural, =1{1 person} other{{people} people}}",
   "@moreTagsSub": {
     "description": "More hub tags subtitle",
     "placeholders": {
@@ -1780,7 +1780,7 @@
   "@settingsResetTitle": {
     "description": "Reset confirmation title"
   },
-  "settingsResetMessage": "All accounts, transactions, budgets, goals and other records will be cleared. A copy is kept so you can undo this right after.",
+  "settingsResetMessage": "All accounts, transactions, budgets, goals and other ledger records will be cleared. You can undo ledger records right after, but captured notification queue and approved apps are cleared immediately.",
   "@settingsResetMessage": {
     "description": "Reset confirmation message"
   },
@@ -2110,7 +2110,7 @@
   "@accountsAddTooltip": {
     "description": "Add account tooltip"
   },
-  "accountsExcludedBadge": "• Excluded",
+  "accountsExcludedBadge": "Excluded",
   "@accountsExcludedBadge": {
     "description": "Excluded account label"
   },
@@ -2446,6 +2446,10 @@
         "type": "int"
       }
     }
+  },
+  "subsPausedBadge": "Paused",
+  "@subsPausedBadge": {
+    "description": "Paused subscription status badge"
   },
   "subsEmptyTitle": "No subscriptions",
   "@subsEmptyTitle": {
@@ -2804,7 +2808,7 @@
   "@billsSplitAction": {
     "description": "Split a bill button"
   },
-  "billsSummary": "Total: {total} • Collected: {collected}",
+  "billsSummary": "Total {total}, collected {collected}",
   "@billsSummary": {
     "description": "Bill split totals line",
     "placeholders": {
@@ -2944,7 +2948,7 @@
   "@assetsAddFirst": {
     "description": "Add first asset button"
   },
-  "assetsUpdatedMeta": "{type} • Updated {date}",
+  "assetsUpdatedMeta": "{type}, updated {date}",
   "@assetsUpdatedMeta": {
     "description": "Asset subtitle",
     "placeholders": {
@@ -3048,7 +3052,7 @@
       }
     }
   },
-  "tagsEmpty": "No entries found yet.",
+  "tagsEmpty": "No entries yet. Add labels, people, or places to transactions to see them here.",
   "@tagsEmpty": {
     "description": "Empty tags/people/places message"
   },
@@ -3327,7 +3331,7 @@
       }
     }
   },
-  "captureSavedStillOff": "Saved. {app} is still off; switch it on below.",
+  "captureSavedStillOff": "Saved. {app} is still off. Turn it on in Capture settings.",
   "@captureSavedStillOff": {
     "description": "Notice when saved but app still disabled",
     "placeholders": {

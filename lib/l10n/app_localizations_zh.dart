@@ -1250,7 +1250,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String moreTagsSub(int tags, int people) {
-    return '$tags 个标签 • $people 位联系人';
+    return '$tags 个标签，$people 位联系人';
   }
 
   @override
@@ -1344,7 +1344,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsResetTitle => '确定重置所有数据？';
 
   @override
-  String get settingsResetMessage => '所有账户、交易、预算、目标及其他记录将被清空。系统会保留一份副本以便立即撤销。';
+  String get settingsResetMessage =>
+      '所有账户、交易、预算、目标及其他账本记录将被清空。清空后可立即撤销账本记录，但通知捕获队列和已批准应用会立即清除。';
 
   @override
   String get settingsResetConfirm => '全部重置';
@@ -1620,7 +1621,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountsAddTooltip => '添加账户';
 
   @override
-  String get accountsExcludedBadge => '• 不计入';
+  String get accountsExcludedBadge => '不计入';
 
   @override
   String get accountsDeleteTitle => '删除账户？';
@@ -1853,6 +1854,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String subsActiveCount(int count) {
     return '$count 项进行中';
   }
+
+  @override
+  String get subsPausedBadge => '已暂停';
 
   @override
   String get subsEmptyTitle => '暂无订阅';
@@ -2101,7 +2105,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String billsSummary(String total, String collected) {
-    return '总计：$total • 已收：$collected';
+    return '总计 $total，已收 $collected';
   }
 
   @override
@@ -2195,7 +2199,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String assetsUpdatedMeta(String type, String date) {
-    return '$type • 更新于 $date';
+    return '$type，更新于 $date';
   }
 
   @override
@@ -2261,7 +2265,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get tagsEmpty => '暂无记录。';
+  String get tagsEmpty => '暂无记录。在交易中添加标签、联系人或地点后，它们会显示在这里。';
 
   @override
   String tagsTxBadge(int count) {
@@ -2464,7 +2468,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String captureSavedStillOff(String app) {
-    return '已保存。$app 仍未启用，可在下方开启。';
+    return '已保存。$app 仍未启用，可在捕获设置中开启。';
   }
 
   @override
@@ -4879,7 +4883,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String moreTagsSub(int tags, int people) {
-    return '$tags 個標籤 • $people 位聯絡人';
+    return '$tags 個標籤，$people 位聯絡人';
   }
 
   @override
@@ -4973,7 +4977,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsResetTitle => '確定重設所有資料？';
 
   @override
-  String get settingsResetMessage => '所有帳戶、交易、預算、目標及其他記錄將被清空。系統會保留一份副本以便立即復原。';
+  String get settingsResetMessage =>
+      '所有帳戶、交易、預算、目標及其他帳本記錄將被清空。清空後可立即復原帳本記錄，但通知擷取佇列和已核准應用程式會立即清除。';
 
   @override
   String get settingsResetConfirm => '全部重設';
@@ -5249,7 +5254,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get accountsAddTooltip => '新增帳戶';
 
   @override
-  String get accountsExcludedBadge => '• 不計入';
+  String get accountsExcludedBadge => '不計入';
 
   @override
   String get accountsDeleteTitle => '刪除帳戶？';
@@ -5482,6 +5487,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String subsActiveCount(int count) {
     return '$count 項進行中';
   }
+
+  @override
+  String get subsPausedBadge => '已暫停';
 
   @override
   String get subsEmptyTitle => '尚無訂閱';
@@ -5730,7 +5738,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String billsSummary(String total, String collected) {
-    return '總計：$total • 已收：$collected';
+    return '總計 $total，已收 $collected';
   }
 
   @override
@@ -5824,7 +5832,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String assetsUpdatedMeta(String type, String date) {
-    return '$type • 更新於 $date';
+    return '$type，更新於 $date';
   }
 
   @override
@@ -5890,7 +5898,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get tagsEmpty => '尚無記錄。';
+  String get tagsEmpty => '尚無記錄。在交易中新增標籤、聯絡人或地點後，它們會顯示在這裡。';
 
   @override
   String tagsTxBadge(int count) {
@@ -6093,7 +6101,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String captureSavedStillOff(String app) {
-    return '已儲存。$app 仍未啟用，可在下方開啟。';
+    return '已儲存。$app 仍未啟用，可在擷取設定中開啟。';
   }
 
   @override

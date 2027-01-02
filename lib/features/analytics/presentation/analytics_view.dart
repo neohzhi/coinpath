@@ -220,7 +220,28 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                   BarChartData(
                     alignment: BarChartAlignment.spaceAround,
                     maxY: maxValue * 1.15,
-                    barTouchData: const BarTouchData(enabled: false),
+                    barTouchData: BarTouchData(
+                      enabled: true,
+                      touchTooltipData: BarTouchTooltipData(
+                        getTooltipColor: (_) => AppColors.noticeSurface,
+                        getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                          final label = rodIndex == 0
+                              ? l10n.analyticsLegendIn
+                              : l10n.analyticsLegendOut;
+                          final value = money.hidden
+                              ? '••••'
+                              : money.format(rod.toY);
+                          return BarTooltipItem(
+                            '$label\n$value',
+                            const TextStyle(
+                              color: AppColors.noticeText,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                     gridData: const FlGridData(show: false),
                     borderData: FlBorderData(show: false),
                     titlesData: FlTitlesData(
@@ -401,42 +422,62 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
 
                   AppCard(
                     padding: const EdgeInsets.all(20),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            _buildFlowItem(
-                              l10n.analyticsTotalIncome,
-                              totalIncome,
-                              context.incomeColor,
-                            ),
-                            Container(
-                              width: 1,
-                              height: 40,
-                              color: theme.dividerColor.withAlpha(50),
-                            ),
-                            _buildFlowItem(
-                              l10n.analyticsTotalExpense,
-                              totalExpense,
-                              context.expenseColor,
-                            ),
-                            Container(
-                              width: 1,
-                              height: 40,
-                              color: theme.dividerColor.withAlpha(50),
-                            ),
-                            _buildFlowItem(
-                              l10n.analyticsNetCashFlow,
-                              netCashFlow,
-                              netCashFlow >= 0
-                                  ? Theme.of(context).colorScheme.primary
-                                  : context.expenseColor,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                    child: MediaQuery.textScalerOf(context).scale(1) > 1.35
+                        ? Column(
+                            children: [
+                              _buildFlowRow(
+                                l10n.analyticsTotalIncome,
+                                totalIncome,
+                                context.incomeColor,
+                              ),
+                              const Divider(height: 16),
+                              _buildFlowRow(
+                                l10n.analyticsTotalExpense,
+                                totalExpense,
+                                context.expenseColor,
+                              ),
+                              const Divider(height: 16),
+                              _buildFlowRow(
+                                l10n.analyticsNetCashFlow,
+                                netCashFlow,
+                                netCashFlow >= 0
+                                    ? Theme.of(context).colorScheme.primary
+                                    : context.expenseColor,
+                              ),
+                            ],
+                          )
+                        : Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              _buildFlowItem(
+                                l10n.analyticsTotalIncome,
+                                totalIncome,
+                                context.incomeColor,
+                              ),
+                              Container(
+                                width: 1,
+                                height: 40,
+                                color: theme.dividerColor.withAlpha(50),
+                              ),
+                              _buildFlowItem(
+                                l10n.analyticsTotalExpense,
+                                totalExpense,
+                                context.expenseColor,
+                              ),
+                              Container(
+                                width: 1,
+                                height: 40,
+                                color: theme.dividerColor.withAlpha(50),
+                              ),
+                              _buildFlowItem(
+                                l10n.analyticsNetCashFlow,
+                                netCashFlow,
+                                netCashFlow >= 0
+                                    ? Theme.of(context).colorScheme.primary
+                                    : context.expenseColor,
+                              ),
+                            ],
+                          ),
                   ),
                   const SizedBox(height: 24),
 
@@ -591,88 +632,7 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
                 },
               ),
             ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              scrollPad.left,
-              24,
-              scrollPad.right,
-              scrollPad.bottom + 32,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primaryDark, AppColors.primary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: AppRadii.mdBorder,
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) => Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 16,
-                    runSpacing: 12,
-                    children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: constraints.maxWidth,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.picture_as_pdf,
-                              color: Colors.white,
-                              size: 36,
-                            ),
-                            const SizedBox(width: 16),
-                            Flexible(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.analyticsPdfBannerTitle,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    l10n.analyticsPdfBannerSubtitle,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.primaryDark,
-                        ),
-                        onPressed: _exporting
-                            ? null
-                            : () => _exportPdfReport(ref, filtered),
-                        child: Text(
-                          _exporting ? l10n.actionWorking : l10n.actionExport,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          SliverToBoxAdapter(child: SizedBox(height: scrollPad.bottom + 16)),
         ],
       ),
     );
@@ -692,32 +652,69 @@ class _AnalyticsViewState extends ConsumerState<AnalyticsView> {
 
   Widget _buildFlowItem(String title, double amount, Color color) {
     return Expanded(
-      child: Column(
-        children: [
-          Text(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Column(
+          children: [
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).textTheme.bodySmall?.color,
+              ),
+            ),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: CurrencyText(
+                amount: amount,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFlowRow(String title, double amount, Color color) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
             title,
-            textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 13,
               color: Theme.of(context).textTheme.bodySmall?.color,
             ),
           ),
-          const SizedBox(height: 6),
-          FittedBox(
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: FittedBox(
             fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerEnd,
             child: CurrencyText(
               amount: amount,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 15,
                 fontWeight: FontWeight.bold,
                 color: color,
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -1273,7 +1273,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String moreTagsSub(int tags, int people) {
-    return '$tags label • $people orang';
+    return '$tags label, $people orang';
   }
 
   @override
@@ -1374,7 +1374,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get settingsResetMessage =>
-      'Semua akaun, transaksi, bajet, matlamat dan rekod lain akan dipadamkan. Satu salinan disimpan supaya anda boleh buat asal selepas ini.';
+      'Semua akaun, transaksi, bajet, matlamat dan rekod lejar lain akan dipadamkan. Rekod lejar boleh dibuat asal selepas ini, tetapi baris gilir pemberitahuan dan aplikasi diluluskan dipadam serta-merta.';
 
   @override
   String get settingsResetConfirm => 'Set semula semua';
@@ -1663,7 +1663,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get accountsAddTooltip => 'Tambah akaun';
 
   @override
-  String get accountsExcludedBadge => '• Dikecualikan';
+  String get accountsExcludedBadge => 'Dikecualikan';
 
   @override
   String get accountsDeleteTitle => 'Padam akaun?';
@@ -1899,6 +1899,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String subsActiveCount(int count) {
     return '$count aktif';
   }
+
+  @override
+  String get subsPausedBadge => 'Dijeda';
 
   @override
   String get subsEmptyTitle => 'Tiada langganan';
@@ -2152,7 +2155,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String billsSummary(String total, String collected) {
-    return 'Jumlah: $total • Terkumpul: $collected';
+    return 'Jumlah $total, terkumpul $collected';
   }
 
   @override
@@ -2248,7 +2251,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String assetsUpdatedMeta(String type, String date) {
-    return '$type • Dikemas kini $date';
+    return '$type, dikemas kini $date';
   }
 
   @override
@@ -2314,7 +2317,8 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get tagsEmpty => 'Tiada rekod ditemui lagi.';
+  String get tagsEmpty =>
+      'Belum ada rekod. Tambah label, orang atau tempat pada transaksi untuk melihatnya di sini.';
 
   @override
   String tagsTxBadge(int count) {
@@ -2529,7 +2533,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String captureSavedStillOff(String app) {
-    return 'Disimpan. $app masih dimatikan; aktifkannya di bawah.';
+    return 'Disimpan. $app masih dimatikan. Aktifkannya dalam tetapan Tangkap.';
   }
 
   @override

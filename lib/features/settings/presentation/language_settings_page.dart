@@ -53,7 +53,9 @@ class LanguageSettingsPage extends ConsumerWidget {
               leading: _BadgeIcon(
                 selected: localeState.isSystemDefault,
                 child: Icon(
-                  Icons.phone_android_outlined,
+                  theme.platform == TargetPlatform.iOS
+                      ? Icons.phone_iphone_outlined
+                      : Icons.phone_android_outlined,
                   size: 20,
                   color: localeState.isSystemDefault
                       ? theme.colorScheme.onPrimary
@@ -63,11 +65,7 @@ class LanguageSettingsPage extends ConsumerWidget {
               title: l10n.languageSystemDefault,
               subtitle: l10n.languageSystemDefaultSubtitle(systemEndonym),
               selected: localeState.isSystemDefault,
-              semanticLabel: localeState.isSystemDefault
-                  ? l10n.languageSelectedA11y(
-                      '${l10n.languageSystemDefault}, $systemEndonym',
-                    )
-                  : '${l10n.languageSystemDefault}, $systemEndonym',
+              semanticLabel: '${l10n.languageSystemDefault}, $systemEndonym',
               onTap: () => localeController.setLocale(null),
             ),
           ),
@@ -90,27 +88,32 @@ class LanguageSettingsPage extends ConsumerWidget {
                         option.locale,
                         l10n,
                       );
-                      final spoken = '${option.endonym}, $localizedSub';
+                      final spoken =
+                          option.endonym.toLowerCase() ==
+                              localizedSub.toLowerCase()
+                          ? option.endonym
+                          : '${option.endonym}, $localizedSub';
                       return _LanguageOptionTile(
                         leading: _BadgeIcon(
                           selected: isSelected,
-                          child: Text(
-                            option.shortCode,
-                            maxLines: 1,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: isSelected
-                                  ? theme.colorScheme.onPrimary
-                                  : theme.colorScheme.onSurfaceVariant,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              option.shortCode,
+                              maxLines: 1,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: isSelected
+                                    ? theme.colorScheme.onPrimary
+                                    : theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ),
                         title: option.endonym,
                         subtitle: localizedSub,
                         selected: isSelected,
-                        semanticLabel: isSelected
-                            ? l10n.languageSelectedA11y(spoken)
-                            : spoken,
+                        semanticLabel: spoken,
                         onTap: () => localeController.setLocale(option.locale),
                       );
                     },

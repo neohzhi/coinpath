@@ -323,13 +323,16 @@ class AppController extends Notifier<AppData> {
   // --------------------------------------------------------------- accounts
 
   /// Adds an account at the end, or at [index] (used by "Undo delete" to put it back where it was).
-  Future<void> addAccount(Account account, {int? index}) {
+  Future<bool> addAccount(Account account, {int? index}) async {
     final a = account.id.isEmpty ? account.copyWith(id: _newId()) : account;
     final base = state.accounts.where((x) => x.id != a.id).toList();
     final list = base..insert((index ?? base.length).clamp(0, base.length), a);
     state = state.copyWith(accounts: list);
-    final saved = _persist(() => _repo.upsertAccount(a));
-    return index == null ? saved : _saveAccountOrder(list);
+    final saved = await _persist(() => _repo.upsertAccount(a));
+    if (index != null && saved) {
+      await _saveAccountOrder(list);
+    }
+    return saved;
   }
 
   /// Moves an account to [newIndex], its FINAL position in the list.
@@ -345,9 +348,9 @@ class AppController extends Notifier<AppData> {
     SavedOrder.encode(list.map((a) => a.id)),
   );
 
-  Future<void> updateAccount(Account account) {
+  Future<bool> updateAccount(Account account) {
     final i = state.accounts.indexWhere((a) => a.id == account.id);
-    if (i == -1) return Future.value();
+    if (i == -1) return Future.value(false);
     state = state.copyWith(accounts: [...state.accounts]..[i] = account);
     return _persist(() => _repo.upsertAccount(account));
   }
@@ -372,13 +375,14 @@ class AppController extends Notifier<AppData> {
     state = state.copyWith(
       accounts: state.accounts.where((a) => a.id != id).toList(),
     );
-    await _persist(() => _repo.deleteAccount(id));
+    final saved = await _persist(() => _repo.deleteAccount(id));
+    if (!saved) return l10n.saveFailedNotice;
     return null;
   }
 
   // ------------------------------------------------------------ categories
 
-  Future<void> addCategory(Category category) {
+  Future<bool> addCategory(Category category) {
     final c = category.id.isEmpty ? category.copyWith(id: _newId()) : category;
     state = state.copyWith(
       categories: [...state.categories.where((x) => x.id != c.id), c],
@@ -411,9 +415,9 @@ class AppController extends Notifier<AppData> {
     );
   }
 
-  Future<void> updateCategory(Category category) {
+  Future<bool> updateCategory(Category category) {
     final i = state.categories.indexWhere((c) => c.id == category.id);
-    if (i == -1) return Future.value();
+    if (i == -1) return Future.value(false);
     state = state.copyWith(categories: [...state.categories]..[i] = category);
     return _persist(() => _repo.upsertCategory(category));
   }
@@ -463,26 +467,30 @@ class AppController extends Notifier<AppData> {
               : b,
       ],
     );
-    await _persist(
+    final saved = await _persist(
       () => _repo.mergeCategory(
         fromId: id,
         intoId: fallbackId,
         ensureTarget: created,
       ),
     );
+    if (!saved) return _l10n.saveFailedNotice;
     return null;
   }
 
   // --------------------------------------------------------------- budgets
 
   /// Adds a budget at the end, or at [index] (used by "Undo delete" to put it back where it was).
-  Future<void> addBudget(Budget budget, {int? index}) {
+  Future<bool> addBudget(Budget budget, {int? index}) async {
     final b = budget.id.isEmpty ? budget.copyWith(id: _newId()) : budget;
     final base = state.budgets.where((x) => x.id != b.id).toList();
     final list = base..insert((index ?? base.length).clamp(0, base.length), b);
     state = state.copyWith(budgets: list);
-    final saved = _persist(() => _repo.upsertBudget(b));
-    return index == null ? saved : _saveBudgetOrder(list);
+    final saved = await _persist(() => _repo.upsertBudget(b));
+    if (index != null && saved) {
+      await _saveBudgetOrder(list);
+    }
+    return saved;
   }
 
   /// Moves a budget to [newIndex], its FINAL position in the list.
@@ -498,14 +506,14 @@ class AppController extends Notifier<AppData> {
     SavedOrder.encode(list.map((b) => b.id)),
   );
 
-  Future<void> updateBudget(Budget budget) {
+  Future<bool> updateBudget(Budget budget) {
     final i = state.budgets.indexWhere((b) => b.id == budget.id);
-    if (i == -1) return Future.value();
+    if (i == -1) return Future.value(false);
     state = state.copyWith(budgets: [...state.budgets]..[i] = budget);
     return _persist(() => _repo.upsertBudget(budget));
   }
 
-  Future<void> deleteBudget(String id) {
+  Future<bool> deleteBudget(String id) {
     state = state.copyWith(
       budgets: state.budgets.where((b) => b.id != id).toList(),
     );
@@ -514,23 +522,24 @@ class AppController extends Notifier<AppData> {
 
   // ----------------------------------------------------------------- goals
 
-  Future<void> addGoal(SavingsGoal goal, {int? index}) {
+  Future<bool> addGoal(SavingsGoal goal, {int? index}) async {
     final g = goal.id.isEmpty ? goal.copyWith(id: _newId()) : goal;
     final base = state.goals.where((x) => x.id != g.id).toList();
     final list = base..insert((index ?? base.length).clamp(0, base.length), g);
     state = state.copyWith(goals: list);
-    final saved = _persist(
+    final saved = await _persist(
       () => _repo.upsertDoc(DocKind.goals, g.id, g.toJson()),
     );
-    return index == null
-        ? saved
-        : _setting(
-            SettingKeys.goalOrder,
-            SavedOrder.encode(list.map((x) => x.id)),
-          );
+    if (index != null && saved) {
+      await _setting(
+        SettingKeys.goalOrder,
+        SavedOrder.encode(list.map((x) => x.id)),
+      );
+    }
+    return saved;
   }
 
-  Future<void> deleteGoal(String id) {
+  Future<bool> deleteGoal(String id) {
     state = state.copyWith(
       goals: state.goals.where((g) => g.id != id).toList(),
     );
@@ -548,18 +557,18 @@ class AppController extends Notifier<AppData> {
     );
   }
 
-  Future<void> updateGoal(SavingsGoal goal) {
+  Future<bool> updateGoal(SavingsGoal goal) {
     final i = state.goals.indexWhere((g) => g.id == goal.id);
-    if (i == -1) return Future.value();
+    if (i == -1) return Future.value(false);
     state = state.copyWith(goals: [...state.goals]..[i] = goal);
     return _persist(
       () => _repo.upsertDoc(DocKind.goals, goal.id, goal.toJson()),
     );
   }
 
-  Future<void> addGoalContribution(String goalId, double amount, String note) {
+  Future<bool> addGoalContribution(String goalId, double amount, String note) {
     final i = state.goals.indexWhere((g) => g.id == goalId);
-    if (i == -1 || amount <= 0) return Future.value();
+    if (i == -1 || amount <= 0) return Future.value(false);
     final goal = state.goals[i];
     final contribution = GoalContribution(
       id: _newId(),
@@ -579,7 +588,7 @@ class AppController extends Notifier<AppData> {
 
   // --------------------------------------------------------- subscriptions
 
-  Future<void> addSubscription(Subscription sub) {
+  Future<bool> addSubscription(Subscription sub) {
     final s = sub.id.isEmpty ? sub.copyWith(id: _newId()) : sub;
     state = state.copyWith(
       subscriptions: [...state.subscriptions.where((x) => x.id != s.id), s],
@@ -589,18 +598,18 @@ class AppController extends Notifier<AppData> {
     );
   }
 
-  Future<void> updateSubscription(Subscription sub) {
+  Future<bool> updateSubscription(Subscription sub) {
     final i = state.subscriptions.indexWhere((s) => s.id == sub.id);
-    if (i == -1) return Future.value();
+    if (i == -1) return Future.value(false);
     state = state.copyWith(subscriptions: [...state.subscriptions]..[i] = sub);
     return _persist(
       () => _repo.upsertDoc(DocKind.subscriptions, sub.id, sub.toJson()),
     );
   }
 
-  Future<void> toggleSubscription(String id) {
+  Future<bool> toggleSubscription(String id) {
     final i = state.subscriptions.indexWhere((s) => s.id == id);
-    if (i == -1) return Future.value();
+    if (i == -1) return Future.value(false);
     final updated = state.subscriptions[i].copyWith(
       isActive: !state.subscriptions[i].isActive,
     );
@@ -612,7 +621,7 @@ class AppController extends Notifier<AppData> {
     );
   }
 
-  Future<void> deleteSubscription(String id) {
+  Future<bool> deleteSubscription(String id) {
     state = state.copyWith(
       subscriptions: state.subscriptions.where((s) => s.id != id).toList(),
     );
@@ -668,7 +677,7 @@ class AppController extends Notifier<AppData> {
 
   // ----------------------------------------------------------------- loans
 
-  Future<void> addLoan(LoanItem loan) {
+  Future<bool> addLoan(LoanItem loan) {
     final l = loan.id.isEmpty ? loan.copyWith(id: _newId()) : loan;
     state = state.copyWith(
       loans: [...state.loans.where((x) => x.id != l.id), l],
@@ -676,18 +685,18 @@ class AppController extends Notifier<AppData> {
     return _persist(() => _repo.upsertDoc(DocKind.loans, l.id, l.toJson()));
   }
 
-  Future<void> recordLoanPayment(
+  Future<bool> recordLoanPayment(
     String loanId,
     double paymentAmount,
     String note,
   ) {
     final i = state.loans.indexWhere((l) => l.id == loanId);
-    if (i == -1) return Future.value();
+    if (i == -1) return Future.value(false);
     final loan = state.loans[i];
     final applied = paymentAmount > loan.remainingAmount
         ? loan.remainingAmount
         : paymentAmount;
-    if (applied <= 0) return Future.value();
+    if (applied <= 0) return Future.value(false);
     final remaining = Money.round2(loan.remainingAmount - applied);
     final updated = loan.copyWith(
       remainingAmount: remaining,
@@ -708,7 +717,7 @@ class AppController extends Notifier<AppData> {
     );
   }
 
-  Future<void> deleteLoan(String id) {
+  Future<bool> deleteLoan(String id) {
     state = state.copyWith(
       loans: state.loans.where((l) => l.id != id).toList(),
     );
@@ -717,7 +726,7 @@ class AppController extends Notifier<AppData> {
 
   // ------------------------------------------------------------ bill splits
 
-  Future<void> addBillSplit(BillSplit split) {
+  Future<bool> addBillSplit(BillSplit split) {
     final s = split.id.isEmpty ? split.copyWith(id: _newId()) : split;
     state = state.copyWith(
       billSplits: [s, ...state.billSplits.where((x) => x.id != s.id)],
@@ -727,9 +736,9 @@ class AppController extends Notifier<AppData> {
     );
   }
 
-  Future<void> toggleParticipantPaid(String splitId, String participantId) {
+  Future<bool> toggleParticipantPaid(String splitId, String participantId) {
     final i = state.billSplits.indexWhere((s) => s.id == splitId);
-    if (i == -1) return Future.value();
+    if (i == -1) return Future.value(false);
     final split = state.billSplits[i];
     final participants = split.participants
         .map((p) => p.id == participantId ? p.copyWith(hasPaid: !p.hasPaid) : p)
@@ -745,7 +754,7 @@ class AppController extends Notifier<AppData> {
     );
   }
 
-  Future<void> deleteBillSplit(String id) {
+  Future<bool> deleteBillSplit(String id) {
     state = state.copyWith(
       billSplits: state.billSplits.where((s) => s.id != id).toList(),
     );
@@ -754,7 +763,7 @@ class AppController extends Notifier<AppData> {
 
   // ---------------------------------------------------------------- assets
 
-  Future<void> addAsset(AssetItem asset) {
+  Future<bool> addAsset(AssetItem asset) {
     final a = asset.id.isEmpty ? asset.copyWith(id: _newId()) : asset;
     state = state.copyWith(
       assets: [...state.assets.where((x) => x.id != a.id), a],
@@ -762,9 +771,9 @@ class AppController extends Notifier<AppData> {
     return _persist(() => _repo.upsertDoc(DocKind.assets, a.id, a.toJson()));
   }
 
-  Future<void> updateAsset(AssetItem asset) {
+  Future<bool> updateAsset(AssetItem asset) {
     final i = state.assets.indexWhere((a) => a.id == asset.id);
-    if (i == -1) return Future.value();
+    if (i == -1) return Future.value(false);
     final updated = asset.copyWith(updatedAt: _now());
     state = state.copyWith(assets: [...state.assets]..[i] = updated);
     return _persist(
@@ -772,7 +781,7 @@ class AppController extends Notifier<AppData> {
     );
   }
 
-  Future<void> deleteAsset(String id) {
+  Future<bool> deleteAsset(String id) {
     state = state.copyWith(
       assets: state.assets.where((a) => a.id != id).toList(),
     );
@@ -806,7 +815,7 @@ class AppController extends Notifier<AppData> {
 
   /// Adds a template with no validation (used by "undo delete" and demo data).
   /// Prefer [saveTemplate] for anything the user typed.
-  Future<void> addTemplate(TransactionTemplate t) {
+  Future<bool> addTemplate(TransactionTemplate t) {
     final next =
         state.templates.fold<int>(
           -1,
@@ -901,7 +910,7 @@ class AppController extends Notifier<AppData> {
     return list == null ? Future.value() : _setTemplateOrder(list);
   }
 
-  Future<void> deleteTemplate(String id) {
+  Future<bool> deleteTemplate(String id) {
     state = state.copyWith(
       templates: state.templates.where((t) => t.id != id).toList(),
     );

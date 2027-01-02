@@ -12,7 +12,6 @@ import 'package:coinpath/core/utils/money.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
 import 'package:coinpath/core/widgets/color_swatch_picker.dart';
-import 'package:coinpath/core/widgets/compact_icon_button.dart';
 import 'package:coinpath/core/widgets/confirm_dialog.dart';
 import 'package:coinpath/core/widgets/long_press_reorder_list.dart';
 import 'package:coinpath/core/widgets/primary_button.dart';
@@ -33,6 +32,7 @@ class AccountsView extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -46,20 +46,22 @@ class AccountsView extends ConsumerWidget {
     final commands = ref.commands;
     final accounts = ref.watch(accountsProvider);
     final theme = Theme.of(context);
+    final isCupertino = theme.platform == TargetPlatform.iOS;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.accountsTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.accountsAddTooltip,
-            icon: const Icon(Icons.add),
-            onPressed: () => _showAddEditAccountDialog(context, ref),
-          ),
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.accountsAddTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: () => _showAddEditAccountDialog(context, ref),
+            ),
         ],
       ),
       body: LongPressReorderList<Account>(
-        padding: context.scrollPadding(fab: true),
+        padding: context.scrollPadding(fab: !isCupertino),
         items: accounts,
         idOf: (acc) => acc.id,
         onReorder: commands.reorderAccounts,
@@ -68,6 +70,7 @@ class AccountsView extends ConsumerWidget {
           final displayName = localizedAccountName(acc, l10n);
 
           return AppCard(
+            onTap: () => _showAddEditAccountDialog(context, ref, acc),
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
@@ -128,89 +131,39 @@ class AccountsView extends ConsumerWidget {
                   flex: 0,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 140),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: CurrencyText(
-                            amount: acc.balance,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                              color: acc.balance >= 0
-                                  ? null
-                                  : context.expenseColor,
-                            ),
-                          ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: CurrencyText(
+                        amount: acc.balance,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          color: acc.balance >= 0 ? null : context.expenseColor,
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CompactIconButton(
-                              tooltip: l10n.actionEdit,
-                              icon: Icons.edit_outlined,
-                              onPressed: () =>
-                                  _showAddEditAccountDialog(context, ref, acc),
-                            ),
-                            CompactIconButton(
-                              tooltip: l10n.actionDelete,
-                              icon: Icons.delete_outline,
-                              onPressed: () async {
-                                final messenger = ScaffoldMessenger.of(context);
-                                final ok = await confirmDestructive(
-                                  context,
-                                  title: l10n.accountsDeleteTitle,
-                                  message: l10n.accountsDeleteMessage(
-                                    displayName,
-                                  ),
-                                  confirmLabel: l10n.actionDelete,
-                                );
-                                if (!ok) return;
-                                final position = accounts.indexWhere(
-                                  (a) => a.id == acc.id,
-                                );
-                                final error = await commands.deleteAccount(
-                                  acc.id,
-                                );
-                                if (error != null) {
-                                  showNotice(
-                                    messenger,
-                                    error,
-                                    kind: NoticeKind.error,
-                                  );
-                                } else {
-                                  showUndoSnackBar(
-                                    messenger,
-                                    l10n.accountsDeleted,
-                                    () => commands.addAccount(
-                                      acc,
-                                      index: position,
-                                    ),
-                                    actionLabel: l10n.actionUndo,
-                                  );
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
+                      ),
                     ),
                   ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.edit_outlined,
+                  size: 18,
+                  color: theme.textTheme.bodySmall?.color,
                 ),
               ],
             ),
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        tooltip: l10n.accountsAddTooltip,
-        child: const Icon(Icons.add),
-        onPressed: () => _showAddEditAccountDialog(context, ref),
-      ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.accountsAddTooltip,
+              child: const Icon(Icons.add),
+              onPressed: () => _showAddEditAccountDialog(context, ref),
+            ),
     );
   }
 }
@@ -303,12 +256,40 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
       isExcludedFromTotal: _isExcluded,
     );
 
-    if (edit != null) {
-      await commands.updateAccount(acc);
-    } else {
-      await commands.addAccount(acc);
+    final saved = edit != null
+        ? await commands.updateAccount(acc)
+        : await commands.addAccount(acc);
+    if (saved && mounted) Navigator.pop(context);
+  }
+
+  Future<void> _delete() async {
+    final edit = widget.accountToEdit;
+    if (edit == null) return;
+    final l10n = context.l10n;
+    final commands = ref.commands;
+    final accounts = ref.read(accountsProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final displayName = localizedAccountName(edit, l10n);
+    final ok = await confirmDestructive(
+      context,
+      title: l10n.accountsDeleteTitle,
+      message: l10n.accountsDeleteMessage(displayName),
+      confirmLabel: l10n.actionDelete,
+    );
+    if (!ok) return;
+    final position = accounts.indexWhere((a) => a.id == edit.id);
+    final error = await commands.deleteAccount(edit.id);
+    if (error != null) {
+      showNotice(messenger, error, kind: NoticeKind.error);
+      return;
     }
     if (mounted) Navigator.pop(context);
+    showUndoSnackBar(
+      messenger,
+      l10n.accountsDeleted,
+      () => commands.addAccount(edit, index: position),
+      actionLabel: l10n.actionUndo,
+    );
   }
 
   @override
@@ -319,7 +300,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
       padding: EdgeInsetsDirectional.only(
         start: 20,
         end: 20,
-        top: 24,
+        top: 8,
         bottom: context.sheetBottomPadding(),
       ),
       child: SingleChildScrollView(
@@ -397,6 +378,19 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
                     : l10n.accountsAddTooltip,
               ),
             ),
+            if (edit != null) ...[
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton.icon(
+                  onPressed: _delete,
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: Text(l10n.actionDelete),
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.expenseColor,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

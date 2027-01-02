@@ -44,15 +44,16 @@ class AppColors {
 
   /// Returns a foreground icon color derived from [base] that keeps the
   /// translucent tinted-badge aesthetic (`base.withAlpha(tintAlpha)`) while
-  /// guaranteeing >= 3.2:1 WCAG non-text contrast against [surface] (defaults
-  /// to the theme's card color). Pass `tintAlpha: 0` for standalone icons
-  /// drawn directly on chips or dropdown surfaces. Colors that already meet
-  /// contrast are returned unchanged.
+  /// guaranteeing >= [minContrast]:1 WCAG contrast against [surface] (defaults
+  /// to the theme's card color). Pass `tintAlpha: 0` for standalone icons or
+  /// text drawn directly on chips, cards, or dropdown surfaces. Colors that
+  /// already meet contrast are returned unchanged.
   static Color iconOnTint(
     Color base, {
     required bool isDark,
     int tintAlpha = 35,
     Color? surface,
+    double minContrast = 3.2,
   }) {
     if (base.a == 0) return isDark ? darkText : lightText;
     final alpha = tintAlpha.clamp(0, 255);
@@ -60,7 +61,7 @@ class AppColors {
     final bg = alpha == 0
         ? baseSurface
         : Color.alphaBlend(base.withAlpha(alpha), baseSurface);
-    if (_contrast(base, bg) >= 3.2) return base;
+    if (_contrast(base, bg) >= minContrast) return base;
     final hsl = HSLColor.fromColor(base);
     var lo = isDark ? hsl.lightness : 0.0;
     var hi = isDark ? 1.0 : hsl.lightness;
@@ -68,7 +69,7 @@ class AppColors {
     for (var i = 0; i < 16; i++) {
       final mid = (lo + hi) / 2;
       final candidate = hsl.withLightness(mid).toColor();
-      if (_contrast(candidate, bg) >= 3.2) {
+      if (_contrast(candidate, bg) >= minContrast) {
         best = candidate;
         if (isDark) {
           hi = mid;
@@ -83,8 +84,22 @@ class AppColors {
         }
       }
     }
-    return _contrast(best, bg) >= 3.2 ? best : onColor(bg);
+    return _contrast(best, bg) >= minContrast ? best : onColor(bg);
   }
+
+  /// Returns a text color derived from [base] that guarantees WCAG AA
+  /// (>= 4.5:1) contrast against [surface] (defaults to the theme's card color).
+  static Color textOnSurface(
+    Color base, {
+    required bool isDark,
+    Color? surface,
+  }) => iconOnTint(
+    base,
+    isDark: isDark,
+    tintAlpha: 0,
+    surface: surface,
+    minContrast: 4.5,
+  );
 
   static double _contrast(Color a, Color b) {
     final la = a.computeLuminance();

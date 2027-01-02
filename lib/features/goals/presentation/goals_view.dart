@@ -39,39 +39,49 @@ class GoalsView extends ConsumerWidget {
     final commands = ref.commands;
     final goals = ref.watch(goalsProvider);
     final theme = Theme.of(context);
+    final isCupertino = theme.platform == TargetPlatform.iOS;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.goalsTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.goalsNewTooltip,
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              context.pushPage<void>(const AddEditGoalView());
-            },
-          ),
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.goalsNewTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: () {
+                context.pushPage<void>(const AddEditGoalView());
+              },
+            ),
         ],
       ),
       body: goals.isEmpty
-          ? EmptyState(
-              icon: Icons.flag_outlined,
-              title: l10n.goalsEmptyTitle,
-              subtitle: l10n.goalsEmptySubtitle,
-              buttonText: l10n.goalsCreate,
-              onButtonPressed: () {
-                context.pushPage<void>(const AddEditGoalView());
-              },
+          ? Padding(
+              padding: context.scrollPadding(fab: !isCupertino),
+              child: EmptyState(
+                icon: Icons.flag_outlined,
+                title: l10n.goalsEmptyTitle,
+                subtitle: l10n.goalsEmptySubtitle,
+                buttonText: l10n.goalsCreate,
+                onButtonPressed: () {
+                  context.pushPage<void>(const AddEditGoalView());
+                },
+              ),
             )
           : LongPressReorderList<SavingsGoal>(
-              padding: context.scrollPadding(),
+              padding: context.scrollPadding(fab: !isCupertino),
               spacing: 14,
               items: goals,
               idOf: (goal) => goal.id,
               onReorder: commands.reorderGoals,
               itemBuilder: (context, goal) {
+                final isDark = theme.brightness == Brightness.dark;
                 final progress = goal.progressPercentage;
                 final goalColor = Color(goal.colorValue);
+                final goalTextColor = AppColors.textOnSurface(
+                  goalColor,
+                  isDark: isDark,
+                );
                 final daysLeft = goal.daysLeftFrom(today);
                 final dueText = daysLeft >= 0
                     ? l10n.goalsDaysLeft(daysLeft)
@@ -133,7 +143,7 @@ class GoalsView extends ConsumerWidget {
                           ),
                           IconButton(
                             tooltip: l10n.goalsEditTooltip,
-                            icon: const Icon(Icons.more_vert),
+                            icon: const Icon(Icons.edit_outlined),
                             onPressed: () {
                               context.pushPage<void>(
                                 AddEditGoalView(goalToEdit: goal),
@@ -173,7 +183,7 @@ class GoalsView extends ConsumerWidget {
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
-                                      color: goalColor,
+                                      color: goalTextColor,
                                     ),
                                   ),
                                 ),
@@ -186,7 +196,7 @@ class GoalsView extends ConsumerWidget {
                               '${(progress * 100).toInt()}%',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: goalColor,
+                                color: goalTextColor,
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
                                 ],
@@ -243,6 +253,16 @@ class GoalsView extends ConsumerWidget {
                 );
               },
             ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.goalsNewTooltip,
+              child: const Icon(Icons.add),
+              onPressed: () {
+                context.pushPage<void>(const AddEditGoalView());
+              },
+            ),
     );
   }
 }
@@ -291,11 +311,12 @@ class _AddFundsDialogState extends ConsumerState<_AddFundsDialog> {
     final money = ref.read(moneyProvider);
     setState(() => _saving = true);
     try {
-      await commands.addGoalContribution(
+      final saved = await commands.addGoalContribution(
         widget.goal.id,
         amt,
         _noteController.text.trim(),
       );
+      if (!saved) return;
       if (mounted) Navigator.pop(context);
       showNotice(
         widget.messenger,

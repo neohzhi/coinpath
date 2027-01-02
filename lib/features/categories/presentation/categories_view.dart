@@ -55,6 +55,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -71,6 +72,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final categories = ref.watch(categoriesProvider);
+    final isCupertino = Theme.of(context).platform == TargetPlatform.iOS;
 
     final expenseCategories = categories.where((c) => !c.isIncome).toList();
     final incomeCategories = categories.where((c) => c.isIncome).toList();
@@ -78,6 +80,18 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.categoriesTitle),
+        actions: [
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.categoriesAddTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: () => _showAddEditCategoryDialog(
+                context,
+                ref,
+                _tabController.index == 1,
+              ),
+            ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           tabs: [
@@ -93,13 +107,18 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
           _buildCategoryGrid(context, ref, incomeCategories, isIncome: true),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        tooltip: l10n.categoriesAddTooltip,
-        child: const Icon(Icons.add),
-        onPressed: () =>
-            _showAddEditCategoryDialog(context, ref, _tabController.index == 1),
-      ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.categoriesAddTooltip,
+              child: const Icon(Icons.add),
+              onPressed: () => _showAddEditCategoryDialog(
+                context,
+                ref,
+                _tabController.index == 1,
+              ),
+            ),
     );
   }
 
@@ -111,14 +130,15 @@ class _CategoriesViewState extends ConsumerState<CategoriesView>
   }) {
     final l10n = context.l10n;
     final commands = ref.commands;
+    final isCupertino = Theme.of(context).platform == TargetPlatform.iOS;
     final screenW = MediaQuery.sizeOf(context).width;
     final tileW = ((screenW - 40 - 12) / 2).clamp(100.0, 600.0);
     final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
-    final minH = (84.0 * scale).clamp(84.0, 168.0);
-    final aspectRatio = (tileW / minH).clamp(1.0, 2.0);
+    final minH = (84.0 * scale).clamp(84.0, 180.0);
+    final aspectRatio = (tileW / minH).clamp(scale > 1.3 ? 0.85 : 1.0, 2.0);
 
     return LongPressReorderGrid<Category>(
-      padding: context.scrollPadding(top: 20, bottom: 20, fab: true),
+      padding: context.scrollPadding(top: 20, bottom: 20, fab: !isCupertino),
       items: list,
       idOf: (cat) => cat.id,
       crossAxisCount: 2,
@@ -266,12 +286,10 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
             isIncome: _isIncome,
           );
 
-    if (edit != null) {
-      await commands.updateCategory(cat);
-    } else {
-      await commands.addCategory(cat);
-    }
-    if (mounted) Navigator.pop(context);
+    final saved = edit != null
+        ? await commands.updateCategory(cat)
+        : await commands.addCategory(cat);
+    if (saved && mounted) Navigator.pop(context);
   }
 
   @override
@@ -284,7 +302,7 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
       padding: EdgeInsetsDirectional.only(
         start: 20,
         end: 20,
-        top: 24,
+        top: 8,
         bottom: context.sheetBottomPadding(),
       ),
       child: SingleChildScrollView(
@@ -332,18 +350,15 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                   excludeSemantics: true,
                   onTap: selectIcon,
                   child: Material(
-                    type: MaterialType.transparency,
+                    color: isSelected
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                    clipBehavior: Clip.antiAlias,
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
                       onTap: selectIcon,
-                      child: Container(
+                      child: Padding(
                         padding: const EdgeInsets.all(13),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
                         child: Icon(
                           AppIcons.resolve(code),
                           color: isSelected
@@ -415,14 +430,15 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                       );
                       if (!ok) return;
                       final error = await commands.deleteCategory(edit.id);
-                      if (context.mounted) Navigator.pop(context);
                       if (error != null) {
                         showNotice(
                           widget.messenger,
                           error,
                           kind: NoticeKind.error,
                         );
+                        return;
                       }
+                      if (context.mounted) Navigator.pop(context);
                     },
                   ),
                 ),

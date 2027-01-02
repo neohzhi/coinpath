@@ -48,8 +48,11 @@ class CaptureView extends ConsumerWidget {
     final bool hasQueueItems = capture.loaded && items.isNotEmpty;
     if (!capture.loaded) {
       headerWidgets = [
-        Center(
-          child: CircularProgressIndicator(semanticsLabel: l10n.captureTitle),
+        SizedBox(
+          height: 240,
+          child: Center(
+            child: CircularProgressIndicator(semanticsLabel: l10n.captureTitle),
+          ),
         ),
       ];
     } else if (capture.failed && items.isEmpty) {
@@ -492,7 +495,9 @@ class CaptureReviewCard extends ConsumerWidget {
         child: ListTile(
           leading: const Icon(Icons.notifications_active_outlined),
           title: Text(context.l10n.captureReviewCount(count)),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: Theme.of(context).platform == TargetPlatform.iOS
+              ? const Icon(Icons.arrow_forward_ios, size: 14)
+              : const Icon(Icons.chevron_right),
           onTap: () => context.pushPage<void>(const CaptureView()),
         ),
       ),

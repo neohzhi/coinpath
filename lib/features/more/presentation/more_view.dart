@@ -44,7 +44,9 @@ class MoreView extends ConsumerWidget {
     final peopleCount = ref.watch(
       labelStatsProvider.select((l) => l.people.length),
     );
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final toolColor = theme.colorScheme.primary;
+    final utilityColor = theme.colorScheme.onSurfaceVariant;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.moreTitle)),
@@ -56,35 +58,35 @@ class MoreView extends ConsumerWidget {
             items: [
               _HubItem(
                 icon: Icons.account_balance,
-                color: Theme.of(context).colorScheme.primary,
+                color: toolColor,
                 title: l10n.moreAccounts,
                 subtitle: l10n.moreAccountsSub(accountCount),
                 onTap: () => context.pushPage<void>(const AccountsView()),
               ),
               _HubItem(
                 icon: Icons.category,
-                color: AppColors.secondary,
+                color: toolColor,
                 title: l10n.moreCategories,
                 subtitle: l10n.moreCategoriesSub(categoryCount),
                 onTap: () => context.pushPage<void>(const CategoriesView()),
               ),
               _HubItem(
                 icon: Icons.flag,
-                color: Colors.amber[800]!,
+                color: toolColor,
                 title: l10n.moreGoals,
                 subtitle: l10n.moreGoalsSub(goalCount),
                 onTap: () => context.pushPage<void>(const GoalsView()),
               ),
               _HubItem(
                 icon: Icons.repeat,
-                color: isDark ? Colors.indigo.shade300 : Colors.indigo,
+                color: toolColor,
                 title: l10n.moreSubscriptions,
                 subtitle: l10n.moreSubscriptionsSub(subscriptionCount),
                 onTap: () => context.pushPage<void>(const SubscriptionsView()),
               ),
               _HubItem(
                 icon: Icons.flash_on,
-                color: Colors.orange[900]!,
+                color: toolColor,
                 title: l10n.moreTemplates,
                 subtitle: _templateSubtitle(context, ref),
                 onTap: () => context.pushPage<void>(const TemplatesView()),
@@ -97,28 +99,28 @@ class MoreView extends ConsumerWidget {
             items: [
               _HubItem(
                 icon: Icons.handshake,
-                color: isDark ? Colors.teal.shade300 : Colors.teal[700]!,
+                color: toolColor,
                 title: l10n.moreLoans,
                 subtitle: l10n.moreLoansSub(activeLoanCount),
                 onTap: () => context.pushPage<void>(const LoansView()),
               ),
               _HubItem(
                 icon: Icons.pie_chart,
-                color: Colors.deepOrange,
+                color: toolColor,
                 title: l10n.moreBillSplitter,
                 subtitle: l10n.moreBillSplitterSub(billSplitCount),
                 onTap: () => context.pushPage<void>(const BillSplitterView()),
               ),
               _HubItem(
                 icon: Icons.trending_up,
-                color: Colors.green[700]!,
+                color: toolColor,
                 title: l10n.moreAssets,
                 subtitle: l10n.moreAssetsSub(assetCount),
                 onTap: () => context.pushPage<void>(const AssetsView()),
               ),
               _HubItem(
                 icon: Icons.label,
-                color: Colors.blueGrey,
+                color: toolColor,
                 title: l10n.moreTags,
                 subtitle: l10n.moreTagsSub(tagCount, peopleCount),
                 onTap: () => context.pushPage<void>(const TagsView()),
@@ -132,13 +134,13 @@ class MoreView extends ConsumerWidget {
               if (homeWidgetsAvailable)
                 _HubItem(
                   icon: Icons.widgets_outlined,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: utilityColor,
                   title: l10n.moreWidgets,
                   onTap: () => context.pushPage<void>(const HomeWidgetsView()),
                 ),
               _HubItem(
                 icon: Icons.settings,
-                color: isDark ? Colors.grey.shade400 : Colors.grey[700]!,
+                color: utilityColor,
                 title: l10n.moreSettings,
                 onTap: () => context.pushPage<void>(const SettingsView()),
               ),
@@ -185,20 +187,19 @@ class MoreView extends ConsumerWidget {
                   horizontal: 16,
                   vertical: 4,
                 ),
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: item.color.withAlpha(30),
-                    borderRadius: BorderRadius.circular(12),
+                leading: CircleAvatar(
+                  radius: 20,
+                  backgroundColor: item.color.withAlpha(
+                    theme.brightness == Brightness.dark ? 36 : 22,
                   ),
                   child: Icon(
                     item.icon,
                     color: AppColors.iconOnTint(
                       item.color,
                       isDark: theme.brightness == Brightness.dark,
-                      tintAlpha: 30,
+                      tintAlpha: theme.brightness == Brightness.dark ? 36 : 22,
                     ),
-                    size: 22,
+                    size: 20,
                   ),
                 ),
                 title: Text(
@@ -221,7 +222,9 @@ class MoreView extends ConsumerWidget {
                           color: theme.textTheme.bodySmall?.color,
                         ),
                       ),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                trailing: theme.platform == TargetPlatform.iOS
+                    ? const Icon(Icons.arrow_forward_ios, size: 14)
+                    : const Icon(Icons.chevron_right),
                 onTap: item.onTap,
               ),
               if (index < items.length - 1)
