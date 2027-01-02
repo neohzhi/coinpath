@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/app/state/app_providers.dart';
 import 'package:coinpath/app/state/today.dart';
+import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_navigation_bar.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
@@ -154,6 +156,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       ],
     );
 
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final isCupertino = theme.platform == TargetPlatform.iOS;
+
     return DayWatcher(
       child: PopScope(
         canPop: _currentIndex == 0,
@@ -211,6 +217,35 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
           ),
           bottomNavigationBar: isWide
               ? null
+              : isCupertino
+              ? MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: CupertinoTabBar(
+                    currentIndex: _currentIndex,
+                    onTap: _onTabTapped,
+                    backgroundColor: theme.colorScheme.surface.withAlpha(240),
+                    activeColor: theme.colorScheme.primary,
+                    inactiveColor: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
+                    iconSize: 24,
+                    border: Border(
+                      top: BorderSide(
+                        color: AppColors.cardBorder(isDark),
+                        width: 0.5,
+                      ),
+                    ),
+                    items: [
+                      for (final d in destinations)
+                        BottomNavigationBarItem(
+                          icon: Icon(d.icon),
+                          activeIcon: Icon(d.selectedIcon),
+                          label: d.label,
+                          tooltip: d.tooltip ?? d.label,
+                        ),
+                    ],
+                  ),
+                )
               : AppNavigationBar(
                   selectedIndex: _currentIndex,
                   onDestinationSelected: _onTabTapped,

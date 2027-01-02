@@ -271,9 +271,9 @@ class AppController extends Notifier<AppData> {
     return _persist(() => _repo.removeTransactions(old));
   }
 
-  Future<void> updateTransaction(TransactionItem item) {
+  Future<bool> updateTransaction(TransactionItem item) {
     final index = state.transactions.indexWhere((t) => t.id == item.id);
-    if (index == -1) return Future.value();
+    if (index == -1) return Future.value(false);
     final previous = state.transactions[index];
     final nextTransactions = previous.date == item.date
         ? (List.of(state.transactions)..[index] = item)

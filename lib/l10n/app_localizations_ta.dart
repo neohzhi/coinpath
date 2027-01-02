@@ -2705,7 +2705,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingSlide1Body =>
-      'கணக்குகள், செலவுகள், பட்ஜெட்கள் மற்றும் சேமிப்பு இலக்குகளை ஒரே இடத்தில் பார்க்கலாம்.';
+      'கணக்குகள், செலவுகள், பட்ஜெட்கள் மற்றும் சேமிப்பு இலக்குகளை உங்கள் மொபைலிலேயே தனிப்பட்ட பதிவேட்டில் கண்காணிக்கலாம்.';
 
   @override
   String get onboardingSlide1PreviewLabel =>
@@ -2716,7 +2716,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingSlide2Body =>
-      '12.50 + 3.20 போல தொகையிலேயே கணக்கிடலாம். அடிக்கடி வாங்குவதை வார்ப்புருவாகச் சேமிக்கலாம்.';
+      'உள்ளமைக்கப்பட்ட கணிப்பான் பொத்தான்களால் 12.50 + 3.20 போல தொகைகளைக் கூட்டலாம். அடிக்கடி வாங்குவதை வார்ப்புருவாகச் சேமிக்கலாம்.';
 
   @override
   String get onboardingSlide2PreviewLabel =>
@@ -3784,7 +3784,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get txFormHasAttachmentSubtitle =>
-      'நினைவூட்டல் குறிப்பு மட்டுமே — கோப்பு எதுவும் இணைக்கப்படாது';
+      'நினைவூட்டல் குறிப்பு மட்டுமே. கோப்பு எதுவும் இணைக்கப்படாது.';
 
   @override
   String txFormTitleOptionalHint(String fallback) {

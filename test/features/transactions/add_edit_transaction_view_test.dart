@@ -84,6 +84,16 @@ Future<void> _pumpForm(
   await tester.pumpAndSettle();
 }
 
+class _FailingReplaceRepository extends InMemoryLedgerRepository {
+  @override
+  Future<void> replaceTransaction(
+    TransactionItem previous,
+    TransactionItem next,
+  ) async {
+    throw StateError('Simulated disk write failure');
+  }
+}
+
 void main() {
   testWidgets(
     'backing out of an untouched existing expense with 2 accounts does not prompt discard',
@@ -412,4 +422,68 @@ void main() {
       expect(chip.selected, isTrue);
     },
   );
+
+  testWidgets('autofocuses amount field for new transactions', (tester) async {
+    final repo = await _seedTwoAccounts();
+    await _pumpForm(tester, repo);
+
+    final newAmountField = tester.widget<TextField>(
+      find.byType(TextField).first,
+    );
+    expect(newAmountField.autofocus, isTrue);
+  });
+
+  testWidgets('does not autofocus amount field when editing', (tester) async {
+    final tx = TransactionItem(
+      id: 't_auto',
+      title: 'Lunch',
+      amount: 12,
+      type: TransactionType.expense,
+      accountId: 'acc_cash',
+      categoryId: 'cat_food',
+      date: DateTime(2026, 11, 1, 12, 0),
+    );
+    final repo = await _seedTwoAccounts(existingTx: tx);
+    await _pumpForm(tester, repo, edit: tx);
+
+    final editAmountField = tester.widget<TextField>(
+      find.byType(TextField).first,
+    );
+    expect(editAmountField.autofocus, isFalse);
+  });
+
+  testWidgets('edit transaction stays on form when persistence fails', (
+    tester,
+  ) async {
+    final tx = TransactionItem(
+      id: 't_fail',
+      title: 'Original',
+      amount: 10,
+      type: TransactionType.expense,
+      accountId: 'acc_cash',
+      categoryId: 'cat_food',
+      date: DateTime(2026, 11, 1, 12, 0),
+    );
+    final repo = _FailingReplaceRepository();
+    await AppBootstrap.load(repo, firstRunSeed: true);
+    await repo.upsertAccount(
+      const Account(
+        id: 'acc_bank',
+        name: 'Bank',
+        type: AccountType.bank,
+        balance: 500,
+        colorValue: 0xFF1E88E5,
+        iconCode: 0,
+      ),
+    );
+    await repo.insertTransactions([tx]);
+
+    await _pumpForm(tester, repo, edit: tx);
+    await tester.enterText(find.byType(TextField).at(1), 'Updated');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddEditTransactionView), findsOneWidget);
+    expect(find.text('Edit transaction'), findsOneWidget);
+  });
 }

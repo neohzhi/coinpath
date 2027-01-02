@@ -2600,7 +2600,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSlide1Title => '财务状况，一目了然';
 
   @override
-  String get onboardingSlide1Body => 'Coinpath 将账户、支出、预算与储蓄目标汇集一处，让你随时掌握财务。';
+  String get onboardingSlide1Body => '在手机上的私人账本里追踪账户、支出、预算与储蓄目标。';
 
   @override
   String get onboardingSlide1PreviewLabel => '首页示例：收支余额卡片和近期交易';
@@ -2610,7 +2610,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingSlide2Body =>
-      '直接在金额栏输入算式，例如 12.50 + 3.20。将常买项目存为模板，一键记账。';
+      '使用内置计算器按钮累加金额，例如 12.50 + 3.20。将常买项目存为模板，一键记账。';
 
   @override
   String get onboardingSlide2PreviewLabel => '金额算式计算与模板快捷示例';
@@ -6229,7 +6229,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingSlide1Title => '財務狀況，一目了然';
 
   @override
-  String get onboardingSlide1Body => 'Coinpath 將帳戶、支出、預算與儲蓄目標匯集一處，讓你隨時掌握財務。';
+  String get onboardingSlide1Body => '在手機上的私人帳本裡追蹤帳戶、支出、預算與儲蓄目標。';
 
   @override
   String get onboardingSlide1PreviewLabel => '首頁範例：收支餘額卡片與近期交易';
@@ -6239,7 +6239,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingSlide2Body =>
-      '直接在金額欄輸入算式，例如 12.50 + 3.20。將常買項目存為範本，一鍵記帳。';
+      '使用內建計算機按鈕累加金額，例如 12.50 + 3.20。將常買項目存為範本，一鍵記帳。';
 
   @override
   String get onboardingSlide2PreviewLabel => '金額算式計算與範本快捷範例';

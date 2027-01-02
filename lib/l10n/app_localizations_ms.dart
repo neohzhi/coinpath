@@ -2672,7 +2672,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingSlide1Body =>
-      'Coinpath menghimpunkan akaun, perbelanjaan, bajet dan matlamat simpanan di satu tempat yang tenang.';
+      'Jejak akaun, perbelanjaan, bajet dan matlamat simpanan dalam satu lejar peribadi di telefon anda.';
 
   @override
   String get onboardingSlide1PreviewLabel =>
@@ -2683,7 +2683,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingSlide2Body =>
-      'Taip kiraan terus dalam ruangan amaun, seperti 12.50 + 3.20. Simpan perbelanjaan kerap sebagai templat.';
+      'Jumlahkan item dengan butang kalkulator terbina, seperti 12.50 + 3.20. Simpan perbelanjaan kerap sebagai templat satu ketik.';
 
   @override
   String get onboardingSlide2PreviewLabel =>
@@ -3725,7 +3725,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get txFormHasAttachmentSubtitle =>
-      'Tanda peringatan sahaja — tiada fail dilampirkan';
+      'Tanda peringatan sahaja. Tiada fail dilampirkan.';
 
   @override
   String txFormTitleOptionalHint(String fallback) {

@@ -881,7 +881,7 @@ abstract class AppLocalizations {
   /// See all button
   ///
   /// In en, this message translates to:
-  /// **'See all'**
+  /// **'View all'**
   String get homeSeeAll;
 
   /// Empty state for recent transactions on home
@@ -4367,7 +4367,7 @@ abstract class AppLocalizations {
   /// Onboarding slide 1 body
   ///
   /// In en, this message translates to:
-  /// **'Coinpath brings your accounts, spending, budgets and savings goals into one calm place, so you always know where you stand.'**
+  /// **'Track accounts, spending, budgets, and savings goals in one private ledger on your phone.'**
   String get onboardingSlide1Body;
 
   /// Onboarding slide 1 preview accessibility label
@@ -4385,7 +4385,7 @@ abstract class AppLocalizations {
   /// Onboarding slide 2 body
   ///
   /// In en, this message translates to:
-  /// **'Type sums straight into the amount field, like 12.50 + 3.20. Save things you buy often as templates and add them again with one tap.'**
+  /// **'Add up items with the built-in calculator buttons, like 12.50 + 3.20. Save frequent purchases as templates for one-tap logging.'**
   String get onboardingSlide2Body;
 
   /// Onboarding slide 2 preview accessibility label
@@ -5897,7 +5897,7 @@ abstract class AppLocalizations {
   /// Clarifies that the receipt switch is a reminder flag only
   ///
   /// In en, this message translates to:
-  /// **'Reminder mark only — no file is attached'**
+  /// **'Reminder mark only. No file is attached.'**
   String get txFormHasAttachmentSubtitle;
 
   /// Hint text for optional transaction title showing default fallback

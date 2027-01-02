@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:coinpath/l10n/locale_config.dart';
@@ -85,15 +86,29 @@ class _ConsentCheckboxState extends State<ConsentCheckbox> {
       spans.add(TextSpan(text: template.substring(cursor)));
     }
 
-    return CheckboxListTile(
-      value: widget.value,
-      onChanged: widget.enabled ? (v) => widget.onChanged(v ?? false) : null,
-      controlAffinity: ListTileControlAffinity.leading,
-      contentPadding: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      title: Text.rich(
-        TextSpan(children: spans),
-        style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+    return MergeSemantics(
+      child: Semantics(
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.reconsentReadTerms):
+              widget.onOpenTerms,
+          CustomSemanticsAction(label: l10n.reconsentReadPrivacy):
+              widget.onOpenPrivacy,
+        },
+        child: CheckboxListTile(
+          value: widget.value,
+          onChanged: widget.enabled
+              ? (v) => widget.onChanged(v ?? false)
+              : null,
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: Text.rich(
+            TextSpan(children: spans),
+            style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+          ),
+        ),
       ),
     );
   }

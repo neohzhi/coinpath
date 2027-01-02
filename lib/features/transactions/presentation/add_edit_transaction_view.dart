@@ -1,3 +1,9 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show
+        CupertinoButton,
+        CupertinoDatePicker,
+        CupertinoDatePickerMode,
+        showCupertinoModalPopup;
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -299,16 +305,100 @@ class _AddEditTransactionViewState
     return l10n.txTileCategoryFallback;
   }
 
+  Future<void> _showCupertinoPicker({
+    required CupertinoDatePickerMode mode,
+    required DateTime initialDateTime,
+    DateTime? minimumDate,
+    DateTime? maximumDate,
+  }) async {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    var temp = initialDateTime;
+    final confirmed = await showCupertinoModalPopup<bool>(
+      context: context,
+      builder: (popupContext) => Material(
+        color: theme.colorScheme.surface,
+        borderRadius: AppRadii.sheetTop,
+        clipBehavior: Clip.antiAlias,
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  CupertinoButton(
+                    onPressed: () => Navigator.pop(popupContext, false),
+                    child: Text(l10n.actionCancel),
+                  ),
+                  CupertinoButton(
+                    onPressed: () => Navigator.pop(popupContext, true),
+                    child: Text(
+                      l10n.onboardingDone,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 1),
+              SizedBox(
+                height: 216,
+                child: CupertinoDatePicker(
+                  mode: mode,
+                  initialDateTime: initialDateTime,
+                  minimumDate: minimumDate,
+                  maximumDate: maximumDate,
+                  onDateTimeChanged: (value) => temp = value,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (confirmed == true && mounted) {
+      setState(() {
+        _selectedDate = mode == CupertinoDatePickerMode.date
+            ? DateTime(
+                temp.year,
+                temp.month,
+                temp.day,
+                _selectedDate.hour,
+                _selectedDate.minute,
+              )
+            : DateTime(
+                _selectedDate.year,
+                _selectedDate.month,
+                _selectedDate.day,
+                temp.hour,
+                temp.minute,
+              );
+      });
+    }
+  }
+
   Future<void> _pickDate() async {
+    final firstDate = _selectedDate.year < 1990
+        ? DateTime(_selectedDate.year)
+        : DateTime(1990);
+    final lastDate = _selectedDate.year > 2100
+        ? DateTime(_selectedDate.year, 12, 31)
+        : DateTime(2100);
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      await _showCupertinoPicker(
+        mode: CupertinoDatePickerMode.date,
+        initialDateTime: _selectedDate,
+        minimumDate: firstDate,
+        maximumDate: lastDate,
+      );
+      return;
+    }
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
-      firstDate: _selectedDate.year < 1990
-          ? DateTime(_selectedDate.year)
-          : DateTime(1990),
-      lastDate: _selectedDate.year > 2100
-          ? DateTime(_selectedDate.year, 12, 31)
-          : DateTime(2100),
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked != null && mounted) {
       setState(() {
@@ -324,6 +414,13 @@ class _AddEditTransactionViewState
   }
 
   Future<void> _pickTime() async {
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      await _showCupertinoPicker(
+        mode: CupertinoDatePickerMode.time,
+        initialDateTime: _selectedDate,
+      );
+      return;
+    }
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_selectedDate),
@@ -446,8 +543,8 @@ class _AddEditTransactionViewState
     setState(() => _saving = true);
     try {
       if (isEditing) {
-        await commands.updateTransaction(item);
-        if (mounted) Navigator.pop(context);
+        final saved = await commands.updateTransaction(item);
+        if (saved && mounted) Navigator.pop(context);
       } else {
         final outcome = await commands.importTransactions([item]);
         // Keep the form, and whatever supplied the draft, if nothing was
@@ -546,6 +643,7 @@ class _AddEditTransactionViewState
                     context: context,
                     isScrollControlled: true,
                     useSafeArea: true,
+                    showDragHandle: true,
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadii.sheetTop,
                     ),
@@ -618,18 +716,19 @@ class _AddEditTransactionViewState
                       expanded: !stackTabs,
                     ),
                   ];
-                  return Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      borderRadius: AppRadii.mdBorder,
+                  return Material(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: AppRadii.mdBorder,
+                    clipBehavior: Clip.antiAlias,
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: stackTabs
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: tabs,
+                            )
+                          : Row(children: tabs),
                     ),
-                    child: stackTabs
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: tabs,
-                          )
-                        : Row(children: tabs),
                   );
                 },
               ),
@@ -639,6 +738,7 @@ class _AddEditTransactionViewState
                 controller: _amountController,
                 currencySymbol: money.symbol,
                 errorText: _amountError,
+                autofocus: !isEditing,
                 textInputAction: TextInputAction.next,
                 onAmountChanged: (val) {
                   setState(() {
@@ -777,31 +877,32 @@ class _AddEditTransactionViewState
                     ),
                     excludeSemantics: true,
                     onTap: _pickDate,
-                    child: InkWell(
+                    child: Material(
+                      color: theme.colorScheme.surfaceContainerHighest,
                       borderRadius: AppRadii.mdBorder,
-                      onTap: _pickDate,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: AppRadii.mdBorder,
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.calendar_today, size: 18),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                DateText.date(_selectedDate, locale: tag),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        borderRadius: AppRadii.mdBorder,
+                        onTap: _pickDate,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.calendar_today, size: 18),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  DateText.date(_selectedDate, locale: tag),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -813,35 +914,36 @@ class _AddEditTransactionViewState
                     ),
                     excludeSemantics: true,
                     onTap: _pickTime,
-                    child: InkWell(
+                    child: Material(
+                      color: theme.colorScheme.surfaceContainerHighest,
                       borderRadius: AppRadii.mdBorder,
-                      onTap: _pickTime,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: AppRadii.mdBorder,
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.access_time, size: 18),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                DateText.time(
-                                  context,
-                                  _selectedDate,
-                                  locale: tag,
-                                ),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        borderRadius: AppRadii.mdBorder,
+                        onTap: _pickTime,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.access_time, size: 18),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  DateText.time(
+                                    context,
+                                    _selectedDate,
+                                    locale: tag,
+                                  ),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1180,6 +1282,7 @@ class _AddEditTransactionViewState
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.sheetTop),
       builder: (sheetContext) => FractionallySizedBox(
         heightFactor: 0.7,
@@ -1301,29 +1404,33 @@ class _AddEditTransactionViewState
       excludeSemantics: true,
       onTap: selectTab,
       child: Material(
-        type: MaterialType.transparency,
+        color: isSelected ? color : Colors.transparent,
+        borderRadius: AppRadii.smBorder,
+        clipBehavior: Clip.antiAlias,
+        animationDuration: const Duration(milliseconds: 200),
         child: InkWell(
           borderRadius: AppRadii.smBorder,
           onTap: selectTab,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+          child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-            decoration: BoxDecoration(
-              color: isSelected ? color : Colors.transparent,
-              borderRadius: AppRadii.smBorder,
-            ),
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: isSelected
-                    ? AppColors.onColor(color)
-                    : Theme.of(context).textTheme.bodyMedium?.color,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 6,
+                ),
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: isSelected
+                        ? AppColors.onColor(color)
+                        : Theme.of(context).textTheme.bodyMedium?.color,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  ),
+                ),
               ),
             ),
           ),

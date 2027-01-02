@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 
@@ -122,6 +123,8 @@ class AppTheme {
   );
 
   static ThemeData _build(_ThemeSpec t) {
+    final isDark = t.brightness == Brightness.dark;
+    final statusIcons = isDark ? Brightness.light : Brightness.dark;
     final inputBorder = OutlineInputBorder(
       borderRadius: AppRadii.mdBorder,
       borderSide: BorderSide.none,
@@ -136,6 +139,15 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: statusIcons,
+          statusBarBrightness: t.brightness,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarDividerColor: Colors.transparent,
+          systemNavigationBarIconBrightness: statusIcons,
+          systemNavigationBarContrastEnforced: false,
+        ),
         titleTextStyle: TextStyle(
           color: t.text,
           fontSize: 20,
@@ -177,6 +189,10 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: AppRadii.mdBorder),
           textStyle: TextStyle(fontWeight: t.buttonWeight, fontSize: 16),
         ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: t.accent,
+        foregroundColor: t.onAccent,
       ),
       snackBarTheme: _snackBarTheme(),
       popupMenuTheme: _popupMenuTheme(t.menuSurface, t.hairline),

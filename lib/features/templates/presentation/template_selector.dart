@@ -151,7 +151,9 @@ class TemplateSelectorSheet extends ConsumerWidget {
                               ],
                             ),
                           ),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                    trailing: theme.platform == TargetPlatform.iOS
+                        ? const Icon(Icons.arrow_forward_ios, size: 14)
+                        : const Icon(Icons.chevron_right),
                     onTap: () {
                       if (broken) {
                         showTemplateEditor(context, template: tmpl);

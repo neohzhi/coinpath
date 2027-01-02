@@ -610,7 +610,7 @@
   "@homeRecentTransactions": {
     "description": "Recent transactions heading on home screen"
   },
-  "homeSeeAll": "See all",
+  "homeSeeAll": "View all",
   "@homeSeeAll": {
     "description": "See all button"
   },
@@ -3527,7 +3527,7 @@
   "@onboardingSlide1Title": {
     "description": "Onboarding slide 1 title"
   },
-  "onboardingSlide1Body": "Coinpath brings your accounts, spending, budgets and savings goals into one calm place, so you always know where you stand.",
+  "onboardingSlide1Body": "Track accounts, spending, budgets, and savings goals in one private ledger on your phone.",
   "@onboardingSlide1Body": {
     "description": "Onboarding slide 1 body"
   },
@@ -3539,7 +3539,7 @@
   "@onboardingSlide2Title": {
     "description": "Onboarding slide 2 title"
   },
-  "onboardingSlide2Body": "Type sums straight into the amount field, like 12.50 + 3.20. Save things you buy often as templates and add them again with one tap.",
+  "onboardingSlide2Body": "Add up items with the built-in calculator buttons, like 12.50 + 3.20. Save frequent purchases as templates for one-tap logging.",
   "@onboardingSlide2Body": {
     "description": "Onboarding slide 2 body"
   },
@@ -4959,7 +4959,7 @@
   "@budgetStatusNearLimit": {
     "description": "Status badge label when a budget is at 80-99% of its limit"
   },
-  "txFormHasAttachmentSubtitle": "Reminder mark only — no file is attached",
+  "txFormHasAttachmentSubtitle": "Reminder mark only. No file is attached.",
   "@txFormHasAttachmentSubtitle": {
     "description": "Clarifies that the receipt switch is a reminder flag only"
   },

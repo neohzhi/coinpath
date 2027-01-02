@@ -115,7 +115,7 @@ class TransactionTile extends ConsumerWidget {
 
     final amountWidget = CurrencyText(
       amount: tx.amount,
-      showSign: true,
+      showSign: tx.type != TransactionType.transfer,
       isExpense: isExpense,
       isIncome: isIncome,
       style: TextStyle(
@@ -186,7 +186,10 @@ class TransactionTile extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  if (!compact && placeText != null && placeText.isNotEmpty)
+                  if (!compact &&
+                      placeText != null &&
+                      placeText.isNotEmpty &&
+                      placeText.toLowerCase() != displayTitle.toLowerCase())
                     Text(placeText, style: muted),
                 ],
               ),

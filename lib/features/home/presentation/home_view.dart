@@ -9,6 +9,7 @@ import 'package:coinpath/app/widgets/currency_text.dart';
 import 'package:coinpath/core/theme/app_colors.dart';
 import 'package:coinpath/core/theme/app_theme.dart';
 import 'package:coinpath/core/utils/date_text.dart';
+import 'package:coinpath/core/utils/insets.dart';
 import 'package:coinpath/core/utils/navigation.dart';
 import 'package:coinpath/core/widgets/app_card.dart';
 import 'package:coinpath/core/widgets/app_notice.dart';
@@ -110,10 +111,7 @@ class HomeView extends ConsumerWidget {
       ),
       body: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: 20,
-          vertical: 16,
-        ),
+        padding: context.scrollPadding(bottom: 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -200,18 +198,34 @@ class HomeView extends ConsumerWidget {
                 ),
               )
             else
-              Column(
-                children: [
-                  for (var i = 0; i < recentTransactions.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 10),
-                    TransactionTile(
-                      transaction: recentTransactions[i],
-                      compact: true,
-                    ),
+              Material(
+                color: theme.cardTheme.color,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: AppRadii.mdBorder,
+                  side: BorderSide(color: AppColors.cardBorder(isDark)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < recentTransactions.length; i++) ...[
+                      if (i > 0)
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 66,
+                          endIndent: 14,
+                          color: AppColors.cardBorder(isDark),
+                        ),
+                      TransactionTile(
+                        transaction: recentTransactions[i],
+                        compact: true,
+                        inCard: false,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            const SizedBox(height: 32),
           ],
         ),
       ),
@@ -262,6 +276,7 @@ class HomeView extends ConsumerWidget {
             context: context,
             isScrollControlled: true,
             useSafeArea: true,
+            showDragHandle: true,
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadii.sheetTop,
             ),
@@ -364,6 +379,7 @@ class HomeView extends ConsumerWidget {
     }
 
     return AppCard(
+      onTap: onNavigateTab == null ? null : () => onNavigateTab!(2),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -542,6 +558,7 @@ class HomeView extends ConsumerWidget {
     );
 
     return AppCard(
+      onTap: onNavigateTab == null ? null : () => onNavigateTab!(3),
       padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -589,6 +606,18 @@ class HomeView extends ConsumerWidget {
             const SizedBox(width: 12),
             Flexible(flex: 0, child: amountWidget),
           ],
+          if (onNavigateTab != null) ...[
+            const SizedBox(width: 4),
+            ExcludeSemantics(
+              child: Icon(
+                theme.platform == TargetPlatform.iOS
+                    ? Icons.arrow_forward_ios
+                    : Icons.chevron_right,
+                size: theme.platform == TargetPlatform.iOS ? 14 : 20,
+                color: theme.textTheme.bodySmall?.color,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -610,40 +639,62 @@ class _QuickActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-      radius: AppRadii.md,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withAlpha(isDark ? 35 : 22),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: AppColors.iconOnTint(
-                color,
-                isDark: isDark,
-                tintAlpha: isDark ? 35 : 22,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final tileColor = isDark
+        ? theme.colorScheme.surfaceContainerHighest.withAlpha(150)
+        : Color.alphaBlend(
+            Colors.black.withAlpha(10),
+            theme.colorScheme.surfaceContainerHighest,
+          );
+    final blendedSurface = Color.alphaBlend(
+      tileColor,
+      theme.scaffoldBackgroundColor,
+    );
+    final tintAlpha = isDark ? 35 : 22;
+    return Material(
+      color: tileColor,
+      borderRadius: AppRadii.mdBorder,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withAlpha(tintAlpha),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  color: AppColors.iconOnTint(
+                    color,
+                    isDark: isDark,
+                    tintAlpha: tintAlpha,
+                    surface: blendedSurface,
+                  ),
+                  size: 20,
+                ),
               ),
-              size: 20,
-            ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-          ),
-        ],
+        ),
       ),
     );
   }

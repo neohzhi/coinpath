@@ -251,5 +251,28 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'first-run slide 3 ConsentCheckbox exposes custom semantics actions for legal docs',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        try {
+          await tester.pumpWidget(_app());
+          await tester.tap(find.text('Skip'));
+          await tester.pumpAndSettle();
+
+          final consentNode = tester.getSemantics(
+            find.byType(CheckboxListTile).first,
+          );
+          final customActionIds = consentNode
+              .getSemanticsData()
+              .customSemanticsActionIds;
+          expect(customActionIds, isNotNull);
+          expect(customActionIds!.length, greaterThanOrEqualTo(2));
+        } finally {
+          handle.dispose();
+        }
+      },
+    );
   });
 }

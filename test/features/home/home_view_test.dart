@@ -357,4 +357,72 @@ void main() {
       expect(find.text(r'Limit: $5.00'), findsOneWidget);
     },
   );
+
+  test('AppTheme sets explicit statusBarIconBrightness on AppBarTheme', () {
+    expect(
+      AppTheme.lightTheme()
+          .appBarTheme
+          .systemOverlayStyle
+          ?.statusBarIconBrightness,
+      Brightness.dark,
+    );
+    expect(
+      AppTheme.darkTheme()
+          .appBarTheme
+          .systemOverlayStyle
+          ?.statusBarIconBrightness,
+      Brightness.light,
+    );
+  });
+
+  testWidgets(
+    'tapping a Home budget card navigates to Budgets and net worth navigates to Analytics',
+    (tester) async {
+      final now = DateTime.now();
+      final container = await _makeContainer(
+        extraAccounts: const [
+          Account(
+            id: 'acc_bank',
+            name: 'Bank',
+            type: AccountType.bank,
+            balance: 250,
+            colorValue: 0xFF1E88E5,
+            iconCode: 0,
+          ),
+        ],
+        budgets: [
+          Budget(
+            id: 'b_food',
+            name: 'Food',
+            limitAmount: 100,
+            categoryIds: const ['cat_food'],
+            rolloverEnabled: false,
+            createdAt: now,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final navigated = <int>[];
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme(),
+            home: HomeView(onNavigateTab: navigated.add),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Food'));
+      await tester.pumpAndSettle();
+      expect(navigated, [2]);
+
+      await tester.ensureVisible(find.text('Estimated net worth'));
+      await tester.tap(find.text('Estimated net worth'));
+      await tester.pumpAndSettle();
+      expect(navigated, [2, 3]);
+    },
+  );
 }

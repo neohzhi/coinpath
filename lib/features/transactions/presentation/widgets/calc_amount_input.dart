@@ -30,6 +30,9 @@ class CalcAmountInput extends ConsumerStatefulWidget {
   /// Keyboard action for the underlying money field.
   final TextInputAction? textInputAction;
 
+  /// Whether the underlying money field should request focus immediately.
+  final bool autofocus;
+
   const CalcAmountInput({
     super.key,
     required this.controller,
@@ -37,6 +40,7 @@ class CalcAmountInput extends ConsumerStatefulWidget {
     required this.onAmountChanged,
     this.errorText,
     this.textInputAction,
+    this.autofocus = false,
   });
 
   @override
@@ -139,6 +143,7 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                     child: MoneyField(
                       controller: c,
                       hero: true,
+                      autofocus: widget.autofocus,
                       textInputAction:
                           widget.textInputAction ?? TextInputAction.next,
                       label: c.hasExpression
@@ -236,7 +241,7 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
                       : () => c.equals(),
                   bold: true,
                 ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 4),
               for (final v in const [10, 50, 100, 500])
                 _chip(
                   '+$v',
@@ -265,6 +270,9 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
         excludeSemantics: true,
         onTap: onPressed,
         child: ActionChip(
+          visualDensity: VisualDensity.compact,
+          labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           label: Text(
             label,
             style: TextStyle(
@@ -272,7 +280,6 @@ class _CalcAmountInputState extends ConsumerState<CalcAmountInput> {
               fontSize: bold ? 16 : 14,
             ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 4),
           onPressed: onPressed,
         ),
       ),

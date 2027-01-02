@@ -168,4 +168,62 @@ void main() {
       expect(find.text('Home'), findsOneWidget);
     },
   );
+
+  testWidgets('transfer TransactionTile renders amount without a plus sign', (
+    tester,
+  ) async {
+    final tx = TransactionItem(
+      id: 'tx_transfer',
+      title: 'Move to savings',
+      amount: 500,
+      type: TransactionType.transfer,
+      accountId: 'acc_cash',
+      toAccountId: 'acc_cash',
+      categoryId: 'cat_other',
+      date: DateTime(2027, 1, 1, 9, 50),
+    );
+    final container = await _makeContainer(transactions: [tx]);
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.lightTheme(),
+          home: Scaffold(body: TransactionTile(transaction: tx)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(r'$500.00'), findsOneWidget);
+    expect(find.text(r'+$500.00'), findsNothing);
+  });
+
+  testWidgets('TransactionsView uses AppBar add action and omits FAB on iOS', (
+    tester,
+  ) async {
+    final container = await _makeContainer();
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.lightTheme().copyWith(platform: TargetPlatform.iOS),
+          home: const TransactionsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byTooltip('Add transaction'),
+      ),
+      findsOneWidget,
+    );
+  });
 }

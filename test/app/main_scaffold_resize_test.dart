@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,4 +57,39 @@ void main() {
     final fieldAfter = tester.widget<TextField>(find.byType(TextField).first);
     expect(fieldAfter.controller!.text, 'Coffee');
   });
+
+  testWidgets(
+    'MainScaffold uses CupertinoTabBar on narrow iOS and NavigationRail on wide iOS',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 800);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repo = InMemoryLedgerRepository();
+      final data = await AppBootstrap.load(repo, firstRunSeed: true);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ledgerRepositoryProvider.overrideWithValue(repo),
+            initialAppDataProvider.overrideWithValue(data),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.lightTheme().copyWith(platform: TargetPlatform.iOS),
+            home: const MainScaffold(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CupertinoTabBar), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+
+      tester.view.physicalSize = const Size(900, 700);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(CupertinoTabBar), findsNothing);
+    },
+  );
 }

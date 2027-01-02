@@ -167,15 +167,10 @@ class DashboardPreview extends ConsumerWidget {
         padding: const EdgeInsets.all(10),
         child: Row(
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: tint.withAlpha(isDark ? 50 : 36),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Icon(icon, size: 18, color: tint),
-              ),
+            CircleAvatar(
+              radius: 17,
+              backgroundColor: tint.withAlpha(isDark ? 50 : 36),
+              child: Icon(icon, size: 18, color: tint),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -338,6 +333,30 @@ class QuickEntryPreview extends ConsumerWidget {
       ),
     );
 
+    Widget opChip(String symbol, {bool active = false}) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: active
+            ? primary.withAlpha(isDark ? 48 : 28)
+            : theme.colorScheme.onSurface.withAlpha(isDark ? 16 : 10),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: active
+              ? primary
+              : theme.colorScheme.onSurface.withAlpha(isDark ? 36 : 24),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Text(
+          symbol,
+          style: theme.textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: active ? primary : theme.colorScheme.onSurface,
+          ),
+        ),
+      ),
+    );
+
     return AppCard(
       radius: 18,
       padding: const EdgeInsets.all(14),
@@ -361,13 +380,31 @@ class QuickEntryPreview extends ConsumerWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      '${money.number(12.50)} + ${money.number(3.20)}',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${money.number(12.50)} + ${money.number(3.20)}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: muted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '= ${money.money(15.70)}',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: primary,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
                   Icon(Icons.calculate_rounded, size: 20, color: primary),
@@ -375,15 +412,17 @@ class QuickEntryPreview extends ConsumerWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(top: 6, start: 4),
-            child: Text(
-              '= ${money.money(15.70)}',
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: primary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              opChip('+', active: true),
+              opChip('\u2212'),
+              opChip('\u00d7'),
+              opChip('\u00f7'),
+              opChip('='),
+            ],
           ),
           const SizedBox(height: 14),
           Text(

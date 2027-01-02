@@ -51,3 +51,4 @@ key.properties
 .widget_preview/
 *.zip
 l10n_untranslated.json
+.unslop-anything

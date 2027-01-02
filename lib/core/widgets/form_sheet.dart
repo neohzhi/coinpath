@@ -21,13 +21,14 @@ Future<T?> showFormSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    showDragHandle: true,
     shape: const RoundedRectangleBorder(borderRadius: AppRadii.sheetTop),
     builder: (_) => StatefulBuilder(
       builder: (sheetContext, setSheetState) => Padding(
         padding: EdgeInsetsDirectional.only(
           start: 20,
           end: 20,
-          top: 24,
+          top: 8,
           bottom: sheetContext.sheetBottomPadding(),
         ),
         child: SingleChildScrollView(

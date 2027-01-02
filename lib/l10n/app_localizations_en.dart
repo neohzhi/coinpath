@@ -497,7 +497,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeRecentTransactions => 'Recent transactions';
 
   @override
-  String get homeSeeAll => 'See all';
+  String get homeSeeAll => 'View all';
 
   @override
   String get homeNoTransactions =>
@@ -2705,7 +2705,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide1Body =>
-      'Coinpath brings your accounts, spending, budgets and savings goals into one calm place, so you always know where you stand.';
+      'Track accounts, spending, budgets, and savings goals in one private ledger on your phone.';
 
   @override
   String get onboardingSlide1PreviewLabel =>
@@ -2716,7 +2716,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide2Body =>
-      'Type sums straight into the amount field, like 12.50 + 3.20. Save things you buy often as templates and add them again with one tap.';
+      'Add up items with the built-in calculator buttons, like 12.50 + 3.20. Save frequent purchases as templates for one-tap logging.';
 
   @override
   String get onboardingSlide2PreviewLabel =>
@@ -3772,7 +3772,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txFormHasAttachmentSubtitle =>
-      'Reminder mark only — no file is attached';
+      'Reminder mark only. No file is attached.';
 
   @override
   String txFormTitleOptionalHint(String fallback) {

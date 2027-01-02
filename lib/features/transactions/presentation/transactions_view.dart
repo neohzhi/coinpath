@@ -238,6 +238,8 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
     );
     final activeCount = f.activeCount;
 
+    final isCupertino = theme.platform == TargetPlatform.iOS;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.txTitle),
@@ -247,6 +249,12 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
             icon: const Icon(Icons.file_download_outlined),
             onPressed: () => _exportFilteredCsv(ref, filtered),
           ),
+          if (isCupertino)
+            IconButton(
+              tooltip: l10n.txAddTooltip,
+              icon: const Icon(Icons.add),
+              onPressed: _addTransaction,
+            ),
         ],
       ),
       body: Column(
@@ -453,7 +461,7 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
                     padding: context.scrollPadding(
                       top: 8,
                       bottom: 8,
-                      fab: true,
+                      fab: !isCupertino,
                     ),
                     itemCount: entries.length,
                     itemBuilder: (context, index) {
@@ -533,12 +541,14 @@ class _TransactionsViewState extends ConsumerState<TransactionsView> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        tooltip: l10n.txAddTooltip,
-        onPressed: _addTransaction,
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: isCupertino
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.txAddTooltip,
+              onPressed: _addTransaction,
+              child: const Icon(Icons.add),
+            ),
     );
   }
 
