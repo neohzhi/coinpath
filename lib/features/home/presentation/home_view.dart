@@ -641,24 +641,13 @@ class _QuickActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final tileColor = isDark
-        ? theme.colorScheme.surfaceContainerHighest.withAlpha(150)
-        : Color.alphaBlend(
-            Colors.black.withAlpha(10),
-            theme.colorScheme.surfaceContainerHighest,
-          );
-    final blendedSurface = Color.alphaBlend(
-      tileColor,
-      theme.scaffoldBackgroundColor,
-    );
     final tintAlpha = isDark ? 35 : 22;
-    return Material(
-      color: tileColor,
-      borderRadius: AppRadii.mdBorder,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        // Same surface, hairline and corners as the budget cards below.
+        child: AppCard(
+          onTap: onTap,
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -676,7 +665,6 @@ class _QuickActionButton extends StatelessWidget {
                     color,
                     isDark: isDark,
                     tintAlpha: tintAlpha,
-                    surface: blendedSurface,
                   ),
                   size: 20,
                 ),
